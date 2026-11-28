@@ -7,6 +7,10 @@ let authRequest
 let getMe
 let apiRequest
 let eventEntry
+let applyServerErrors
+let serverFieldMessage
+let formErrorMessage
+let formSchemas
 const originalFetch = globalThis.fetch
 
 before(async () => {
@@ -14,6 +18,8 @@ before(async () => {
   server = await createServer({ server: { middlewareMode: true }, appType: 'custom' })
   ;({ authRequest, getMe, apiRequest } = await server.ssrLoadModule('/src/auth/api.ts'))
   ;({ eventEntry } = await server.ssrLoadModule('/src/content/community.ts'))
+  ;({ applyServerErrors, serverFieldMessage, formErrorMessage } = await server.ssrLoadModule('/src/auth/formErrors.ts'))
+  formSchemas = await server.ssrLoadModule('/src/auth/formSchemas.ts')
 })
 
 test('member requests use the documented paths, methods and fields', async () => {
@@ -87,4 +93,31 @@ test('auth requests report backend and network errors without treating them as s
   await assert.rejects(authRequest('login', {}), /Could not reach the server/)
   globalThis.fetch = async () => new Response('{}', { status: 200 })
   await assert.rejects(authRequest('login', {}), /unexpected response/)
+})
+
+test('validation responses retain field and root details for forms', async () => {
+  const errors = { email: ['Enter a valid email', 'Use a different email'], 'items.0.name': ['Required'], $: ['Check your input'] }
+  globalThis.fetch = async () => new Response(JSON.stringify({ error: { message: ['Validation failed'], errors } }), { status: 400 })
+  let failure
+  try { await authRequest('signup', {}) } catch (error) { failure = error }
+  assert.equal(failure.status, 400)
+  assert.equal(failure.message, 'Validation failed Check your input')
+  assert.deepEqual(failure.errors, errors)
+  assert.equal(serverFieldMessage(failure, 'items.0.name'), 'Required')
+  assert.equal(formErrorMessage(failure, 'Failed', ['email']), 'Validation failed Check your input Required')
+  const received = []
+  assert.equal(applyServerErrors(failure, ['email', 'missing'], (name, error) => received.push([name, error])), true)
+  assert.deepEqual(received, [['email', { type: 'server', message: 'Enter a valid email Use a different email' }]])
+  assert.equal(applyServerErrors(new Error('offline'), ['email'], () => {}), false)
+})
+
+test('authentication validation covers whitespace, codes and password boundaries', () => {
+  assert.equal(formSchemas.firstNameField.safeParse('   ').error.issues[0].message, 'First name is required.')
+  assert.equal(formSchemas.lastNameField.safeParse('   ').error.issues[0].message, 'Last name is required.')
+  assert.equal(formSchemas.emailField.safeParse('not-an-email').success, false)
+  assert.equal(formSchemas.emailField.parse(' user@example.com '), 'user@example.com')
+  assert.equal(formSchemas.codeField.safeParse('12345a').success, false)
+  assert.equal(formSchemas.codeField.safeParse('123456').success, true)
+  assert.equal(formSchemas.newPasswordField.safeParse('12345678901').success, false)
+  assert.equal(formSchemas.newPasswordField.safeParse('123456789012').success, true)
 })

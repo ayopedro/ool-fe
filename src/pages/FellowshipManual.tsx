@@ -1,10 +1,14 @@
 import { useContext, useEffect, useState } from 'react'
-import type { FormEvent } from 'react'
+import { useForm, useWatch } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
 import { Link, unstable_usePrompt, useBeforeUnload, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { deleteManualLesson, getManualLessons, saveManualLesson } from '../fellowships/api'
 import type { ManualKind, ManualLesson, ManualLessonInput } from '../fellowships/api'
 import { UnsavedChangesContext } from '../components/UnsavedChanges'
+import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
+import { FormError } from '../components/FormError'
 import './Fellowships.css'
 
 const manuals = {
@@ -116,15 +120,23 @@ function sortLessons(lessons: ManualLesson[]) {
   return [...lessons].sort((a, b) => b.startYear - a.startYear || a.position - b.position || a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id))
 }
 
+const manualSchema = z.object({
+  title: z.string().trim().min(1, 'Enter a title.').max(200),
+  content: z.string().trim().min(1, 'Enter the lesson content.').max(50000),
+  startYear: z.string().refine((value) => value.trim() !== '' && Number.isInteger(Number(value)) && Number(value) >= 1 && Number(value) <= 9998, 'Enter a whole year from 1 to 9998.'),
+  position: z.string().refine((value) => value.trim() !== '' && Number.isInteger(Number(value)) && Number(value) >= 0 && Number(value) <= 2147483647, 'Enter a whole position from 0 to 2147483647.'),
+})
+type ManualForm = z.infer<typeof manualSchema>
+
 export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKind }) {
   const { user, loading: authLoading, error: authError } = useAuth()
   const { lessons, setLessons, loading, error, retry } = useManualLessons(kind)
   const manual = manuals[kind]
   const [editing, setEditing] = useState<string | null>(null)
-  const [title, setTitle] = useState('')
-  const [content, setContent] = useState('')
-  const [position, setPosition] = useState('0')
-  const [startYear, setYearStart] = useState(String(currentMinistryYear()))
+  const { register, handleSubmit, control, reset, setError: setFieldError, formState: { errors } } = useForm<ManualForm>({
+    resolver: zodResolver(manualSchema), defaultValues: { title: '', content: '', position: '0', startYear: String(currentMinistryYear()) },
+  })
+  const [title, content, position, startYear] = useWatch({ control, name: ['title', 'content', 'position', 'startYear'] })
   const [formOpen, setFormOpen] = useState(false)
   const [initial, setInitial] = useState({ title: '', content: '', position: '0', startYear: String(currentMinistryYear()) })
   const [busy, setBusy] = useState(false)
@@ -155,28 +167,16 @@ export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKi
       position: String(lesson?.position ?? (lessons.length ? Math.min(2147483647, Math.max(...lessons.map((item) => item.position)) + 1) : 0)),
     }
     setEditing(lesson?.id ?? null)
-    setTitle(values.title)
-    setContent(values.content)
-    setYearStart(values.startYear)
-    setPosition(values.position)
+    reset(values)
     setInitial(values)
     setActionError(null)
     setMessage(null)
     setFormOpen(true)
   }
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  async function submit(values: ManualForm) {
     if (busy) return
-    const trimmedTitle = title.trim()
-    const trimmedContent = content.trim()
-    const order = Number(position)
-    const year = Number(startYear)
-    if (!trimmedTitle || !trimmedContent || position.trim() === '' || startYear.trim() === '' || !Number.isInteger(order) || order < 0 || order > 2147483647 || !Number.isInteger(year) || year < 1 || year > 9998) {
-      setActionError('Enter a title, lesson content, a start year from 1 to 9998 and a whole-number position from 0 to 2147483647.')
-      return
-    }
-    const input: ManualLessonInput = { title: trimmedTitle, content: trimmedContent, startYear: year, position: order }
+    const input: ManualLessonInput = { title: values.title.trim(), content: values.content.trim(), startYear: Number(values.startYear), position: Number(values.position) }
     setBusy(true)
     setActionError(null)
     setMessage(null)
@@ -186,7 +186,9 @@ export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKi
       setFormOpen(false)
       setMessage(editing ? 'Lesson updated.' : 'Lesson added.')
     } catch (failure) {
-      setActionError(failure instanceof Error ? failure.message : 'The lesson could not be saved.')
+      const fields: (keyof ManualForm)[] = ['title', 'content', 'startYear', 'position']
+      applyServerErrors(failure, fields, setFieldError)
+      setActionError(formErrorMessage(failure, 'The lesson could not be saved.', fields))
     } finally {
       setBusy(false)
     }
@@ -220,12 +222,12 @@ export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKi
         if (!formOpen) startEditing()
         else if (!dirty || window.confirm(discardMessage)) setFormOpen(false)
       }}>{formOpen ? 'Close editor' : 'Add lesson'}</button>
-      {formOpen && <form className="fellowship-form manual-editor" onSubmit={submit}>
+      {formOpen && <form className="fellowship-form manual-editor" onSubmit={handleSubmit(submit)} noValidate>
         <h2>{editing ? 'Edit lesson' : 'Add lesson'}</h2>
-        <label>Title<input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={200} required /></label>
-        <label>Lesson content<textarea value={content} onChange={(event) => setContent(event.target.value)} rows={12} maxLength={50000} required /></label>
-        <label>Ministry year start <span className="fellowship-field-hint">The year starts in September and ends in August of the following year.</span><input type="number" min="1" max="9998" step="1" value={startYear} onChange={(event) => setYearStart(event.target.value)} required /></label>
-        <label>Position <span className="fellowship-field-hint">Lessons are shown in ascending order.</span><input type="number" min="0" max="2147483647" step="1" value={position} onChange={(event) => setPosition(event.target.value)} required /></label>
+        <label>Title<input {...register('title')} aria-invalid={Boolean(errors.title)} aria-describedby={errors.title ? 'manual-title-error' : undefined} maxLength={200} required /><FormError id="manual-title-error" message={errors.title?.message} /></label>
+        <label>Lesson content<textarea {...register('content')} aria-invalid={Boolean(errors.content)} aria-describedby={errors.content ? 'manual-content-error' : undefined} rows={12} maxLength={50000} required /><FormError id="manual-content-error" message={errors.content?.message} /></label>
+        <label>Ministry year start <span className="fellowship-field-hint">The year starts in September and ends in August of the following year.</span><input {...register('startYear')} aria-invalid={Boolean(errors.startYear)} aria-describedby={errors.startYear ? 'manual-year-error' : undefined} type="number" min="1" max="9998" step="1" required /><FormError id="manual-year-error" message={errors.startYear?.message} /></label>
+        <label>Position <span className="fellowship-field-hint">Lessons are shown in ascending order.</span><input {...register('position')} aria-invalid={Boolean(errors.position)} aria-describedby={errors.position ? 'manual-position-error' : undefined} type="number" min="0" max="2147483647" step="1" required /><FormError id="manual-position-error" message={errors.position?.message} /></label>
         <button className="btn" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save lesson'}</button>
       </form>}
       {actionError && <p className="fellowship-error manual-feedback" role="alert">{actionError}</p>}

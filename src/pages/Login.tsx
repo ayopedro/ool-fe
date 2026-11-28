@@ -1,12 +1,20 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowLeft, LockKeyhole, Mail, UsersRound } from 'lucide-react'
 import { gsap } from 'gsap'
 import { churchLogo, communityPhoto } from '../data/homeContent'
 import { useAuth } from '../auth/useAuth'
 import { GoogleSignIn } from '../auth/GoogleSignIn'
+import { emailField } from '../auth/formSchemas'
+import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
+import { FormError } from '../components/FormError'
 import './Login.css'
+
+const schema = z.object({ email: emailField, password: z.string().min(1, 'Enter your password.').max(1024) })
+type LoginValues = z.infer<typeof schema>
 
 export function Login() {
   const card = useRef<HTMLFormElement>(null)
@@ -20,22 +28,23 @@ export function Login() {
         '/admin/fellowship-manual', '/admin/sunday-school/manual', '/portal', '/portal/notifications',
         '/portal/profile', '/portal/people'].includes(state.returnTo))
     ? state.returnTo : undefined
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  const { register, handleSubmit, setError: setFieldError, resetField, formState: { errors } } = useForm<LoginValues>({
+    resolver: zodResolver(schema), defaultValues: { email: '', password: '' },
+  })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  async function submit({ email, password }: LoginValues) {
     if (busy) return
     setBusy(true)
     setError(null)
     try {
       const signedIn = await login(email.trim(), password)
-      setPassword('')
+      resetField('password')
       navigate(returnTo ?? (signedIn.role === 'admin' ? '/admin' : '/portal'))
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Could not sign in. Please try again.')
+      applyServerErrors(failure, ['email', 'password'], setFieldError)
+      setError(formErrorMessage(failure, 'Could not sign in. Please try again.', ['email', 'password']))
     } finally {
       setBusy(false)
     }
@@ -74,7 +83,7 @@ export function Login() {
           <p>Stay close to the people and moments that make this community home.</p>
         </div>
       </div>
-      <form className="auth-card" ref={card} onSubmit={submit}>
+      <form className="auth-card" ref={card} onSubmit={handleSubmit(submit)} noValidate>
         <Link to="/" className="auth-back"><ArrowLeft size={17} aria-hidden="true" /> Back to website</Link>
         <div className="auth-heading">
           <span className="auth-heading-icon"><UsersRound size={23} aria-hidden="true" /></span>
@@ -87,8 +96,8 @@ export function Login() {
           <Link className="btn" to={returnTo ?? (user.role === 'admin' ? '/admin' : '/portal')}>{returnTo ? 'Continue' : 'Continue to your workspace'}</Link>
           <button type="button" className="auth-google" disabled={busy} onClick={signOut}>{busy ? 'Signing out…' : 'Sign out'}</button>
         </> : <>
-        <label>Email address<span className="auth-input"><Mail size={18} aria-hidden="true" /><input name="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={320} autoComplete="email" placeholder="you@example.com" /></span></label>
-        <label>Password<span className="auth-input"><LockKeyhole size={18} aria-hidden="true" /><input name="password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required maxLength={1024} autoComplete="current-password" placeholder="Your password" /></span></label>
+        <label>Email address<span className="auth-input"><Mail size={18} aria-hidden="true" /><input {...register('email')} type="email" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'login-email-error' : undefined} required maxLength={320} autoComplete="email" placeholder="you@example.com" /></span><FormError id="login-email-error" message={errors.email?.message} /></label>
+        <label>Password<span className="auth-input"><LockKeyhole size={18} aria-hidden="true" /><input {...register('password')} type="password" aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? 'login-password-error' : undefined} required maxLength={1024} autoComplete="current-password" placeholder="Your password" /></span><FormError id="login-password-error" message={errors.password?.message} /></label>
         <p className="auth-preview-link"><Link to="/forgot-password">Forgot password?</Link></p>
         <button className="btn" type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
         <div className="auth-separator"><span>or</span></div>

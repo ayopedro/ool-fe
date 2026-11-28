@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Toaster } from 'sonner'
 import { createBrowserRouter, createRoutesFromElements, Link, Navigate, Route, RouterProvider, Routes } from 'react-router-dom'
 import { SiteLayout } from './components/SiteLayout'
 import { PortalLayout } from './components/PortalLayout'
@@ -37,7 +38,7 @@ export default function App() {
   const [router] = useState(() => createBrowserRouter(createRoutesFromElements(routeElements())))
   return (
     <AuthProvider><ContentProvider>
-      <RouterProvider router={router} />
+      <RouterProvider router={router} /><Toaster position="bottom-right" />
     </ContentProvider></AuthProvider>
   )
 }

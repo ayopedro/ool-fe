@@ -1,4 +1,7 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { canSeeAdminLink } from '../auth/navigationAccess'
@@ -7,14 +10,30 @@ import type { Announcement, CommunityEvent } from '../content/community'
 import { formatEventDate } from '../content/events'
 import { AmbiguousEventStart, eventStart, localEventStart } from '../content/eventStart'
 import type { Entry } from '../content/schema'
+import { applyServerErrors, formErrorMessage, serverFieldMessage } from '../auth/formErrors'
+import { FormError } from './FormError'
 
 const empty = { title: '', date: '', times: '', location: '', description: '', image: '', imageAlt: '', calendarUrl: '', registrationUrl: '' }
+const optionalUrl = z.string().max(2048).refine((value) => {
+  if (!value) return true
+  try { return ['http:', 'https:'].includes(new URL(value).protocol) } catch { return false }
+}, 'Enter a link beginning with http:// or https://.')
+const schema = z.object({
+  title: z.string().trim().min(1, 'Enter a title.').max(200),
+  date: z.string().min(1, 'Enter a date.'),
+  times: z.string().trim().min(1, 'Enter the time.').max(200),
+  location: z.string().max(500), description: z.string().max(5000), image: optionalUrl,
+  imageAlt: z.string().max(500), calendarUrl: optionalUrl, registrationUrl: optionalUrl,
+})
+type EventForm = z.infer<typeof schema>
 
 export function LiveEvents() {
   const { user, loading, request } = useAuth()
   const { content: { events }, eventsStatus, retryCommunity } = useContent()
   const [editing, setEditing] = useState<Entry | 'new' | null>(null)
-  const [values, setValues] = useState(empty)
+  const { register, handleSubmit, reset, setError: setFieldError, formState: { errors } } = useForm<EventForm>({
+    resolver: zodResolver(schema), defaultValues: empty,
+  })
   const [createAnnouncement, setCreateAnnouncement] = useState(false)
   const [startAction, setStartAction] = useState<'none' | 'keep' | 'set'>('none')
   const [startTime, setStartTime] = useState('')
@@ -29,7 +48,7 @@ export function LiveEvents() {
 
   function edit(entry: Entry | 'new') {
     setEditing(entry)
-    setValues(entry === 'new' ? empty : {
+    reset(entry === 'new' ? empty : {
       title: entry.title, date: entry.date, times: entry.times, location: entry.location,
       description: entry.description, image: entry.image, imageAlt: entry.imageAlt,
       calendarUrl: entry.calendarUrl, registrationUrl: entry.registrationUrl,
@@ -55,9 +74,12 @@ export function LiveEvents() {
     setNotice(null)
   }
 
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (!editing || busy || !values.title.trim() || !values.times.trim()) return
+  async function save(values: EventForm) {
+    if (!editing || busy) return
+    if (startAction === 'set' && (!startTime || !startTimezone.trim() || (ambiguity && !occurrence))) {
+      setError('Enter the reminder start time and time zone, and choose an occurrence if needed.')
+      return
+    }
     setBusy(true)
     setError(null)
     const body = {
@@ -83,7 +105,10 @@ export function LiveEvents() {
       retryCommunity()
     } catch (failure) {
       if (failure instanceof AmbiguousEventStart) setAmbiguity({ earlier: failure.earlierOffset, later: failure.laterOffset })
-      setError(failure instanceof Error ? failure.message : 'Could not save the event.')
+      applyServerErrors(failure, ['title', 'date', 'times', 'location', 'description', 'imageAlt', 'calendarUrl', 'registrationUrl'], setFieldError)
+      const imageError = serverFieldMessage(failure, 'imageUrl')
+      if (imageError) setFieldError('image', { type: 'server', message: imageError })
+      setError(formErrorMessage(failure, 'Could not save the event.', ['title', 'date', 'times', 'location', 'description', 'imageUrl', 'imageAlt', 'calendarUrl', 'registrationUrl']))
     } finally { setBusy(false) }
   }
 
@@ -93,11 +118,11 @@ export function LiveEvents() {
     </div>
     {!canWrite && <p className="admin-access-notice">You need event management access to create or edit events.</p>}
     {notice && <p role="status">{notice} {notice.includes('announcement') && canSeeAdminLink('/admin/announcements', loading ? null : user) && <Link className="link" to="/admin/announcements">Review drafts</Link>}</p>}
-    {canWrite && editing && <section className="admin-panel admin-event-editor"><form className="cms-editor" onSubmit={(event) => { void save(event) }}>
+    {canWrite && editing && <section className="admin-panel admin-event-editor"><form className="cms-editor" onSubmit={handleSubmit(save)} noValidate>
       <h2>{editing === 'new' ? 'New event' : 'Edit event'}</h2>
-      <label>Title<input required maxLength={200} value={values.title} onChange={(e) => setValues({ ...values, title: e.target.value })} /></label>
-      <label>Date<input required type="date" value={values.date} onChange={(e) => { setValues({ ...values, date: e.target.value }); setAmbiguity(null); setOccurrence('') }} /></label>
-      <label>Time<input required maxLength={200} value={values.times} onChange={(e) => setValues({ ...values, times: e.target.value })} /></label>
+      <label>Title<input {...register('title')} aria-invalid={Boolean(errors.title)} aria-describedby={errors.title ? 'event-title-error' : undefined} required maxLength={200} /><FormError id="event-title-error" message={errors.title?.message} /></label>
+      <label>Date<input {...register('date', { onChange: () => { setAmbiguity(null); setOccurrence('') } })} aria-invalid={Boolean(errors.date)} aria-describedby={errors.date ? 'event-date-error' : undefined} required type="date" /><FormError id="event-date-error" message={errors.date?.message} /></label>
+      <label>Time<input {...register('times')} aria-invalid={Boolean(errors.times)} aria-describedby={errors.times ? 'event-times-error' : undefined} required maxLength={200} /><FormError id="event-times-error" message={errors.times?.message} /></label>
       <label>Exact start for reminders
         <select aria-label="Exact start for reminders" aria-describedby="event-start-hint" value={startAction} onChange={(e) => {
           const value = e.target.value
@@ -130,12 +155,12 @@ export function LiveEvents() {
           </select>
         </label>}
       </>}
-      <label>Location (optional)<input maxLength={500} value={values.location} onChange={(e) => setValues({ ...values, location: e.target.value })} /></label>
-      <label>Details (optional)<textarea maxLength={5000} value={values.description} onChange={(e) => setValues({ ...values, description: e.target.value })} /></label>
-      <label>Event image URL (optional)<input type="url" pattern="https?://.+" maxLength={2048} value={values.image} onChange={(e) => setValues({ ...values, image: e.target.value })} /></label>
-      <label>Image description (optional)<input maxLength={500} value={values.imageAlt} onChange={(e) => setValues({ ...values, imageAlt: e.target.value })} /></label>
-      <label>Calendar link (optional)<input type="url" pattern="https?://.+" maxLength={2048} value={values.calendarUrl} onChange={(e) => setValues({ ...values, calendarUrl: e.target.value })} /></label>
-      <label>Registration link (optional)<input type="url" pattern="https?://.+" maxLength={2048} value={values.registrationUrl} onChange={(e) => setValues({ ...values, registrationUrl: e.target.value })} /></label>
+      <label>Location (optional)<input {...register('location')} aria-invalid={Boolean(errors.location)} aria-describedby={errors.location ? 'event-location-error' : undefined} maxLength={500} /><FormError id="event-location-error" message={errors.location?.message} /></label>
+      <label>Details (optional)<textarea {...register('description')} aria-invalid={Boolean(errors.description)} aria-describedby={errors.description ? 'event-description-error' : undefined} maxLength={5000} /><FormError id="event-description-error" message={errors.description?.message} /></label>
+      <label>Event image URL (optional)<input {...register('image')} aria-invalid={Boolean(errors.image)} aria-describedby={errors.image ? 'event-image-error' : undefined} type="url" pattern="https?://.+" maxLength={2048} /><FormError id="event-image-error" message={errors.image?.message} /></label>
+      <label>Image description (optional)<input {...register('imageAlt')} aria-invalid={Boolean(errors.imageAlt)} aria-describedby={errors.imageAlt ? 'event-alt-error' : undefined} maxLength={500} /><FormError id="event-alt-error" message={errors.imageAlt?.message} /></label>
+      <label>Calendar link (optional)<input {...register('calendarUrl')} aria-invalid={Boolean(errors.calendarUrl)} aria-describedby={errors.calendarUrl ? 'event-calendar-error' : undefined} type="url" pattern="https?://.+" maxLength={2048} /><FormError id="event-calendar-error" message={errors.calendarUrl?.message} /></label>
+      <label>Registration link (optional)<input {...register('registrationUrl')} aria-invalid={Boolean(errors.registrationUrl)} aria-describedby={errors.registrationUrl ? 'event-registration-error' : undefined} type="url" pattern="https?://.+" maxLength={2048} /><FormError id="event-registration-error" message={errors.registrationUrl?.message} /></label>
       {editing === 'new' && canAnnounce && <label className="cms-checkbox"><input type="checkbox" checked={createAnnouncement} onChange={(e) => setCreateAnnouncement(e.target.checked)} /> Create an announcement draft for review</label>}
       {editing === 'new' && !canAnnounce && <p className="small">Announcement management access is required to create a draft with this event.</p>}
       {error && <p role="alert" className="error">{error}</p>}
