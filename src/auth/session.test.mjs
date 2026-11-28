@@ -56,6 +56,16 @@ test('concurrent portal requests refresh once and retry with rotated credentials
   assert.deepEqual(JSON.parse(values.get('ool-auth-tokens')), { accessToken: 'new-access', refreshToken: 'new-refresh' })
 })
 
+test('session restore retains the backend superadmin identity', async () => {
+  const superAdmin = { ...user, isSuperAdmin: true }
+  session.saveTokens({ accessToken: 'access', refreshToken: 'refresh' })
+  globalThis.fetch = async (url) => {
+    assert.ok(url.endsWith('/auth/me'))
+    return Response.json({ data: superAdmin })
+  }
+  assert.deepEqual(await session.restoreSession(), superAdmin)
+})
+
 test('expired refresh token clears the session and does not retry the action', async () => {
   session.saveTokens({ accessToken: 'expired', refreshToken: 'expired-refresh' })
   const calls = []

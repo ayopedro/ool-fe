@@ -122,7 +122,27 @@ test('email settings require the dedicated scope and an admin role', () => {
   assert.match(direct(user('admin')), /email-settings:manage permission is required/)
   assert.doesNotMatch(direct(user('admin')), /Loading email settings/)
   assert.match(direct(user('admin', ['email-settings:manage'])), /Loading email settings/)
+  assert.match(direct({ ...user('admin'), isSuperAdmin: true }), /Loading email settings/)
+  assert.match(render(AdminLayout, { ...user('admin'), isSuperAdmin: true }), /href="\/admin\/email-settings"/)
   assert.match(direct(user('member', ['email-settings:manage'])), /administrator account is required/)
+})
+
+test('department creation is available only to admins with the create scope', () => {
+  const path = '/admin/departments'
+  const renderPath = (account) => renderToStaticMarkup(React.createElement(AuthContext.Provider, {
+    value: { user: account, loading: false, error: null },
+  }, React.createElement(MemoryRouter, { initialEntries: [path] }, React.createElement(AppRoutes))))
+  for (const account of [null, user('member', ['departments:create']), user('admin'), user('admin', ['departments:view'])]) {
+    assert.equal(canSeeAdminLink(path, account), false)
+    assert.doesNotMatch(render(AdminLayout, account), /href="\/admin\/departments"/)
+  }
+  assert.match(renderPath(user('admin')), /departments:create permission is required/)
+  assert.doesNotMatch(renderPath(user('admin')), /Create department<\/button>/)
+  assert.match(renderPath(user('admin', ['departments:create'])), /Create department<\/button>/)
+  assert.match(renderPath({ ...user('admin'), isSuperAdmin: true }), /Create department<\/button>/)
+  assert.match(render(AdminLayout, user('admin', ['departments:create'])), /href="\/admin\/departments"/)
+  assert.equal(canSeeAdminLink(path, { ...user('admin'), isSuperAdmin: true }), true)
+  assert.doesNotMatch(render(AdminLayout, user('admin', ['departments:create']), true), /href="\/admin\/departments"/)
 })
 
 test('member navigation hides authenticated destinations when signed out or loading', () => {
@@ -147,6 +167,7 @@ test('member toolbar links to the admin dashboard only when its permissions are 
     [{ ...user('admin'), isSuperAdmin: true }, '/admin'],
     [user('admin', ['events:write']), '/admin/events'],
     [user('admin', ['email-settings:manage']), '/admin/email-settings'],
+    [user('admin', ['departments:create']), '/admin/departments'],
     [user('admin', ['manuals:manage']), '/admin/sunday-school/manual'],
     [user('admin', ['announcements:write']), '/admin/announcements'],
     [user('admin', ['newsletter:send']), '/admin/newsletter'],
@@ -225,7 +246,7 @@ test('sign-in preserves allowed portal and newsletter destinations without allow
       value: { user: user('admin'), loading: false, error: null },
     }, React.createElement(MemoryRouter, { initialEntries: [{ pathname: '/login', state: { returnTo } }] }, React.createElement(Login))))
   }
-  for (const path of ['/admin/newsletter', '/portal/profile', '/portal/people']) {
+  for (const path of ['/admin/newsletter', '/admin/email-settings', '/admin/departments', '/portal/profile', '/portal/people']) {
     assert.ok(renderLogin(path).includes(`href="${path}"`))
   }
   assert.match(renderLogin('//example.com'), /href="\/admin"/)
