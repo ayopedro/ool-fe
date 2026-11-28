@@ -20,34 +20,32 @@ after(async () => {
   await server?.close()
 })
 
-const values = { from: ' church@example.com ', host: ' smtp.example.com ', port: '587', secure: 'false', username: ' admin ', password: '' }
+const values = { from: ' church@example.com ', apiKey: '' }
 
-test('request payload preserves a saved password by omitting the empty field', () => {
+test('request payload omits a blank API key and sends a replacement', () => {
   const parsed = settings.emailSettingsSchema.parse(values)
-  assert.deepEqual(settings.emailSettingsPayload(parsed), {
-    from: 'church@example.com', host: 'smtp.example.com', port: 587, secure: false, username: 'admin',
+  assert.deepEqual(settings.emailSettingsPayload(parsed), { from: 'church@example.com' })
+  assert.deepEqual(settings.emailSettingsPayload({ ...parsed, apiKey: '   ' }), { from: 'church@example.com' })
+  assert.deepEqual(settings.emailSettingsPayload({ ...parsed, apiKey: ' new-secret ' }), {
+    from: 'church@example.com', apiKey: 'new-secret',
   })
-  assert.deepEqual(settings.emailSettingsPayload({ ...parsed, secure: 'true', password: ' new secret ' }), {
-    from: 'church@example.com', host: 'smtp.example.com', port: 587, secure: true, username: 'admin', password: ' new secret ',
-  })
-  assert.equal(settings.emailSettingsSchema.safeParse({ ...values, port: '65536' }).success, false)
-  assert.equal(settings.emailSettingsSchema.safeParse({ ...values, port: '1.5' }).success, false)
   assert.equal(settings.emailSettingsSchema.safeParse({ ...values, from: `${'a'.repeat(240)}@example.com` }).success, true)
   assert.equal(settings.emailSettingsSchema.safeParse({ ...values, from: `${'a'.repeat(243)}@example.com` }).success, false)
 })
 
-test('only a saved password can be preserved, not an environment password', () => {
-  assert.equal(settings.hasSavedPassword({ source: 'environment', passwordConfigured: true }), false)
-  assert.equal(settings.hasSavedPassword({ source: 'none', passwordConfigured: false }), false)
-  assert.equal(settings.hasSavedPassword({ source: 'saved', passwordConfigured: false }), false)
-  assert.equal(settings.hasSavedPassword({ source: 'saved', passwordConfigured: true }), true)
+test('only a saved Resend key can be preserved', () => {
+  assert.equal(settings.hasSavedApiKey({ source: 'environment', apiKeyConfigured: true }), false)
+  assert.equal(settings.hasSavedApiKey({ source: 'none', apiKeyConfigured: false }), false)
+  assert.equal(settings.hasSavedApiKey({ source: 'reconfiguration_required', apiKeyConfigured: true }), false)
+  assert.equal(settings.hasSavedApiKey({ source: 'saved', apiKeyConfigured: false }), false)
+  assert.equal(settings.hasSavedApiKey({ source: 'saved', apiKeyConfigured: true }), true)
 })
 
 test('settings use authenticated GET and PUT with the agreed endpoint', async () => {
   const requests = []
   globalThis.fetch = async (url, options) => {
     requests.push({ url, ...options })
-    return new Response(JSON.stringify({ data: { source: 'saved', passwordConfigured: true } }), { status: 200 })
+    return new Response(JSON.stringify({ data: { source: 'saved', apiKeyConfigured: true } }), { status: 200 })
   }
   await settings.getEmailSettings()
   await settings.saveEmailSettings(values)
@@ -55,5 +53,5 @@ test('settings use authenticated GET and PUT with the agreed endpoint', async ()
   assert.equal(requests[0].method, 'GET')
   assert.equal(requests[1].method, 'PUT')
   assert.equal(requests[1].headers.Authorization, 'Bearer access')
-  assert.equal('password' in JSON.parse(requests[1].body), false)
+  assert.deepEqual(JSON.parse(requests[1].body), { from: 'church@example.com' })
 })
