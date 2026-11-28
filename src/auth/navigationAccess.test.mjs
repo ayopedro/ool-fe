@@ -106,6 +106,25 @@ test('live event and announcement management links require their own scope and a
   }
 })
 
+test('email settings require the dedicated scope and an admin role', () => {
+  const path = '/admin/email-settings'
+  for (const account of [null, user('member', ['email-settings:manage']), user('admin')]) {
+    assert.equal(canSeeAdminLink(path, account), false)
+    assert.doesNotMatch(render(AdminLayout, account), /href="\/admin\/email-settings"/)
+  }
+  assert.equal(canSeeAdminLink(path, user('admin', ['email-settings:manage'])), true)
+  assert.match(render(AdminLayout, user('admin', ['email-settings:manage'])), /href="\/admin\/email-settings"/)
+  assert.equal(canSeeAdminLink(path, { ...user('admin'), isSuperAdmin: true }), true)
+  assert.doesNotMatch(render(AdminLayout, user('admin', ['email-settings:manage']), true), /href="\/admin\/email-settings"/)
+  const direct = (account) => renderToStaticMarkup(React.createElement(AuthContext.Provider, {
+    value: { user: account, loading: false, error: null },
+  }, React.createElement(MemoryRouter, { initialEntries: [path] }, React.createElement(AppRoutes))))
+  assert.match(direct(user('admin')), /email-settings:manage permission is required/)
+  assert.doesNotMatch(direct(user('admin')), /Loading email settings/)
+  assert.match(direct(user('admin', ['email-settings:manage'])), /Loading email settings/)
+  assert.match(direct(user('member', ['email-settings:manage'])), /administrator account is required/)
+})
+
 test('member navigation hides authenticated destinations when signed out or loading', () => {
   for (const [currentUser, loading] of [[null, false], [user('member'), true]]) {
     const html = render(PortalLayout, currentUser, loading)

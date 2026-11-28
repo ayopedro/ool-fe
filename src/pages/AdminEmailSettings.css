@@ -1,0 +1,3 @@
+.email-settings-status { max-width: 42rem; margin-top: 2rem; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: .6rem; background: #fff; }
+.email-settings-status p { margin-top: .35rem; color: var(--muted); }
+.email-settings-form label { display: grid; gap: .4rem; }

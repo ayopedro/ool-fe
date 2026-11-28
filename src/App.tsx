@@ -35,6 +35,7 @@ import { AdminFellowshipManual, FellowshipManual, FellowshipManualLesson } from 
 import { AdminNewsletter, Newsletter, NewsletterTokenAction } from './pages/Newsletter'
 import { AdminTestimonies, SubmitTestimony } from './pages/Testimonies'
 import { FeedbackStaff, RecognitionDetail, RecognitionFeedback } from './pages/RecognitionFeedback'
+import { AdminEmailSettings } from './pages/AdminEmailSettings'
 
 export default function App() {
   const [router] = useState(() => createBrowserRouter(createRoutesFromElements(routeElements())))
@@ -110,6 +111,7 @@ function routeElements() {
             <Route path="members" element={<AdminMembers />} />
             <Route path="events" element={<AdminEvents />} />
             <Route path="announcements" element={<AdminAnnouncements />} />
+            <Route path="email-settings" element={<AdminEmailSettings />} />
             <Route path="newsletter" element={<AdminNewsletter />} />
             <Route path="testimonies" element={<AdminTestimonies />} />
             <Route path="sunday-school/manual" element={<AdminFellowshipManual key="school" kind="sunday-school" />} />
