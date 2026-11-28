@@ -24,6 +24,7 @@ import { communityApiEnabled } from './content/community'
 import { EventDetail } from './pages/EventDetail'
 import { Media } from './pages/Media'
 import { Care } from './pages/Care'
+import { Counselling, CounsellingStaff } from './pages/Counselling'
 import { About } from './pages/About'
 import { Recording } from './pages/Recording'
 import { ContentProvider } from './content/ContentContext'
@@ -69,6 +70,7 @@ function routeElements() {
             <Route path="messages" element={<Media />} />
             <Route path="messages/recordings/:id" element={<Recording />} />
             <Route path="care" element={<Care />} />
+            <Route path="counselling" element={<Counselling />} />
             <Route path="gallery" element={<Gallery />} />
             <Route path="pastors" element={<Pastors />} />
             <Route path="prayer" element={<PrayerRequest />} />
@@ -98,6 +100,7 @@ function routeElements() {
               <Route path="profile" element={<ProfileSetup />} />
             </>}
             <Route path="notifications" element={<Notifications />} />
+            <Route path="counselling" element={<CounsellingStaff />} />
           </Route>
           <Route path="admin" element={<RequireAuth admin><AdminLayout /></RequireAuth>}>
             <Route index element={import.meta.env.VITE_MEMBERS_API_ENABLED === 'true' ? <AdminOverview /> : <p>The member overview is unavailable until the member API is enabled.</p>} />

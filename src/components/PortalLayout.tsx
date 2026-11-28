@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { Bell, CircleUserRound, LogOut, Menu, UsersRound, X } from 'lucide-react'
 import { churchLogo } from '../data/homeContent'
 import { useAuth } from '../auth/useAuth'
+import { counsellingEnabled } from '../counselling/api'
 import './MemberLayout.css'
 
 export function PortalLayout() {
@@ -43,6 +44,7 @@ export function PortalLayout() {
             <p>Community</p>
             <NavLink to="/portal/people" onClick={() => setMenuOpen(false)}><UsersRound size={19} aria-hidden="true" />People</NavLink>
           </>}
+          {counsellingEnabled && !loading && user?.role === 'admin' && user.scopes.includes('counselling:read') && <NavLink to="/portal/counselling" onClick={() => setMenuOpen(false)}>Counselling requests</NavLink>}
           <Link className="member-website-link" to="/" onClick={() => setMenuOpen(false)}>Visit the website →</Link>
         </nav>
       </aside>

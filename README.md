@@ -44,6 +44,13 @@ membership and meeting addresses require sign-in. Manual editing requires an
 administrator with the `manuals:manage` scope, which must be granted explicitly.
 Manual lessons are grouped by ministry year, from September through August.
 
+Once the counselling API and its staff permissions are deployed, set
+`VITE_COUNSELLING_API_ENABLED=true` to enable public requests at `/counselling`.
+Requests are available at `/portal/counselling` only to administrators explicitly
+granted the backend's `counselling:read` permission. The backend must enforce
+that permission; the frontend navigation is not an authorization boundary.
+Until enabled, visitors are directed to contact the church instead.
+
 Newsletter subscriptions are public and require email confirmation. The links
 in confirmation and newsletter emails open `/newsletter/confirm` and
 `/newsletter/unsubscribe`; configure the backend to use this frontend's origin.
