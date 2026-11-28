@@ -4,11 +4,36 @@ import { fetchEditorial, sanityConfigured, sanityIncomplete, type RichBodies } f
 import type { Content } from './schema'
 import { apiRequest } from '../auth/api'
 import { eventEntry, type Announcement, type CommunityEvent } from './community'
+import { fetchDirectory, type DirectoryKind } from './directory'
 
 type Status = 'unavailable' | 'loading' | 'ready' | 'error'
-type ContentState = { content: Content; richBodies: RichBodies; editorialStatus: Status; retry: () => void; eventsStatus: Status; announcementsStatus: Status; announcements: Announcement[]; retryCommunity: () => void }
+type ContentState = { content: Content; richBodies: RichBodies; editorialStatus: Status; retry: () => void; eventsStatus: Status; announcementsStatus: Status; announcements: Announcement[]; retryCommunity: () => void; directoryStatus: Record<DirectoryKind, Status>; retryDirectory: (kind: DirectoryKind) => void }
 const emptyEditorial = { ...initialContent, posts: [], pastorDesk: [], devotionals: [], messages: [] }
-const ContentContext = createContext<ContentState>({ content: initialContent, richBodies: {}, editorialStatus: 'ready', retry: () => {}, eventsStatus: 'unavailable', announcementsStatus: 'unavailable', announcements: [], retryCommunity: () => {} })
+const ContentContext = createContext<ContentState>({ content: initialContent, richBodies: {}, editorialStatus: 'ready', retry: () => {}, eventsStatus: 'unavailable', announcementsStatus: 'unavailable', announcements: [], retryCommunity: () => {}, directoryStatus: { groups: 'loading', departments: 'loading' }, retryDirectory: () => {} })
+
+function useDirectory(kind: DirectoryKind) {
+  const [attempt, setAttempt] = useState(0)
+  const [state, setState] = useState<{ items: Content[DirectoryKind]; status: Status }>({ items: [], status: 'loading' })
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetchDirectory(kind, controller.signal).then((items) => {
+      if (!controller.signal.aborted) setState({ items, status: 'ready' })
+    }).catch((failure: unknown) => {
+      if (controller.signal.aborted) return
+      console.error(`Unable to load ${kind}:`, failure)
+      setState({ items: [], status: 'error' })
+    })
+    return () => controller.abort()
+  }, [kind, attempt])
+
+  function retry() {
+    setState({ items: [], status: 'loading' })
+    setAttempt((current) => current + 1)
+  }
+
+  return { ...state, retry }
+}
 
 export function ContentProvider({ children }: { children: ReactNode }) {
   const [attempt, setAttempt] = useState(0)
@@ -20,6 +45,8 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   const [communityAttempt, setCommunityAttempt] = useState(0)
   const [events, setEvents] = useState<{ items: CommunityEvent[]; status: Status }>({ items: [], status: 'loading' })
   const [announcements, setAnnouncements] = useState<{ items: Announcement[]; status: Status }>({ items: [], status: 'loading' })
+  const groups = useDirectory('groups')
+  const departments = useDirectory('departments')
 
   useEffect(() => {
     let active = true
@@ -69,8 +96,13 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     setCommunityAttempt((current) => current + 1)
   }
 
-  const content = { ...state.content, events: events.items.map(eventEntry) }
-  return <ContentContext.Provider value={{ ...state, content, retry, eventsStatus: events.status, announcementsStatus: announcements.status, announcements: announcements.items, retryCommunity }}>{children}</ContentContext.Provider>
+  const content = { ...state.content, events: events.items.map(eventEntry), groups: groups.items, departments: departments.items }
+  const directoryStatus = { groups: groups.status, departments: departments.status }
+  function retryDirectory(kind: DirectoryKind) {
+    if (kind === 'groups') groups.retry()
+    else departments.retry()
+  }
+  return <ContentContext.Provider value={{ ...state, content, retry, eventsStatus: events.status, announcementsStatus: announcements.status, announcements: announcements.items, retryCommunity, directoryStatus, retryDirectory }}>{children}</ContentContext.Provider>
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
