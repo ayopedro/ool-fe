@@ -65,7 +65,7 @@ export function LiveProfile() {
   }
 
   return <div className="profile-setup">
-    <Link to="/portal" className="link">← Back to the community wall</Link>
+    <Link to="/portal" className="link">← Back to the community</Link>
     <h1>Profile & settings</h1>
     <p>Manage your account details and age visibility.</p>
     {loading ? <p role="status">Loading your profile…</p> : !user ? <p>Please <Link to="/login" className="link">sign in</Link> to manage your profile.</p> : fetching ? <p role="status">Loading your profile…</p> : <>

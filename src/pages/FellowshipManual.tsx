@@ -23,8 +23,8 @@ const manuals = {
     adminDescription: 'Manage the shared Sunday school lessons.',
     publicPath: '/sunday-school/manual',
     adminPath: '/admin/sunday-school/manual',
-    backPath: '/sunday-school',
-    backLabel: 'Sunday School',
+    backPath: '/resources',
+    backLabel: 'Resources',
     scope: 'manuals:manage',
   },
 } as const
