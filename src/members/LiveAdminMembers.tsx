@@ -59,6 +59,24 @@ function MemberRows({ members }: { members: AdminMember[] }) {
   </div>
 }
 
+export function OverviewDemographics({ gender, ageBands }: Pick<Overview, 'gender' | 'ageBands'>) {
+  return <section className="admin-panel admin-demographics-overview" aria-labelledby="community-demographics-heading">
+    <div className="admin-panel-heading">
+      <div><h2 id="community-demographics-heading">Community demographics</h2><p>Age counts include only members who chose to share their age band.</p></div>
+    </div>
+    <div className="admin-demographics-overview-grid">
+      <section>
+        <h3>Gender</h3>
+        {gender.length ? <ul>{gender.map((item) => <li key={item.gender}><span>{item.gender.replaceAll('_', ' ')}</span><strong>{item._count._all}</strong></li>)}</ul> : <p>No gender data available.</p>}
+      </section>
+      <section>
+        <h3>Age bands</h3>
+        {ageBands.length ? <ul>{ageBands.map((item) => <li key={item.ageBand}><span>{item.ageBand.replaceAll('_', ' ')}</span><strong>{item._count._all}</strong></li>)}</ul> : <p>No shared age bands.</p>}
+      </section>
+    </div>
+  </section>
+}
+
 export function LiveAdminOverview() {
   const state = useMemberData<Overview>('members/admin/overview')
   const overview = state.data
@@ -69,10 +87,7 @@ export function LiveAdminOverview() {
       <section className="admin-metrics" aria-label="Community summary">
         {([['Members', overview.total], ['Active', overview.active], ['Inactive', overview.inactive], ['Suspended', overview.suspended]] as const).map(([label, count]) => <article className="admin-metric" key={label}><span>{label}</span><strong>{count}</strong></article>)}
       </section>
-      <section className="admin-panel"><h2>Community demographics</h2><p>Age counts include only members who chose to share their age band.</p>
-        <h3>Gender</h3><ul>{overview.gender.map((item) => <li key={item.gender}>{item.gender.replaceAll('_', ' ')}: {item._count._all}</li>)}</ul>
-        <h3>Age bands</h3>{overview.ageBands.length ? <ul>{overview.ageBands.map((item) => <li key={item.ageBand}>{item.ageBand.replaceAll('_', ' ')}: {item._count._all}</li>)}</ul> : <p>No shared age bands.</p>}
-      </section>
+      <OverviewDemographics gender={overview.gender} ageBands={overview.ageBands} />
     </>}
   </div>
 }
