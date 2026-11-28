@@ -71,6 +71,12 @@ The admin event and announcement pages are unavailable while the flag is disable
 Events can optionally include an exact start time and IANA time zone for timed
 reminders; events without an exact start cannot receive them.
 
+Once the testimony API is deployed, set `VITE_TESTIMONIES_API_ENABLED=true` to
+enable member submissions, the admin review queue and approved public stories.
+Members need a profile to submit. Review requires an administrator with the
+explicitly granted `testimonies:moderate` scope. Anonymous attribution hides
+the member's name publicly, but the review team can see who submitted it.
+
 ## Images
 
 Group and Help Bank photos are illustrative stock imagery from Pexels:
