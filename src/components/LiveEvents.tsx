@@ -169,9 +169,9 @@ export function LiveEvents() {
     </form></section>}
     <section className="admin-panel"><div className="admin-panel-heading"><div><h2>Events directory</h2><p>Events are visible to everyone.</p></div></div>
       {eventsStatus === 'loading' ? <p className="admin-empty" role="status">Loading events…</p> : eventsStatus === 'error' ?
-        <p className="admin-empty" role="alert">Could not load events. <button type="button" onClick={retryCommunity}>Try again</button></p> : events.length === 0 ?
+        <p className="admin-empty" role="alert">Could not load events. <button className="admin-outline-button" type="button" onClick={retryCommunity}>Try again</button></p> : events.length === 0 ?
           <p className="admin-empty">No events yet.</p> : <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Events table"><table className="admin-table"><thead><tr><th scope="col">Event</th><th scope="col">Date</th><th scope="col">Time</th>{canWrite && <th scope="col">Actions</th>}</tr></thead>
-            <tbody>{events.map((item) => <tr key={item.id}><th scope="row">{item.title}</th><td>{formatEventDate(item.date)}</td><td>{item.times}</td>{canWrite && <td><button type="button" disabled={busy} onClick={() => edit(item)}>Edit</button></td>}</tr>)}</tbody>
+            <tbody>{events.map((item) => <tr key={item.id}><th scope="row">{item.title}</th><td>{formatEventDate(item.date)}</td><td>{item.times}</td>            {canWrite && <td><button className="admin-outline-button" type="button" disabled={busy} onClick={() => edit(item)}>Edit</button></td>}</tr>)}</tbody>
           </table></div>}
     </section>
   </div>

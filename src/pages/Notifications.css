@@ -12,12 +12,12 @@
 .notification-item p { margin: 0; color: #405b4f; }
 .notification-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; margin-top: .75rem; }
 .notification-actions a, .notification-actions button { color: #176f5e; font: 700 .88rem var(--sans); }
-.notification-actions button { border: 0; padding: 0; background: none; text-decoration: underline; cursor: pointer; }
+.notification-actions button { min-height: 2.75rem; border: 0; padding: .5rem 0; background: none; text-decoration: underline; cursor: pointer; }
 .notifications button:disabled, .notifications input:disabled { opacity: .6; cursor: not-allowed; }
 .notifications-state { padding: 1.25rem; border: 1px solid #d5e2da; border-radius: .6rem; background: #fff; }
 .notifications-state h2, .notifications-state h3 { margin: 0 0 .4rem; }
 .notifications-state p { margin: 0 0 .8rem; }
-.notifications-state button, .notifications-more, .notifications-preferences > button { padding: .6rem .8rem; border: 1px solid #b7cfc0; border-radius: .5rem; background: #fff; color: #176f5e; font: 700 .88rem var(--sans); cursor: pointer; }
+.notifications-state button, .notifications-more, .notifications-preferences button { min-height: 2.75rem; padding: .6rem .8rem; border: 1px solid #b7cfc0; border-radius: .5rem; background: #fff; color: #176f5e; font: 700 .88rem var(--sans); cursor: pointer; }
 .notifications-more { margin-top: 1rem; }
 .notifications-preferences { padding: 1.25rem; border: 1px solid #d5e2da; border-radius: .6rem; background: #fff; }
 .notifications-preferences > p { font-size: .9rem; }

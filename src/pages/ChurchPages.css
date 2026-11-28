@@ -57,3 +57,4 @@
 @media (max-width: 400px) {
   .gallery-grid, .leader-grid { grid-template-columns: 1fr; }
 }
+.event-page .btn-small, .event-detail .btn-small { min-height: 2.75rem; }

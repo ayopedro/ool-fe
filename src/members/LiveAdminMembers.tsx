@@ -42,7 +42,7 @@ function LoadState({ state }: { state: ReturnType<typeof useMemberData<unknown>>
   if (state.loading) return <p role="status">Checking your session…</p>
   if (!state.user) return null
   if (state.pending) return <p role="status">Loading member data…</p>
-  if (state.error) return <p role="alert">{state.error} <button type="button" onClick={state.retry}>Try again</button></p>
+  if (state.error) return <p role="alert">{state.error} <button className="admin-outline-button" type="button" onClick={state.retry}>Try again</button></p>
   return null
 }
 
@@ -103,15 +103,15 @@ export function LiveAdminDirectory() {
   const state = useMemberData<AdminPage>(`members/admin?${params}`)
   return <div className="admin-page">
     <div className="admin-page-heading"><div><h1>Members</h1><p>Find your church community.</p></div></div>
-    <section className="admin-panel">
+    <section className="admin-panel admin-members-panel">
       <form className="admin-table-tools" onSubmit={(event) => { event.preventDefault(); setPage(1); setSearch(query.trim()) }}>
         <label>Search members<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} maxLength={100} placeholder="Name or email" /></label>
         <label>Status<select value={status} onChange={(event) => { setPage(1); setStatus(event.target.value) }}><option value="">All statuses</option><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option><option value="SUSPENDED">Suspended</option></select></label>
         <button className="admin-outline-button" type="submit">Search</button>
       </form>
       <LoadState state={state} />
-      {state.data && <><p role="status">{state.data.total} members found</p><MemberRows members={state.data.data} />
-        {state.data.totalPages > 1 && <div><button type="button" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>Previous</button> Page {state.data.page} of {state.data.totalPages} <button type="button" disabled={page >= state.data.totalPages} onClick={() => setPage((value) => value + 1)}>Next</button></div>}
+      {state.data && <><p className="admin-members-count" role="status">{state.data.total} {state.data.total === 1 ? 'member' : 'members'} found</p><MemberRows members={state.data.data} />
+        {state.data.totalPages > 1 && <div className="directory-pagination"><button className="admin-outline-button" type="button" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>Previous</button><span>Page {state.data.page} of {state.data.totalPages}</span><button className="admin-outline-button" type="button" disabled={page >= state.data.totalPages} onClick={() => setPage((value) => value + 1)}>Next</button></div>}
       </>}
     </section>
   </div>

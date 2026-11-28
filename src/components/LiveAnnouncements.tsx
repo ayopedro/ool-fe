@@ -107,15 +107,15 @@ export function LiveAnnouncements() {
     {!canWrite && <p className="admin-access-notice">You need announcement management access to create or publish announcements.</p>}
     {notice && <p role="status">{notice}</p>}
     {canWrite && editing && <section className="admin-panel admin-event-editor"><AnnouncementEditor key={editing === 'new' ? 'new' : editing.id} initial={editing === 'new' ? emptyDraft : editing} saving={busy} error={error} failure={saveFailure} onSave={(values) => { void save(values) }} onCancel={() => { setEditing(null); setError(null); setSaveFailure(null) }} /></section>}
-    {!editing && error && <p role="alert">{error} <button type="button" onClick={() => { setLoading(true); void loadDrafts() }}>Try again</button></p>}
+    {!editing && error && <p role="alert">{error} <button className="admin-outline-button" type="button" onClick={() => { setLoading(true); void loadDrafts() }}>Try again</button></p>}
     {canWrite && <section className="admin-panel">
       <div className="admin-panel-heading"><div><h2>Drafts</h2><p>Drafts are private until published.</p></div></div>
       {loading ? <p className="admin-empty" role="status">Loading drafts…</p> : loadFailed ? null : drafts.length === 0 ? <p className="admin-empty">No drafts yet.</p> :
         <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Announcement drafts">
           <table className="admin-table"><thead><tr><th scope="col">Title</th><th scope="col">Message</th><th scope="col">Actions</th></tr></thead><tbody>
             {drafts.map((draft) => <tr key={draft.id}><th scope="row">{draft.title}</th><td>{draft.body}</td><td><div className="cms-actions">
-              <button type="button" disabled={busy} onClick={() => { setError(null); setSaveFailure(null); setEditing(draft) }}>Edit</button>
-              <button type="button" disabled={busy} onClick={() => { void publish(draft) }}>Publish</button>
+              <button className="admin-outline-button" type="button" disabled={busy} onClick={() => { setError(null); setSaveFailure(null); setEditing(draft) }}>Edit</button>
+              <button className="admin-outline-button" type="button" disabled={busy} onClick={() => { void publish(draft) }}>Publish</button>
             </div></td></tr>)}
           </tbody></table>
         </div>}
@@ -123,7 +123,7 @@ export function LiveAnnouncements() {
     <section className="admin-panel">
       <div className="admin-panel-heading"><div><h2>Published announcements</h2><p>Visible to everyone.</p></div></div>
       {announcementsStatus === 'loading' ? <p className="admin-empty" role="status">Loading announcements…</p> : announcementsStatus === 'error' ?
-        <p className="admin-empty" role="alert">Could not load published announcements. <button type="button" onClick={retryCommunity}>Try again</button></p> :
+        <p className="admin-empty" role="alert">Could not load published announcements. <button className="admin-outline-button" type="button" onClick={retryCommunity}>Try again</button></p> :
         announcements.length === 0 ? <p className="admin-empty">No published announcements.</p> :
           <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Published announcements"><table className="admin-table">
             <thead><tr><th scope="col">Title</th><th scope="col">Message</th></tr></thead><tbody>{announcements.map((item) => <tr key={item.id}><th scope="row">{item.title}</th><td>{item.body}</td></tr>)}</tbody>

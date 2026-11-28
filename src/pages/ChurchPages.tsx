@@ -64,7 +64,7 @@ export function Events() {
       <section className="section event-page">
         <h2>Upcoming events</h2>
         {eventsStatus === 'loading' ? <p role="status">Loading events…</p> : eventsStatus === 'unavailable' ? <p>Events are not currently available. Contact the church for details.</p> : eventsStatus === 'error' ?
-          <p role="alert">Could not load events. <button type="button" onClick={retryCommunity}>Try again</button></p> : upcoming.length ? upcoming.map((event) => <article className="event-row" key={event.id}>
+          <p role="alert">Could not load events. <button className="btn btn-small" type="button" onClick={retryCommunity}>Try again</button></p> : upcoming.length ? upcoming.map((event) => <article className="event-row" key={event.id}>
           <time dateTime={event.date}>{formatEventDate(event.date)}</time>
           <div><h3><Link className="link" to={`/events/${event.id}`}>{event.title}</Link></h3><p>{event.times}</p>{event.location && <p>{event.location}</p>}{event.description && <p>{event.description}</p>}</div>
           {isStreamUrl(event.image) && <img className="event-row-image" src={event.image} alt={event.imageAlt || ''} loading="lazy" />}
@@ -73,7 +73,7 @@ export function Events() {
       </section>
       <section className="section event-page">
         <h2>Announcements</h2>
-        {announcementsStatus === 'loading' ? <p role="status">Loading announcements…</p> : announcementsStatus === 'unavailable' ? <p>Announcements are not currently available. Contact the church for details.</p> : announcementsStatus === 'error' ? <p role="alert">Could not load announcements. <button type="button" onClick={retryCommunity}>Try again</button></p> : announcements.length === 0 ? <p>No announcements yet.</p> : announcements.map((item) => <article className="event-row" key={item.id}>
+        {announcementsStatus === 'loading' ? <p role="status">Loading announcements…</p> : announcementsStatus === 'unavailable' ? <p>Announcements are not currently available. Contact the church for details.</p> : announcementsStatus === 'error' ? <p role="alert">Could not load announcements. <button className="btn btn-small" type="button" onClick={retryCommunity}>Try again</button></p> : announcements.length === 0 ? <p>No announcements yet.</p> : announcements.map((item) => <article className="event-row" key={item.id}>
           <div>{item.date && <time dateTime={item.date}>{formatEventDate(item.date)}</time>}<h3>{item.title}</h3>{item.location && <p>{item.location}</p>}<p>{item.body}</p></div>
           {item.imageUrl && isStreamUrl(item.imageUrl) && <img className="event-row-image" src={item.imageUrl} alt={item.imageAlt ?? ''} loading="lazy" />}
         </article>)}
@@ -89,7 +89,7 @@ export function AnnouncementDetail() {
   return <article className="section page-top event-detail">
     <Link className="link" to="/events">All announcements and events</Link>
     {announcementsStatus === 'loading' ? <p role="status">Loading announcement…</p>
-      : announcementsStatus === 'error' ? <p role="alert">Could not load this announcement. <button type="button" onClick={retryCommunity}>Try again</button></p>
+      : announcementsStatus === 'error' ? <p role="alert">Could not load this announcement. <button className="btn btn-small" type="button" onClick={retryCommunity}>Try again</button></p>
         : !announcement ? <><h1>Announcement unavailable</h1><p>{announcementsStatus === 'unavailable' ? 'Announcement details are not currently available.' : 'This announcement is no longer available.'}</p></>
           : <><h1>{announcement.title}</h1>
             {announcement.date && <p className="event-detail-date"><time dateTime={announcement.date}>{formatEventDate(announcement.date)}</time></p>}
