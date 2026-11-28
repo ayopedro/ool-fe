@@ -1,0 +1,11 @@
+.care-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
+.care-options article { padding: clamp(1.5rem, 3vw, 2.5rem); border-radius: 1rem; background: #e4f2e9; }
+.care-options article:nth-child(2) { background: #153c35; color: #fff; }
+.care-options article > span { display: block; margin-bottom: 1.5rem; font-size: 2.3rem; }
+.care-options h2 { margin-bottom: .8rem; font-size: 1.5rem; }
+.care-options p { margin-bottom: 1.3rem; }
+.care-options article:nth-child(2) .link { color: #e4f2e9; }
+.care-note { max-width: 1440px; padding-top: 0; }
+.care-note h2 { font-size: 1.7rem; margin-bottom: .8rem; }
+.care-note p { max-width: 65ch; margin-bottom: .8rem; color: #48635b; }
+@media (max-width: 760px) { .care-options { grid-template-columns: 1fr; } }

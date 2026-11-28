@@ -1,0 +1,109 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink } from 'react-router-dom'
+import { churchLogo } from '../data/homeContent'
+import './SiteNavigation.css'
+
+const discover = [
+  { to: '/live', label: 'Watch online', description: 'Join us for worship' },
+  { to: '/events', label: 'Upcoming events', description: 'Gather with us' },
+  { to: '/about', label: 'About Oasis of Life', description: 'Our church and values' },
+  { to: '/departments', label: 'Departments', description: 'Find a place to serve' },
+  { to: '/pastors', label: 'Meet our leaders', description: 'Get to know our church' },
+  { to: '/gallery', label: 'Gallery', description: 'Life at Oasis' },
+]
+const grow = [
+  { to: '/messages', label: 'Messages & media', description: 'Read, watch and listen' },
+  { to: '/pastors-desk', label: 'From the pastor’s desk', description: 'Messages from our church' },
+  { to: '/devotionals', label: 'Devotionals', description: 'Make space for the Word' },
+  { to: '/sunday-school', label: 'Sunday School', description: 'Learn and grow together' },
+  { to: '/resources', label: 'Hymns & declarations', description: 'Worship throughout the week' },
+]
+const connect = [
+  { to: '/prayer', label: 'Prayer request', description: 'Let us pray with you' },
+  { to: '/care', label: 'Care & volunteering', description: 'Support and serving together' },
+  { to: '/testimony', label: 'Share a testimony', description: 'Tell us your story' },
+  { to: '/give', label: 'Give', description: 'Support the church' },
+]
+
+export function SiteNavigation() {
+  const [open, setOpen] = useState(false)
+  const header = useRef<HTMLElement>(null)
+  const toggle = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const outside = (event: PointerEvent) => {
+      if (!header.current?.contains(event.target as Node)) setOpen(false)
+    }
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false)
+        toggle.current?.focus()
+      }
+    }
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('keydown', escape)
+    }
+  }, [open])
+
+  const close = () => setOpen(false)
+  return (
+    <header className="site-nav" ref={header}>
+      <div className="site-nav-bar">
+        <Link to="/" className="brand site-brand" onClick={close}>
+          <img className="brand-logo" src={churchLogo} alt="" />
+          <span>Oasis of Life<small>Southampton</small></span>
+        </Link>
+        <nav className="site-nav-primary" aria-label="Main navigation">
+          <NavLink to="/" end onClick={close}>Home</NavLink>
+          <NavLink to="/visit" onClick={close}>Visit</NavLink>
+          <NavLink to="/groups" onClick={close}>Groups</NavLink>
+        </nav>
+        <div className="site-nav-actions">
+          <button ref={toggle} className="site-nav-toggle" type="button" aria-expanded={open} aria-controls={open ? 'site-explore' : undefined} onClick={() => setOpen(!open)}>
+            <span className="site-nav-toggle-desktop">Explore</span><span className="site-nav-toggle-mobile">{open ? 'Close' : 'Menu'}</span>
+            <span className={`site-nav-toggle-icon${open ? ' is-open' : ''}`} aria-hidden="true"><i /><i /></span>
+          </button>
+          <Link className="site-nav-portal" to="/login" onClick={close}>Sign in</Link>
+        </div>
+      </div>
+      {open && (
+        <div id="site-explore" className="site-explore">
+          <nav className="site-explore-inner" aria-label="Explore Oasis of Life">
+            <div className="site-explore-welcome">
+              <p>Find your place at Oasis.</p>
+              <Link to="/visit" onClick={close}>Plan your visit</Link>
+            </div>
+            <div className="site-explore-mobile-links">
+              <NavLink to="/" end onClick={close}>Home</NavLink>
+              <NavLink to="/visit" onClick={close}>Visit</NavLink>
+              <NavLink to="/groups" onClick={close}>Groups</NavLink>
+              <Link to="/login" onClick={close}>Sign in</Link>
+            </div>
+            <div className="site-explore-section">
+              <h2>Discover</h2>
+              {discover.map((item) => <Link className="site-explore-link" key={item.to} to={item.to} onClick={close}>
+                <span><strong>{item.label}</strong><small>{item.description}</small></span>
+              </Link>)}
+            </div>
+            <div className="site-explore-section">
+              <h2>Grow</h2>
+              {grow.map((item) => <Link className="site-explore-link" key={item.to} to={item.to} onClick={close}>
+                <span><strong>{item.label}</strong><small>{item.description}</small></span>
+              </Link>)}
+            </div>
+            <div className="site-explore-section">
+              <h2>Connect</h2>
+              {connect.map((item) => <Link className="site-explore-link" key={item.to} to={item.to} onClick={close}>
+                <span><strong>{item.label}</strong><small>{item.description}</small></span>
+              </Link>)}
+            </div>
+          </nav>
+        </div>
+      )}
+    </header>
+  )
+}

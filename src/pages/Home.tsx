@@ -1,12 +1,17 @@
 import { useLayoutEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { gsap } from 'gsap'
-import { church, groups, services } from '../data/site'
+import { communityPhoto } from '../data/homeContent'
+import { useContent } from '../content/ContentContext'
 import { useReveal } from '../hooks/useReveal'
+import { HomeContent } from '../components/HomeContent'
+import { DailyLife } from '../components/DailyLife'
+import { EditorialHighlights } from '../components/EditorialHighlights'
 
 export function Home() {
   const page = useReveal<HTMLDivElement>()
   const hero = useRef<HTMLElement>(null)
+  const { content: { groups, services } } = useContent()
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
@@ -17,14 +22,7 @@ export function Home() {
           .from('.hero-eyebrow', { y: 20, opacity: 0, duration: 0.6 })
           .from('.hero-word', { yPercent: 110, duration: 1, stagger: 0.12 }, '-=0.3')
           .from('.hero-sub, .hero-cta', { y: 24, opacity: 0, duration: 0.8, stagger: 0.12 }, '-=0.5')
-        gsap.to('.orb-a', { y: 60, x: 30, duration: 8, repeat: -1, yoyo: true, ease: 'sine.inOut' })
-        gsap.to('.orb-b', { y: -50, x: -40, duration: 10, repeat: -1, yoyo: true, ease: 'sine.inOut' })
-        gsap.to('.hero-content', {
-          yPercent: 18,
-          opacity: 0.2,
-          ease: 'none',
-          scrollTrigger: { trigger: hero.current, start: 'top top', end: 'bottom top', scrub: true },
-        })
+          .from('.hero-image', { scale: 1.06, opacity: 0, duration: 1 }, '-=0.9')
       })
     }, hero)
     return () => ctx.revert()
@@ -33,12 +31,10 @@ export function Home() {
   return (
     <div ref={page}>
       <section className="hero" ref={hero}>
-        <div className="orb orb-a" />
-        <div className="orb orb-b" />
         <div className="hero-content">
-          <p className="hero-eyebrow">Southampton · Since {church.since}</p>
+          <p className="hero-eyebrow"><span aria-hidden="true">🌿</span> A church family in Southampton</p>
           <h1>
-            {['A', 'place', 'to', 'belong,', 'believe', '& become.'].map((w) => (
+            {['A place to', 'belong, believe', '& become.'].map((w) => (
               <span className="hero-line" key={w}>
                 <span className="hero-word">{w}</span>
               </span>
@@ -49,27 +45,41 @@ export function Home() {
             Holiness is our watchword.
           </p>
           <div className="hero-cta">
-            <a className="btn" href="#visit">Plan your visit</a>
+            <Link className="btn" to="/visit">Plan your visit</Link>
             <Link className="btn btn-ghost" to="/groups">Find a group</Link>
           </div>
+        </div>
+        <div className="hero-media">
+          <img className="hero-image" src={communityPhoto} alt="The Oasis of Life church family gathered together" />
+          <div className="hero-caption"><span>Everyone is welcome here</span><strong>Come as you are.</strong></div>
         </div>
       </section>
 
       <section className="section" id="visit">
-        <h2 data-reveal>Join us this week</h2>
+        <div className="section-heading" data-reveal>
+          <h2>Join us this week.</h2>
+          <p className="muted">Join us in person or online for every service, unless stated otherwise.</p>
+        </div>
         <div className="cards" data-stagger>
           {services.map((s) => (
-            <article className="card" key={s.name}>
+            <article className="card service-card" key={s.id}>
+              <span className="service-mark" aria-hidden="true">🕊️</span>
               <h3>{s.name}</h3>
-              {s.times.map((t) => (
-                <p className="time" key={t}>{t}</p>
-              ))}
-              <p className="muted">{s.where}</p>
+              <div className="service-times">
+                {s.times.split('\n').filter(Boolean).map((t) => (
+                  <p className="time" key={t}>{t}</p>
+                ))}
+              </div>
+              <p className="service-attendance">{s.exception || 'In person & online'}</p>
             </article>
           ))}
         </div>
-        <p className="muted center" data-reveal>{church.address} · {church.phone}</p>
+        <p className="center" data-reveal><Link className="link" to="/visit">Plan your visit</Link></p>
       </section>
+
+      <DailyLife />
+      <EditorialHighlights />
+      <HomeContent />
 
       <section className="section split">
         <div data-reveal>
@@ -89,11 +99,11 @@ export function Home() {
       <section className="section">
         <div className="row" data-reveal>
           <h2>Find your people</h2>
-          <Link to="/groups" className="link">All groups →</Link>
+          <Link to="/groups" className="link">All groups</Link>
         </div>
         <div className="chips" data-stagger>
           {groups.map((g) => (
-            <Link key={g.slug} to={`/groups/${g.slug}`} className="chip" style={{ '--hue': g.hue } as React.CSSProperties}>
+            <Link key={g.id} to={`/groups/${g.id}`} className="chip" style={{ '--hue': g.hue || '40' } as React.CSSProperties}>
               {g.name}
             </Link>
           ))}

@@ -1,0 +1,59 @@
+.church-page-hero { padding: clamp(4rem, 8vw, 7rem) clamp(1.25rem, 5vw, 5rem); background: #e8f4ec; }
+.church-page-hero h1, .church-page-hero p { max-width: 1280px; margin-inline: auto; }
+.church-page-hero p { margin-top: 1.4rem; color: #48635b; font-size: 1.2rem; }
+.visit-quick-links { display: flex; flex-wrap: wrap; gap: .75rem; max-width: 1280px; margin: 1.5rem auto 0; }
+.visit-quick-links a { padding: .6rem 1rem; border: 1px solid #b7c8c0; border-radius: 2rem; color: #155e4b; font-weight: 700; }
+.visit-quick-links a:hover { background: #d3eadc; }
+.about-image { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 1rem; }
+.about-invitation { padding-top: 0; }
+.about-invitation h2 { margin-bottom: .75rem; }
+.about-invitation .btn { margin-top: 1.2rem; }
+.about-story p + p { margin-top: 1rem; }
+.about-story p + .link { display: inline-block; margin-top: 1rem; }
+.visit-grid, .connect-layout { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+.visit-grid p, .connect-layout p { margin: 0 0 1rem; }
+.visit-grid .btn { margin-top: 1rem; }
+.visit-map { width: 100%; min-height: 23rem; border: 0; border-radius: 1rem; background: #e4eee8; }
+.visit-services { padding-top: 0; }
+.visit-services .cards { margin: 2rem 0; }
+.event-row { display: grid; grid-template-columns: minmax(10rem, .5fr) 1.5fr; gap: 1rem; padding: 1.5rem 0; border-top: 1px solid var(--line); }
+.event-row time { color: #176f5e; font-weight: 700; }
+.event-row:has(.event-row-image) { grid-template-columns: minmax(10rem, .5fr) 1.5fr minmax(8rem, .6fr); }
+.event-row-image { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .6rem; }
+.event-row p + p { margin-top: .5rem; }
+.event-page > .link { display: inline-block; margin-top: 2rem; }
+.event-detail { max-width: 900px; }
+.event-detail h1 { margin: 2rem 0 1rem; }
+.event-detail-date { color: #176f5e; font-weight: 700; }
+.event-detail-image { display: block; width: 100%; max-height: 34rem; margin: 1.5rem 0; object-fit: contain; object-position: left; }
+.event-detail-actions { margin-top: 3rem; padding: clamp(1.5rem, 4vw, 3rem); border-radius: 1rem; background: #e8f4ec; }
+.event-detail-actions h2 { font-size: 1.6rem; margin-bottom: .75rem; }
+.event-detail-links { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1.25rem; margin: 1.2rem 0 .75rem; }
+.gallery-grid, .leader-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+.gallery-item img, .leader-grid img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .8rem; background: #e4eee8; }
+.gallery-item strong { display: block; margin-top: .8rem; text-decoration: underline; text-decoration-color: #b7c8c0; text-underline-offset: .2em; }
+.gallery-item:hover strong { color: #176f5e; text-decoration: underline; }
+.pastor-intro { max-width: 55rem; margin-bottom: 3rem; }
+.pastor-intro p { font: 500 clamp(1.3rem, 2vw, 1.8rem)/1.5 var(--serif); margin-bottom: 1rem; }
+.leader-grid img { aspect-ratio: 4 / 5; object-position: center top; }
+.leader-grid h3 { margin: 1rem 0 .25rem; }
+.connect-form, .connect-panel { display: grid; gap: 1.2rem; padding: clamp(1.5rem, 4vw, 3rem); background: #e8f4ec; border-radius: 1rem; }
+.connect-form textarea { width: 100%; padding: .8rem 1rem; border-radius: .55rem; border: 1px solid #becdc7; background: #fff; color: var(--ink); font: 400 1rem var(--sans); resize: vertical; }
+.connect-form .btn, .connect-panel .btn { justify-self: start; }
+.connect-panel p { margin: 0; }
+.resource-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+.resource-search { padding-bottom: 0; }
+.resource-search label { max-width: 32rem; }
+.resource-search p { margin-top: .6rem; }
+.resource-item { padding: 1.2rem 0; border-top: 1px solid var(--line); }
+.resource-text { white-space: pre-line; }
+.resource-end { padding-top: 0; }
+@media (max-width: 760px) {
+  .visit-grid, .connect-layout, .resource-grid { grid-template-columns: 1fr; }
+  .gallery-grid, .leader-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .event-row, .event-row:has(.event-row-image) { grid-template-columns: 1fr; gap: .5rem; }
+  .event-row-image { max-width: 24rem; margin-top: .5rem; }
+}
+@media (max-width: 400px) {
+  .gallery-grid, .leader-grid { grid-template-columns: 1fr; }
+}

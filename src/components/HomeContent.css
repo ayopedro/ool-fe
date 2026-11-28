@@ -1,0 +1,41 @@
+.church-story {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: center;
+  gap: clamp(2rem, 6vw, 5rem);
+}
+.church-story img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 1.2rem;
+}
+.church-story p + p { margin-top: 1rem; }
+.updates-heading { margin-bottom: 2rem; }
+.updates-heading h2 { margin-bottom: .5rem; }
+.updates-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.2rem; }
+.event-list, .message-list { display: grid; align-content: start; gap: 1.2rem; }
+.event-feature, .message-feature {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 1.2rem;
+  overflow: hidden;
+}
+.event-feature { display: flex; align-items: center; background: #e8f4ec; border-color: #d3e6d9; min-height: 18rem; }
+.event-feature > div { padding: clamp(1.5rem, 3vw, 2.5rem); }
+.event-feature h3 { margin: 1rem 0; font-size: 2.3rem; }
+.event-feature p + p { margin-top: .5rem; }
+.event-feature .link { display: inline-block; margin-top: 1.5rem; }
+.message-feature { padding: 1.5rem; }
+.message-feature p { margin-bottom: 1rem; }
+.message-feature img { display: block; width: 100%; max-height: 32rem; object-fit: contain; object-position: left; }
+.post-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+.post img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .8rem; background: #e5eee8; }
+.post time { display: block; margin-top: 1rem; }
+.post h3 { margin: .5rem 0; font-size: 1.35rem; }
+.post p { color: var(--muted); margin-bottom: 1rem; }
+.post a:hover { color: var(--gold); }
+
+@media (max-width: 760px) {
+  .church-story, .updates-grid, .post-grid { grid-template-columns: 1fr; }
+}

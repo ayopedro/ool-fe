@@ -17,6 +17,7 @@ export function useReveal<T extends HTMLElement>() {
             opacity: 0,
             duration: 0.9,
             ease: 'power3.out',
+            immediateRender: false,
             scrollTrigger: { trigger: el, start: 'top 88%', once: true },
           })
         })
@@ -27,6 +28,7 @@ export function useReveal<T extends HTMLElement>() {
             duration: 0.8,
             stagger: 0.1,
             ease: 'power3.out',
+            immediateRender: false,
             scrollTrigger: { trigger: wrap, start: 'top 85%', once: true },
           })
         })
