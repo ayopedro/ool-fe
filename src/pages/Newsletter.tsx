@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ApiError } from '../auth/api'
 import { useAuth } from '../auth/useAuth'
 import { RichArticle } from '../components/RichArticle'
+import { NewsletterCampaign } from '../components/NewsletterCampaign'
 import { getPublishedNewsletters, sendNewsletter, subscribe, updateSubscription } from '../newsletter/api'
 import type { PublishedNewsletter } from '../newsletter/api'
+import { readCampaigns, removeCampaign, saveCampaign } from '../newsletter/campaigns'
+import type { CampaignRecord } from '../newsletter/campaigns'
 import './Newsletter.css'
 
 function messageFor(failure: unknown) {
@@ -96,6 +99,19 @@ export function NewsletterTokenAction({ action }: { action: 'confirm' | 'unsubsc
 
 export function AdminNewsletter() {
   const { user, loading, error: authError } = useAuth()
+  const canSend = user?.role === 'admin' && user.scopes.includes('newsletter:send')
+
+  return <div className="newsletter-admin">
+    <h1>Newsletter</h1>
+    <p className="newsletter-intro">Write and publish a newsletter in the content editor, then review and send it to confirmed subscribers here. Publishing does not send an email.</p>
+    {loading && <p role="status">Checking your access…</p>}
+    {authError && <p className="error" role="alert">{authError}</p>}
+    {!loading && !authError && !canSend && <p className="newsletter-feedback">{user ? 'An administrator account with the newsletter:send permission is required to send newsletters.' : <>Sign in with an authorised administrator account to send newsletters. <Link className="link" to="/login" state={{ returnTo: '/admin/newsletter' }}>Sign in</Link></>}</p>}
+    {!loading && canSend && user && <NewsletterEditor key={user.id} userId={user.id} />}
+  </div>
+}
+
+function NewsletterEditor({ userId }: { userId: string }) {
   const [newsletters, setNewsletters] = useState<PublishedNewsletter[]>([])
   const [selectedId, setSelectedId] = useState('')
   const [listLoading, setListLoading] = useState(false)
@@ -103,12 +119,27 @@ export function AdminNewsletter() {
   const [attempt, setAttempt] = useState(0)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [result, setResult] = useState<{ sent: number; failed: number } | null>(null)
-  const canSend = user?.role === 'admin' && user.scopes.includes('newsletter:send')
+  const [saved, setSaved] = useState<{ records: CampaignRecord[]; error: string | null }>(() => {
+    try {
+      return { records: readCampaigns(userId), error: null }
+    } catch (failure) {
+      return { records: [], error: `Cannot read saved campaigns: ${messageFor(failure)} Check delivery before sending.` }
+    }
+  })
   const selected = newsletters.find((item) => item.id === selectedId)
+  const duplicate = selected && saved.records.some((record) => record.documentId === selected.id && record.revision === selected.revision)
+
+  const updateCampaign = useCallback((record: CampaignRecord) => {
+    saveCampaign(userId, record)
+    setSaved((current) => ({ ...current, records: [...current.records.filter((item) => item.requestId !== record.requestId), record] }))
+  }, [userId])
+
+  const forgetCampaign = useCallback((requestId: string) => {
+    removeCampaign(userId, requestId)
+    setSaved((current) => ({ ...current, records: current.records.filter((item) => item.requestId !== requestId) }))
+  }, [userId])
 
   useEffect(() => {
-    if (!canSend) return
     const controller = new AbortController()
     setListLoading(true)
     setListError(null)
@@ -121,56 +152,63 @@ export function AdminNewsletter() {
       if (!controller.signal.aborted) setListLoading(false)
     })
     return () => controller.abort()
-  }, [canSend, attempt])
+  }, [attempt])
+
+  useEffect(() => {
+    function sync(event: StorageEvent) {
+      if (event.storageArea !== localStorage) return
+      try {
+        setSaved({ records: readCampaigns(userId), error: null })
+      } catch (failure) {
+        setSaved((current) => ({ ...current, error: `Cannot read saved campaigns: ${messageFor(failure)} Check delivery before sending.` }))
+      }
+    }
+    window.addEventListener('storage', sync)
+    return () => window.removeEventListener('storage', sync)
+  }, [userId])
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (busy) return
-    if (!selected) {
+    if (!selected || duplicate || saved.error) {
       setError('Select a published newsletter before sending.')
       return
     }
     if (!window.confirm(`Send “${selected.subject}” to all confirmed subscribers?`)) return
     setBusy(true)
     setError(null)
-    setResult(null)
     try {
-      const response = await sendNewsletter(selected.id, selected.revision)
-      setResult(response)
+      const record = { documentId: selected.id, revision: selected.revision, requestId: crypto.randomUUID() }
+      updateCampaign(record)
       setSelectedId('')
+      const response = await sendNewsletter(record.documentId, record.revision, record.requestId)
+      if (response.campaignId !== record.requestId) throw new Error('The server returned an unexpected campaign ID. Check delivery before sending again.')
+      updateCampaign({ ...record, campaignId: response.campaignId })
     } catch (failure) {
-      if (failure instanceof ApiError && (failure.status === 409 || failure.status === 404)) {
-        setSelectedId('')
-        setListError('This newsletter changed or is no longer published. Refresh the list and review it before sending.')
-      } else {
-        setError(`${messageFor(failure)} If the request was interrupted, check delivery before sending again to avoid duplicates.`)
-      }
+      setError(`${messageFor(failure)} Check the saved campaign or resume the same request before sending again.`)
     } finally {
       setBusy(false)
     }
   }
 
-  return <div className="newsletter-admin">
-    <h1>Newsletter</h1>
-    <p className="newsletter-intro">Write and publish a newsletter in the content editor, then review and send it to confirmed subscribers here. Publishing does not send an email.</p>
-    {loading && <p role="status">Checking your access…</p>}
-    {authError && <p className="error" role="alert">{authError}</p>}
-    {!loading && !authError && !canSend && <p className="newsletter-feedback">{user ? 'An administrator account with the newsletter:send permission is required to send newsletters.' : <>Sign in with an authorised administrator account to send newsletters. <Link className="link" to="/login" state={{ returnTo: '/admin/newsletter' }}>Sign in</Link></>}</p>}
-    {!loading && canSend && <form className="newsletter-form" onSubmit={submit}>
+  return <>
+    <form className="newsletter-form" onSubmit={submit}>
       <Link className="link" to="/studio">Open content editor</Link>
       <p>Sanity editor sign-in is separate from your church account. Published newsletters are public in the configured dataset.</p>
-      <button className="newsletter-text-button newsletter-refresh" type="button" disabled={busy || listLoading} onClick={() => { setSelectedId(''); setError(null); setResult(null); setListLoading(true); setAttempt((value) => value + 1) }}>Refresh published newsletters</button>
+      <button className="newsletter-text-button newsletter-refresh" type="button" disabled={busy || listLoading} onClick={() => { setSelectedId(''); setError(null); setListLoading(true); setAttempt((value) => value + 1) }}>Refresh published newsletters</button>
       {listLoading && <p role="status">Loading published newsletters…</p>}
       {listError && <p className="error" role="alert">{listError}</p>}
       {!listLoading && !listError && newsletters.length === 0 && <p>No published newsletters yet. Create and publish one in the content editor.</p>}
-      {!listLoading && !listError && newsletters.length > 0 && <label>Published newsletter<select value={selectedId} onChange={(event) => { setSelectedId(event.target.value); setError(null); setResult(null) }} required>
+      {!listLoading && !listError && newsletters.length > 0 && <label>Published newsletter<select value={selectedId} onChange={(event) => { setSelectedId(event.target.value); setError(null) }} required>
         <option value="">Select a newsletter</option>
         {newsletters.map((item) => <option key={item.id} value={item.id}>{item.subject}</option>)}
       </select></label>}
       {selected && <section className="newsletter-preview"><h2>{selected.subject}</h2><p className="newsletter-hint">Content preview. An unsubscribe link is added to each email.</p><RichArticle value={selected.body} /></section>}
       {error && <p className="error" role="alert">{error}</p>}
-      {result && <p className={result.failed ? 'error' : 'newsletter-success'} role="status">{result.sent} accepted by the email provider; {result.failed} failed. Acceptance does not guarantee delivery.{result.failed > 0 ? ' Avoid resending to everyone without checking delivery; some failures may be ambiguous.' : ''}</p>}
-      <button className="btn" type="submit" disabled={busy || listLoading || Boolean(listError) || !selected}>{busy ? 'Sending…' : 'Send newsletter'}</button>
-    </form>}
-  </div>
+      {saved.error && <p className="error" role="alert">{saved.error}</p>}
+      {duplicate && <p>Already tracked below. Check that campaign before sending this version again.</p>}
+      <button className="btn" type="submit" disabled={busy || listLoading || Boolean(listError) || Boolean(saved.error) || Boolean(duplicate) || !selected}>{busy ? 'Starting…' : 'Send newsletter'}</button>
+    </form>
+    {saved.records.map((record) => <NewsletterCampaign key={record.requestId} record={record} update={updateCampaign} remove={forgetCampaign} starting={busy} />)}
+  </>
 }

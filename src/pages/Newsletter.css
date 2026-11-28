@@ -20,3 +20,8 @@
 .newsletter-preview .rich-article h2, .newsletter-preview .rich-article h3 { margin: 1.5rem 0 .6rem; }
 .newsletter-action, .newsletter-feedback { margin-top: 1.5rem; }
 .newsletter-admin { max-width: 70rem; }
+.newsletter-campaign { max-width: 42rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.newsletter-campaign h2 { margin-bottom: .75rem; font-size: 1.3rem; }
+.newsletter-campaign p { margin-bottom: .7rem; }
+.newsletter-campaign-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
+.newsletter-campaign-actions .newsletter-text-button { margin-top: 0; }

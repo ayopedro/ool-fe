@@ -28,12 +28,36 @@ export function updateSubscription(action: 'confirm' | 'unsubscribe', token: str
   return apiRequest<null>(`newsletter/${action}`, { method: 'POST', body: { token } })
 }
 
-export function sendNewsletter(documentId: string, revision: string) {
+export type Campaign = {
+  id: string
+  documentId: string
+  revision: string
+  status: 'processing' | 'completed' | 'completed_with_unknown'
+  counts: { pending: number; sending: number; accepted: number; unknown: number; skipped: number }
+}
+
+function adminToken() {
   const token = getAccessToken()
   if (!token) throw new Error('Your session is unavailable. Please sign in again.')
-  return apiRequest<{ sent: number; failed: number }>('newsletter/send', {
+  return token
+}
+
+export function sendNewsletter(documentId: string, revision: string, requestId: string) {
+  return apiRequest<{ campaignId: string }>('newsletter/send', {
     method: 'POST',
-    body: { documentId, revision },
-    token,
+    body: { documentId, revision, requestId },
+    token: adminToken(),
+  })
+}
+
+export function getCampaign(id: string) {
+  return apiRequest<Campaign>(`newsletter/campaigns/${encodeURIComponent(id)}`, { token: adminToken() })
+}
+
+export function retryCampaign(id: string, requestId: string) {
+  return apiRequest<{ retried: number }>(`newsletter/campaigns/${encodeURIComponent(id)}/retry`, {
+    method: 'POST',
+    body: { requestId, acknowledgePossibleDuplicates: true },
+    token: adminToken(),
   })
 }

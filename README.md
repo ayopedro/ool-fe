@@ -51,6 +51,9 @@ Sending from `/admin/newsletter` requires an administrator account with the
 select and review the published version before sending it. Publishing does not
 send email. Newsletters in the public Sanity dataset are public; do not include
 private information. The backend must use the same Sanity project and dataset.
+Sending starts a background campaign. This browser retains campaign request IDs
+for recovery after an interruption; clearing site data removes that tracking.
+Unknown delivery outcomes require an explicit retry and may produce duplicates.
 Email delivery and subscription management require the configured backend.
 
 Other portal modules still use sample data and are not protected by sign-in;
