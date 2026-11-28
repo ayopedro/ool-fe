@@ -36,6 +36,7 @@ import { AdminNewsletter, Newsletter, NewsletterTokenAction } from './pages/News
 import { AdminTestimonies, SubmitTestimony } from './pages/Testimonies'
 import { FeedbackStaff, RecognitionDetail, RecognitionFeedback } from './pages/RecognitionFeedback'
 import { AdminEmailSettings } from './pages/AdminEmailSettings'
+import { AdminDepartments } from './pages/AdminDepartments'
 import { MemberFeed } from './pages/MemberFeed'
 
 export default function App() {
@@ -111,6 +112,7 @@ function routeElements() {
             <Route index element={<AdminOverview />} />
             <Route path="members" element={<AdminMembers />} />
             <Route path="events" element={<AdminEvents />} />
+            <Route path="departments" element={<AdminDepartments />} />
             <Route path="announcements" element={<AdminAnnouncements />} />
             <Route path="email-settings" element={<AdminEmailSettings />} />
             <Route path="newsletter" element={<AdminNewsletter />} />

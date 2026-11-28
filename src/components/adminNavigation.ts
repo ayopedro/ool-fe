@@ -1,4 +1,4 @@
-import { CalendarDays, LayoutDashboard, Settings, Users } from 'lucide-react'
+import { CalendarDays, LayoutDashboard, Settings, Users, UsersRound } from 'lucide-react'
 import type { AuthUser } from '../auth/api'
 import { canSeeAdminLink } from '../auth/navigationAccess'
 
@@ -6,6 +6,7 @@ export const workspaceLinks = [
   { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
   { to: '/admin/members', label: 'Members', icon: Users },
   { to: '/admin/events', label: 'Events', icon: CalendarDays },
+  { to: '/admin/departments', label: 'Departments', icon: UsersRound },
   { to: '/admin/email-settings', label: 'Email settings', icon: Settings },
 ]
 
