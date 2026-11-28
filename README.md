@@ -7,11 +7,11 @@ The church website and member and admin portals, built with React, TypeScript an
 Use Node.js 22.22.2 or newer in the Node 22 release line.
 
 ```sh
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
-Run `npm run build` for a production build and `npm run lint` to check the code.
+Run `pnpm build` for a production build and `pnpm lint` to check the code.
 Configure your host to serve the app for client-side routes, including `/studio/*`.
 
 ## Content
