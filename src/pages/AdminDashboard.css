@@ -21,6 +21,15 @@
 .portal-main .admin-panel h2 { margin: 0; font: 700 1.08rem/1.3 var(--sans); letter-spacing: 0; }
 .admin-panel-heading p, .admin-settings-section > p { margin-top: .3rem; color: #718179; font-size: .86rem; }
 .admin-panel-heading a { display: inline-flex; align-items: center; gap: .3rem; flex-shrink: 0; color: #176f5e; font-size: .88rem; font-weight: 700; }
+.admin-demographics-overview { margin-top: 1rem; }
+.admin-demographics-overview .admin-panel-heading { padding-bottom: 0; }
+.admin-demographics-overview-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; padding: 1.4rem; }
+.admin-demographics-overview-grid section { min-width: 0; }
+.admin-demographics-overview-grid h3 { margin: 0 0 .75rem; font: 700 1rem/1.3 var(--sans); }
+.admin-demographics-overview-grid p { color: #536b5f; font-size: .9rem; }
+.admin-demographics-overview-grid ul { margin: 0; padding: 0; list-style: none; }
+.admin-demographics-overview-grid li { display: flex; justify-content: space-between; gap: 1rem; padding: .65rem 0; border-top: 1px solid #edf1ee; color: #536b5f; font-size: .9rem; overflow-wrap: anywhere; }
+.admin-demographics-overview-grid li strong { color: #213e33; }
 .admin-table-scroll { width: 100%; overflow-x: auto; }
 .admin-table { width: 100%; min-width: 35rem; border-collapse: collapse; text-align: left; font-size: .9rem; }
 .admin-table-detailed { min-width: 70rem; }
@@ -90,6 +99,7 @@
 @media (max-width: 650px) {
   .admin-page-heading { align-items: flex-start; flex-direction: column; }
   .admin-quick-links, .admin-settings-grid { grid-template-columns: 1fr; }
+  .admin-demographics-overview-grid { grid-template-columns: 1fr; }
   .admin-table-tools > p { width: 100%; margin-left: 0; padding-bottom: 0; }
 }
 @media (max-width: 380px) {
