@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { AuthError } from '../auth/api'
+import { ApiError } from '../auth/api'
 import { useAuth } from '../auth/useAuth'
 import type { Gender, OwnMember } from './types'
 
@@ -35,7 +35,7 @@ export function LiveProfile() {
       if (active) setForm({ firstName: member.firstName, lastName: member.lastName, phone: member.phone ?? '', gender: member.gender, dateOfBirth: member.dateOfBirth ?? '', ageVisible: member.ageVisible })
     }).catch((failure: unknown) => {
       if (!active) return
-      if (failure instanceof AuthError && failure.status === 404) {
+      if (failure instanceof ApiError && failure.status === 404) {
         setForm(empty)
         setNotice('Add your name to create your profile.')
       } else {

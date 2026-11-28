@@ -9,7 +9,7 @@ export type AuthUser = {
 export type Tokens = { accessToken: string; refreshToken: string }
 export type AuthSession = Tokens & { user: AuthUser }
 
-export class AuthError extends Error {
+export class ApiError extends Error {
   status: number
 
   constructor(message: string, status = 0) {
@@ -18,50 +18,80 @@ export class AuthError extends Error {
   }
 }
 
-export async function apiRequest<T>(path: string, method: 'GET' | 'POST' | 'PATCH', body?: object, token?: string): Promise<T> {
+export class AuthError extends ApiError {}
+
+type RequestOptions = {
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+  body?: object
+  token?: string
+  signal?: AbortSignal
+}
+
+async function request<T>(path: string, { method = 'GET', body, token, signal }: RequestOptions, ErrorType: typeof ApiError): Promise<T> {
   const configuredUrl = import.meta.env.VITE_API_URL?.trim()
-  if (!configuredUrl) throw new AuthError('Sign-in is unavailable. The API has not been configured.')
+  const unavailable = ErrorType === AuthError ? 'Sign-in is unavailable.' : 'This feature is unavailable.'
+  if (!configuredUrl) throw new ErrorType(`${unavailable} The API has not been configured.`)
   let base: URL
   try {
     base = new URL(configuredUrl)
   } catch {
-    throw new AuthError('Sign-in is unavailable. The API address is invalid.')
+    throw new ErrorType(`${unavailable} The API address is invalid.`)
   }
   if (base.username || base.password || base.search || base.hash) {
-    throw new AuthError('Sign-in is unavailable. The API address is invalid.')
+    throw new ErrorType(`${unavailable} The API address is invalid.`)
   }
   if (base.protocol !== 'https:' && !(base.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(base.hostname))) {
-    throw new AuthError('Sign-in is unavailable. The API must use HTTPS.')
+    throw new ErrorType(`${unavailable} The API must use HTTPS.`)
   }
 
   let response: Response
   try {
-    response = await fetch(`${base.href.replace(/\/$/, '')}/${path}`, {
+    response = await fetch(`${base.href.replace(/\/$/, '')}/${path.replace(/^\//, '')}`, {
       method,
       headers: {
         ...(body !== undefined && !(body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       ...(body !== undefined ? { body: body instanceof FormData ? body : JSON.stringify(body) } : {}),
+      ...(signal ? { signal } : {}),
     })
-  } catch {
-    throw new AuthError('Could not reach the server. Check your connection and try again.')
+  } catch (failure) {
+    if (failure instanceof DOMException && failure.name === 'AbortError') throw failure
+    throw new ErrorType('Could not reach the server. Check your connection and try again.')
   }
   const payload: unknown = await response.json().catch(() => null)
   if (!response.ok) {
     const error = payload && typeof payload === 'object' && 'error' in payload ? payload.error : null
     const message = error && typeof error === 'object' && 'message' in error && typeof error.message === 'string'
       ? error.message : 'Something went wrong. Please try again.'
-    throw new AuthError(message, response.status)
+    throw new ErrorType(message, response.status)
   }
   if (!payload || typeof payload !== 'object' || !('data' in payload)) {
-    throw new AuthError('The server returned an unexpected response. Please try again.')
+    throw new ErrorType('The server returned an unexpected response. Please try again.')
   }
   return payload.data as T
 }
 
-export function authRequest<T>(path: string, body?: object, token?: string): Promise<T> {
-  return apiRequest<T>(`auth/${path}`, path === 'me' ? 'GET' : 'POST', body, token)
+export async function authRequest<T>(path: string, body?: object, token?: string): Promise<T> {
+  return request<T>(`auth/${path}`, { method: path === 'me' ? 'GET' : 'POST', body, token }, AuthError)
+}
+
+export function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  return request<T>(path, options, ApiError)
+}
+
+export function getAccessToken(): string | null {
+  const stored = sessionStorage.getItem('ool-auth-tokens')
+  if (!stored) return null
+  try {
+    const value: unknown = JSON.parse(stored)
+    if (value && typeof value === 'object' && 'accessToken' in value && typeof value.accessToken === 'string') {
+      return value.accessToken
+    }
+  } catch {
+    return null
+  }
+  return null
 }
 
 export function getMe(token: string): Promise<AuthUser> {

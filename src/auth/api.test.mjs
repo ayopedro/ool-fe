@@ -22,8 +22,8 @@ test('member requests use the documented paths, methods and fields', async () =>
     requests.push({ url, ...options })
     return new Response(JSON.stringify({ message: 'Success', data: null }), { status: 200 })
   }
-  await apiRequest('members?page=2&search=Test', 'GET', undefined, 'access')
-  await apiRequest('members/me', 'PATCH', { dateOfBirth: '1990-02-20', ageVisible: true }, 'access')
+  await apiRequest('members?page=2&search=Test', { token: 'access' })
+  await apiRequest('members/me', { method: 'PATCH', body: { dateOfBirth: '1990-02-20', ageVisible: true }, token: 'access' })
   assert.equal(requests[0].url, 'http://localhost:3000/members?page=2&search=Test')
   assert.equal(requests[0].headers.Authorization, 'Bearer access')
   assert.equal(requests[1].method, 'PATCH')
@@ -38,7 +38,7 @@ test('image uploads send multipart data without setting a JSON content type', as
   }
   const form = new FormData()
   form.append('file', new Blob(['image'], { type: 'image/png' }), 'image.png')
-  assert.deepEqual(await apiRequest('uploads/images', 'POST', form, 'access'), { url: 'https://example.com/image.png' })
+  assert.deepEqual(await apiRequest('uploads/images', { method: 'POST', body: form, token: 'access' }), { url: 'https://example.com/image.png' })
   assert.equal(request.body, form)
   assert.equal(request.headers.Authorization, 'Bearer access')
   assert.equal(request.headers['Content-Type'], undefined)

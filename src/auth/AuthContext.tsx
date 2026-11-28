@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { AuthError, apiRequest, authRequest, getMe } from './api'
+import { ApiError, AuthError, apiRequest, authRequest, getMe } from './api'
 import type { AuthSession, AuthUser, Tokens } from './api'
 import { AuthContext } from './useAuth'
 
@@ -122,9 +122,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const tokens = readTokens()
     if (!tokens) throw new AuthError('Please sign in to continue.', 401)
     try {
-      return await apiRequest<T>(path, method, body, tokens.accessToken)
+      return await apiRequest<T>(path, { method, body, token: tokens.accessToken })
     } catch (failure) {
-      if (!(failure instanceof AuthError) || failure.status !== 401) throw failure
+      if (!(failure instanceof ApiError) || failure.status !== 401) throw failure
       const restored = await restoreSession()
       if (!restored) {
         setUser(null)
@@ -133,7 +133,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const current = readTokens()
       if (!current) throw new AuthError('Please sign in to continue.', 401)
       setUser(restored)
-      return apiRequest<T>(path, method, body, current.accessToken)
+      return apiRequest<T>(path, { method, body, token: current.accessToken })
     }
   }, [])
 

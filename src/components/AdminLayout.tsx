@@ -14,6 +14,7 @@ const moduleLinks = [
   { to: '/admin/groups', label: 'Groups' },
   { to: '/admin/departments', label: 'Departments' },
   { to: '/admin/sunday-school', label: 'Sunday School' },
+  { to: '/admin/fellowship-manual', label: 'Fellowship manual' },
   { to: '/admin/prayer', label: 'Prayer wall' },
   { to: '/admin/help-bank', label: 'Help Bank' },
   { to: '/admin/media', label: 'Media' },
@@ -34,8 +35,8 @@ export function AdminLayout() {
   const [signOutError, setSignOutError] = useState<string | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [moduleOverride, setModuleOverride] = useState<{ path: string; open: boolean } | null>(null)
-  const modulesOpen = moduleOverride?.path === pathname ? moduleOverride.open : moduleLinks.some((link) => link.to === pathname)
-  const current = [...workspaceLinks, ...moduleLinks, ...administrationLinks].find((link) => link.to === pathname)
+  const modulesOpen = moduleOverride?.path === pathname ? moduleOverride.open : moduleLinks.some((link) => link.to === pathname || (link.to === '/admin/sunday-school' && pathname === '/admin/sunday-school/manual'))
+  const current = [...workspaceLinks, ...moduleLinks, ...administrationLinks].find((link) => link.to === pathname || (link.to === '/admin/sunday-school' && pathname === '/admin/sunday-school/manual'))
 
   async function signOut() {
     if (signingOut) return
@@ -95,6 +96,8 @@ export function AdminLayout() {
         </header>
         <main className="portal-main admin-main">
           {signOutError && <p className="admin-preview-notice" role="alert">{signOutError}</p>}
+          {(pathname === '/admin/fellowship-manual' || pathname === '/admin/sunday-school/manual') &&
+            <p className="admin-preview-notice">Manual changes are shared and visible to everyone.</p>}
           <Outlet />
         </main>
       </div>

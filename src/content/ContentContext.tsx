@@ -24,7 +24,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!communityApiEnabled) return
     let active = true
-    apiRequest<CommunityEvent[]>('events', 'GET').then((items) => {
+    apiRequest<CommunityEvent[]>('events').then((items) => {
       if (!Array.isArray(items)) throw new Error('Unexpected events response.')
       if (active) setEvents({ items, status: 'ready' })
     }).catch((failure: unknown) => {
@@ -33,7 +33,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
         setEvents({ items: [], status: 'error' })
       }
     })
-    apiRequest<Announcement[]>('announcements', 'GET').then((items) => {
+    apiRequest<Announcement[]>('announcements').then((items) => {
       if (!Array.isArray(items)) throw new Error('Unexpected announcements response.')
       if (active) setAnnouncements({ items, status: 'ready' })
     }).catch((failure: unknown) => {

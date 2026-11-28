@@ -16,6 +16,7 @@ export function Groups({ kind = 'groups' }: { kind?: 'groups' | 'departments' })
       <h1 data-reveal>{departments ? 'Departments' : 'Our groups'}</h1>
       <p className="lead" data-reveal>{departments ? 'Find a place to serve alongside others in the life of the church.' : 'Find fellowship and a place to grow together.'}</p>
       <p className="directory-switch" data-reveal>{departments ? <>Looking for fellowship? <Link className="link" to="/groups">Explore groups</Link></> : <>Looking for a place to serve? <Link className="link" to="/departments">Explore departments</Link></>}</p>
+      {!departments && <p className="directory-switch" data-reveal>Looking for a local gathering? <Link className="link" to="/fellowships">Explore house fellowships</Link></p>}
       <div className="group-grid" data-stagger>
         {items.map((g) => <GroupCard key={g.id} group={g} to={`/${kind}/${g.id}`} label={departments ? 'View department' : 'View group'} />)}
       </div>
