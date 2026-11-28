@@ -16,6 +16,7 @@ let SiteLayout
 let NotificationTarget
 let Login
 let AppRoutes
+let FellowshipDirectory
 
 before(async () => {
   server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' })
@@ -29,6 +30,7 @@ before(async () => {
   ;({ NotificationTarget } = await server.ssrLoadModule('/src/pages/Notifications.tsx'))
   ;({ Login } = await server.ssrLoadModule('/src/pages/Login.tsx'))
   ;({ AppRoutes } = await server.ssrLoadModule('/src/App.tsx'))
+  ;({ FellowshipDirectory } = await server.ssrLoadModule('/src/pages/Fellowships.tsx'))
 })
 
 after(async () => { await server?.close() })
@@ -143,6 +145,16 @@ test('department creation is available only to admins with the create scope', ()
   assert.match(render(AdminLayout, user('admin', ['departments:create'])), /href="\/admin\/departments"/)
   assert.equal(canSeeAdminLink(path, { ...user('admin'), isSuperAdmin: true }), true)
   assert.doesNotMatch(render(AdminLayout, user('admin', ['departments:create']), true), /href="\/admin\/departments"/)
+})
+
+test('fellowship creation is available only to authorized admins', () => {
+  for (const account of [null, user('member'), user('member', ['fellowships:create']), user('admin'), user('admin', ['fellowships:read'])]) {
+    assert.doesNotMatch(render(FellowshipDirectory, account), /Start a fellowship<\/button>/)
+  }
+  for (const account of [user('admin', ['fellowships:create']), { ...user('admin'), isSuperAdmin: true }]) {
+    assert.match(render(FellowshipDirectory, account), /Start a fellowship<\/button>/)
+    assert.doesNotMatch(render(FellowshipDirectory, account, true), /Start a fellowship<\/button>/)
+  }
 })
 
 test('member navigation hides authenticated destinations when signed out or loading', () => {

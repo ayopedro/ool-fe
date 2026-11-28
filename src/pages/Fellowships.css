@@ -25,6 +25,7 @@
 .fellowship-form h2 { margin-bottom: .5rem; font-size: 1.5rem; }
 .fellowship-form-heading p, .fellowship-field-hint { color: var(--muted); font-size: .9rem; font-weight: 400; }
 .fellowship-form-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.fellowship-form-row label, .fellowship-form-row input, .fellowship-form-row select { min-width: 0; max-width: 100%; }
 .fellowship-form textarea, .fellowship-form select, .fellowship-composer textarea { width: 100%; padding: .8rem 1rem; border: 1px solid #becdc7; border-radius: .55rem; background: #fff; color: var(--ink); font: 400 1rem var(--sans); }
 .fellowship-form textarea, .fellowship-composer textarea { resize: vertical; }
 .fellowship-form .btn, .fellowship-composer .btn { justify-self: start; }
@@ -100,7 +101,7 @@
 @media (max-width: 700px) {
   .fellowships-heading, .fellowship-detail-heading { align-items: start; flex-direction: column; }
   .fellowship-result { grid-template-columns: 1fr; gap: 1rem; }
-  .fellowship-form-row { grid-template-columns: 1fr; }
+  .fellowship-form-row { grid-template-columns: minmax(0, 1fr); }
   .fellowship-meeting { flex-wrap: wrap; }
   .fellowship-member-count { width: 100%; }
   .manual-admin-heading, .manual-lesson-row { align-items: start; flex-direction: column; }
