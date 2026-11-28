@@ -4,22 +4,20 @@ import { CalendarDays, ChevronDown, ChevronRight, CircleUserRound, ExternalLink,
 import { churchLogo } from '../data/homeContent'
 import { useAuth } from '../auth/useAuth'
 import { canSeeAdminLink } from '../auth/navigationAccess'
-import { communityApiEnabled } from '../content/community'
-import { testimoniesEnabled } from '../testimonies/api'
 import { UnsavedChangesContext } from './UnsavedChanges'
 import './AdminLayout.css'
 
 const workspaceLinks = [
   { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
   { to: '/admin/members', label: 'Members', icon: Users },
-  ...(communityApiEnabled ? [{ to: '/admin/events', label: 'Events', icon: CalendarDays }] : []),
+  { to: '/admin/events', label: 'Events', icon: CalendarDays },
 ]
 const moduleLinks = [
   { to: '/admin/sunday-school/manual', label: 'Sunday school manual' },
   { to: '/admin/fellowship-manual', label: 'Fellowship manual' },
-  ...(communityApiEnabled ? [{ to: '/admin/announcements', label: 'Announcements' }] : []),
+  { to: '/admin/announcements', label: 'Announcements' },
   { to: '/admin/newsletter', label: 'Newsletter' },
-  ...(testimoniesEnabled ? [{ to: '/admin/testimonies', label: 'Testimonies' }] : []),
+  { to: '/admin/testimonies', label: 'Testimonies' },
 ]
 
 export function AdminLayout() {
@@ -32,7 +30,7 @@ export function AdminLayout() {
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
   const [moduleOverride, setModuleOverride] = useState<{ path: string; open: boolean } | null>(null)
   const navigationUser = loading ? null : user
-  const visibleWorkspace = workspaceLinks.filter((link) => (link.to === '/admin/events' || import.meta.env.VITE_MEMBERS_API_ENABLED === 'true') && canSeeAdminLink(link.to, navigationUser))
+  const visibleWorkspace = workspaceLinks.filter((link) => canSeeAdminLink(link.to, navigationUser))
   const visibleModules = moduleLinks.filter((link) => canSeeAdminLink(link.to, navigationUser))
   const modulesOpen = moduleOverride?.path === pathname ? moduleOverride.open : visibleModules.some((link) => link.to === pathname)
   const current = [...workspaceLinks, ...moduleLinks].find((link) => link.to === pathname)

@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import { useContent } from '../content/ContentContext'
-import { testimoniesEnabled } from '../testimonies/api'
 import { PublicTestimonies } from './Testimonies'
 import './ChurchPages.css'
 
@@ -16,7 +15,7 @@ export function Testimony() {
         <div>
           <h2>Tell us your story</h2>
           <p>We’d love to hear what God has done in your life. Get in touch with the church to share your story.</p>
-          {testimoniesEnabled && <Link className="link" to="/portal/testimony">Share through the member portal</Link>}
+          <Link className="link" to="/portal/testimony">Share through the member portal</Link>
         </div>
         <div className="connect-panel">
           <h3>Share your testimony</h3>
@@ -25,7 +24,7 @@ export function Testimony() {
           <a className="link" href="tel:+442382549777">Call {churchPhone}</a>
         </div>
       </section>
-      {testimoniesEnabled && <PublicTestimonies />}
+      <PublicTestimonies />
     </>
   )
 }

@@ -1,8 +1,6 @@
 import { z } from 'zod'
 import { apiRequest } from '../auth/api'
 
-export const testimoniesEnabled = import.meta.env.VITE_TESTIMONIES_API_ENABLED === 'true'
-
 export const testimonySchema = z.object({
   content: z.string().trim().min(1, 'Enter your testimony.').max(5000, 'Use 5,000 characters or fewer.'),
   anonymous: z.boolean(),

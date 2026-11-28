@@ -72,7 +72,7 @@ export function SubmitTestimony() {
     <h1>Share your testimony</h1>
     <p>Share what God has done in your life. The church will review your story before it appears on the website.</p>
     <p>Your name is visible to the review team even if you choose to share anonymously. Please avoid including information about others without their permission.</p>
-    {!user?.profile && <p className="testimony-notice">A member profile is required to share a testimony. {import.meta.env.VITE_MEMBERS_API_ENABLED === 'true' ? <><Link className="link" to="/portal/profile">Set up your profile</Link>.</> : 'Please contact the church for help with your profile.'}</p>}
+    {!user?.profile && <p className="testimony-notice">A member profile is required to share a testimony. <Link className="link" to="/portal/profile">Set up your profile</Link>.</p>}
     {submitted ? <div className="testimony-panel" role="status">
         <h2>Thank you for sharing</h2>
         <p>Your testimony has been submitted for review. It is not public yet.</p>

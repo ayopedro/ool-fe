@@ -4,7 +4,6 @@ import { Bookmark } from 'lucide-react'
 import { sampleAnnouncement } from '../data/announcements'
 import { WallInteractions } from './WallInteractions'
 import { useContent } from '../content/ContentContext'
-import { communityApiEnabled } from '../content/community'
 import { isStreamUrl } from '../content/livestream'
 
 export type WallFilter = 'All' | 'Announcements' | 'Messages' | 'Celebrations' | 'Groups' | 'Saved'
@@ -83,24 +82,24 @@ export function CommunityFeed({ filter, onFilter }: { filter: WallFilter; onFilt
     }
   }
 
-  const allUpdates: typeof updates = communityApiEnabled ? [
+  const allUpdates: typeof updates = [
     ...announcements.map((item) => ({
       id: `announcement-${item.id}`, category: 'Announcements' as const, author: 'Oasis of Life', initials: 'OL',
       label: 'Announcement', title: item.title, text: item.body, imageUrl: item.imageUrl, imageAlt: item.imageAlt,
     })),
     ...updates.filter((item) => item.category !== 'Announcements'),
-  ] : updates
+  ]
   const visible = filter === 'All' ? allUpdates : allUpdates.filter((item) => filter === 'Saved' ? bookmarks.ids.includes(item.id) : item.category === filter)
   return (
     <section className="community-feed" id="community-feed" aria-labelledby="wall-feed-title">
       <div className="wall-section-heading">
         <div><h2 id="wall-feed-title">The community wall</h2><p>A little of everything, from all of us.</p></div>
-        <span className="wall-sample-label">{communityApiEnabled ? 'Includes sample updates' : 'Sample updates'}</span>
+        <span className="wall-sample-label">Includes sample updates</span>
       </div>
       <p className="wall-bookmark-note">Save an update to find it again on this browser.</p>
       <p className="wall-interaction-note">Reactions and replies are a preview only; they are not shared.</p>
-      {communityApiEnabled && announcementsStatus === 'loading' && <p role="status">Loading announcements…</p>}
-      {communityApiEnabled && announcementsStatus === 'error' && <p role="alert">Could not load announcements. <button type="button" onClick={retryCommunity}>Try again</button></p>}
+      {announcementsStatus === 'loading' && <p role="status">Loading announcements…</p>}
+      {announcementsStatus === 'error' && <p role="alert">Could not load announcements. <button type="button" onClick={retryCommunity}>Try again</button></p>}
       {bookmarks.error && <p className="error" role="alert">Saved updates could not be accessed on this browser.</p>}
       <div className="wall-filters" role="group" aria-label="Filter community updates">
         {filters.map((item) => (

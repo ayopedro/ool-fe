@@ -15,7 +15,6 @@ let Editorial
 let Groups
 
 before(async () => {
-  delete process.env.VITE_EVENTS_API_ENABLED
   delete process.env.VITE_SANITY_PROJECT_ID
   delete process.env.VITE_SANITY_DATASET
   server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' })
@@ -43,10 +42,10 @@ test('fallbacks contain no sample editorial or resources', () => {
   assert.ok(initialContent.services.length > 0, 'church service information remains available')
 })
 
-test('unconfigured content displays honest unavailable and empty states', () => {
+test('community content loads by default while unconfigured editorial content shows empty states', () => {
   const events = render(React.createElement(Events))
-  assert.match(events, /Events are not currently available/)
-  assert.match(events, /Announcements are not currently available/)
+  assert.match(events, /Loading events/)
+  assert.match(events, /Loading announcements/)
   const resources = render(React.createElement(Resources))
   assert.match(resources, /hymnal links will appear here/)
   assert.match(resources, /declarations will appear here/)
@@ -62,4 +61,6 @@ test('testimony contact page remains available', () => {
   assert.match(html, /Share your testimony/)
   assert.match(html, /mailto:info@rccgsouthampton\.org/)
   assert.match(html, /tel:\+442382549777/)
+  assert.match(html, /href="\/portal\/testimony"/)
+  assert.match(html, /Loading testimonies/)
 })
