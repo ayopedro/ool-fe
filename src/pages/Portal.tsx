@@ -40,6 +40,7 @@ export function MemberGroups() {
         <Link to="/groups" className="member-groups-browse">Browse all groups</Link>
       </div>
       <p className="member-groups-notice p-item">Example groups shown in this public preview.</p>
+      <p className="member-groups-notice p-item"><Link className="link" to="/fellowships">Find a house fellowship</Link></p>
       {myGroups.length ? (
         <div className="group-grid member-group-grid">
           {myGroups.map((group) => <GroupCard className="p-item" key={group.id} group={group} to={`/portal/groups/${group.id}`} label={<><span className="member-group-symbol" aria-hidden="true">👋</span>Come on in <span className="member-group-wall-label">Group wall</span></>} />)}
