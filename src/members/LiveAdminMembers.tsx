@@ -1,0 +1,103 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useAuth } from '../auth/useAuth'
+import { canSeeAdminLink } from '../auth/navigationAccess'
+import type { Member, MemberPage } from './types'
+
+type AdminMember = Member & { status: 'ACTIVE' | 'INACTIVE' | 'SUSPENDED'; lastLogin: string | null }
+type AdminPage = Omit<MemberPage, 'data'> & { data: AdminMember[] }
+type Overview = {
+  total: number
+  active: number
+  inactive: number
+  suspended: number
+  gender: { gender: string; _count: { _all: number } }[]
+  ageBands: { ageBand: string; _count: { _all: number } }[]
+}
+
+function useMemberData<T>(path: string) {
+  const { user, loading, request } = useAuth()
+  const userId = user?.id
+  const [data, setData] = useState<T | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [pending, setPending] = useState(true)
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => {
+    if (loading || !userId) return
+    let active = true
+    // Hide the previous query while loading a different page or filter.
+    // oxlint-disable-next-line react/set-state-in-effect
+    setPending(true)
+    setData(null)
+    setError(null)
+    request<T>(path, 'GET').then((value) => { if (active) setData(value) })
+      .catch((failure: unknown) => { if (active) setError(failure instanceof Error ? failure.message : 'Could not load members.') })
+      .finally(() => { if (active) setPending(false) })
+    return () => { active = false }
+  }, [loading, userId, request, path, attempt])
+  return { data, error, pending, loading, user, retry: () => setAttempt((value) => value + 1) }
+}
+
+function LoadState({ state }: { state: ReturnType<typeof useMemberData<unknown>> }) {
+  if (state.loading) return <p role="status">Checking your session…</p>
+  if (!state.user) return null
+  if (state.pending) return <p role="status">Loading member data…</p>
+  if (state.error) return <p role="alert">{state.error} <button type="button" onClick={state.retry}>Try again</button></p>
+  return null
+}
+
+function MemberRows({ members }: { members: AdminMember[] }) {
+  return <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Member directory">
+    <table className="admin-table admin-table-detailed">
+      <thead><tr><th>Member</th><th>Email</th><th>Phone</th><th>Status</th><th>Last login</th></tr></thead>
+      <tbody>{members.map((member) => <tr key={member.id}>
+        <th scope="row">{member.name}</th><td>{member.email}</td><td>{member.phone ?? 'Not provided'}</td>
+        <td>{member.status.toLowerCase()}</td><td>{member.lastLogin ? new Date(member.lastLogin).toLocaleString('en-GB') : 'Not available'}</td>
+      </tr>)}</tbody>
+    </table>
+    {!members.length && <p className="admin-empty">No members match these filters.</p>}
+  </div>
+}
+
+export function LiveAdminOverview() {
+  const state = useMemberData<Overview>('members/admin/overview')
+  const overview = state.data
+  return <div className="admin-page">
+    <div className="admin-page-heading"><div><h1>Overview</h1><p>A view of your church community.</p></div>{canSeeAdminLink('/admin/members', state.loading ? null : state.user) && <Link to="/admin/members" className="admin-outline-button">Explore members</Link>}</div>
+    <LoadState state={state} />
+    {overview && <>
+      <section className="admin-metrics" aria-label="Community summary">
+        {([['Members', overview.total], ['Active', overview.active], ['Inactive', overview.inactive], ['Suspended', overview.suspended]] as const).map(([label, count]) => <article className="admin-metric" key={label}><span>{label}</span><strong>{count}</strong></article>)}
+      </section>
+      <section className="admin-panel"><h2>Community demographics</h2><p>Age counts include only members who chose to share their age band.</p>
+        <h3>Gender</h3><ul>{overview.gender.map((item) => <li key={item.gender}>{item.gender.replaceAll('_', ' ')}: {item._count._all}</li>)}</ul>
+        <h3>Age bands</h3>{overview.ageBands.length ? <ul>{overview.ageBands.map((item) => <li key={item.ageBand}>{item.ageBand.replaceAll('_', ' ')}: {item._count._all}</li>)}</ul> : <p>No shared age bands.</p>}
+      </section>
+    </>}
+  </div>
+}
+
+export function LiveAdminDirectory() {
+  const [query, setQuery] = useState('')
+  const [search, setSearch] = useState('')
+  const [status, setStatus] = useState('')
+  const [page, setPage] = useState(1)
+  const params = new URLSearchParams({ page: String(page), pageSize: '20' })
+  if (search) params.set('search', search)
+  if (status) params.set('status', status)
+  const state = useMemberData<AdminPage>(`members/admin?${params}`)
+  return <div className="admin-page">
+    <div className="admin-page-heading"><div><h1>Members</h1><p>Find your church community.</p></div></div>
+    <section className="admin-panel">
+      <form className="admin-table-tools" onSubmit={(event) => { event.preventDefault(); setPage(1); setSearch(query.trim()) }}>
+        <label>Search members<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} maxLength={100} placeholder="Name or email" /></label>
+        <label>Status<select value={status} onChange={(event) => { setPage(1); setStatus(event.target.value) }}><option value="">All statuses</option><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option><option value="SUSPENDED">Suspended</option></select></label>
+        <button className="admin-outline-button" type="submit">Search</button>
+      </form>
+      <LoadState state={state} />
+      {state.data && <><p role="status">{state.data.total} members found</p><MemberRows members={state.data.data} />
+        {state.data.totalPages > 1 && <div><button type="button" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>Previous</button> Page {state.data.page} of {state.data.totalPages} <button type="button" disabled={page >= state.data.totalPages} onClick={() => setPage((value) => value + 1)}>Next</button></div>}
+      </>}
+    </section>
+  </div>
+}

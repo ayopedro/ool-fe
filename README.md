@@ -4,7 +4,8 @@ The church website and member and admin portals, built with React, TypeScript an
 
 ## Getting started
 
-Use Node.js 22.22.2 or newer in the Node 22 release line.
+Use Node.js 24.15.0 or newer in the Node 24 release line, or Node.js 26 or
+newer. Node.js 25 is not supported by some dependencies.
 
 ```sh
 pnpm install
@@ -22,16 +23,71 @@ To connect the content editor, create a Sanity project and public dataset, copy
 CORS settings with credentials enabled. Editors can sign in at `/studio`;
 configure their project roles and dataset permissions in Sanity.
 
-Without configuration, the site displays sample content. Only published
-editorial content is fetched when connected. The dataset is public: never put
+Without configuration, the site displays existing church information and
+empty states where content is unavailable. Only published editorial content is
+fetched when connected. The dataset is public: never put
 secrets, member records or private requests in it or in `VITE_` variables.
 
 ## Integration
 
-Authentication, authorization, uploads and private member workflows require a
-backend. The portals currently use sample data and are not protected; do not
-enter real personal information. Before launch, enforce permissions and privacy
-server-side, including Help Bank approval and access to private requests.
+Set `VITE_API_URL` in `.env.local` to the backend origin (for example
+`http://localhost:3000`). HTTPS is required except for localhost. Email sign-in,
+sign-up, verification and password recovery use the backend. Tokens are stored
+in the browser's session storage for the current tab; they are accessible to
+JavaScript and are cleared when the tab closes. Google sign-in is off by default,
+even if a client ID is configured. To enable it, set
+`VITE_GOOGLE_SIGN_IN_ENABLED=true` and `VITE_GOOGLE_CLIENT_ID` to the same Google
+client ID configured on the backend, and authorize the frontend origin in Google
+Cloud. Restart the dev server or rebuild the app after changing these Vite
+variables. Both settings are required; a blank client ID keeps Google hidden.
+This only controls the frontend, not the backend authentication endpoint.
+Existing email accounts are not automatically linked to Google accounts.
+
+House fellowships and the shared house fellowship and Sunday school manuals use
+the backend. Their pages and walls are public, while posting requires approved
+membership and meeting addresses require sign-in. Manual editing requires an
+administrator with the `manuals:manage` scope, which must be granted explicitly.
+Manual lessons are grouped by ministry year, from September through August.
+
+Public counselling requests are available at `/counselling` when the backend
+counselling API is deployed.
+Requests are available at `/portal/counselling` only to administrators explicitly
+granted the backend's `counselling:read` permission. The backend must enforce
+that permission; the frontend navigation is not an authorization boundary.
+
+Newsletter subscriptions are public and require email confirmation. The links
+in confirmation and newsletter emails open `/newsletter/confirm` and
+`/newsletter/unsubscribe`; configure the backend to use this frontend's origin.
+Sending from `/admin/newsletter` requires an administrator account with the
+`newsletter:send` permission. Write and publish newsletters in `/studio`, then
+select and review the published version before sending it. Publishing does not
+send email. Newsletters in the public Sanity dataset are public; do not include
+private information. The backend must use the same Sanity project and dataset.
+Sending starts a background campaign. This browser retains campaign request IDs
+for recovery after an interruption; clearing site data removes that tracking.
+Unknown delivery outcomes require an explicit retry and may produce duplicates.
+Email delivery and subscription management require the configured backend.
+
+The member directory, profile page and admin member overview and directory use
+the backend member API. Admin directory access requires the backend's member
+scopes.
+
+Public events and published announcements, and the admin event and announcement
+draft workflows, use the backend events and announcements API and image storage. Managing
+events and announcements requires their respective backend write scopes. Image
+uploads are publicly accessible before the announcement is published.
+Events can optionally include an exact start time and IANA time zone for timed
+reminders; events without an exact start cannot receive them.
+
+Member testimony submissions, the admin review queue and approved public stories
+use the backend testimony API.
+Members need a profile to submit. Review requires an administrator with the
+explicitly granted `testimonies:moderate` scope. Anonymous attribution hides
+the member's name publicly, but the review team can see who submitted it.
+
+These features are visible without feature flags; their operations require the
+corresponding backend endpoints and permissions. Missing or unavailable APIs
+are reported in the interface.
 
 ## Images
 

@@ -1,4 +1,6 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { useState } from 'react'
+import { Toaster } from 'sonner'
+import { createBrowserRouter, createRoutesFromElements, Link, Navigate, Route, RouterProvider, Routes } from 'react-router-dom'
 import { SiteLayout } from './components/SiteLayout'
 import { PortalLayout } from './components/PortalLayout'
 import { AdminLayout } from './components/AdminLayout'
@@ -8,47 +10,55 @@ import { Login } from './pages/Login'
 import { SignUp } from './pages/SignUp'
 import { PasswordRecovery } from './pages/PasswordRecovery'
 import { Notifications } from './pages/Notifications'
-import { HelpBankActivity } from './pages/HelpBankActivity'
-import { AdminContent } from './pages/AdminContent'
-import { AdminLivestream } from './pages/AdminLivestream'
 import { PostDetail } from './pages/PostDetail'
-import { Visit, Events, Gallery, Pastors } from './pages/ChurchPages'
+import { AnnouncementDetail, Visit, Events, Gallery, Pastors } from './pages/ChurchPages'
 import { Testimony, Give, Resources } from './pages/Connect'
-import { PrayerRequest, PrayerWall } from './pages/Prayer'
+import { PrayerRequest } from './pages/Prayer'
 import { Editorial, EditorialDetail } from './pages/Editorial'
 import { WatchLive } from './pages/WatchLive'
-import { MemberWall } from './pages/MemberWall'
-import { GroupWall } from './pages/GroupWall'
-import { PersonWall } from './pages/PersonWall'
 import { People } from './pages/People'
 import { ProfileSetup } from './pages/ProfileSetup'
-import { HelpBank, HelpBankForm } from './pages/HelpBank'
-import { AdminHelpBank } from './pages/AdminHelpBank'
-import { SundaySchool, SundaySchoolLesson } from './pages/SundaySchool'
-import { MemberSundaySchool, MemberSundaySchoolQuiz } from './pages/MemberSundaySchool'
-import { AdminSundaySchool } from './pages/AdminSundaySchool'
-import { AdminAccess } from './pages/AdminAccess'
-import { AdminSettings } from './pages/AdminSettings'
 import { AdminOverview, AdminMembers } from './pages/AdminDashboard'
-import { AdminAnnouncements, AdminEvents, AdminGroups } from './pages/AdminDirectories'
+import { AdminAnnouncements, AdminEvents } from './pages/AdminDirectories'
 import { EventDetail } from './pages/EventDetail'
 import { Media } from './pages/Media'
 import { Care } from './pages/Care'
+import { Counselling, CounsellingStaff } from './pages/Counselling'
 import { About } from './pages/About'
 import { Recording } from './pages/Recording'
 import { ContentProvider } from './content/ContentContext'
-import { MemberGiving, MemberGroups } from './pages/Portal'
 import { StudioRoute } from './studio/StudioRoute'
+import { AuthProvider } from './auth/AuthContext'
+import { RequireAuth } from './auth/RequireAuth'
+import { FellowshipDetail, FellowshipDirectory } from './pages/Fellowships'
+import { AdminFellowshipManual, FellowshipManual, FellowshipManualLesson } from './pages/FellowshipManual'
+import { AdminNewsletter, Newsletter, NewsletterTokenAction } from './pages/Newsletter'
+import { AdminTestimonies, SubmitTestimony } from './pages/Testimonies'
+import { FeedbackStaff, RecognitionDetail, RecognitionFeedback } from './pages/RecognitionFeedback'
 
 export default function App() {
+  const [router] = useState(() => createBrowserRouter(createRoutesFromElements(routeElements())))
   return (
-    <ContentProvider>
-      <BrowserRouter>
-        <Routes>
+    <AuthProvider><ContentProvider>
+      <RouterProvider router={router} /><Toaster position="bottom-right" />
+    </ContentProvider></AuthProvider>
+  )
+}
+
+export function AppRoutes() {
+  return <Routes>{routeElements()}</Routes>
+}
+
+function routeElements() {
+  return <>
           <Route element={<SiteLayout />}>
             <Route index element={<Home />} />
             <Route path="groups" element={<Groups />} />
             <Route path="groups/:slug" element={<GroupDetail />} />
+            <Route path="fellowships" element={<FellowshipDirectory />} />
+            <Route path="fellowships/:id" element={<FellowshipDetail />} />
+            <Route path="fellowship-manual" element={<FellowshipManual key="fellowship" />} />
+            <Route path="fellowship-manual/:lessonId" element={<FellowshipManualLesson key="fellowship" />} />
             <Route path="departments" element={<Groups kind="departments" />} />
             <Route path="departments/:slug" element={<GroupDetail kind="departments" />} />
             <Route path="posts/:id" element={<PostDetail />} />
@@ -57,17 +67,25 @@ export default function App() {
             <Route path="live" element={<WatchLive />} />
             <Route path="events" element={<Events />} />
             <Route path="events/:id" element={<EventDetail />} />
+            <Route path="announcements/:id" element={<AnnouncementDetail />} />
             <Route path="messages" element={<Media />} />
             <Route path="messages/recordings/:id" element={<Recording />} />
             <Route path="care" element={<Care />} />
+            <Route path="counselling" element={<Counselling />} />
             <Route path="gallery" element={<Gallery />} />
             <Route path="pastors" element={<Pastors />} />
             <Route path="prayer" element={<PrayerRequest />} />
             <Route path="testimony" element={<Testimony />} />
+            <Route path="recognition-feedback" element={<RecognitionFeedback />} />
+            <Route path="recognitions/:id" element={<RecognitionDetail />} />
             <Route path="give" element={<Give />} />
             <Route path="resources" element={<Resources />} />
-            <Route path="sunday-school" element={<SundaySchool />} />
-            <Route path="sunday-school/:lessonId" element={<SundaySchoolLesson />} />
+            <Route path="newsletter" element={<Newsletter />} />
+            <Route path="newsletter/confirm" element={<NewsletterTokenAction key="confirm" action="confirm" />} />
+            <Route path="newsletter/unsubscribe" element={<NewsletterTokenAction key="unsubscribe" action="unsubscribe" />} />
+            <Route path="sunday-school" element={<Navigate to="/sunday-school/manual" replace />} />
+            <Route path="sunday-school/manual" element={<FellowshipManual key="school" kind="sunday-school" />} />
+            <Route path="sunday-school/manual/:lessonId" element={<FellowshipManualLesson key="school" kind="sunday-school" />} />
             <Route path="pastors-desk" element={<Editorial kind="pastorDesk" />} />
             <Route path="pastors-desk/:id" element={<EditorialDetail kind="pastorDesk" />} />
             <Route path="devotionals" element={<Editorial kind="devotionals" />} />
@@ -78,40 +96,25 @@ export default function App() {
           <Route path="forgot-password" element={<PasswordRecovery />} />
           <Route path="studio/*" element={<StudioRoute />} />
           <Route path="admin/login" element={<Navigate to="/login" replace />} />
-          <Route path="portal" element={<PortalLayout />}>
-            <Route index element={<MemberWall />} />
-            <Route path="groups" element={<MemberGroups />} />
-            <Route path="groups/:slug" element={<GroupWall />} />
-            <Route path="members/:memberId" element={<PersonWall />} />
+          <Route path="portal" element={<RequireAuth><PortalLayout /></RequireAuth>}>
+            <Route index element={<Navigate to="/portal/notifications" replace />} />
             <Route path="people" element={<People />} />
             <Route path="profile" element={<ProfileSetup />} />
             <Route path="notifications" element={<Notifications />} />
-            <Route path="help-bank" element={<HelpBank />} />
-            <Route path="help-bank/activity" element={<HelpBankActivity />} />
-            <Route path="help-bank/offer" element={<HelpBankForm kind="offer" />} />
-            <Route path="help-bank/request" element={<HelpBankForm kind="request" />} />
-            <Route path="giving" element={<MemberGiving />} />
-            <Route path="sunday-school" element={<MemberSundaySchool />} />
-            <Route path="sunday-school/:lessonId" element={<MemberSundaySchoolQuiz />} />
+            <Route path="counselling" element={<CounsellingStaff />} />
+            <Route path="feedback" element={<FeedbackStaff />} />
+            <Route path="testimony" element={<SubmitTestimony />} />
           </Route>
-          <Route path="admin" element={<AdminLayout />}>
+          <Route path="admin" element={<RequireAuth admin><AdminLayout /></RequireAuth>}>
             <Route index element={<AdminOverview />} />
             <Route path="members" element={<AdminMembers />} />
-            <Route path="groups" element={<AdminGroups />} />
-            <Route path="departments" element={<AdminGroups kind="departments" />} />
             <Route path="events" element={<AdminEvents />} />
-            <Route path="prayer" element={<PrayerWall />} />
-            <Route path="help-bank" element={<AdminHelpBank />} />
-            <Route path="content" element={<AdminContent key="content" />} />
-            <Route path="media" element={<AdminContent key="media" initialSection="recordings" />} />
             <Route path="announcements" element={<AdminAnnouncements />} />
-            <Route path="livestream" element={<AdminLivestream />} />
-            <Route path="sunday-school" element={<AdminSundaySchool />} />
-            <Route path="access" element={<AdminAccess />} />
-            <Route path="settings" element={<AdminSettings />} />
+            <Route path="newsletter" element={<AdminNewsletter />} />
+            <Route path="testimonies" element={<AdminTestimonies />} />
+            <Route path="sunday-school/manual" element={<AdminFellowshipManual key="school" kind="sunday-school" />} />
+            <Route path="fellowship-manual" element={<AdminFellowshipManual key="fellowship" />} />
           </Route>
-        </Routes>
-      </BrowserRouter>
-    </ContentProvider>
-  )
+          <Route path="*" element={<main className="section page-top"><h1>Page not found</h1><p>This page is not available.</p><Link className="link" to="/">Return to the website</Link></main>} />
+        </>
 }

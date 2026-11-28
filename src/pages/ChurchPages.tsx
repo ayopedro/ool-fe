@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { church } from '../data/site'
 import { useContent } from '../content/ContentContext'
 import { formatEventDate, upcomingEvents } from '../content/events'
@@ -56,22 +56,48 @@ export function Visit() {
 }
 
 export function Events() {
-  const { content: { events } } = useContent()
+  const { content: { events }, eventsStatus, announcementsStatus, announcements, retryCommunity } = useContent()
   const upcoming = upcomingEvents(events)
   return (
     <>
       <div className="church-page-hero"><h1>What’s coming up.</h1><p>Gather, worship and grow together at Oasis of Life.</p></div>
       <section className="section event-page">
         <h2>Upcoming events</h2>
-        {upcoming.length ? upcoming.map((event) => <article className="event-row" key={event.id}>
+        {eventsStatus === 'loading' ? <p role="status">Loading events…</p> : eventsStatus === 'unavailable' ? <p>Events are not currently available. Contact the church for details.</p> : eventsStatus === 'error' ?
+          <p role="alert">Could not load events. <button type="button" onClick={retryCommunity}>Try again</button></p> : upcoming.length ? upcoming.map((event) => <article className="event-row" key={event.id}>
           <time dateTime={event.date}>{formatEventDate(event.date)}</time>
-          <div><h3><Link className="link" to={`/events/${event.id}`}>{event.title}</Link></h3><p>{event.times}</p>{event.description && <p>{event.description}</p>}</div>
+          <div><h3><Link className="link" to={`/events/${event.id}`}>{event.title}</Link></h3><p>{event.times}</p>{event.location && <p>{event.location}</p>}{event.description && <p>{event.description}</p>}</div>
           {isStreamUrl(event.image) && <img className="event-row-image" src={event.image} alt={event.imageAlt || ''} loading="lazy" />}
         </article>) : <p>No upcoming events are listed yet. Please check back soon.</p>}
         <Link className="link" to="/visit">See regular service times</Link>
       </section>
+      <section className="section event-page">
+        <h2>Announcements</h2>
+        {announcementsStatus === 'loading' ? <p role="status">Loading announcements…</p> : announcementsStatus === 'unavailable' ? <p>Announcements are not currently available. Contact the church for details.</p> : announcementsStatus === 'error' ? <p role="alert">Could not load announcements. <button type="button" onClick={retryCommunity}>Try again</button></p> : announcements.length === 0 ? <p>No announcements yet.</p> : announcements.map((item) => <article className="event-row" key={item.id}>
+          <div>{item.date && <time dateTime={item.date}>{formatEventDate(item.date)}</time>}<h3>{item.title}</h3>{item.location && <p>{item.location}</p>}<p>{item.body}</p></div>
+          {item.imageUrl && isStreamUrl(item.imageUrl) && <img className="event-row-image" src={item.imageUrl} alt={item.imageAlt ?? ''} loading="lazy" />}
+        </article>)}
+      </section>
     </>
   )
+}
+
+export function AnnouncementDetail() {
+  const { id } = useParams()
+  const { announcements, announcementsStatus, retryCommunity } = useContent()
+  const announcement = announcements.find((item) => item.id === id)
+  return <article className="section page-top event-detail">
+    <Link className="link" to="/events">All announcements and events</Link>
+    {announcementsStatus === 'loading' ? <p role="status">Loading announcement…</p>
+      : announcementsStatus === 'error' ? <p role="alert">Could not load this announcement. <button type="button" onClick={retryCommunity}>Try again</button></p>
+        : !announcement ? <><h1>Announcement unavailable</h1><p>{announcementsStatus === 'unavailable' ? 'Announcement details are not currently available.' : 'This announcement is no longer available.'}</p></>
+          : <><h1>{announcement.title}</h1>
+            {announcement.date && <p className="event-detail-date"><time dateTime={announcement.date}>{formatEventDate(announcement.date)}</time></p>}
+            {announcement.location && <p>{announcement.location}</p>}
+            {announcement.imageUrl && isStreamUrl(announcement.imageUrl) && <img className="event-detail-image" src={announcement.imageUrl} alt={announcement.imageAlt ?? ''} />}
+            <p>{announcement.body}</p>
+          </>}
+  </article>
 }
 
 export function Gallery() {

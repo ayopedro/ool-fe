@@ -15,13 +15,16 @@ const grow = [
   { to: '/messages', label: 'Messages & media', description: 'Read, watch and listen' },
   { to: '/pastors-desk', label: 'From the pastor’s desk', description: 'Messages from our church' },
   { to: '/devotionals', label: 'Devotionals', description: 'Make space for the Word' },
-  { to: '/sunday-school', label: 'Sunday School', description: 'Learn and grow together' },
+  { to: '/sunday-school/manual', label: 'Sunday School', description: 'Learn and grow together' },
   { to: '/resources', label: 'Hymns & declarations', description: 'Worship throughout the week' },
 ]
 const connect = [
+  { to: '/fellowships', label: 'House fellowships', description: 'Find a local gathering' },
   { to: '/prayer', label: 'Prayer request', description: 'Let us pray with you' },
   { to: '/care', label: 'Care & volunteering', description: 'Support and serving together' },
+  { to: '/counselling', label: 'Talk to someone', description: 'Request counselling support' },
   { to: '/testimony', label: 'Share a testimony', description: 'Tell us your story' },
+  { to: '/recognition-feedback', label: 'Recognition & feedback', description: 'Celebrate people or share feedback' },
   { to: '/give', label: 'Give', description: 'Support the church' },
 ]
 
@@ -51,7 +54,9 @@ export function SiteNavigation() {
 
   const close = () => setOpen(false)
   return (
-    <header className="site-nav" ref={header}>
+    <header className="site-nav" ref={header} onBlur={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+    }}>
       <div className="site-nav-bar">
         <Link to="/" className="brand site-brand" onClick={close}>
           <img className="brand-logo" src={churchLogo} alt="" />

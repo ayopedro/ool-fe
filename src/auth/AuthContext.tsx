@@ -1,0 +1,66 @@
+import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
+import { AuthError, authRequest } from './api'
+import type { AuthSession, AuthUser } from './api'
+import { AuthContext } from './useAuth'
+import { authenticatedRequest, changeSession, readTokens, removeTokens, requireCurrentSession, restoreSession, saveTokens, subscribeSession } from './session'
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<AuthUser | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => subscribeSession(setUser), [])
+
+  useEffect(() => {
+    let active = true
+    restoreSession().then((restored) => {
+      if (active) setUser(restored)
+    }).catch((failure: unknown) => {
+      if (active) setError(failure instanceof Error ? failure.message : 'Could not restore your session.')
+    }).finally(() => {
+      if (active) setLoading(false)
+    })
+    return () => { active = false }
+  }, [])
+
+  async function login(email: string, password: string) {
+    const session = await authRequest<AuthSession>('login', { email, password })
+    return acceptSession(session)
+  }
+
+  function acceptSession(session: AuthSession) {
+    changeSession()
+    saveTokens({ accessToken: session.accessToken, refreshToken: session.refreshToken })
+    setUser(session.user)
+    setError(null)
+    return session.user
+  }
+
+  async function googleLogin(idToken: string) {
+    const session = await authRequest<AuthSession>('google', { idToken })
+    return acceptSession(session)
+  }
+
+  async function logout() {
+    const tokens = readTokens()
+    if (tokens) {
+      try {
+        await authRequest('logout', undefined, tokens.refreshToken)
+      } catch (failure) {
+        if (!(failure instanceof AuthError) || failure.status !== 401) throw failure
+      }
+      requireCurrentSession(tokens.refreshToken)
+    }
+    clearSession()
+  }
+
+  function clearSession() {
+    changeSession()
+    removeTokens()
+    setUser(null)
+    setError(null)
+  }
+
+  return <AuthContext.Provider value={{ user, loading, error, login, googleLogin, logout, clearSession, request: authenticatedRequest }}>{children}</AuthContext.Provider>
+}
