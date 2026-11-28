@@ -89,6 +89,7 @@ export function SiteNavigation() {
               <NavLink to="/visit" onClick={close}>Visit</NavLink>
               <NavLink to="/groups" onClick={close}>Groups</NavLink>
               {!loading && !user && <Link to="/login" onClick={close}>Sign in</Link>}
+              {!loading && user && <Link to="/portal" onClick={close}>Member portal</Link>}
             </div>
             <div className="site-explore-section">
               <h2>Discover</h2>
