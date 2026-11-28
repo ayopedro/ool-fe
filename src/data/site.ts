@@ -15,6 +15,7 @@ export const services = [
 export interface Group {
   slug: string
   name: string
+  audience?: string
   tagline: string
   description: string
   meets: string
@@ -27,7 +28,8 @@ export interface Group {
 export const groups: Group[] = [
   {
     slug: 'mens-fellowship',
-    name: "Men's Fellowship",
+    name: 'Priest of the Lord',
+    audience: 'Men’s fellowship',
     tagline: 'Iron sharpens iron.',
     description: 'A brotherhood of men growing in faith, leadership and responsibility in the home, church and community.',
     meets: 'First Saturday of the month, 9:00am',
@@ -37,7 +39,8 @@ export const groups: Group[] = [
   },
   {
     slug: 'womens-ministry',
-    name: "Women's Ministry",
+    name: 'Kingdom Builder',
+    audience: 'Women’s fellowship',
     tagline: 'Strong, graceful, rooted in Christ.',
     description: 'Women encouraging one another through prayer, the Word, and practical support for every season of life.',
     meets: 'Second Saturday of the month, 11:00am',
@@ -47,7 +50,8 @@ export const groups: Group[] = [
   },
   {
     slug: 'youth',
-    name: 'Youth Church',
+    name: 'Real & Righteous',
+    audience: 'Youths',
     tagline: 'A generation on fire.',
     description: 'Young people discovering purpose, building friendships and living out their faith boldly.',
     meets: 'Fridays, 6:30pm',
@@ -57,14 +61,28 @@ export const groups: Group[] = [
   },
   {
     slug: 'children',
-    name: "Children's Church",
+    name: 'Blessed Generation',
+    audience: 'Children and teens',
     tagline: 'Let the little ones come.',
-    description: 'A safe, joyful space where children learn about Jesus through stories, songs and play during Sunday services.',
+    description: 'A place for children and teens to connect and grow in faith.',
     meets: 'Sundays, during both services',
     leader: 'To be announced',
     hue: 40,
     activities: ['Sunday school', 'Holiday clubs', 'Annual children’s programme'],
   },
+  {
+    slug: 'sports',
+    name: 'Sports',
+    tagline: 'Connect through sport.',
+    description: 'The sports group includes football. Contact the church to find out more.',
+    meets: '',
+    leader: 'To be announced',
+    hue: 140,
+    activities: [],
+  },
+]
+
+export const departments: Group[] = [
   {
     slug: 'choir',
     name: 'Choir & Worship',
