@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { Link } from 'react-router-dom'
 import { ApiError } from '../auth/api'
 import { useAuth } from '../auth/useAuth'
+import { hasAdminScope } from '../auth/permissions'
 import { emailField } from '../auth/formSchemas'
 import { applyServerErrors, formErrorMessage, serverFieldMessage } from '../auth/formErrors'
 import { FormError } from '../components/FormError'
@@ -108,7 +109,7 @@ export function NewsletterTokenAction({ action }: { action: 'confirm' | 'unsubsc
 
 export function AdminNewsletter() {
   const { user, loading, error: authError } = useAuth()
-  const canSend = user?.role === 'admin' && user.scopes.includes('newsletter:send')
+  const canSend = hasAdminScope(user, 'newsletter:send')
 
   return <div className="newsletter-admin">
     <h1>Newsletter</h1>

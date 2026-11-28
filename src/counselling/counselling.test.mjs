@@ -64,15 +64,16 @@ test('public form has associated labels, optional details and urgent guidance', 
   assert.match(render(AppRoutes, null, '/counselling'), /Request support/)
 })
 
-test('staff navigation and page require role and explicit scope, not admin status alone', () => {
+test('staff navigation and page require admin role and counselling access', () => {
   for (const currentUser of [user('admin'), user('member', ['counselling:read'])]) {
     assert.doesNotMatch(render(PortalLayout, currentUser), /href="\/portal\/counselling"/)
     assert.match(render(CounsellingStaff, currentUser), /do not have permission/)
   }
-  const authorised = user('admin', ['counselling:read'])
-  assert.match(render(PortalLayout, authorised), /href="\/portal\/counselling"/)
-  assert.match(render(PortalLayout, authorised), /href="\/portal\/testimony"/)
-  assert.match(render(CounsellingStaff, authorised), /Loading requests/)
-  assert.match(render(AppRoutes, authorised, '/portal/counselling'), /Counselling requests/)
-  assert.match(render(AppRoutes, authorised, '/portal/testimony'), /Share your testimony/)
+  for (const authorised of [user('admin', ['counselling:read']), { ...user('admin'), isSuperAdmin: true }, { ...user('admin', ['counselling:read']), isSuperAdmin: true }]) {
+    assert.match(render(PortalLayout, authorised), /href="\/portal\/counselling"/)
+    assert.match(render(PortalLayout, authorised), /href="\/portal\/testimony"/)
+    assert.match(render(CounsellingStaff, authorised), /Loading requests/)
+    assert.match(render(AppRoutes, authorised, '/portal/counselling'), /Counselling requests/)
+    assert.match(render(AppRoutes, authorised, '/portal/testimony'), /Share your testimony/)
+  }
 })

@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
+import { hasAdminScope } from '../auth/permissions'
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
 import { FormError } from '../components/FormError'
 import { getPublicTestimonies, testimonySchema } from '../testimonies/api'
@@ -95,12 +96,12 @@ export function SubmitTestimony() {
 
 export function AdminTestimonies() {
   const { user, loading, error } = useAuth()
-  const allowed = user?.role === 'admin' && user.scopes.includes('testimonies:moderate')
+  const allowed = hasAdminScope(user, 'testimonies:moderate')
   return <div className="testimony-workspace">
     <h1>Testimonies</h1>
     <p>Review member stories before they are published. Rejected stories are not published.</p>
     {loading ? <p role="status">Checking your access…</p> : error ? <p className="testimony-error" role="alert">{error}</p>
-      : !allowed ? <p>Administrator access and the testimonies:moderate permission are required.</p>
+      : !user || !allowed ? <p>Administrator access and the testimonies:moderate permission are required.</p>
         : <TestimonyReview key={user.id} />}
   </div>
 }

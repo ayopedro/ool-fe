@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import { ApiError } from '../auth/api'
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
 import { useAuth } from '../auth/useAuth'
+import { hasAdminScope } from '../auth/permissions'
 import { FormError } from '../components/FormError'
 import { counsellingSchema, submitCounsellingRequest } from '../counselling/api'
 import type { CounsellingForm, CounsellingPage } from '../counselling/api'
@@ -70,7 +71,7 @@ export function Counselling() {
 
 export function CounsellingStaff() {
   const { user, loading, error } = useAuth()
-  const canRead = user?.role === 'admin' && user.scopes.includes('counselling:read')
+  const canRead = hasAdminScope(user, 'counselling:read')
   return <div className="counselling-staff">
     <h1>Counselling requests</h1>
     <p>These requests are for authorised counselling staff. Use the supplied email address to follow up.</p>

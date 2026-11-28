@@ -64,4 +64,7 @@ test('moderation navigation and page require admin role and scope', () => {
   }
   assert.equal(canSeeAdminLink('/admin/testimonies', user('admin', ['testimonies:moderate'])), true)
   assert.match(render(AdminTestimonies, user('admin', ['testimonies:moderate'])), /Awaiting review/)
+  const superAdmin = { ...user('admin'), isSuperAdmin: true }
+  assert.equal(canSeeAdminLink('/admin/testimonies', superAdmin), true)
+  assert.match(render(AdminTestimonies, superAdmin), /Awaiting review/)
 })

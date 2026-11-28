@@ -3,6 +3,7 @@ export type AuthUser = {
   email: string
   role: string
   scopes: string[]
+  isSuperAdmin?: boolean
   profile: { firstName: string; lastName: string } | null
 }
 
