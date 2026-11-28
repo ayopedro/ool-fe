@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
+import { canSeeAdminLink } from '../auth/navigationAccess'
 import type { Member, MemberPage } from './types'
 
 type AdminMember = Member & { status: 'ACTIVE' | 'INACTIVE' | 'SUSPENDED'; lastLogin: string | null }
@@ -62,7 +63,7 @@ export function LiveAdminOverview() {
   const state = useMemberData<Overview>('members/admin/overview')
   const overview = state.data
   return <div className="admin-page">
-    <div className="admin-page-heading"><div><h1>Overview</h1><p>A view of your church community.</p></div><Link to="/admin/members" className="admin-outline-button">Explore members</Link></div>
+    <div className="admin-page-heading"><div><h1>Overview</h1><p>A view of your church community.</p></div>{canSeeAdminLink('/admin/members', state.loading ? null : state.user) && <Link to="/admin/members" className="admin-outline-button">Explore members</Link>}</div>
     <LoadState state={state} />
     {overview && <>
       <section className="admin-metrics" aria-label="Community summary">

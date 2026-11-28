@@ -1,21 +1,13 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { Bell, BookOpen, CircleUserRound, Gift, HandHeart, House, LogOut, Menu, UsersRound, X } from 'lucide-react'
+import { Bell, CircleUserRound, LogOut, Menu, UsersRound, X } from 'lucide-react'
 import { churchLogo } from '../data/homeContent'
 import { useAuth } from '../auth/useAuth'
 import './MemberLayout.css'
 
-const links = [
-  { to: '/portal', label: 'Wall', icon: House, end: true },
-  { to: '/portal/groups', label: 'My Groups', icon: UsersRound },
-  { to: '/portal/sunday-school', label: 'Sunday School', icon: BookOpen },
-  { to: '/portal/help-bank', label: 'Help Bank', icon: HandHeart },
-  { to: '/portal/giving', label: 'Giving', icon: Gift },
-]
-
 export function PortalLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
-  const { user, logout } = useAuth()
+  const { user, loading, logout } = useAuth()
   const navigate = useNavigate()
   const [signingOut, setSigningOut] = useState(false)
   const [signOutError, setSignOutError] = useState<string | null>(null)
@@ -46,10 +38,10 @@ export function PortalLayout() {
           </button>
         </div>
         <nav id="member-navigation" className={`member-navigation${menuOpen ? ' is-open' : ''}`} aria-label="Member portal">
-          <p>Community</p>
-            {links.map((link) => (
-              <NavLink key={link.to} to={link.to} end={'end' in link && link.end} onClick={() => setMenuOpen(false)}><link.icon size={19} aria-hidden="true" />{link.label}</NavLink>
-            ))}
+          {import.meta.env.VITE_MEMBERS_API_ENABLED === 'true' && !loading && (user?.role === 'member' || user?.role === 'admin') && <>
+            <p>Community</p>
+            <NavLink to="/portal/people" onClick={() => setMenuOpen(false)}><UsersRound size={19} aria-hidden="true" />People</NavLink>
+          </>}
           <Link className="member-website-link" to="/" onClick={() => setMenuOpen(false)}>Visit the website →</Link>
         </nav>
       </aside>
@@ -57,8 +49,8 @@ export function PortalLayout() {
         <header className="member-topbar">
           <p>Our community</p>
           <div className="member-topbar-actions">
-            <NavLink className="member-icon-link" to="/portal/notifications" aria-label="Notifications" title="Notifications" onClick={() => setMenuOpen(false)}><Bell size={20} aria-hidden="true" /></NavLink>
-            <NavLink className="member-icon-link" to="/portal/profile" aria-label="Profile and settings" title="Profile and settings" onClick={() => setMenuOpen(false)}><CircleUserRound size={21} aria-hidden="true" /></NavLink>
+            {!loading && user && <NavLink className="member-icon-link" to="/portal/notifications" aria-label="Notifications" title="Notifications" onClick={() => setMenuOpen(false)}><Bell size={20} aria-hidden="true" /></NavLink>}
+            {import.meta.env.VITE_MEMBERS_API_ENABLED === 'true' && !loading && user && <NavLink className="member-icon-link" to="/portal/profile" aria-label="Profile and settings" title="Profile and settings" onClick={() => setMenuOpen(false)}><CircleUserRound size={21} aria-hidden="true" /></NavLink>}
             {user
               ? <button className="member-icon-link member-sign-out" type="button" aria-label={signingOut ? 'Signing out' : 'Sign out'} title="Sign out" disabled={signingOut} onClick={signOut}><LogOut size={20} aria-hidden="true" /></button>
               : <Link className="portal-sign-in" to="/login">Sign in</Link>}

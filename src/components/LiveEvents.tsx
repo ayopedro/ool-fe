@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
+import { canSeeAdminLink } from '../auth/navigationAccess'
 import { useContent } from '../content/ContentContext'
 import type { Announcement, CommunityEvent } from '../content/community'
 import { formatEventDate } from '../content/events'
@@ -10,7 +11,7 @@ import type { Entry } from '../content/schema'
 const empty = { title: '', date: '', times: '', location: '', description: '', image: '', imageAlt: '', calendarUrl: '', registrationUrl: '' }
 
 export function LiveEvents() {
-  const { user, request } = useAuth()
+  const { user, loading, request } = useAuth()
   const { content: { events }, eventsStatus, retryCommunity } = useContent()
   const [editing, setEditing] = useState<Entry | 'new' | null>(null)
   const [values, setValues] = useState(empty)
@@ -91,7 +92,7 @@ export function LiveEvents() {
       {canWrite && !editing && <button className="admin-outline-button admin-add-event" type="button" onClick={() => edit('new')}>Add event</button>}
     </div>
     {!canWrite && <p className="admin-access-notice">You need event management access to create or edit events.</p>}
-    {notice && <p role="status">{notice} {notice.includes('announcement') && <Link className="link" to="/admin/announcements">Review drafts</Link>}</p>}
+    {notice && <p role="status">{notice} {notice.includes('announcement') && canSeeAdminLink('/admin/announcements', loading ? null : user) && <Link className="link" to="/admin/announcements">Review drafts</Link>}</p>}
     {canWrite && editing && <section className="admin-panel admin-event-editor"><form className="cms-editor" onSubmit={(event) => { void save(event) }}>
       <h2>{editing === 'new' ? 'New event' : 'Edit event'}</h2>
       <label>Title<input required maxLength={200} value={values.title} onChange={(e) => setValues({ ...values, title: e.target.value })} /></label>

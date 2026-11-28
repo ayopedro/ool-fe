@@ -15,7 +15,7 @@ const grow = [
   { to: '/messages', label: 'Messages & media', description: 'Read, watch and listen' },
   { to: '/pastors-desk', label: 'From the pastor’s desk', description: 'Messages from our church' },
   { to: '/devotionals', label: 'Devotionals', description: 'Make space for the Word' },
-  { to: '/sunday-school', label: 'Sunday School', description: 'Learn and grow together' },
+  { to: '/sunday-school/manual', label: 'Sunday School', description: 'Learn and grow together' },
   { to: '/resources', label: 'Hymns & declarations', description: 'Worship throughout the week' },
 ]
 const connect = [

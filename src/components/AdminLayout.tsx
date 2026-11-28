@@ -1,43 +1,37 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { CalendarDays, ChevronDown, ChevronRight, CircleUserRound, ExternalLink, LayoutDashboard, LogOut, Menu, Settings, ShieldCheck, Users, PanelsTopLeft, X } from 'lucide-react'
+import { CalendarDays, ChevronDown, ChevronRight, CircleUserRound, ExternalLink, LayoutDashboard, LogOut, Menu, Users, PanelsTopLeft, X } from 'lucide-react'
 import { churchLogo } from '../data/homeContent'
 import { useAuth } from '../auth/useAuth'
+import { canSeeAdminLink } from '../auth/navigationAccess'
+import { communityApiEnabled } from '../content/community'
 import './AdminLayout.css'
 
 const workspaceLinks = [
   { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
   { to: '/admin/members', label: 'Members', icon: Users },
-  { to: '/admin/events', label: 'Events', icon: CalendarDays },
+  ...(communityApiEnabled ? [{ to: '/admin/events', label: 'Events', icon: CalendarDays }] : []),
 ]
 const moduleLinks = [
-  { to: '/admin/groups', label: 'Groups' },
-  { to: '/admin/departments', label: 'Departments' },
-  { to: '/admin/sunday-school', label: 'Sunday School' },
+  { to: '/admin/sunday-school/manual', label: 'Sunday school manual' },
   { to: '/admin/fellowship-manual', label: 'Fellowship manual' },
-  { to: '/admin/prayer', label: 'Prayer wall' },
-  { to: '/admin/help-bank', label: 'Help Bank' },
-  { to: '/admin/media', label: 'Media' },
-  { to: '/admin/announcements', label: 'Announcements' },
+  ...(communityApiEnabled ? [{ to: '/admin/announcements', label: 'Announcements' }] : []),
   { to: '/admin/newsletter', label: 'Newsletter' },
-  { to: '/admin/content', label: 'Content' },
-  { to: '/admin/livestream', label: 'Livestream' },
-]
-const administrationLinks = [
-  { to: '/admin/access', label: 'Roles & access', icon: ShieldCheck },
-  { to: '/admin/settings', label: 'Settings', icon: Settings },
 ]
 
 export function AdminLayout() {
   const { pathname } = useLocation()
-  const { user, logout } = useAuth()
+  const { user, loading, logout } = useAuth()
   const navigate = useNavigate()
   const [signingOut, setSigningOut] = useState(false)
   const [signOutError, setSignOutError] = useState<string | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [moduleOverride, setModuleOverride] = useState<{ path: string; open: boolean } | null>(null)
-  const modulesOpen = moduleOverride?.path === pathname ? moduleOverride.open : moduleLinks.some((link) => link.to === pathname || (link.to === '/admin/sunday-school' && pathname === '/admin/sunday-school/manual'))
-  const current = [...workspaceLinks, ...moduleLinks, ...administrationLinks].find((link) => link.to === pathname || (link.to === '/admin/sunday-school' && pathname === '/admin/sunday-school/manual'))
+  const navigationUser = loading ? null : user
+  const visibleWorkspace = workspaceLinks.filter((link) => (link.to === '/admin/events' || import.meta.env.VITE_MEMBERS_API_ENABLED === 'true') && canSeeAdminLink(link.to, navigationUser))
+  const visibleModules = moduleLinks.filter((link) => canSeeAdminLink(link.to, navigationUser))
+  const modulesOpen = moduleOverride?.path === pathname ? moduleOverride.open : visibleModules.some((link) => link.to === pathname)
+  const current = [...visibleWorkspace, ...visibleModules].find((link) => link.to === pathname)
 
   async function signOut() {
     if (signingOut) return
@@ -68,22 +62,19 @@ export function AdminLayout() {
         <nav id="admin-navigation" className={`admin-navigation${menuOpen ? ' is-open' : ''}`} aria-label="Admin navigation">
           <div className="admin-nav-section">
             <p>Workspace</p>
-            {workspaceLinks.map((link) => (
+            {visibleWorkspace.map((link) => (
                 <NavLink key={link.to} to={link.to} end={'end' in link && link.end} onClick={() => setMenuOpen(false)}>
                   <link.icon className="admin-nav-icon" size={18} aria-hidden="true" />{link.label}
                 </NavLink>
             ))}
-            <button type="button" className="admin-module-toggle" aria-expanded={modulesOpen} aria-controls="admin-modules" onClick={() => setModuleOverride({ path: pathname, open: !modulesOpen })}>
+            {visibleModules.length > 0 && <><button type="button" className="admin-module-toggle" aria-expanded={modulesOpen} aria-controls="admin-modules" onClick={() => setModuleOverride({ path: pathname, open: !modulesOpen })}>
               <PanelsTopLeft className="admin-nav-icon" size={18} aria-hidden="true" />Modules {modulesOpen ? <ChevronDown className="admin-module-chevron" size={16} aria-hidden="true" /> : <ChevronRight className="admin-module-chevron" size={16} aria-hidden="true" />}
             </button>
             <div id="admin-modules" className="admin-module-links" hidden={!modulesOpen}>
-              {moduleLinks.map((link) => <NavLink key={link.to} to={link.to} onClick={() => setMenuOpen(false)}>{link.label}</NavLink>)}
-            </div>
+              {visibleModules.map((link) => <NavLink key={link.to} to={link.to} onClick={() => setMenuOpen(false)}>{link.label}</NavLink>)}
+            </div></>}
           </div>
-          <div className="admin-nav-section">
-            <p>Administration</p>
-            {administrationLinks.map((link) => <NavLink key={link.to} to={link.to} onClick={() => setMenuOpen(false)}><link.icon className="admin-nav-icon" size={18} aria-hidden="true" />{link.label}</NavLink>)}
-          </div>
+          <Link className="admin-website-link" to="/studio"><ExternalLink size={18} aria-hidden="true" /><span>Content editor</span></Link>
           <Link className="admin-website-link" to="/"><ExternalLink size={18} aria-hidden="true" /><span>View website</span></Link>
         </nav>
       </aside>
