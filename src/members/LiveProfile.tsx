@@ -9,6 +9,7 @@ import { useAuth } from '../auth/useAuth'
 import { firstNameField, lastNameField } from '../auth/formSchemas'
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
 import { FormError } from '../components/FormError'
+import { NotificationPreferences } from '../notifications/NotificationPreferences'
 import type { OwnMember } from './types'
 
 const schema = z.object({
@@ -94,7 +95,8 @@ export function LiveProfile() {
         </section>
       </form>}
       <section className="profile-panel"><h2>Account security</h2><Link className="link" to="/forgot-password">Reset password →</Link></section>
-      <p className="profile-hint">Photo uploads are not yet available. Manage notification preferences in <Link className="link" to="/portal/notifications">Notifications</Link>.</p>
+      <NotificationPreferences />
+      <p className="profile-hint">Photo uploads are not yet available.</p>
     </>}
   </div>
 }
