@@ -27,6 +27,7 @@ export function PortalLayout() {
   }
   return (
     <div className="portal portal-member member-shell">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <aside className="member-sidebar">
         <div className="member-sidebar-top">
           <Link to="/" className="brand portal-brand">
@@ -56,7 +57,7 @@ export function PortalLayout() {
               : <Link className="portal-sign-in" to="/login">Sign in</Link>}
           </div>
         </header>
-        <main className="portal-main">
+        <main id="main-content" className="portal-main" tabIndex={-1}>
           {signOutError && <p className="portal-preview" role="alert">{signOutError}</p>}
           <Outlet />
         </main>

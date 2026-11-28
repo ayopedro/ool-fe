@@ -13,6 +13,7 @@ export function SiteLayout() {
 
   return (
     <>
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <SiteNavigation />
       {content.livestream.enabled && (
         <div className="live-banner">
@@ -20,7 +21,7 @@ export function SiteLayout() {
           <Link className="live-link" to="/live">Watch live</Link>
         </div>
       )}
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <Outlet />
       </main>
       <footer className="footer">

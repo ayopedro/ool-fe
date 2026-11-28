@@ -11,6 +11,9 @@ let AuthContext
 let AdminLayout
 let PortalLayout
 let SiteNavigation
+let SiteLayout
+let NotificationTarget
+let Login
 let AppRoutes
 
 before(async () => {
@@ -22,6 +25,9 @@ before(async () => {
   ;({ AdminLayout } = await server.ssrLoadModule('/src/components/AdminLayout.tsx'))
   ;({ PortalLayout } = await server.ssrLoadModule('/src/components/PortalLayout.tsx'))
   ;({ SiteNavigation } = await server.ssrLoadModule('/src/components/SiteNavigation.tsx'))
+  ;({ SiteLayout } = await server.ssrLoadModule('/src/components/SiteLayout.tsx'))
+  ;({ NotificationTarget } = await server.ssrLoadModule('/src/pages/Notifications.tsx'))
+  ;({ Login } = await server.ssrLoadModule('/src/pages/Login.tsx'))
   ;({ AppRoutes } = await server.ssrLoadModule('/src/App.tsx'))
 })
 
@@ -120,6 +126,44 @@ test('admin navigation provides member portal access only for signed-in admins',
   assert.doesNotMatch(render(AdminLayout, user('member')), /href="\/portal"/)
 })
 
+test('all main layouts provide a skip link to the main landmark', () => {
+  for (const Component of [SiteLayout, PortalLayout, AdminLayout]) {
+    const html = render(Component, user('admin'))
+    assert.match(html, /href="#main-content">Skip to main content<\/a>/)
+    assert.match(html, /<main[^>]*id="main-content"[^>]*tabindex="-1"/)
+  }
+})
+
+test('admin breadcrumb identifies a route independently of its menu permission', () => {
+  const html = renderToStaticMarkup(React.createElement(AuthContext.Provider, {
+    value: { user: user('admin'), loading: false, error: null },
+  }, React.createElement(MemoryRouter, { initialEntries: ['/admin/newsletter'] }, React.createElement(AdminLayout))))
+  assert.match(html, /Church workspace.*<strong>Newsletter<\/strong>/)
+  assert.doesNotMatch(html, /href="\/admin\/newsletter"/)
+})
+
+test('sign-in preserves allowed portal and newsletter destinations without allowing external redirects', () => {
+  function renderLogin(returnTo) {
+    return renderToStaticMarkup(React.createElement(AuthContext.Provider, {
+      value: { user: user('admin'), loading: false, error: null },
+    }, React.createElement(MemoryRouter, { initialEntries: [{ pathname: '/login', state: { returnTo } }] }, React.createElement(Login))))
+  }
+  for (const path of ['/admin/newsletter', '/portal/profile', '/portal/people']) {
+    assert.ok(renderLogin(path).includes(`href="${path}"`))
+  }
+  assert.match(renderLogin('//example.com'), /href="\/admin"/)
+})
+
+test('notification targets link to the corresponding public content', () => {
+  function targetHtml(target) {
+    return renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(NotificationTarget, { target })))
+  }
+  assert.match(targetHtml({ kind: 'EVENT', id: 'event/1' }), /href="\/events\/event%2F1"/)
+  assert.match(targetHtml({ kind: 'ANNOUNCEMENT', id: 'announcement/1' }), /href="\/announcements\/announcement%2F1"/)
+  assert.match(targetHtml({ kind: 'FELLOWSHIP_POST', id: 'post', fellowshipId: 'group/1' }), /href="\/fellowships\/group%2F1"/)
+  assert.equal(targetHtml({ kind: 'EVENT', id: '' }), '')
+})
+
 test('API-backed links are unavailable when their APIs are disabled', async () => {
   process.env.VITE_MEMBERS_API_ENABLED = 'false'
   process.env.VITE_EVENTS_API_ENABLED = 'false'
@@ -129,6 +173,7 @@ test('API-backed links are unavailable when their APIs are disabled', async () =
     const { AdminLayout: PreviewAdmin } = await previewServer.ssrLoadModule('/src/components/AdminLayout.tsx')
     const { AuthContext: PreviewAuthContext } = await previewServer.ssrLoadModule('/src/auth/useAuth.ts')
     const { AppRoutes: DisabledRoutes } = await previewServer.ssrLoadModule('/src/App.tsx')
+    const { NotificationTarget: DisabledTarget } = await previewServer.ssrLoadModule('/src/pages/Notifications.tsx')
     const html = renderToStaticMarkup(React.createElement(PreviewAuthContext.Provider, {
       value: { user: null, loading: false, error: null },
     }, React.createElement(MemoryRouter, null, React.createElement(PreviewPortal))))
@@ -140,6 +185,7 @@ test('API-backed links are unavailable when their APIs are disabled', async () =
     assert.doesNotMatch(adminHtml, /href="\/admin\/events"/)
     assert.doesNotMatch(adminHtml, /href="\/admin\/announcements"/)
     assert.doesNotMatch(adminHtml, /href="\/admin\/members"/)
+    assert.equal(renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(DisabledTarget, { target: { kind: 'EVENT', id: 'event' } }))), '')
     for (const path of ['/admin/events', '/admin/announcements', '/admin/members', '/portal/profile', '/portal/people']) {
       const page = renderToStaticMarkup(React.createElement(PreviewAuthContext.Provider, {
         value: { user: null, loading: false, error: null },

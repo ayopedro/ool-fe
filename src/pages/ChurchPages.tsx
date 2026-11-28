@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { church } from '../data/site'
 import { useContent } from '../content/ContentContext'
 import { formatEventDate, upcomingEvents } from '../content/events'
@@ -80,6 +80,24 @@ export function Events() {
       </section>}
     </>
   )
+}
+
+export function AnnouncementDetail() {
+  const { id } = useParams()
+  const { announcements, announcementsStatus, retryCommunity } = useContent()
+  const announcement = announcements.find((item) => item.id === id)
+  return <article className="section page-top event-detail">
+    <Link className="link" to="/events">All announcements and events</Link>
+    {announcementsStatus === 'loading' ? <p role="status">Loading announcement…</p>
+      : announcementsStatus === 'error' ? <p role="alert">Could not load this announcement. <button type="button" onClick={retryCommunity}>Try again</button></p>
+        : !announcement ? <><h1>Announcement unavailable</h1><p>{announcementsStatus === 'sample' ? 'Announcement details are not currently available.' : 'This announcement is no longer available.'}</p></>
+          : <><h1>{announcement.title}</h1>
+            {announcement.date && <p className="event-detail-date"><time dateTime={announcement.date}>{formatEventDate(announcement.date)}</time></p>}
+            {announcement.location && <p>{announcement.location}</p>}
+            {announcement.imageUrl && isStreamUrl(announcement.imageUrl) && <img className="event-detail-image" src={announcement.imageUrl} alt={announcement.imageAlt ?? ''} />}
+            <p>{announcement.body}</p>
+          </>}
+  </article>
 }
 
 export function Gallery() {

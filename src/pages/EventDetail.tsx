@@ -1,4 +1,4 @@
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { useContent } from '../content/ContentContext'
 import { formatEventDate } from '../content/events'
 import { isStreamUrl } from '../content/livestream'
@@ -10,7 +10,7 @@ export function EventDetail() {
   const event = events.find((item) => item.id === id)
   if (eventsStatus === 'loading') return <p className="section page-top" role="status">Loading event…</p>
   if (eventsStatus === 'error') return <p className="section page-top" role="alert">Could not load this event. <button type="button" onClick={retryCommunity}>Try again</button></p>
-  if (!event) return <Navigate to="/events" replace />
+  if (!event) return <article className="section page-top"><Link className="link" to="/events">All events</Link><h1>Event unavailable</h1><p>{eventsStatus === 'sample' ? 'Event details are not currently available.' : 'This event is no longer available.'}</p></article>
   return (
     <article className="section page-top event-detail">
       <Link className="link" to="/events">All events</Link>

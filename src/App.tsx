@@ -10,7 +10,7 @@ import { SignUp } from './pages/SignUp'
 import { PasswordRecovery } from './pages/PasswordRecovery'
 import { Notifications } from './pages/Notifications'
 import { PostDetail } from './pages/PostDetail'
-import { Visit, Events, Gallery, Pastors } from './pages/ChurchPages'
+import { AnnouncementDetail, Visit, Events, Gallery, Pastors } from './pages/ChurchPages'
 import { Testimony, Give, Resources } from './pages/Connect'
 import { PrayerRequest } from './pages/Prayer'
 import { Editorial, EditorialDetail } from './pages/Editorial'
@@ -64,6 +64,7 @@ function routeElements() {
             <Route path="live" element={<WatchLive />} />
             <Route path="events" element={<Events />} />
             <Route path="events/:id" element={<EventDetail />} />
+            <Route path="announcements/:id" element={<AnnouncementDetail />} />
             <Route path="messages" element={<Media />} />
             <Route path="messages/recordings/:id" element={<Recording />} />
             <Route path="care" element={<Care />} />
