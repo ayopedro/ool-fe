@@ -1,0 +1,55 @@
+import { after, before, test } from 'node:test'
+import assert from 'node:assert/strict'
+import { createServer } from 'vite'
+
+let server
+let api
+const originalFetch = globalThis.fetch
+const originalStorage = globalThis.sessionStorage
+let token = 'access'
+
+before(async () => {
+  process.env.VITE_API_URL = 'http://localhost:3000'
+  globalThis.sessionStorage = { getItem: () => token && JSON.stringify({ accessToken: token }) }
+  server = await createServer({ server: { middlewareMode: true }, appType: 'custom' })
+  api = await server.ssrLoadModule('/src/notifications/api.ts')
+})
+
+after(async () => {
+  globalThis.fetch = originalFetch
+  globalThis.sessionStorage = originalStorage
+  await server?.close()
+})
+
+test('notification requests use the authenticated API contract', async () => {
+  const requests = []
+  globalThis.fetch = async (url, options) => {
+    requests.push({ url, ...options })
+    return new Response(JSON.stringify({ data: {} }), { status: 200 })
+  }
+  await api.getNotifications('next page')
+  await api.markNotificationRead('notification/id')
+  await api.getNotificationPreferences()
+  await api.getNotificationFellowships()
+  await api.setNotificationTypeMuted('FELLOWSHIP_REPLY', true)
+  await api.setFellowshipMuted('fellowship/id', false)
+  assert.ok(requests.every((request) => request.headers.Authorization === 'Bearer access'))
+  assert.equal(requests[0].url, 'http://localhost:3000/notifications?limit=20&cursor=next+page')
+  assert.equal(requests[1].url, 'http://localhost:3000/notifications/notification%2Fid/read')
+  assert.equal(requests[1].method, 'PATCH')
+  assert.equal(requests[2].url, 'http://localhost:3000/notifications/preferences')
+  assert.equal(requests[3].url, 'http://localhost:3000/fellowships/mine')
+  assert.equal(requests[4].method, 'PUT')
+  assert.equal(requests[4].url, 'http://localhost:3000/notifications/preferences/types/FELLOWSHIP_REPLY')
+  assert.deepEqual(JSON.parse(requests[4].body), { muted: true })
+  assert.equal(requests[5].url, 'http://localhost:3000/notifications/preferences/fellowships/fellowship%2Fid')
+  assert.deepEqual(JSON.parse(requests[5].body), { muted: false })
+})
+
+test('missing credentials and server errors do not look like success', async () => {
+  token = null
+  await assert.rejects(api.getNotifications(), /Sign in/)
+  token = 'access'
+  globalThis.fetch = async () => new Response(JSON.stringify({ error: { message: 'Not available' } }), { status: 403 })
+  await assert.rejects(api.setNotificationTypeMuted('ANNOUNCEMENT', true), { status: 403, message: 'Not available' })
+})
