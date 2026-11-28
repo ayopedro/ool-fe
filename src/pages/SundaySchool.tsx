@@ -18,7 +18,13 @@ export function SundaySchool() {
             </article>
           ))}
         </div>
-        <div className="school-member-note"><div><h2>Ready to reflect?</h2><p>Members can practise with a short quiz after each lesson.</p></div><Link className="btn btn-ghost" to="/portal/sunday-school">Preview member quizzes</Link></div>
+        <div className="school-member-note">
+          <div>
+            <h2>Ready to reflect?</h2>
+            <p>Sign in to access member quizzes. Sign-in is not yet available in this preview.</p>
+          </div>
+          <Link className="btn btn-ghost" to="/login">Sign in for quizzes</Link>
+        </div>
       </section>
     </>
   )
@@ -38,7 +44,13 @@ export function SundaySchoolLesson() {
       <p className="school-reading-intro">{lesson.summary}</p>
       <h2>Let’s explore</h2><p>{lesson.introduction}</p>
       <div className="school-reflection"><h2>Take a moment</h2><p>{lesson.reflection}</p></div>
-      <div className="school-reading-next"><div><h2>Put it into practice</h2><p>Try the member practice quiz. Answers and results are not saved.</p></div><Link className="btn" to={`/portal/sunday-school/${lesson.id}`}>Preview practice quiz</Link></div>
+      <div className="school-reading-next">
+        <div>
+          <h2>Put it into practice</h2>
+          <p>Sign in to take the member quiz. Sign-in is not yet available in this preview.</p>
+        </div>
+        <Link className="btn" to="/login">Sign in for the quiz</Link>
+      </div>
       {next && <div className="school-reading-next"><div><h2>Continue learning</h2><p>Next in this sample journey: {next.title}.</p></div><Link className="school-outline-link" to={`/sunday-school/${next.id}`}>Read next lesson</Link></div>}
     </article>
   )
