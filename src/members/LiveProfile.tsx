@@ -6,14 +6,14 @@ import { toast } from 'sonner'
 import { Link } from 'react-router-dom'
 import { ApiError } from '../auth/api'
 import { useAuth } from '../auth/useAuth'
-import { firstNameField, lastNameField } from '../auth/formSchemas'
+import { firstNameField, lastNameField, optionalPhoneField } from '../auth/formSchemas'
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
 import { FormError } from '../components/FormError'
 import { NotificationPreferences } from '../notifications/NotificationPreferences'
 import type { OwnMember } from './types'
 
 const schema = z.object({
-  firstName: firstNameField, lastName: lastNameField, phone: z.string().max(40),
+  firstName: firstNameField, lastName: lastNameField, phone: optionalPhoneField,
   gender: z.enum(['UNSPECIFIED', 'FEMALE', 'MALE']), dateOfBirth: z.string(), ageVisible: z.boolean(),
 })
 type Form = z.infer<typeof schema>
@@ -86,7 +86,7 @@ export function LiveProfile() {
             <label>First name<input {...register('firstName')} aria-invalid={Boolean(errors.firstName)} aria-describedby={errors.firstName ? 'profile-first-name-error' : undefined} maxLength={100} required autoComplete="given-name" /><FormError id="profile-first-name-error" message={errors.firstName?.message} /></label>
             <label>Last name<input {...register('lastName')} aria-invalid={Boolean(errors.lastName)} aria-describedby={errors.lastName ? 'profile-last-name-error' : undefined} maxLength={100} required autoComplete="family-name" /><FormError id="profile-last-name-error" message={errors.lastName?.message} /></label>
             <label>Email address<input value={user.email} readOnly /></label>
-            <label>Phone number <span>(optional)</span><input {...register('phone')} aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? 'profile-phone-error' : undefined} type="tel" maxLength={40} autoComplete="tel" /><FormError id="profile-phone-error" message={errors.phone?.message} /></label>
+            <label>Phone number <span>(optional)</span><input {...register('phone')} aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? 'profile-phone-hint profile-phone-error' : 'profile-phone-hint'} type="tel" inputMode="tel" maxLength={40} autoComplete="tel" /><span id="profile-phone-hint">Use a UK number or include the international country code.</span><FormError id="profile-phone-error" message={errors.phone?.message} /></label>
             <label>Gender<select {...register('gender')} aria-invalid={Boolean(errors.gender)} aria-describedby={errors.gender ? 'profile-gender-error' : undefined}><option value="UNSPECIFIED">Not specified</option><option value="FEMALE">Female</option><option value="MALE">Male</option></select><FormError id="profile-gender-error" message={errors.gender?.message} /></label>
             <label>Date of birth <span>(optional)</span><input {...register('dateOfBirth')} aria-invalid={Boolean(errors.dateOfBirth)} aria-describedby={errors.dateOfBirth ? 'profile-birth-error' : undefined} type="date" /><FormError id="profile-birth-error" message={errors.dateOfBirth?.message} /></label>
           </div>

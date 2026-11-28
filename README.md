@@ -95,7 +95,9 @@ Email delivery and subscription management require the configured backend.
 
 The member directory, profile page and admin member overview and directory use
 the backend member API. Admin directory access requires the backend's member
-scopes.
+scopes. Profile phone numbers are optional; UK national and valid international
+numbers are accepted. The backend phone validation update is required to validate
+and store submitted numbers in international E.164 format.
 
 Signed-in members can see their personal feed at `/portal`, including church
 announcements, recognition, posts from joined fellowships and member posts.

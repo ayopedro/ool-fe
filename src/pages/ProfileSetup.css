@@ -6,6 +6,7 @@
 .profile-panel { display: grid; gap: 1rem; margin-top: 1rem; padding: 1.5rem; border: 1px solid #dfe9e3; border-radius: .8rem; background: #fff; }
 .portal-main .profile-panel h2 { margin: 0; font: 700 1.15rem var(--sans); }
 .profile-panel p, .profile-panel label span { color: #536d64; font-size: .9rem; }
+.profile-panel label .form-field-error { color: #a62232; }
 .profile-fields { display: grid; gap: 1rem; }
 .profile-panel input, .profile-panel select { background: #f7faf8; }
 .profile-panel select { width: 100%; min-height: 2.75rem; padding: .8rem 1rem; border: 1px solid #becdc7; border-radius: .55rem; color: var(--ink); font: 400 1rem var(--sans); }
