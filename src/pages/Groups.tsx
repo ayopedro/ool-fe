@@ -54,7 +54,7 @@ export function GroupDetail({ kind = 'groups' }: { kind?: 'groups' | 'department
         </div>
         <aside className="card" data-reveal>
           <h3>{access?.label ?? 'Get involved'}</h3>
-          <p><strong>Led by:</strong> {g.leader}</p>
+          {g.leader && <p><strong>Led by:</strong> {g.leader}</p>}
           <p>{access?.description ?? 'Contact the church to find out how to get involved.'}</p>
           <a className="btn" href="tel:+442382549777">Call the church</a>
         </aside>

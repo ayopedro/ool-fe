@@ -7,7 +7,7 @@ import { formatEventDate, upcomingEvents } from '../content/events'
 import './HomeContent.css'
 
 export function HomeContent() {
-  const { content: { events, messages, posts }, richBodies, editorialStatus } = useContent()
+  const { content: { events, messages, posts }, richBodies, editorialStatus, eventsStatus, retryCommunity } = useContent()
   const upcoming = upcomingEvents(events)
   return (
     <>
@@ -28,7 +28,9 @@ export function HomeContent() {
         </div>
         <div className="updates-grid">
           <div className="event-list">
-            {upcoming.length === 0 && <article className="event-feature"><div><h3>Upcoming events</h3><p>There are no upcoming events listed yet. Please check back soon.</p><Link className="link" to="/events">Explore events</Link></div></article>}
+            {upcoming.length === 0 && <article className="event-feature"><div><h3>Upcoming events</h3>
+              {eventsStatus === 'loading' ? <p role="status">Loading events…</p> : eventsStatus === 'error' ? <p role="alert">Could not load events. <button type="button" onClick={retryCommunity}>Try again</button></p> : eventsStatus === 'unavailable' ? <p>Events are not currently available. Contact the church for details.</p> : <p>There are no upcoming events listed yet. Please check back soon.</p>}
+              <Link className="link" to="/events">Explore events</Link></div></article>}
             {upcoming.slice(0, 1).map((event) => (
               <article className="event-feature" data-reveal key={event.id}>
                 <div>
