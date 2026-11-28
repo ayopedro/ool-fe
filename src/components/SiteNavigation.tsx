@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
+import { useAuth } from '../auth/useAuth'
 import { churchLogo } from '../data/homeContent'
 import './SiteNavigation.css'
 
@@ -29,6 +30,7 @@ const connect = [
 ]
 
 export function SiteNavigation() {
+  const { user, loading } = useAuth()
   const [open, setOpen] = useState(false)
   const header = useRef<HTMLElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
@@ -72,7 +74,7 @@ export function SiteNavigation() {
             <span className="site-nav-toggle-desktop">Explore</span><span className="site-nav-toggle-mobile">{open ? 'Close' : 'Menu'}</span>
             <span className={`site-nav-toggle-icon${open ? ' is-open' : ''}`} aria-hidden="true"><i /><i /></span>
           </button>
-          <Link className="site-nav-portal" to="/login" onClick={close}>Sign in</Link>
+          {!loading && !user && <Link className="site-nav-portal" to="/login" onClick={close}>Sign in</Link>}
         </div>
       </div>
       {open && (
@@ -86,7 +88,7 @@ export function SiteNavigation() {
               <NavLink to="/" end onClick={close}>Home</NavLink>
               <NavLink to="/visit" onClick={close}>Visit</NavLink>
               <NavLink to="/groups" onClick={close}>Groups</NavLink>
-              <Link to="/login" onClick={close}>Sign in</Link>
+              {!loading && !user && <Link to="/login" onClick={close}>Sign in</Link>}
             </div>
             <div className="site-explore-section">
               <h2>Discover</h2>
