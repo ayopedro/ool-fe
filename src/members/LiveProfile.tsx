@@ -68,7 +68,7 @@ export function LiveProfile() {
     <Link to="/portal" className="link">← Back to the community</Link>
     <h1>Profile & settings</h1>
     <p>Manage your account details and age visibility.</p>
-    {loading ? <p role="status">Loading your profile…</p> : !user ? <p>Please <Link to="/login" className="link">sign in</Link> to manage your profile.</p> : fetching ? <p role="status">Loading your profile…</p> : <>
+    {loading ? <p role="status">Loading your profile…</p> : !user ? null : fetching ? <p role="status">Loading your profile…</p> : <>
       {error && <p className="profile-notice" role="alert">{error}{loadFailed && <> <button type="button" onClick={() => { setError(null); setLoadFailed(false); setFetching(true); setAttempt((value) => value + 1) }}>Try again</button></>}</p>}
       {notice && <p className="profile-notice" role="status">{notice}</p>}
       {!loadFailed && <form onSubmit={save}>

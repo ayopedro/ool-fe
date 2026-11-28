@@ -5,6 +5,7 @@ import { churchLogo } from '../data/homeContent'
 import { useAuth } from '../auth/useAuth'
 import { canSeeAdminLink } from '../auth/navigationAccess'
 import { communityApiEnabled } from '../content/community'
+import { UnsavedChangesContext } from './UnsavedChanges'
 import './AdminLayout.css'
 
 const workspaceLinks = [
@@ -26,6 +27,7 @@ export function AdminLayout() {
   const [signingOut, setSigningOut] = useState(false)
   const [signOutError, setSignOutError] = useState<string | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
   const [moduleOverride, setModuleOverride] = useState<{ path: string; open: boolean } | null>(null)
   const navigationUser = loading ? null : user
   const visibleWorkspace = workspaceLinks.filter((link) => (link.to === '/admin/events' || import.meta.env.VITE_MEMBERS_API_ENABLED === 'true') && canSeeAdminLink(link.to, navigationUser))
@@ -35,6 +37,7 @@ export function AdminLayout() {
 
   async function signOut() {
     if (signingOut) return
+    if (hasUnsavedChanges && !window.confirm('Discard your unsaved lesson changes?')) return
     setSigningOut(true)
     setSignOutError(null)
     try {
@@ -74,6 +77,7 @@ export function AdminLayout() {
               {visibleModules.map((link) => <NavLink key={link.to} to={link.to} onClick={() => setMenuOpen(false)}>{link.label}</NavLink>)}
             </div></>}
           </div>
+          {navigationUser?.role === 'admin' && <Link className="admin-website-link" to="/portal" onClick={() => setMenuOpen(false)}><CircleUserRound size={18} aria-hidden="true" /><span>Member portal</span></Link>}
           <Link className="admin-website-link" to="/studio"><ExternalLink size={18} aria-hidden="true" /><span>Content editor</span></Link>
           <Link className="admin-website-link" to="/"><ExternalLink size={18} aria-hidden="true" /><span>View website</span></Link>
         </nav>
@@ -86,13 +90,13 @@ export function AdminLayout() {
             <button className="admin-account-icon" type="button" aria-label={signingOut ? 'Signing out' : 'Sign out'} title="Sign out" disabled={signingOut} onClick={signOut}><LogOut size={20} aria-hidden="true" /></button>
           </div> : <Link className="admin-preview-badge" to="/login">Sign in</Link>}
         </header>
-        <main className="portal-main admin-main">
+        <main className="portal-main admin-main" inert={signingOut}>
           {signOutError && <p className="admin-preview-notice" role="alert">{signOutError}</p>}
           {pathname === '/admin/newsletter' &&
             <p className="admin-preview-notice">Newsletters are sent to confirmed subscribers through the backend. Sending requires the newsletter permission.</p>}
           {(pathname === '/admin/fellowship-manual' || pathname === '/admin/sunday-school/manual') &&
             <p className="admin-preview-notice">Manual changes are shared and visible to everyone.</p>}
-          <Outlet />
+          <UnsavedChangesContext.Provider value={setHasUnsavedChanges}><Outlet /></UnsavedChangesContext.Provider>
         </main>
       </div>
     </div>

@@ -1,4 +1,5 @@
-import { apiRequest, getAccessToken } from '../auth/api'
+import { apiRequest } from '../auth/api'
+import { authenticatedRequest } from '../auth/session'
 import { createClient } from '@sanity/client'
 import type { PortableTextProps } from '@portabletext/react'
 import { dataset, projectId, sanityConfigured } from '../content/sanity'
@@ -36,28 +37,14 @@ export type Campaign = {
   counts: { pending: number; sending: number; accepted: number; unknown: number; skipped: number }
 }
 
-function adminToken() {
-  const token = getAccessToken()
-  if (!token) throw new Error('Your session is unavailable. Please sign in again.')
-  return token
-}
-
 export function sendNewsletter(documentId: string, revision: string, requestId: string) {
-  return apiRequest<{ campaignId: string }>('newsletter/send', {
-    method: 'POST',
-    body: { documentId, revision, requestId },
-    token: adminToken(),
-  })
+  return authenticatedRequest<{ campaignId: string }>('newsletter/send', 'POST', { documentId, revision, requestId })
 }
 
 export function getCampaign(id: string) {
-  return apiRequest<Campaign>(`newsletter/campaigns/${encodeURIComponent(id)}`, { token: adminToken() })
+  return authenticatedRequest<Campaign>(`newsletter/campaigns/${encodeURIComponent(id)}`)
 }
 
 export function retryCampaign(id: string, requestId: string) {
-  return apiRequest<{ retried: number }>(`newsletter/campaigns/${encodeURIComponent(id)}/retry`, {
-    method: 'POST',
-    body: { requestId, acknowledgePossibleDuplicates: true },
-    token: adminToken(),
-  })
+  return authenticatedRequest<{ retried: number }>(`newsletter/campaigns/${encodeURIComponent(id)}/retry`, 'POST', { requestId, acknowledgePossibleDuplicates: true })
 }

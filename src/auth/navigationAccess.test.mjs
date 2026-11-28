@@ -103,15 +103,21 @@ test('public navigation remains available without a session', () => {
 })
 
 test('preview-only URLs no longer resolve while live destinations remain', () => {
-  const renderPath = (path) => renderToStaticMarkup(React.createElement(AuthContext.Provider, {
-    value: { user: null, loading: false, error: null },
+  const renderPath = (path, currentUser = null) => renderToStaticMarkup(React.createElement(AuthContext.Provider, {
+    value: { user: currentUser, loading: false, error: null },
   }, React.createElement(MemoryRouter, { initialEntries: [path] }, React.createElement(AppRoutes))))
   for (const path of ['/admin/help-bank', '/admin/access', '/admin/livestream', '/portal/help-bank', '/portal/groups', '/portal/sunday-school', '/sunday-school/sample-lesson']) {
     assert.match(renderPath(path), /Page not found/)
   }
-  assert.match(renderPath('/portal/notifications'), /Notifications/)
-  assert.match(renderPath('/admin/events'), /Events/)
+  assert.match(renderPath('/portal/notifications', user('member')), /Notifications/)
+  assert.match(renderPath('/admin/events', user('admin', ['events:write'])), /Events/)
   assert.match(renderPath('/sunday-school/manual'), /Sunday school manual/)
+})
+
+test('admin navigation provides member portal access only for signed-in admins', () => {
+  assert.match(render(AdminLayout, user('admin')), /href="\/portal"/)
+  assert.doesNotMatch(render(AdminLayout, null), /href="\/portal"/)
+  assert.doesNotMatch(render(AdminLayout, user('member')), /href="\/portal"/)
 })
 
 test('API-backed links are unavailable when their APIs are disabled', async () => {

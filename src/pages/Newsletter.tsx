@@ -106,7 +106,7 @@ export function AdminNewsletter() {
     <p className="newsletter-intro">Write and publish a newsletter in the content editor, then review and send it to confirmed subscribers here. Publishing does not send an email.</p>
     {loading && <p role="status">Checking your access…</p>}
     {authError && <p className="error" role="alert">{authError}</p>}
-    {!loading && !authError && !canSend && <p className="newsletter-feedback">{user ? 'An administrator account with the newsletter:send permission is required to send newsletters.' : <>Sign in with an authorised administrator account to send newsletters. <Link className="link" to="/login" state={{ returnTo: '/admin/newsletter' }}>Sign in</Link></>}</p>}
+    {!loading && !authError && user && !canSend && <p className="newsletter-feedback">An administrator account with the newsletter:send permission is required to send newsletters.</p>}
     {!loading && canSend && user && <NewsletterEditor key={user.id} userId={user.id} />}
   </div>
 }

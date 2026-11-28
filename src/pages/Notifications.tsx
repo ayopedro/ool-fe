@@ -140,13 +140,7 @@ export function Notifications() {
       </header>
       {authLoading ? <p role="status">Checking your session…</p> : authError ? (
         <p className="notifications-error" role="alert">{authError}</p>
-      ) : !user ? (
-        <div className="notifications-state">
-          <h2>Sign in to see your notifications</h2>
-          <p>Your updates and preferences are available when you’re signed in.</p>
-          <Link className="btn" to="/login" state={{ returnTo: '/portal/notifications' }}>Sign in</Link>
-        </div>
-      ) : (
+      ) : !user ? null : (
         <div className="notifications-layout">
           <section aria-labelledby="notifications-recent">
             <div className="notifications-section-heading"><h2 id="notifications-recent">Recent activity</h2></div>

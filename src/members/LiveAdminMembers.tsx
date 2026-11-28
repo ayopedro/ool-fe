@@ -40,7 +40,7 @@ function useMemberData<T>(path: string) {
 
 function LoadState({ state }: { state: ReturnType<typeof useMemberData<unknown>> }) {
   if (state.loading) return <p role="status">Checking your session…</p>
-  if (!state.user) return <p>Please <Link to="/login" className="link">sign in</Link> to view member data.</p>
+  if (!state.user) return null
   if (state.pending) return <p role="status">Loading member data…</p>
   if (state.error) return <p role="alert">{state.error} <button type="button" onClick={state.retry}>Try again</button></p>
   return null

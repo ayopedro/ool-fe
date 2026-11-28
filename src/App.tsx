@@ -1,4 +1,5 @@
-import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
+import { useState } from 'react'
+import { createBrowserRouter, createRoutesFromElements, Link, Navigate, Route, RouterProvider, Routes } from 'react-router-dom'
 import { SiteLayout } from './components/SiteLayout'
 import { PortalLayout } from './components/PortalLayout'
 import { AdminLayout } from './components/AdminLayout'
@@ -27,21 +28,26 @@ import { Recording } from './pages/Recording'
 import { ContentProvider } from './content/ContentContext'
 import { StudioRoute } from './studio/StudioRoute'
 import { AuthProvider } from './auth/AuthContext'
+import { RequireAuth } from './auth/RequireAuth'
 import { FellowshipDetail, FellowshipDirectory } from './pages/Fellowships'
 import { AdminFellowshipManual, FellowshipManual, FellowshipManualLesson } from './pages/FellowshipManual'
 import { AdminNewsletter, Newsletter, NewsletterTokenAction } from './pages/Newsletter'
 
 export default function App() {
+  const [router] = useState(() => createBrowserRouter(createRoutesFromElements(routeElements())))
   return (
     <AuthProvider><ContentProvider>
-      <BrowserRouter><AppRoutes /></BrowserRouter>
+      <RouterProvider router={router} />
     </ContentProvider></AuthProvider>
   )
 }
 
 export function AppRoutes() {
-  return (
-        <Routes>
+  return <Routes>{routeElements()}</Routes>
+}
+
+function routeElements() {
+  return <>
           <Route element={<SiteLayout />}>
             <Route index element={<Home />} />
             <Route path="groups" element={<Groups />} />
@@ -83,7 +89,7 @@ export function AppRoutes() {
           <Route path="forgot-password" element={<PasswordRecovery />} />
           <Route path="studio/*" element={<StudioRoute />} />
           <Route path="admin/login" element={<Navigate to="/login" replace />} />
-          <Route path="portal" element={<PortalLayout />}>
+          <Route path="portal" element={<RequireAuth><PortalLayout /></RequireAuth>}>
             <Route index element={<Navigate to="/portal/notifications" replace />} />
             {import.meta.env.VITE_MEMBERS_API_ENABLED === 'true' && <>
               <Route path="people" element={<People />} />
@@ -91,7 +97,7 @@ export function AppRoutes() {
             </>}
             <Route path="notifications" element={<Notifications />} />
           </Route>
-          <Route path="admin" element={<AdminLayout />}>
+          <Route path="admin" element={<RequireAuth admin><AdminLayout /></RequireAuth>}>
             <Route index element={import.meta.env.VITE_MEMBERS_API_ENABLED === 'true' ? <AdminOverview /> : <p>The member overview is unavailable until the member API is enabled.</p>} />
             {import.meta.env.VITE_MEMBERS_API_ENABLED === 'true' && <Route path="members" element={<AdminMembers />} />}
             {communityApiEnabled && <>
@@ -103,6 +109,5 @@ export function AppRoutes() {
             <Route path="fellowship-manual" element={<AdminFellowshipManual key="fellowship" />} />
           </Route>
           <Route path="*" element={<main className="section page-top"><h1>Page not found</h1><p>This page is not available.</p><Link className="link" to="/">Return to the website</Link></main>} />
-        </Routes>
-  )
+        </>
 }
