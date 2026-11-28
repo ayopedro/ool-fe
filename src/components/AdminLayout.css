@@ -23,6 +23,11 @@
 .admin-topbar p span { padding: 0 .55rem; color: #a4b2aa; }
 .admin-topbar strong { color: #243f36; }
 .admin-preview-badge { padding: .25rem .65rem; border-radius: 2rem; background: #eaf3ed; color: #315d4c; font-size: .8rem; font-weight: 700; }
+.admin-account-actions { display: flex; align-items: center; gap: .4rem; flex-shrink: 0; }
+.admin-account-icon { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: .55rem; background: transparent; color: #355e50; cursor: pointer; }
+.admin-account-icon:hover { background: #e3f2e9; color: #115c4c; }
+.admin-account-icon:focus-visible { outline: 2px solid #176f5e; outline-offset: 2px; }
+.admin-account-icon:disabled { opacity: .6; cursor: wait; }
 .portal-main.admin-main { width: 100%; max-width: 90rem; padding: 1.5rem clamp(1.25rem, 3vw, 3rem) 4rem; }
 .admin-main > div { max-width: none; }
 .admin-preview-notice { margin-bottom: 2rem; padding: .8rem 1rem; border: 1px solid #e4d7b6; border-radius: .55rem; background: #fffaf0; color: #6b542b; font-size: .88rem; }

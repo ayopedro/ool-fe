@@ -14,6 +14,8 @@
 .member-topbar p span { padding: 0 .4rem; color: #91a69a; }
 .member-topbar-actions { display: flex; align-items: center; gap: .4rem; flex-shrink: 0; }
 .member-icon-link { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: .55rem; color: #355e50; }
+.member-sign-out { padding: 0; border: 0; background: transparent; cursor: pointer; }
+.member-sign-out:disabled { opacity: .6; cursor: wait; }
 .member-icon-link:hover, .member-icon-link.active { background: #e3f2e9; color: #115c4c; }
 .member-icon-link:focus-visible, .member-menu-toggle:focus-visible { outline: 2px solid #176f5e; outline-offset: 2px; }
 .member-topbar .portal-sign-in { margin-left: .4rem; font-weight: 700; }
