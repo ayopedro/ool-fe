@@ -134,6 +134,7 @@ test('member navigation hides authenticated destinations when signed out or load
     assert.doesNotMatch(html, /href="\/portal\/groups"/)
   }
   const html = render(PortalLayout, user('member'))
+  assert.match(html, /href="\/portal"[^>]*>.*My feed/)
   assert.match(html, /href="\/portal\/notifications"/)
   assert.match(html, /href="\/portal\/profile"/)
   assert.match(html, /href="\/portal\/people"/)
@@ -189,6 +190,8 @@ test('preview-only URLs no longer resolve while live destinations remain', () =>
     assert.match(renderPath(path), /Page not found/)
   }
   assert.match(renderPath('/portal/notifications', user('member')), /Notifications/)
+  assert.match(renderPath('/portal', user('member')), /Your community feed/)
+  assert.doesNotMatch(renderPath('/portal', null), /Your community feed/)
   assert.match(renderPath('/admin/events', user('admin', ['events:write'])), /Events/)
   assert.match(renderPath('/sunday-school/manual'), /Sunday school manual/)
 })

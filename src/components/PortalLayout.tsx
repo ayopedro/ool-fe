@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { Bell, CircleUserRound, LayoutDashboard, LogOut, Menu, MessageSquareHeart, UsersRound, X } from 'lucide-react'
+import { Bell, CircleUserRound, House, LayoutDashboard, LogOut, Menu, MessageSquareHeart, UsersRound, X } from 'lucide-react'
 import { churchLogo } from '../data/homeContent'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
@@ -42,9 +42,10 @@ export function PortalLayout() {
           </button>
         </div>
         <nav id="member-navigation" className={`member-navigation${menuOpen ? ' is-open' : ''}`} aria-label="Member portal">
-          {!loading && (user?.role === 'member' || user?.role === 'admin') && <>
+          {!loading && user && <>
             <p>Community</p>
-            <NavLink to="/portal/people" onClick={() => setMenuOpen(false)}><UsersRound size={19} aria-hidden="true" />People</NavLink>
+            <NavLink to="/portal" end onClick={() => setMenuOpen(false)}><House size={19} aria-hidden="true" />My feed</NavLink>
+            {(user.role === 'member' || user.role === 'admin') && <NavLink to="/portal/people" onClick={() => setMenuOpen(false)}><UsersRound size={19} aria-hidden="true" />People</NavLink>}
           </>}
           {!loading && hasAdminScope(user, 'counselling:read') && <NavLink to="/portal/counselling" onClick={() => setMenuOpen(false)}>Counselling requests</NavLink>}
           {!loading && hasAdminScope(user, 'feedback:read') && <NavLink to="/portal/feedback" onClick={() => setMenuOpen(false)}>Private feedback</NavLink>}
