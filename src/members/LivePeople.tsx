@@ -40,17 +40,17 @@ export function LivePeople() {
         <button className="btn btn-small" type="submit">Search</button>
       </form>
       {fetching && <p role="status">Loading people…</p>}
-      {error && <p className="profile-notice" role="alert">{error} <button type="button" onClick={() => setAttempt((value) => value + 1)}>Try again</button></p>}
+      {error && <p className="profile-notice" role="alert">{error} <button className="btn btn-small" type="button" onClick={() => setAttempt((value) => value + 1)}>Try again</button></p>}
       {result && <>
         <p role="status">{result.total} {result.total === 1 ? 'person' : 'people'} found</p>
         {result.data.length ? <div className="people-list">{result.data.map((person) => <div key={person.id}>
           <span className="wall-avatar" aria-hidden="true">{`${person.firstName[0] ?? ''}${person.lastName[0] ?? ''}`}</span>
           <span><strong>{person.name}</strong><small>{person.email}{person.phone ? ` · ${person.phone}` : ''}</small></span>
         </div>)}</div> : <p className="people-empty">No members match your search.</p>}
-        {result.totalPages > 1 && <div>
-          <button type="button" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>Previous</button>
-          {' '}Page {result.page} of {result.totalPages}{' '}
-          <button type="button" disabled={page >= result.totalPages} onClick={() => setPage((value) => value + 1)}>Next</button>
+        {result.totalPages > 1 && <div className="directory-pagination">
+          <button className="btn btn-small" type="button" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>Previous</button>
+          <span>Page {result.page} of {result.totalPages}</span>
+          <button className="btn btn-small" type="button" disabled={page >= result.totalPages} onClick={() => setPage((value) => value + 1)}>Next</button>
         </div>}
       </>}
     </>}

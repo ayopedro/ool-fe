@@ -75,7 +75,7 @@ export function LiveProfile() {
     <h1>Profile & settings</h1>
     <p>Manage your account details and age visibility.</p>
     {loading ? <p role="status">Loading your profile…</p> : !user ? null : fetching ? <p role="status">Loading your profile…</p> : <>
-      {error && <p className="profile-notice" role="alert">{error}{loadFailed && <> <button type="button" onClick={() => { setError(null); setLoadFailed(false); setFetching(true); setAttempt((value) => value + 1) }}>Try again</button></>}</p>}
+      {error && <p className="profile-notice" role="alert">{error}{loadFailed && <> <button className="btn btn-small" type="button" onClick={() => { setError(null); setLoadFailed(false); setFetching(true); setAttempt((value) => value + 1) }}>Try again</button></>}</p>}
       {notice && <p className="profile-notice" role="status">{notice}</p>}
       {!loadFailed && <form onSubmit={handleSubmit(save)} noValidate>
         <section className="profile-panel">
@@ -94,7 +94,7 @@ export function LiveProfile() {
         </section>
       </form>}
       <section className="profile-panel"><h2>Account security</h2><Link className="link" to="/forgot-password">Reset password →</Link></section>
-      <p className="profile-hint">Photo uploads and notification preferences are not yet available.</p>
+      <p className="profile-hint">Photo uploads are not yet available. Manage notification preferences in <Link className="link" to="/portal/notifications">Notifications</Link>.</p>
     </>}
   </div>
 }
