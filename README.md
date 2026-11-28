@@ -34,10 +34,14 @@ Set `VITE_API_URL` in `.env.local` to the backend origin (for example
 `http://localhost:3000`). HTTPS is required except for localhost. Email sign-in,
 sign-up, verification and password recovery use the backend. Tokens are stored
 in the browser's session storage for the current tab; they are accessible to
-JavaScript and are cleared when the tab closes. To enable Google sign-in, set
-`VITE_GOOGLE_CLIENT_ID` to the same Google client ID configured on the backend
-and authorize the frontend origin in Google Cloud. Existing email accounts are
-not automatically linked to Google accounts.
+JavaScript and are cleared when the tab closes. Google sign-in is off by default,
+even if a client ID is configured. To enable it, set
+`VITE_GOOGLE_SIGN_IN_ENABLED=true` and `VITE_GOOGLE_CLIENT_ID` to the same Google
+client ID configured on the backend, and authorize the frontend origin in Google
+Cloud. Restart the dev server or rebuild the app after changing these Vite
+variables. Both settings are required; a blank client ID keeps Google hidden.
+This only controls the frontend, not the backend authentication endpoint.
+Existing email accounts are not automatically linked to Google accounts.
 
 House fellowships and the shared house fellowship and Sunday school manuals use
 the backend. Their pages and walls are public, while posting requires approved

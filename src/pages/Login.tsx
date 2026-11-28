@@ -7,7 +7,7 @@ import { ArrowLeft, LockKeyhole, Mail, UsersRound } from 'lucide-react'
 import { gsap } from 'gsap'
 import { churchLogo, communityPhoto } from '../data/homeContent'
 import { useAuth } from '../auth/useAuth'
-import { GoogleSignIn } from '../auth/GoogleSignIn'
+import { GoogleSignIn, googleSignInEnabled } from '../auth/GoogleSignIn'
 import { emailField } from '../auth/formSchemas'
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
 import { FormError } from '../components/FormError'
@@ -100,8 +100,8 @@ export function Login() {
         <label>Password<span className="auth-input"><LockKeyhole size={18} aria-hidden="true" /><input {...register('password')} type="password" aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? 'login-password-error' : undefined} required maxLength={1024} autoComplete="current-password" placeholder="Your password" /></span><FormError id="login-password-error" message={errors.password?.message} /></label>
         <p className="auth-preview-link"><Link to="/forgot-password">Forgot password?</Link></p>
         <button className="btn" type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
-        <div className="auth-separator"><span>or</span></div>
-        <GoogleSignIn returnTo={returnTo} />
+        {googleSignInEnabled && <><div className="auth-separator"><span>or</span></div>
+        <GoogleSignIn returnTo={returnTo} /></>}
         <p className="auth-preview-link">New here? <Link to="/signup">Create an account</Link></p>
         <p className="auth-preview-link">Need to verify your email? <Link to="/signup?verify=1">Request a code</Link></p>
         </>}
