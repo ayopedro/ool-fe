@@ -139,6 +139,32 @@ test('member navigation hides authenticated destinations when signed out or load
   assert.match(html, /href="\/portal\/people"/)
 })
 
+test('member toolbar links to the admin dashboard only when its permissions are available', () => {
+  const cases = [
+    [user('admin', ['member:read']), '/admin'],
+    [user('admin', ['member:manage']), '/admin'],
+    [{ ...user('admin'), isSuperAdmin: true }, '/admin'],
+    [user('admin', ['events:write']), '/admin/events'],
+    [user('admin', ['email-settings:manage']), '/admin/email-settings'],
+    [user('admin', ['manuals:manage']), '/admin/sunday-school/manual'],
+    [user('admin', ['announcements:write']), '/admin/announcements'],
+    [user('admin', ['newsletter:send']), '/admin/newsletter'],
+    [user('admin', ['testimonies:moderate']), '/admin/testimonies'],
+    [user('admin', ['newsletter:send', 'events:write']), '/admin/events'],
+    [user('admin', ['events:write', 'member:read']), '/admin'],
+  ]
+  for (const [account, path] of cases) {
+    const link = render(PortalLayout, account).match(/<a\b[^>]*aria-label="Admin dashboard"[^>]*>/)?.[0]
+    assert.ok(link)
+    assert.ok(link.includes(`href="${path}"`))
+    assert.ok(link.includes('title="Admin dashboard"'))
+    assert.doesNotMatch(render(PortalLayout, account, true), /aria-label="Admin dashboard"/)
+  }
+  for (const account of [null, user('member', ['member:read', 'events:write']), user('admin'), user('admin', ['counselling:read'])]) {
+    assert.doesNotMatch(render(PortalLayout, account), /aria-label="Admin dashboard"/)
+  }
+})
+
 test('public navigation remains available without a session', () => {
   const html = render(SiteNavigation, null)
   assert.match(html, /href="\/visit"/)
