@@ -21,7 +21,7 @@ export class ApiError extends Error {
 export class AuthError extends ApiError {}
 
 type RequestOptions = {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: object
   token?: string
   signal?: AbortSignal

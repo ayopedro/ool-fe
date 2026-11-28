@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Bell, BookOpen, CircleUserRound, Gift, HandHeart, House, Menu, UsersRound, X } from 'lucide-react'
 import { churchLogo } from '../data/homeContent'
 import { useAuth } from '../auth/useAuth'
@@ -16,6 +16,7 @@ const links = [
 export function PortalLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
   const { user } = useAuth()
+  const { pathname } = useLocation()
   return (
     <div className="portal portal-member member-shell">
       <aside className="member-sidebar">
@@ -46,7 +47,9 @@ export function PortalLayout() {
           </div>
         </header>
         <main className="portal-main">
-          <p className="portal-preview">Preview only: this portal uses sample data and is not protected by authentication. Do not enter real information.</p>
+          <p className="portal-preview">{pathname === '/portal/notifications'
+            ? 'Other portal pages are previews. Notifications require a signed-in account.'
+            : 'Preview only: this portal uses sample data and is not protected by authentication. Do not enter real information.'}</p>
           <Outlet />
         </main>
       </div>
