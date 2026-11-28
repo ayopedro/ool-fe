@@ -1,35 +1,96 @@
 import { z } from 'zod'
 import { authenticatedRequest } from './session'
+import { ApiError } from './api'
 import { emailField } from './formSchemas'
 
-export type EmailSettings = {
-  source: 'saved' | 'environment' | 'none' | 'reconfiguration_required'
-  from: string | null
-  apiKeyConfigured: boolean
-}
+const providerSchema = z.enum(['resend', 'sendgrid', 'smtp'])
+const emailSettingsResponseSchema = z.object({
+  source: z.enum(['saved', 'environment', 'none', 'reconfiguration_required']),
+  provider: providerSchema,
+  from: z.string().nullable(),
+  apiKeyConfigured: z.boolean(),
+  host: z.string().nullable(),
+  port: z.number().int().nullable(),
+  secure: z.boolean().nullable(),
+  usernameConfigured: z.boolean(),
+  passwordConfigured: z.boolean(),
+})
+
+const authEmailSettingsResponseSchema = emailSettingsResponseSchema.extend({
+  provider: z.enum(['resend', 'smtp']),
+})
+
+const newsletterEmailSettingsResponseSchema = emailSettingsResponseSchema.extend({
+  blockingCampaignIds: z.array(z.string().min(1)),
+})
+
+export type EmailSettings = z.infer<typeof emailSettingsResponseSchema>
+export type NewsletterEmailSettings = z.infer<typeof newsletterEmailSettingsResponseSchema>
 
 export const emailSettingsSchema = z.object({
+  provider: providerSchema,
   from: emailField.max(254, 'Use an email address of at most 254 characters.'),
   apiKey: z.string(),
+  host: z.string(),
+  port: z.number().int('Enter a whole number.').min(1, 'Enter a port between 1 and 65535.').max(65535, 'Enter a port between 1 and 65535.'),
+  secure: z.boolean(),
+  username: z.string(),
+  password: z.string(),
+}).superRefine((values, context) => {
+  if (values.provider === 'smtp' && (!values.host.trim() || values.host.trim().length > 253 || !/^[a-z0-9.:-]+$/i.test(values.host.trim()))) {
+    context.addIssue({ code: 'custom', path: ['host'], message: 'Enter an SMTP host of up to 253 characters using letters, numbers, dots, hyphens or colons.' })
+  }
 })
 
 export type EmailSettingsValues = z.infer<typeof emailSettingsSchema>
 
 export function emailSettingsPayload(values: EmailSettingsValues) {
-  return {
-    from: values.from.trim(),
-    ...(values.apiKey.trim() ? { apiKey: values.apiKey.trim() } : {}),
+  const common = { provider: values.provider, from: values.from.trim() }
+  if (values.provider === 'smtp') {
+    return {
+      ...common, host: values.host.trim(), port: values.port, secure: values.secure,
+      ...(values.username.trim() ? { username: values.username.trim() } : {}),
+      ...(values.password ? { password: values.password } : {}),
+    }
   }
+  return { ...common, ...(values.apiKey.trim() ? { apiKey: values.apiKey.trim() } : {}) }
 }
 
-export function hasSavedApiKey(settings: EmailSettings) {
-  return settings.source === 'saved' && settings.apiKeyConfigured
+export function canKeepCredential(settings: EmailSettings, provider: EmailSettingsValues['provider'], credential: 'apiKey' | 'username' | 'password') {
+  return settings.source === 'saved' && settings.provider === provider && settings[`${credential}Configured`] === true
+}
+
+export function redactCredentialErrors(failure: unknown, values: EmailSettingsValues): unknown {
+  const secrets = [values.apiKey.trim(), values.username.trim(), values.password].filter(Boolean)
+  const redact = (text: string) => secrets.reduce((result, secret) => result.split(secret).join('[redacted]'), text)
+  if (failure instanceof ApiError) {
+    const errors = failure.errors && typeof failure.errors === 'object' && !Array.isArray(failure.errors)
+      ? Object.fromEntries(Object.entries(failure.errors).map(([field, detail]) => [
+        field, typeof detail === 'string' ? redact(detail) : Array.isArray(detail) ? detail.map((item) => typeof item === 'string' ? redact(item) : item) : detail,
+      ])) : failure.errors
+    return new ApiError(redact(failure.message), failure.status, errors)
+  }
+  return failure instanceof Error ? new Error(redact(failure.message)) : failure
+}
+
+async function parseSettings<T>(request: Promise<unknown>, schema: z.ZodType<T>): Promise<T> {
+  const parsed = schema.safeParse(await request)
+  if (!parsed.success) throw new Error('The server returned invalid email settings. Please try again.')
+  return parsed.data
 }
 
 export function getEmailSettings() {
-  return authenticatedRequest<EmailSettings>('settings/auth-email')
+  return parseSettings(authenticatedRequest('settings/auth-email'), authEmailSettingsResponseSchema)
 }
 
 export function saveEmailSettings(values: EmailSettingsValues) {
-  return authenticatedRequest<EmailSettings>('settings/auth-email', 'PUT', emailSettingsPayload(values))
+  return parseSettings(authenticatedRequest('settings/auth-email', 'PUT', emailSettingsPayload(values)), authEmailSettingsResponseSchema)
+}
+
+export function getNewsletterEmailSettings() {
+  return parseSettings(authenticatedRequest('settings/newsletter-email'), newsletterEmailSettingsResponseSchema)
+}
+
+export function saveNewsletterEmailSettings(values: EmailSettingsValues) {
+  return parseSettings(authenticatedRequest('settings/newsletter-email', 'PUT', emailSettingsPayload(values)), newsletterEmailSettingsResponseSchema)
 }

@@ -46,9 +46,13 @@ test('campaign requests use stable IDs and acknowledge retry risk', async () => 
   await api.sendNewsletter('document', 'revision', 'request-1')
   await api.getCampaign('request-1')
   await api.retryCampaign('request-1', 'retry-1')
+  await api.cancelCampaign('request-1')
   assert.deepEqual(JSON.parse(requests[0].body), { documentId: 'document', revision: 'revision', requestId: 'request-1' })
   assert.equal(requests[1].url, 'http://localhost:3000/newsletter/campaigns/request-1')
   assert.deepEqual(JSON.parse(requests[2].body), { requestId: 'retry-1', acknowledgePossibleDuplicates: true })
+  assert.equal(requests[3].url, 'http://localhost:3000/newsletter/campaigns/request-1/cancel')
+  assert.equal(requests[3].method, 'POST')
+  assert.equal(requests[3].body, undefined)
   assert.ok(requests.every((request) => request.headers.Authorization === 'Bearer access'))
 })
 

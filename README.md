@@ -43,14 +43,24 @@ variables. Both settings are required; a blank client ID keeps Google hidden.
 This only controls the frontend, not the backend authentication endpoint.
 Existing email accounts are not automatically linked to Google accounts.
 
-Administrators with the `email-settings:manage` scope can configure Resend for
-authentication emails at `/admin/email-settings`. Until settings are saved,
-the backend uses its environment configuration. An API key is required for the
-first saved configuration; leave it blank on later edits to keep the saved
-key. Existing SMTP settings require reconfiguration with a Resend API key;
+Administrators with the `email-settings:manage` scope can configure separate
+delivery settings for authentication emails and newsletters at
+`/admin/email-settings`. Authentication supports Resend or SMTP; newsletters
+support SendGrid, Resend or SMTP. Railway Hobby restricts SMTP connections, so
+an HTTPS provider may be needed. Until settings are saved, the backend uses its environment
+configuration. API keys are write-only. A key is required for the first saved
+configuration; leave it blank on later edits to keep the saved key. SMTP
+usernames and passwords are also write-only and can be preserved individually on
+same-provider edits. Changing providers requires new credentials. Existing SMTP
+authentication settings require reconfiguration with new credentials;
 they do not fall back to environment settings or send email until replaced.
 Saved settings do not fall back to the environment if delivery fails.
-The backend must enforce the permission and provide the email settings API.
+The backend must enforce the permission and provide both email settings APIs.
+Newsletter settings changes may be blocked while a campaign has unresolved deliveries.
+An administrator with either `email-settings:manage` or `newsletter:send` can
+confirm cancellation of remaining deliveries. Accepted messages cannot be
+recalled, and unknown outcomes remain recorded. In-flight deliveries must finish
+before cancellation can succeed.
 
 House fellowships and the shared house fellowship and Sunday school manuals use
 the backend. Their pages and walls are public, while posting requires approved

@@ -33,7 +33,7 @@ export type Campaign = {
   id: string
   documentId: string
   revision: string
-  status: 'processing' | 'completed' | 'completed_with_unknown'
+  status: 'processing' | 'completed' | 'completed_with_unknown' | 'cancelled'
   counts: { pending: number; sending: number; accepted: number; unknown: number; skipped: number }
 }
 
@@ -47,4 +47,8 @@ export function getCampaign(id: string) {
 
 export function retryCampaign(id: string, requestId: string) {
   return authenticatedRequest<{ retried: number }>(`newsletter/campaigns/${encodeURIComponent(id)}/retry`, 'POST', { requestId, acknowledgePossibleDuplicates: true })
+}
+
+export function cancelCampaign(id: string) {
+  return authenticatedRequest<{ cancelled: true }>(`newsletter/campaigns/${encodeURIComponent(id)}/cancel`, 'POST')
 }
