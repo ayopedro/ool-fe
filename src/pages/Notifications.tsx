@@ -2,23 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import {
-  getNotificationPreferences,
-  getNotificationFellowships,
   getNotifications,
   markNotificationRead,
-  setFellowshipMuted,
-  setNotificationTypeMuted,
 } from '../notifications/api'
-import type { Notification, NotificationFellowship, NotificationPreferences, NotificationType } from '../notifications/api'
+import type { Notification } from '../notifications/api'
 import './Notifications.css'
-
-const types: { type: NotificationType; label: string; description: string }[] = [
-  { type: 'ANNOUNCEMENT', label: 'Announcements', description: 'Published updates from the church.' },
-  { type: 'EVENT_REMINDER', label: 'Event reminders', description: 'Reminders 24 hours before an event.' },
-  { type: 'FELLOWSHIP_POST', label: 'Fellowship posts', description: 'New posts in your fellowships.' },
-  { type: 'FELLOWSHIP_REPLY', label: 'Fellowship replies', description: 'New replies in your fellowships.' },
-  { type: 'RECOGNITION', label: 'Recognitions', description: 'Public recognitions shared for you or your group.' },
-]
 
 function message(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback
@@ -48,11 +36,6 @@ export function Notifications() {
   const [listError, setListError] = useState<string | null>(null)
   const [moreError, setMoreError] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
-  const [preferences, setPreferences] = useState<NotificationPreferences | null>(null)
-  const [preferencesError, setPreferencesError] = useState<string | null>(null)
-  const [preferenceBusy, setPreferenceBusy] = useState(false)
-  const [fellowships, setFellowships] = useState<NotificationFellowship[] | null>(null)
-  const [fellowshipError, setFellowshipError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
   const version = useRef(0)
 
@@ -60,14 +43,9 @@ export function Notifications() {
     const current = ++version.current
     setItems([])
     setCursor(null)
-    setPreferences(null)
-    setFellowships(null)
     setListError(null)
     setMoreError(null)
-    setPreferencesError(null)
-    setFellowshipError(null)
     setBusy(null)
-    setPreferenceBusy(false)
     if (!user) {
       setLoading(false)
       return
@@ -82,16 +60,6 @@ export function Notifications() {
       if (version.current === current) setListError(message(failure, 'Notifications could not be loaded.'))
     }).finally(() => {
       if (version.current === current) setLoading(false)
-    })
-    getNotificationPreferences().then((result) => {
-      if (version.current === current) setPreferences(result)
-    }).catch((failure: unknown) => {
-      if (version.current === current) setPreferencesError(message(failure, 'Notification preferences could not be loaded.'))
-    })
-    getNotificationFellowships().then((result) => {
-      if (version.current === current) setFellowships(result)
-    }).catch((failure: unknown) => {
-      if (version.current === current) setFellowshipError(message(failure, 'Your fellowships could not be loaded.'))
     })
     return () => { version.current += 1 }
   }, [user, attempt])
@@ -129,21 +97,6 @@ export function Notifications() {
     }
   }
 
-  async function updatePreference(update: () => Promise<NotificationPreferences>) {
-    if (preferenceBusy) return
-    const current = version.current
-    setPreferenceBusy(true)
-    setPreferencesError(null)
-    try {
-      const result = await update()
-      if (version.current === current) setPreferences(result)
-    } catch (failure) {
-      if (version.current === current) setPreferencesError(message(failure, 'Your preference could not be saved.'))
-    } finally {
-      if (version.current === current) setPreferenceBusy(false)
-    }
-  }
-
   return (
     <div className="notifications">
       <header className="notifications-header">
@@ -175,30 +128,6 @@ export function Notifications() {
             )}
             {moreError && <p className="notifications-error" role="alert">{moreError}</p>}
             {cursor && !listError && <button className="notifications-more" type="button" disabled={busy !== null} onClick={loadMore}>{busy === 'more' ? 'Loading…' : 'Load more'}</button>}
-          </section>
-          <section className="notifications-preferences" aria-labelledby="notification-preferences">
-            <h2 id="notification-preferences">Notification preferences</h2>
-            <p>Mute future notifications by type or fellowship. Existing notifications stay here.</p>
-            {preferencesError && <p className="notifications-error" role="alert">{preferencesError}</p>}
-            {!preferences && !preferencesError && <p role="status">Loading preferences…</p>}
-            {!preferences && preferencesError && <button type="button" onClick={() => setAttempt((value) => value + 1)}>Try again</button>}
-            {preferences && <>
-              <h3>By type</h3>
-              <div className="notifications-options">{types.map(({ type, label, description }) => {
-                const muted = preferences.mutedTypes.includes(type)
-                return <label className="notifications-option" key={type}>
-                  <span><strong>{label}</strong><small>{description}</small></span>
-                  <span className="notifications-checkbox"><input type="checkbox" checked={muted} disabled={preferenceBusy} onChange={(event) => updatePreference(() => setNotificationTypeMuted(type, event.target.checked))} /> Muted</span>
-                </label>
-              })}</div>
-              <h3>By fellowship</h3>
-              {fellowshipError ? <div><p className="notifications-error" role="alert">{fellowshipError}</p><button type="button" onClick={() => setAttempt((value) => value + 1)}>Try again</button></div> : !fellowships ? <p role="status">Loading fellowships…</p> : fellowships.length === 0 ? <p>You have no approved fellowships yet.</p> : (
-                <div className="notifications-options">{fellowships.map((fellowship) => <label className="notifications-option" key={fellowship.id}>
-                  <span><strong>{fellowship.name}</strong></span>
-                  <span className="notifications-checkbox"><input type="checkbox" checked={preferences.mutedFellowshipIds.includes(fellowship.id)} disabled={preferenceBusy} onChange={(event) => updatePreference(() => setFellowshipMuted(fellowship.id, event.target.checked))} /> Muted</span>
-                </label>)}</div>
-              )}
-            </>}
           </section>
         </div>
       )}
