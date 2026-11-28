@@ -1,0 +1,115 @@
+import { useCallback, useEffect, useState } from 'react'
+import { ApiError } from '../auth/api'
+import { getCampaign, retryCampaign, sendNewsletter } from '../newsletter/api'
+import type { Campaign } from '../newsletter/api'
+import type { CampaignRecord } from '../newsletter/campaigns'
+
+type Props = {
+  record: CampaignRecord
+  update: (record: CampaignRecord) => void
+  remove: (requestId: string) => void
+  starting: boolean
+}
+
+function messageFor(failure: unknown) {
+  return failure instanceof Error ? failure.message : 'Something went wrong. Please try again.'
+}
+
+export function NewsletterCampaign({ record, update, remove, starting }: Props) {
+  const [campaign, setCampaign] = useState<Campaign | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [notFound, setNotFound] = useState(false)
+  const [busy, setBusy] = useState(false)
+
+  const refresh = useCallback(async () => {
+    try {
+      const current = await getCampaign(record.campaignId ?? record.requestId)
+      if (current.id !== record.requestId || current.documentId !== record.documentId || current.revision !== record.revision) {
+        throw new Error('The saved request belongs to a different newsletter. Check delivery before taking further action.')
+      }
+      if (!record.campaignId) update({ ...record, campaignId: current.id })
+      setCampaign(current)
+      setNotFound(false)
+      setError(null)
+    } catch (failure) {
+      if (!record.campaignId && failure instanceof ApiError && failure.status === 404) {
+        setNotFound(true)
+        return
+      }
+      setError(messageFor(failure))
+    }
+  }, [record, update])
+
+  useEffect(() => {
+    void refresh()
+    if (campaign?.status === 'completed' || campaign?.status === 'completed_with_unknown') return
+    const timer = window.setInterval(() => { void refresh() }, 5000)
+    return () => window.clearInterval(timer)
+  }, [refresh, campaign?.status])
+
+  async function resume() {
+    if (busy) return
+    setBusy(true)
+    setError(null)
+    try {
+      const result = await sendNewsletter(record.documentId, record.revision, record.requestId)
+      if (result.campaignId !== record.requestId) throw new Error('The server returned an unexpected campaign ID. Check delivery before sending again.')
+      update({ ...record, campaignId: result.campaignId })
+      setNotFound(false)
+    } catch (failure) {
+      setError(`${messageFor(failure)} Check the campaign status or resume this request; do not start a duplicate.`)
+      await refresh()
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function retryUnknown() {
+    if (busy || !record.campaignId) return
+    if (!record.retryRequestId && !window.confirm('Some messages may already have been accepted by the provider. Retrying them may send duplicates. Continue?')) return
+    setBusy(true)
+    setError(null)
+    try {
+      const retryRequestId = record.retryRequestId ?? crypto.randomUUID()
+      if (!record.retryRequestId) update({ ...record, retryRequestId })
+      await retryCampaign(record.campaignId, retryRequestId)
+      const { retryRequestId: _, ...next } = record
+      update(next)
+      setCampaign(null)
+      await refresh()
+    } catch (failure) {
+      setError(`${messageFor(failure)} Resume this retry using the same request to avoid duplicate retries.`)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function dismiss() {
+    const warning = campaign?.status === 'completed' && !record.retryRequestId
+      ? 'Remove this campaign from this browser?'
+      : 'Removing this campaign loses local tracking. Messages may already have been accepted and sending again could create duplicates. Continue?'
+    if (!window.confirm(warning)) return
+    try {
+      remove(record.requestId)
+    } catch (failure) {
+      setError(messageFor(failure))
+    }
+  }
+
+  return <section className="newsletter-campaign">
+    <h2>Campaign {record.requestId}</h2>
+    <p>Newsletter: {record.documentId}</p>
+    {campaign ? <>
+      <p role="status">Status: {campaign.status.replaceAll('_', ' ')}</p>
+      <p>{campaign.counts.accepted} accepted by the email provider, {campaign.counts.pending} pending, {campaign.counts.sending} sending, {campaign.counts.unknown} unknown, {campaign.counts.skipped} skipped. Acceptance does not guarantee delivery.</p>
+      {campaign.counts.unknown > 0 && <p>Unknown outcomes may already have been accepted. Retrying may send duplicates.</p>}
+      {(campaign.status === 'completed_with_unknown' || record.retryRequestId) && <button className="btn btn-ghost btn-small" type="button" disabled={busy} onClick={retryUnknown}>{busy ? 'Please wait…' : record.retryRequestId ? 'Resume retry' : 'Retry unknown outcomes'}</button>}
+    </> : <p role="status">{notFound ? 'No campaign found yet. Resume the same request to check or start it safely.' : 'Checking campaign status…'}</p>}
+    {error && <p className="error" role="alert">{error}</p>}
+    <div className="newsletter-campaign-actions">
+      {!record.campaignId && <button className="btn btn-small" type="button" disabled={busy || starting} onClick={resume}>{busy || starting ? 'Please wait…' : 'Resume send request'}</button>}
+      <button className="newsletter-text-button" type="button" disabled={busy || starting} onClick={() => { void refresh() }}>Refresh status</button>
+      {(campaign?.status === 'completed' || campaign?.status === 'completed_with_unknown' || notFound) && <button className="newsletter-text-button" type="button" disabled={busy || starting} onClick={dismiss}>Remove tracking</button>}
+    </div>
+  </section>
+}

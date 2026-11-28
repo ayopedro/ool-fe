@@ -30,6 +30,7 @@ export function SiteLayout() {
           <div className="footer-actions">
             <Link className="footer-button" to="/visit">Plan your visit</Link>
             <Link className="footer-text-link" to="/groups">Explore groups</Link>
+            <Link className="footer-text-link" to="/newsletter">Newsletter</Link>
           </div>
         </div>
         <div className="footer-contact">

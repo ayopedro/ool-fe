@@ -19,6 +19,7 @@ const moduleLinks = [
   { to: '/admin/help-bank', label: 'Help Bank' },
   { to: '/admin/media', label: 'Media' },
   { to: '/admin/announcements', label: 'Announcements' },
+  { to: '/admin/newsletter', label: 'Newsletter' },
   { to: '/admin/content', label: 'Content' },
   { to: '/admin/livestream', label: 'Livestream' },
 ]
@@ -96,6 +97,8 @@ export function AdminLayout() {
         </header>
         <main className="portal-main admin-main">
           {signOutError && <p className="admin-preview-notice" role="alert">{signOutError}</p>}
+          {pathname === '/admin/newsletter' &&
+            <p className="admin-preview-notice">Newsletters are sent to confirmed subscribers through the backend. Sending requires the newsletter permission.</p>}
           {(pathname === '/admin/fellowship-manual' || pathname === '/admin/sunday-school/manual') &&
             <p className="admin-preview-notice">Manual changes are shared and visible to everyone.</p>}
           <Outlet />

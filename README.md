@@ -43,6 +43,19 @@ membership and meeting addresses require sign-in. Manual editing requires an
 administrator with the `manuals:manage` scope, which must be granted explicitly.
 Manual lessons are grouped by ministry year, from September through August.
 
+Newsletter subscriptions are public and require email confirmation. The links
+in confirmation and newsletter emails open `/newsletter/confirm` and
+`/newsletter/unsubscribe`; configure the backend to use this frontend's origin.
+Sending from `/admin/newsletter` requires an administrator account with the
+`newsletter:send` permission. Write and publish newsletters in `/studio`, then
+select and review the published version before sending it. Publishing does not
+send email. Newsletters in the public Sanity dataset are public; do not include
+private information. The backend must use the same Sanity project and dataset.
+Sending starts a background campaign. This browser retains campaign request IDs
+for recovery after an interruption; clearing site data removes that tracking.
+Unknown delivery outcomes require an explicit retry and may produce duplicates.
+Email delivery and subscription management require the configured backend.
+
 Other portal modules still use sample data and are not protected by sign-in;
 do not enter real personal information there. Before launch, enforce permissions
 and privacy server-side, including Help Bank approval and private requests.
