@@ -26,7 +26,7 @@ export function Login() {
     typeof state.returnTo === 'string' && (/^\/fellowships\/[^/?#]+$/.test(state.returnTo) ||
       ['/admin', '/admin/members', '/admin/events', '/admin/announcements', '/admin/newsletter',
         '/admin/fellowship-manual', '/admin/sunday-school/manual', '/portal', '/portal/notifications',
-        '/portal/profile', '/portal/people', '/portal/testimony', '/admin/testimonies'].includes(state.returnTo))
+        '/portal/profile', '/portal/people', '/portal/counselling', '/portal/testimony', '/admin/testimonies'].includes(state.returnTo))
     ? state.returnTo : undefined
   const { register, handleSubmit, setError: setFieldError, resetField, formState: { errors } } = useForm<LoginValues>({
     resolver: zodResolver(schema), defaultValues: { email: '', password: '' },
