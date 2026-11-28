@@ -26,9 +26,9 @@ test('Google sign-in requires an explicit opt-in and a client ID on both auth pa
         const { AuthContext } = await server.ssrLoadModule('/src/auth/useAuth.ts')
         const { GoogleSignIn, googleSignInEnabled } = await server.ssrLoadModule('/src/auth/GoogleSignIn.tsx')
         const auth = { user: null, loading: false, error: null, login() {}, googleLogin() {}, logout() {} }
-        const render = (component, path) => renderToStaticMarkup(
+        const render = (component, path, authState = auth) => renderToStaticMarkup(
           React.createElement(MemoryRouter, { initialEntries: [path] },
-            React.createElement(AuthContext.Provider, { value: auth }, React.createElement(component))),
+            React.createElement(AuthContext.Provider, { value: authState }, React.createElement(component))),
         )
         assert.equal(googleSignInEnabled, enabled)
         const login = render(Login, '/login')
@@ -40,6 +40,14 @@ test('Google sign-in requires an explicit opt-in and a client ID on both auth pa
         assert.match(login, /Email address/)
         assert.match(signup, /Email address/)
         assert.equal(render(SignUp, '/signup?verify=1').includes('aria-busy="false"'), false)
+        for (const authState of [
+          { ...auth, loading: true },
+          { ...auth, user: { id: '1', email: 'member@example.com', role: 'member', scopes: [], profile: null } },
+        ]) {
+          const signup = render(SignUp, '/signup', authState)
+          assert.doesNotMatch(signup, /aria-busy="false"|class="auth-separator"/)
+          assert.match(signup, /Email address/)
+        }
         if (!enabled) assert.equal(render(GoogleSignIn, '/login'), '')
       } finally {
         await server.close()

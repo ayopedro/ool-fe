@@ -1,0 +1,47 @@
+import { after, before, test } from 'node:test'
+import assert from 'node:assert/strict'
+import { createServer } from 'vite'
+
+let server
+let api
+const originalFetch = globalThis.fetch
+const originalStorage = globalThis.sessionStorage
+
+before(async () => {
+  process.env.VITE_API_URL = 'http://localhost:3000'
+  globalThis.sessionStorage = { getItem: () => JSON.stringify({ accessToken: 'access', refreshToken: 'refresh' }) }
+  server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' })
+  api = await server.ssrLoadModule('/src/feed/api.ts')
+})
+
+after(async () => {
+  globalThis.fetch = originalFetch
+  globalThis.sessionStorage = originalStorage
+  await server?.close()
+})
+
+test('feed requests use authentication, cursor encoding and the agreed post routes', async () => {
+  const requests = []
+  globalThis.fetch = async (url, options) => {
+    requests.push({ url, ...options })
+    return new Response(JSON.stringify({ message: 'Success', data: null }), { status: 200 })
+  }
+  await api.getFeed()
+  await api.getFeed('next page/+')
+  await api.createFeedPost('Hello')
+  await api.deleteFeedPost('post/id')
+  assert.ok(requests.every((request) => request.headers.Authorization === 'Bearer access'))
+  assert.equal(requests[0].url, 'http://localhost:3000/feed')
+  assert.equal(requests[1].url, 'http://localhost:3000/feed?cursor=next%20page%2F%2B')
+  assert.equal(requests[2].url, 'http://localhost:3000/feed/posts')
+  assert.equal(requests[2].method, 'POST')
+  assert.deepEqual(JSON.parse(requests[2].body), { content: 'Hello' })
+  assert.equal(requests[3].url, 'http://localhost:3000/feed/posts/post%2Fid')
+  assert.equal(requests[3].method, 'DELETE')
+})
+
+test('feed errors propagate and paginated items are deduplicated', async () => {
+  globalThis.fetch = async () => new Response(JSON.stringify({ error: { message: 'Post unavailable' } }), { status: 404 })
+  await assert.rejects(api.deleteFeedPost('missing'), { status: 404, message: 'Post unavailable' })
+  assert.deepEqual(api.mergeFeedItems([{ id: 'a' }], [{ id: 'a' }, { id: 'b' }, { id: 'b' }]), [{ id: 'a' }, { id: 'b' }])
+})

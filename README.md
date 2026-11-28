@@ -95,6 +95,12 @@ The member directory, profile page and admin member overview and directory use
 the backend member API. Admin directory access requires the backend's member
 scopes.
 
+Signed-in members can see their personal feed at `/portal`, including church
+announcements, recognition, posts from joined fellowships and member posts.
+Reading the feed and sharing a text post require a member profile; authors can
+delete their own posts. These features require the backend feed API, which enforces access and
+ownership.
+
 Public events and published announcements, and the admin event and announcement
 draft workflows, use the backend events and announcements API and image storage. Managing
 events and announcements requires their respective backend write scopes. Image

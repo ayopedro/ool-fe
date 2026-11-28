@@ -36,6 +36,7 @@ import { AdminNewsletter, Newsletter, NewsletterTokenAction } from './pages/News
 import { AdminTestimonies, SubmitTestimony } from './pages/Testimonies'
 import { FeedbackStaff, RecognitionDetail, RecognitionFeedback } from './pages/RecognitionFeedback'
 import { AdminEmailSettings } from './pages/AdminEmailSettings'
+import { MemberFeed } from './pages/MemberFeed'
 
 export default function App() {
   const [router] = useState(() => createBrowserRouter(createRoutesFromElements(routeElements())))
@@ -98,7 +99,7 @@ function routeElements() {
           <Route path="studio/*" element={<StudioRoute />} />
           <Route path="admin/login" element={<Navigate to="/login" replace />} />
           <Route path="portal" element={<RequireAuth><PortalLayout /></RequireAuth>}>
-            <Route index element={<Navigate to="/portal/notifications" replace />} />
+            <Route index element={<MemberFeed />} />
             <Route path="people" element={<People />} />
             <Route path="profile" element={<ProfileSetup />} />
             <Route path="notifications" element={<Notifications />} />
