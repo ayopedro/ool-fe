@@ -33,6 +33,8 @@ import { RequireAuth } from './auth/RequireAuth'
 import { FellowshipDetail, FellowshipDirectory } from './pages/Fellowships'
 import { AdminFellowshipManual, FellowshipManual, FellowshipManualLesson } from './pages/FellowshipManual'
 import { AdminNewsletter, Newsletter, NewsletterTokenAction } from './pages/Newsletter'
+import { AdminTestimonies, SubmitTestimony } from './pages/Testimonies'
+import { testimoniesEnabled } from './testimonies/api'
 
 export default function App() {
   const [router] = useState(() => createBrowserRouter(createRoutesFromElements(routeElements())))
@@ -98,6 +100,7 @@ function routeElements() {
               <Route path="profile" element={<ProfileSetup />} />
             </>}
             <Route path="notifications" element={<Notifications />} />
+            {testimoniesEnabled && <Route path="testimony" element={<SubmitTestimony />} />}
           </Route>
           <Route path="admin" element={<RequireAuth admin><AdminLayout /></RequireAuth>}>
             <Route index element={import.meta.env.VITE_MEMBERS_API_ENABLED === 'true' ? <AdminOverview /> : <p>The member overview is unavailable until the member API is enabled.</p>} />
@@ -107,6 +110,7 @@ function routeElements() {
               <Route path="announcements" element={<AdminAnnouncements />} />
             </>}
             <Route path="newsletter" element={<AdminNewsletter />} />
+            {testimoniesEnabled && <Route path="testimonies" element={<AdminTestimonies />} />}
             <Route path="sunday-school/manual" element={<AdminFellowshipManual key="school" kind="sunday-school" />} />
             <Route path="fellowship-manual" element={<AdminFellowshipManual key="fellowship" />} />
           </Route>
