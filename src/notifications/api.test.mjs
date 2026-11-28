@@ -10,7 +10,7 @@ let token = 'access'
 
 before(async () => {
   process.env.VITE_API_URL = 'http://localhost:3000'
-  globalThis.sessionStorage = { getItem: () => token && JSON.stringify({ accessToken: token }) }
+  globalThis.sessionStorage = { getItem: () => token && JSON.stringify({ accessToken: token, refreshToken: 'refresh' }) }
   server = await createServer({ server: { middlewareMode: true }, appType: 'custom' })
   api = await server.ssrLoadModule('/src/notifications/api.ts')
 })
@@ -48,7 +48,7 @@ test('notification requests use the authenticated API contract', async () => {
 
 test('missing credentials and server errors do not look like success', async () => {
   token = null
-  await assert.rejects(api.getNotifications(), /Sign in/)
+  await assert.rejects(api.getNotifications(), /sign in/i)
   token = 'access'
   globalThis.fetch = async () => new Response(JSON.stringify({ error: { message: 'Not available' } }), { status: 403 })
   await assert.rejects(api.setNotificationTypeMuted('ANNOUNCEMENT', true), { status: 403, message: 'Not available' })

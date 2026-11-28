@@ -52,7 +52,9 @@ export function SiteNavigation() {
 
   const close = () => setOpen(false)
   return (
-    <header className="site-nav" ref={header}>
+    <header className="site-nav" ref={header} onBlur={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+    }}>
       <div className="site-nav-bar">
         <Link to="/" className="brand site-brand" onClick={close}>
           <img className="brand-logo" src={churchLogo} alt="" />

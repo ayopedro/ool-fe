@@ -24,7 +24,7 @@ before(async () => {
   process.env.VITE_API_URL = 'http://localhost:3000'
   globalThis.localStorage = storage()
   globalThis.sessionStorage = storage()
-  globalThis.sessionStorage.setItem('ool-auth-tokens', JSON.stringify({ accessToken: 'access' }))
+  globalThis.sessionStorage.setItem('ool-auth-tokens', JSON.stringify({ accessToken: 'access', refreshToken: 'refresh' }))
   server = await createServer({ server: { middlewareMode: true }, appType: 'custom' })
   api = await server.ssrLoadModule('/src/newsletter/api.ts')
   campaigns = await server.ssrLoadModule('/src/newsletter/campaigns.ts')

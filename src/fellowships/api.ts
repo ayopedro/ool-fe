@@ -1,4 +1,5 @@
-import { apiRequest, getAccessToken } from '../auth/api'
+import { apiRequest } from '../auth/api'
+import { authenticatedRequest, readTokens } from '../auth/session'
 
 export type MeetingMode = 'ONLINE' | 'IN_PERSON' | 'HYBRID'
 export type MembershipStatus = 'NONE' | 'PENDING' | 'MEMBER' | 'LEADER'
@@ -47,19 +48,19 @@ export type CreateFellowshipInput = {
   address?: string
 }
 
-function request<T>(path: string, method: 'GET' | 'POST' | 'PATCH' | 'DELETE' = 'GET', body?: object, token = getAccessToken()) {
-  return apiRequest<T>(path, { method, body, token: token ?? undefined })
+function request<T>(path: string, method: 'GET' | 'POST' | 'PATCH' | 'DELETE' = 'GET', body?: object, publicOnly = false) {
+  return publicOnly ? apiRequest<T>(path, { method, body }) : authenticatedRequest<T>(path, method, body)
 }
 
 export function listFellowships(area: string, cursor?: string) {
   const query = new URLSearchParams()
   if (area.trim()) query.set('area', area.trim())
   if (cursor) query.set('cursor', cursor)
-  return request<Page<Fellowship>>(`fellowships${query.size ? `?${query}` : ''}`, 'GET', undefined, null)
+  return request<Page<Fellowship>>(`fellowships${query.size ? `?${query}` : ''}`, 'GET', undefined, true)
 }
 
 export function getFellowship(id: string) {
-  return request<Fellowship>(`fellowships/${encodeURIComponent(id)}`)
+  return request<Fellowship>(`fellowships/${encodeURIComponent(id)}`, 'GET', undefined, !readTokens())
 }
 
 export function getMeetingLocation(id: string) {
@@ -68,7 +69,7 @@ export function getMeetingLocation(id: string) {
 
 export function getFellowshipWall(id: string, cursor?: string) {
   const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''
-  return request<Page<FellowshipPost>>(`fellowships/${encodeURIComponent(id)}/posts${query}`, 'GET', undefined, null)
+  return request<Page<FellowshipPost>>(`fellowships/${encodeURIComponent(id)}/posts${query}`, 'GET', undefined, true)
 }
 
 export function createFellowshipPost(id: string, content: string, parentId?: string) {

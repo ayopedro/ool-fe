@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, unstable_usePrompt, useBeforeUnload, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { deleteManualLesson, getManualLessons, saveManualLesson } from '../fellowships/api'
 import type { ManualKind, ManualLesson, ManualLessonInput } from '../fellowships/api'
+import { UnsavedChangesContext } from '../components/UnsavedChanges'
 import './Fellowships.css'
 
 const manuals = {
@@ -12,7 +13,6 @@ const manuals = {
     description: 'Lessons shared by all house fellowships, grouped by the September–August ministry year.',
     adminDescription: 'Manage the shared lessons for every house fellowship.',
     publicPath: '/fellowship-manual',
-    adminPath: '/admin/fellowship-manual',
     backPath: '/fellowships',
     backLabel: 'House fellowships',
     scope: 'manuals:manage',
@@ -22,7 +22,6 @@ const manuals = {
     description: 'Sunday school lessons grouped by the September–August ministry year.',
     adminDescription: 'Manage the shared Sunday school lessons.',
     publicPath: '/sunday-school/manual',
-    adminPath: '/admin/sunday-school/manual',
     backPath: '/resources',
     backLabel: 'Resources',
     scope: 'manuals:manage',
@@ -127,17 +126,40 @@ export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKi
   const [position, setPosition] = useState('0')
   const [startYear, setYearStart] = useState(String(currentMinistryYear()))
   const [formOpen, setFormOpen] = useState(false)
+  const [initial, setInitial] = useState({ title: '', content: '', position: '0', startYear: String(currentMinistryYear()) })
   const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const canManage = user?.role === 'admin' && user.scopes.includes(manual.scope)
+  const dirty = formOpen && (title !== initial.title || content !== initial.content || position !== initial.position || startYear !== initial.startYear)
+  const setHasUnsavedChanges = useContext(UnsavedChangesContext)
+  const discardMessage = 'Discard your unsaved lesson changes?'
+  useEffect(() => {
+    setHasUnsavedChanges(dirty)
+    return () => setHasUnsavedChanges(false)
+  }, [dirty, setHasUnsavedChanges])
+  unstable_usePrompt({ when: dirty, message: discardMessage })
+  useBeforeUnload((event) => {
+    if (dirty) {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+  })
 
   function startEditing(lesson?: ManualLesson) {
+    if (dirty && !window.confirm(discardMessage)) return
+    const values = {
+      title: lesson?.title ?? '',
+      content: lesson?.content ?? '',
+      startYear: String(lesson?.startYear ?? currentMinistryYear()),
+      position: String(lesson?.position ?? (lessons.length ? Math.min(2147483647, Math.max(...lessons.map((item) => item.position)) + 1) : 0)),
+    }
     setEditing(lesson?.id ?? null)
-    setTitle(lesson?.title ?? '')
-    setContent(lesson?.content ?? '')
-    setYearStart(String(lesson?.startYear ?? currentMinistryYear()))
-    setPosition(String(lesson?.position ?? (lessons.length ? Math.min(2147483647, Math.max(...lessons.map((item) => item.position)) + 1) : 0)))
+    setTitle(values.title)
+    setContent(values.content)
+    setYearStart(values.startYear)
+    setPosition(values.position)
+    setInitial(values)
     setActionError(null)
     setMessage(null)
     setFormOpen(true)
@@ -171,6 +193,7 @@ export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKi
   }
 
   async function remove(lesson: ManualLesson) {
+    if (editing === lesson.id && dirty && !window.confirm(discardMessage)) return
     if (busy || !window.confirm(`Delete “${lesson.title}” from the shared manual? Everyone will lose access to this lesson.`)) return
     setBusy(true)
     setActionError(null)
@@ -191,9 +214,12 @@ export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKi
     <div className="manual-admin-heading"><div><h1>{manual.title}</h1><p>{manual.adminDescription}</p></div><Link className="link" to={manual.publicPath}>View public manual</Link></div>
     {authLoading && <p role="status">Checking your access…</p>}
     {authError && <p className="fellowship-error" role="alert">{authError}</p>}
-    {!authLoading && !canManage && <p className="manual-access">{user ? `An administrator account with the ${manual.scope} permission is required to manage lessons.` : <>Sign in with an authorised administrator account to manage lessons. <Link className="link" to="/login" state={{ returnTo: manual.adminPath }}>Sign in</Link></>}</p>}
+    {!authLoading && !authError && user && !canManage && <p className="manual-access">An administrator account with the {manual.scope} permission is required to manage lessons.</p>}
     {canManage && <>
-      <button className="btn btn-small" type="button" disabled={busy} onClick={() => formOpen ? setFormOpen(false) : startEditing()}>{formOpen ? 'Close editor' : 'Add lesson'}</button>
+      <button className="btn btn-small" type="button" disabled={busy} onClick={() => {
+        if (!formOpen) startEditing()
+        else if (!dirty || window.confirm(discardMessage)) setFormOpen(false)
+      }}>{formOpen ? 'Close editor' : 'Add lesson'}</button>
       {formOpen && <form className="fellowship-form manual-editor" onSubmit={submit}>
         <h2>{editing ? 'Edit lesson' : 'Add lesson'}</h2>
         <label>Title<input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={200} required /></label>

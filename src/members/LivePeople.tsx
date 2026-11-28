@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import type { MemberPage } from './types'
 
@@ -35,7 +34,7 @@ export function LivePeople() {
   return <div className="people-directory">
     <h1>People</h1>
     <p>Find people in your church community.</p>
-    {loading ? <p role="status">Checking your session…</p> : !user ? <p>Please <Link to="/login" className="link">sign in</Link> to view the directory.</p> : <>
+    {loading ? <p role="status">Checking your session…</p> : !user ? null : <>
       <form onSubmit={(event) => { event.preventDefault(); setPage(1); setSearch(query.trim()) }}>
         <label>Search people<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} maxLength={100} placeholder="Search by name" /></label>
         <button className="btn btn-small" type="submit">Search</button>

@@ -1,4 +1,4 @@
-import { apiRequest, getAccessToken } from '../auth/api'
+import { authenticatedRequest } from '../auth/session'
 
 export type NotificationType = 'ANNOUNCEMENT' | 'EVENT_REMINDER' | 'FELLOWSHIP_POST' | 'FELLOWSHIP_REPLY'
 
@@ -20,9 +20,7 @@ export type NotificationPreferences = {
 export type NotificationFellowship = { id: string; name: string; slug: string }
 
 async function request<T>(path: string, method: 'GET' | 'PATCH' | 'PUT' = 'GET', body?: object) {
-  const token = getAccessToken()
-  if (!token) throw new Error('Sign in to view your notifications.')
-  return apiRequest<T>(path, { method, body, token })
+  return authenticatedRequest<T>(path, method, body)
 }
 
 export function getNotifications(cursor?: string) {

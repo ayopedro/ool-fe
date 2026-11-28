@@ -16,8 +16,9 @@ export function Login() {
   const state: unknown = location.state
   const returnTo = state && typeof state === 'object' && 'returnTo' in state &&
     typeof state.returnTo === 'string' && (/^\/fellowships\/[^/?#]+$/.test(state.returnTo) ||
-      state.returnTo === '/admin/fellowship-manual' || state.returnTo === '/admin/sunday-school/manual' ||
-      state.returnTo === '/portal/notifications')
+      ['/admin', '/admin/members', '/admin/events', '/admin/announcements', '/admin/newsletter',
+        '/admin/fellowship-manual', '/admin/sunday-school/manual', '/portal', '/portal/notifications',
+        '/portal/profile', '/portal/people'].includes(state.returnTo))
     ? state.returnTo : undefined
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
