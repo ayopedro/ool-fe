@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from './useAuth'
 
+const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim()
+export const googleSignInEnabled = import.meta.env.VITE_GOOGLE_SIGN_IN_ENABLED === 'true' && Boolean(clientId)
+
 declare global {
   interface Window {
     google?: {
@@ -31,7 +34,6 @@ function loadGoogle(): Promise<void> {
 }
 
 export function GoogleSignIn({ returnTo }: { returnTo?: string }) {
-  const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim()
   const element = useRef<HTMLDivElement>(null)
   const { googleLogin } = useAuth()
   const navigate = useNavigate()
@@ -42,7 +44,7 @@ export function GoogleSignIn({ returnTo }: { returnTo?: string }) {
   useEffect(() => { loginRef.current = googleLogin }, [googleLogin])
 
   useEffect(() => {
-    if (!clientId) return
+    if (!googleSignInEnabled || !clientId) return
     let active = true
     loadGoogle().then(() => {
       if (!active || !element.current) return
@@ -65,9 +67,9 @@ export function GoogleSignIn({ returnTo }: { returnTo?: string }) {
       if (active) setError(failure instanceof Error ? failure.message : 'Google sign-in could not load.')
     })
     return () => { active = false }
-  }, [clientId, navigate, returnTo])
+  }, [navigate, returnTo])
 
-  if (!clientId) return <p className="auth-method-notice">Google sign-in is not configured.</p>
+  if (!googleSignInEnabled) return null
   return <div>
     <div ref={element} aria-busy={busy} />
     {busy && <p role="status">Signing in with Google…</p>}
