@@ -30,9 +30,21 @@ test('public search and paginated threaded wall use the backend contract', async
   token = null
   await api.listFellowships(' North & West ', 'next page')
   await api.getFellowshipWall('group/id', 'next page')
+  await api.getFellowshipReplies('group/id', 'post/id', 'next page')
   assert.equal(requests[0].url, 'http://localhost:3000/fellowships?area=North+%26+West&cursor=next+page')
   assert.equal(requests[0].headers.Authorization, undefined)
   assert.equal(requests[1].url, 'http://localhost:3000/fellowships/group%2Fid/posts?cursor=next%20page')
+  assert.equal(requests[2].url, 'http://localhost:3000/fellowships/group%2Fid/posts/post%2Fid/replies?cursor=next%20page')
+  assert.equal(requests[2].headers.Authorization, undefined)
+})
+
+test('reply pages preserve chronological order and deduplicate newly submitted replies', () => {
+  const reply = (id, createdAt) => ({ id, createdAt })
+  const early = reply('a', '2026-01-01T00:00:00.000Z')
+  const late = reply('c', '2026-01-03T00:00:00.000Z')
+  const middle = reply('b', '2026-01-02T00:00:00.000Z')
+  assert.deepEqual(api.mergeReplies([early, late], [middle, late]), [early, middle, late])
+  assert.deepEqual(api.mergeReplies([reply('b', early.createdAt)], [early]).map((item) => item.id), ['a', 'b'])
 })
 
 test('member actions use bearer credentials, correct routes and content payloads', async () => {

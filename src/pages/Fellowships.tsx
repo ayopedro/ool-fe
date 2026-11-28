@@ -8,10 +8,12 @@ import {
   createFellowship,
   createFellowshipPost,
   getFellowship,
+  getFellowshipReplies,
   getFellowshipWall,
   getMeetingLocation,
   getMembershipRequests,
   listFellowships,
+  mergeReplies,
   rejectMembershipRequest,
   requestFellowshipMembership,
 } from '../fellowships/api'
@@ -261,6 +263,9 @@ export function FellowshipDetail() {
   const [wallAttempt, setWallAttempt] = useState(0)
   const [wallCursor, setWallCursor] = useState<string | null>(null)
   const [loadingMorePosts, setLoadingMorePosts] = useState(false)
+  const [replyPages, setReplyPages] = useState<Record<string, { loading: boolean; error: string | null; empty: boolean }>>({})
+  const replyRequests = useRef(new Set<string>())
+  const wallVersion = useRef(0)
   const fellowshipId = fellowship?.id
   const locationFellowshipId = fellowship?.meetingMode !== 'ONLINE' ? fellowship?.id : undefined
 
@@ -283,6 +288,9 @@ export function FellowshipDetail() {
   useEffect(() => {
     if (!fellowshipId) return
     let active = true
+    wallVersion.current += 1
+    replyRequests.current.clear()
+    setReplyPages({})
     setWallLoading(true)
     setWallError(null)
     getFellowshipWall(fellowshipId).then((page) => {
@@ -295,7 +303,10 @@ export function FellowshipDetail() {
     }).finally(() => {
       if (active) setWallLoading(false)
     })
-    return () => { active = false }
+    return () => {
+      active = false
+      wallVersion.current += 1
+    }
   }, [fellowshipId, wallAttempt])
 
   useEffect(() => {
@@ -368,7 +379,7 @@ export function FellowshipDetail() {
       if (!fellowshipId) return
       const post = await createFellowshipPost(fellowshipId, body, parentId)
       setPosts((current) => parentId
-        ? current.map((item) => item.id === parentId ? { ...item, replies: [...(item.replies ?? []), post] } : item)
+        ? current.map((item) => item.id === parentId ? { ...item, replies: mergeReplies(item.replies ?? [], [post]) } : item)
         : [{ ...post, replies: [] }, ...current])
       if (parentId) {
         setReplyDrafts((current) => ({ ...current, [parentId]: '' }))
@@ -415,8 +426,29 @@ export function FellowshipDetail() {
     }
   }
 
+  async function loadMoreReplies(post: FellowshipPost) {
+    if (!fellowshipId || !post.repliesNextCursor || replyRequests.current.has(post.id)) return
+    const version = wallVersion.current
+    replyRequests.current.add(post.id)
+    setReplyPages((current) => ({ ...current, [post.id]: { loading: true, error: null, empty: false } }))
+    try {
+      const page = await getFellowshipReplies(fellowshipId, post.id, post.repliesNextCursor)
+      if (wallVersion.current !== version) return
+      setPosts((current) => current.map((item) => item.id === post.id
+        ? { ...item, replies: mergeReplies(item.replies ?? [], page.items), repliesNextCursor: page.nextCursor }
+        : item))
+      setReplyPages((current) => ({ ...current, [post.id]: { loading: false, error: null, empty: page.items.length === 0 && !page.nextCursor } }))
+    } catch (failure) {
+      if (wallVersion.current !== version) return
+      setReplyPages((current) => ({ ...current, [post.id]: { loading: false, error: failure instanceof Error ? failure.message : 'More replies could not be loaded.', empty: false } }))
+    } finally {
+      if (wallVersion.current === version) replyRequests.current.delete(post.id)
+    }
+  }
+
   function renderPost(post: FellowshipPost, depth = 0): React.ReactNode {
     const children = post.replies ?? []
+    const replyPage = replyPages[post.id]
     const authorName = post.author.displayName
     return (
       <article className="fellowship-post" key={post.id} style={{ '--thread-depth': Math.min(depth, 4) } as React.CSSProperties}>
@@ -431,6 +463,14 @@ export function FellowshipDetail() {
           <button className="btn btn-small" type="submit" disabled={postBusy || !replyDrafts[post.id]?.trim()}>{postBusy ? 'Sharing…' : 'Share reply'}</button>
         </form>}
         {children.length > 0 && <div className="fellowship-replies">{children.map((child) => renderPost(child, depth + 1))}</div>}
+        {depth === 0 && (post.repliesNextCursor || replyPage?.error || replyPage?.empty) && <div className="fellowship-reply-pagination">
+          {replyPage?.error && <p className="fellowship-error" role="alert">{replyPage.error}</p>}
+          {replyPage?.empty && <p role="status">No more replies.</p>}
+          {post.repliesNextCursor && <button className="btn btn-ghost btn-small" type="button" disabled={replyPage?.loading} onClick={() => loadMoreReplies(post)}>
+            {replyPage?.loading ? 'Loading replies…' : replyPage?.error ? 'Try loading replies again' : 'Load more replies'}
+          </button>}
+          {replyPage?.loading && <span className="sr-only" role="status">Loading replies…</span>}
+        </div>}
       </article>
     )
   }
