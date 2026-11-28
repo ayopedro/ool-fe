@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, MapPin, MonitorPlay, UsersRound } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
+import { hasAdminScope } from '../auth/permissions'
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
 import { FormError } from '../components/FormError'
 import {
@@ -100,7 +101,8 @@ function PostComposer({ id, draft, onDraftChange, onShare, busy, reply = false }
 }
 
 export function FellowshipDirectory() {
-  const { user } = useAuth()
+  const { user, loading: authLoading } = useAuth()
+  const canCreate = !authLoading && hasAdminScope(user, 'fellowships:create')
   const navigate = useNavigate()
   const [area, setArea] = useState('')
   const [search, setSearch] = useState('')
@@ -163,7 +165,7 @@ export function FellowshipDirectory() {
   }
 
   async function submitCreate(form: CreateValues) {
-    if (creating) return
+    if (creating || !canCreate) return
     const input: CreateFellowshipInput = {
       name: form.name.trim(),
       description: form.description.trim(),
@@ -204,12 +206,12 @@ export function FellowshipDirectory() {
           <p>Find a nearby group to share faith, friendship and the week ahead.</p>
           <p className="fellowship-manual-link"><Link className="link" to="/fellowship-manual">Read the shared fellowship manual</Link></p>
         </div>
-        {user && <button className="btn btn-ghost" type="button" onClick={() => setShowCreate((shown) => !shown)}>
+        {canCreate && <button className="btn btn-ghost" type="button" onClick={() => setShowCreate((shown) => !shown)}>
           {showCreate ? 'Close form' : 'Start a fellowship'}
         </button>}
       </header>
 
-      {showCreate && user && (
+      {showCreate && canCreate && (
         <form className="fellowship-form fellowship-create-form" onSubmit={handleSubmit(submitCreate)} noValidate>
           <div className="fellowship-form-heading"><h2>Start a house fellowship</h2><p>You’ll be its first leader. Membership requests need your approval.</p></div>
           <label>Fellowship name<input {...register('name')} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'fellowship-name-error' : undefined} required maxLength={200} /><FormError id="fellowship-name-error" message={errors.name?.message} /></label>
@@ -248,8 +250,8 @@ export function FellowshipDirectory() {
       {error && <div className="fellowship-message fellowship-message-error" role="alert"><p>{error}</p><button className="btn btn-small" type="button" onClick={() => setAttempt((value) => value + 1)}>Try again</button></div>}
       {!loading && !error && fellowships.length === 0 && <div className="fellowship-empty">
         <h2>{area ? 'No fellowships found in this area yet' : 'No house fellowships listed yet'}</h2>
-        <p>{area ? 'Try another neighbourhood or town.' : 'Start one and invite people nearby to grow together.'}</p>
-        {user && <button type="button" className="btn btn-small" onClick={() => setShowCreate(true)}>Start a fellowship</button>}
+        <p>{area ? 'Try another neighbourhood or town.' : canCreate ? 'Start one and invite people nearby to grow together.' : 'Please check back later for a fellowship near you.'}</p>
+        {canCreate && <button type="button" className="btn btn-small" onClick={() => setShowCreate(true)}>Start a fellowship</button>}
       </div>}
       {!loading && !error && fellowships.length > 0 && (
         <div className="fellowship-results" aria-live="polite">
