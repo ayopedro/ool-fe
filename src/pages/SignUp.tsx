@@ -126,7 +126,7 @@ export function SignUp() {
             <button className="btn" disabled={busy}>{busy ? 'Creating account…' : 'Create account'}</button>
           </> : <div><h2 ref={stepHeading} tabIndex={-1}>Email verified</h2><Link className="link" to="/login">Sign in</Link></div>}
         </form>
-        {step !== 4 && <p className="auth-preview-link">Already have an account? <Link to="/login">Sign in</Link></p>}
+        {step !== 4 && <p className="auth-preview-link auth-follow-up">Already have an account? <Link to="/login">Sign in</Link></p>}
       </main>
     </div>
   )

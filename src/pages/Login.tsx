@@ -102,7 +102,7 @@ export function Login() {
         <button className="btn" type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
         {googleSignInEnabled && <><div className="auth-separator"><span>or</span></div>
         <GoogleSignIn returnTo={returnTo} /></>}
-        <p className="auth-preview-link">New here? <Link to="/signup">Create an account</Link></p>
+        <p className="auth-preview-link auth-follow-up">New here? <Link to="/signup">Create an account</Link></p>
         <p className="auth-preview-link">Need to verify your email? <Link to="/signup?verify=1">Request a code</Link></p>
         </>}
       </form>
