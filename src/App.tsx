@@ -42,6 +42,7 @@ import { StudioRoute } from './studio/StudioRoute'
 import { AuthProvider } from './auth/AuthContext'
 import { FellowshipDetail, FellowshipDirectory } from './pages/Fellowships'
 import { AdminFellowshipManual, FellowshipManual, FellowshipManualLesson } from './pages/FellowshipManual'
+import { AdminNewsletter, Newsletter, NewsletterTokenAction } from './pages/Newsletter'
 
 export default function App() {
   return (
@@ -73,6 +74,9 @@ export default function App() {
             <Route path="testimony" element={<Testimony />} />
             <Route path="give" element={<Give />} />
             <Route path="resources" element={<Resources />} />
+            <Route path="newsletter" element={<Newsletter />} />
+            <Route path="newsletter/confirm" element={<NewsletterTokenAction key="confirm" action="confirm" />} />
+            <Route path="newsletter/unsubscribe" element={<NewsletterTokenAction key="unsubscribe" action="unsubscribe" />} />
             <Route path="sunday-school" element={<SundaySchool />} />
             <Route path="sunday-school/manual" element={<FellowshipManual key="school" kind="sunday-school" />} />
             <Route path="sunday-school/manual/:lessonId" element={<FellowshipManualLesson key="school" kind="sunday-school" />} />
@@ -114,6 +118,7 @@ export default function App() {
             <Route path="content" element={<AdminContent key="content" />} />
             <Route path="media" element={<AdminContent key="media" initialSection="recordings" />} />
             <Route path="announcements" element={<AdminAnnouncements />} />
+            <Route path="newsletter" element={<AdminNewsletter />} />
             <Route path="livestream" element={<AdminLivestream />} />
             <Route path="sunday-school" element={<AdminSundaySchool />} />
             <Route path="sunday-school/manual" element={<AdminFellowshipManual key="school" kind="sunday-school" />} />

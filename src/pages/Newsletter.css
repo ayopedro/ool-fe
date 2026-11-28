@@ -1,0 +1,15 @@
+.newsletter-page { width: min(100% - 2.5rem, 54rem); margin: 0 auto; padding-bottom: clamp(4rem, 8vw, 7rem); }
+.newsletter-page h1 { margin-top: 2rem; }
+.newsletter-intro { max-width: 55ch; margin-top: 1rem; color: var(--muted); font-size: 1.15rem; }
+.newsletter-form { display: grid; gap: 1rem; max-width: 42rem; margin-top: 2rem; }
+.newsletter-form > p, .newsletter-hint { color: var(--muted); font-size: .95rem; font-weight: 400; }
+.newsletter-form > .error { color: #a62232; }
+.newsletter-form > .newsletter-success { color: #176f5e; }
+.newsletter-form textarea { width: 100%; padding: .8rem 1rem; border: 1px solid #becdc7; border-radius: .55rem; background: #fff; color: var(--ink); font: 400 1rem var(--sans); resize: vertical; }
+.newsletter-form .btn { justify-self: start; }
+.newsletter-result { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.newsletter-result h2 { margin-bottom: .5rem; font-size: 1.5rem; }
+.newsletter-result p { max-width: 55ch; }
+.newsletter-text-button { margin-top: 1rem; padding: 0; border: 0; background: none; color: #176f5e; font: 700 1rem var(--sans); text-decoration: underline; cursor: pointer; }
+.newsletter-action, .newsletter-feedback { margin-top: 1.5rem; }
+.newsletter-admin { max-width: 70rem; }

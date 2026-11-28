@@ -43,6 +43,13 @@ membership and meeting addresses require sign-in. Manual editing requires an
 administrator with the `manuals:manage` scope, which must be granted explicitly.
 Manual lessons are grouped by ministry year, from September through August.
 
+Newsletter subscriptions are public and require email confirmation. The links
+in confirmation and newsletter emails open `/newsletter/confirm` and
+`/newsletter/unsubscribe`; configure the backend to use this frontend's origin.
+Sending from `/admin/newsletter` requires an administrator account with the
+`newsletter:send` permission.
+Email delivery and subscription management require the configured backend.
+
 Other portal modules still use sample data and are not protected by sign-in;
 do not enter real personal information there. Before launch, enforce permissions
 and privacy server-side, including Help Bank approval and private requests.

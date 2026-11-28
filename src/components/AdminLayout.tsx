@@ -19,6 +19,7 @@ const moduleLinks = [
   { to: '/admin/help-bank', label: 'Help Bank' },
   { to: '/admin/media', label: 'Media' },
   { to: '/admin/announcements', label: 'Announcements' },
+  { to: '/admin/newsletter', label: 'Newsletter' },
   { to: '/admin/content', label: 'Content' },
   { to: '/admin/livestream', label: 'Livestream' },
 ]
@@ -75,7 +76,9 @@ export function AdminLayout() {
           <Link className="admin-preview-badge" to="/login">{user ? 'Account / sign out' : 'Sign in'}</Link>
         </header>
         <main className="portal-main admin-main">
-          {pathname === '/admin/fellowship-manual' || pathname === '/admin/sunday-school/manual'
+          {pathname === '/admin/newsletter'
+            ? <p className="admin-preview-notice">Newsletters are sent to confirmed subscribers through the backend. Sending requires the newsletter permission.</p>
+            : pathname === '/admin/fellowship-manual' || pathname === '/admin/sunday-school/manual'
             ? <p className="admin-preview-notice">Manual changes are shared and visible to everyone. Other workspace modules remain previews.</p>
             : <p className="admin-preview-notice"><strong>Preview workspace.</strong> Member records and insights are fictional. This area is public, not protected by sign-in; please don’t enter real information.</p>}
           <Outlet />
