@@ -1,0 +1,204 @@
+import { after, before, test } from 'node:test'
+import assert from 'node:assert/strict'
+import React from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { MemoryRouter } from 'react-router-dom'
+import { createServer } from 'vite'
+
+let server
+let api
+let AuthContext
+let RecognitionFeedback
+let FeedbackStaff
+let hasAdminScope
+let PortalLayout
+let NotificationTarget
+let AppRoutes
+let notificationsApi
+const originalFetch = globalThis.fetch
+
+before(async () => {
+  process.env.VITE_API_URL = 'http://localhost:3000'
+  server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' })
+  api = await server.ssrLoadModule('/src/recognition-feedback/api.ts')
+  ;({ AuthContext } = await server.ssrLoadModule('/src/auth/useAuth.ts'))
+  ;({ hasAdminScope } = await server.ssrLoadModule('/src/auth/permissions.ts'))
+  ;({ RecognitionFeedback, FeedbackStaff } = await server.ssrLoadModule('/src/pages/RecognitionFeedback.tsx'))
+  ;({ PortalLayout } = await server.ssrLoadModule('/src/components/PortalLayout.tsx'))
+  ;({ NotificationTarget } = await server.ssrLoadModule('/src/pages/Notifications.tsx'))
+  ;({ AppRoutes } = await server.ssrLoadModule('/src/App.tsx'))
+  notificationsApi = await server.ssrLoadModule('/src/notifications/api.ts')
+})
+
+after(async () => {
+  globalThis.fetch = originalFetch
+  await server?.close()
+})
+
+const memberId = 'c06bc997-4f20-4e88-b597-0c3f74843b64'
+const groupId = '4bc55344-26ac-4f15-9c18-26652b0b8634'
+const recognitionId = '0b6768a1-9cbd-42d7-aeaa-092b36b8d5fa'
+const user = (role, scopes = []) => ({ id: 'user-id', email: 'user@example.com', role, scopes, profile: null })
+
+function render(Component, currentUser) {
+  return renderToStaticMarkup(React.createElement(AuthContext.Provider, {
+    value: { user: currentUser, loading: false, error: null },
+  }, React.createElement(MemoryRouter, null, React.createElement(Component))))
+}
+
+function renderPath(path, currentUser) {
+  return renderToStaticMarkup(React.createElement(AuthContext.Provider, {
+    value: { user: currentUser, loading: false, error: null },
+  }, React.createElement(MemoryRouter, { initialEntries: [path] }, React.createElement(AppRoutes))))
+}
+
+function response(data, status = 200) {
+  return new Response(JSON.stringify({ message: 'ok', data }), { status })
+}
+
+test('submission schemas validate content and self-declared named attribution', () => {
+  assert.equal(api.recognitionSubmissionSchema.safeParse({
+    content: '   ', anonymous: true, recipientType: 'MEMBER', recipientId: memberId,
+  }).success, false)
+  assert.equal(api.recognitionSubmissionSchema.safeParse({
+    content: 'Well done', anonymous: false, recipientType: 'GROUP', recipientId: groupId,
+  }).success, false)
+  assert.deepEqual(api.recognitionSubmissionSchema.parse({
+    content: ' Great work ', anonymous: true, recipientType: 'MEMBER', recipientId: memberId, authorName: 'not sent',
+  }), { content: 'Great work', anonymous: true, recipientType: 'MEMBER', recipientId: memberId })
+  assert.deepEqual(api.feedbackSubmissionSchema.parse({
+    content: ' Thank you ', anonymous: false, authorName: '  Sam  ',
+  }), { content: 'Thank you', anonymous: false, authorName: 'Sam' })
+  assert.equal(api.feedbackSubmissionSchema.safeParse({
+    content: 'x'.repeat(5001), anonymous: true,
+  }).success, false)
+})
+
+test('public lookups parse recipient and group data and use the agreed endpoints', async () => {
+  const calls = []
+  globalThis.fetch = async (target, options) => {
+    calls.push({ target: String(target), options })
+    if (String(target).includes('/recognitions/recipients?')) return response({ items: [{ id: memberId, firstName: 'Alex', lastName: 'Member', email: 'private@example.com' }], nextOffset: null })
+    return response([{ id: groupId, name: 'Welcome team', description: 'private extra' }])
+  }
+  assert.equal((await api.searchRecognitionRecipients('  Al  ')).items[0].firstName, 'Alex')
+  assert.deepEqual(await api.getRecognitionGroups(), [{ id: groupId, name: 'Welcome team' }])
+  assert.match(calls[0].target, /recognitions\/recipients\?q=Al&offset=0&limit=20$/)
+  assert.equal(calls[1].target, 'http://localhost:3000/groups')
+  await assert.rejects(api.searchRecognitionRecipients('a'), /at least two characters/)
+})
+
+test('public recognition projections exclude account identity and support deep links', async () => {
+  const calls = []
+  const record = {
+    id: recognitionId,
+    content: 'Thank you for serving.',
+    authorName: null,
+    recipient: { type: 'GROUP', id: groupId, name: 'Welcome team' },
+    createdAt: '2026-11-28T10:00:00.000Z',
+    author: { id: 'must-not-be-exposed', email: 'private@example.com' },
+  }
+  globalThis.fetch = async (target) => {
+    calls.push(String(target))
+    return response(calls.length === 1 ? { items: [record], nextOffset: null } : record)
+  }
+  const page = await api.getRecognitions()
+  assert.deepEqual(page.items[0], {
+    id: recognitionId,
+    content: record.content,
+    authorName: null,
+    recipient: record.recipient,
+    createdAt: record.createdAt,
+  })
+  assert.deepEqual(await api.getRecognition(recognitionId), page.items[0])
+  assert.equal(calls[0], 'http://localhost:3000/recognitions?offset=0&limit=20')
+  assert.equal(calls[1], `http://localhost:3000/recognitions/${recognitionId}`)
+})
+
+test('anonymous submissions omit names and account identity; named submissions send the self-declared name', async () => {
+  const calls = []
+  const record = {
+    id: recognitionId,
+    content: 'Great work',
+    authorName: null,
+    recipient: { type: 'MEMBER', id: memberId, name: 'Alex Member' },
+    createdAt: '2026-11-28T10:00:00.000Z',
+  }
+  globalThis.fetch = async (target, options) => {
+    calls.push(JSON.parse(options.body))
+    return String(target).endsWith('/recognitions') ? response(record, 201) : response(null, 202)
+  }
+  assert.deepEqual(await api.submitRecognition({ content: 'Great work', anonymous: true, recipientType: 'MEMBER', recipientId: memberId }), record)
+  await api.submitFeedback({ content: 'A suggestion', anonymous: false, authorName: 'Community visitor' })
+  assert.deepEqual(calls[0], {
+    content: 'Great work', anonymous: true, recipientType: 'MEMBER', recipientId: memberId,
+  })
+  assert.deepEqual(calls[1], {
+    content: 'A suggestion', anonymous: false, authorName: 'Community visitor',
+  })
+  assert.equal(calls.some((body) => 'accountId' in body || 'userId' in body), false)
+})
+
+test('private feedback access requires the admin feedback:read scope and uses the protected endpoint', async () => {
+  assert.equal(hasAdminScope(user('admin', ['feedback:read']), 'feedback:read'), true)
+  assert.equal(hasAdminScope(user('admin'), 'feedback:read'), false)
+  assert.equal(hasAdminScope(user('member', ['feedback:read']), 'feedback:read'), false)
+  const superAdmin = { ...user('admin'), isSuperAdmin: true }
+  assert.equal(hasAdminScope(superAdmin, 'feedback:read'), true)
+  for (const account of [null, user('member', ['feedback:read']), user('admin')]) {
+    assert.match(render(FeedbackStaff, account), /do not have permission/)
+    assert.doesNotMatch(render(PortalLayout, account), /href="\/portal\/feedback"/)
+  }
+  assert.match(render(FeedbackStaff, user('admin', ['feedback:read'])), /Feedback inbox/)
+  assert.match(render(PortalLayout, user('admin', ['feedback:read'])), /href="\/portal\/feedback"/)
+  assert.match(render(FeedbackStaff, superAdmin), /Feedback inbox/)
+  assert.match(render(PortalLayout, superAdmin), /href="\/portal\/feedback"/)
+
+  let url
+  const result = await api.getFeedback(async (path, method) => {
+    url = `${method} ${path}`
+    return { items: [{ id: recognitionId, content: 'Private note', authorName: null, createdAt: '2026-11-28', userId: 'private' }], nextOffset: null }
+  })
+  assert.equal(url, 'GET feedback?offset=0&limit=20')
+  assert.deepEqual(result.items[0], { id: recognitionId, content: 'Private note', authorName: null, createdAt: '2026-11-28' })
+})
+
+test('routes expose public recognition while protecting the staff inbox and allow recognition mute preferences', async () => {
+  assert.match(renderPath('/recognition-feedback', null), /Recognize someone/)
+  assert.match(renderPath(`/recognitions/${recognitionId}`, null), /Loading recognition/)
+  assert.equal(renderPath('/portal/feedback', null), '')
+  assert.match(renderPath('/portal/feedback', user('admin')), /do not have permission/)
+  assert.match(renderPath('/portal/feedback', user('admin', ['feedback:read'])), /Feedback inbox/)
+  assert.match(renderPath('/portal/feedback', { ...user('admin'), isSuperAdmin: true }), /Feedback inbox/)
+
+  let request
+  const previousSessionStorage = globalThis.sessionStorage
+  globalThis.sessionStorage = {
+    getItem: () => JSON.stringify({ accessToken: 'access-token', refreshToken: 'refresh-token' }),
+    setItem: () => {},
+    removeItem: () => {},
+  }
+  globalThis.fetch = async (target, options) => {
+    request = { target: String(target), options }
+    return response({ mutedTypes: ['RECOGNITION'], mutedFellowshipIds: [] })
+  }
+  try {
+    await notificationsApi.setNotificationTypeMuted('RECOGNITION', true)
+  } finally {
+    if (previousSessionStorage === undefined) delete globalThis.sessionStorage
+    else globalThis.sessionStorage = previousSessionStorage
+  }
+  assert.equal(request.target, 'http://localhost:3000/notifications/preferences/types/RECOGNITION')
+  assert.deepEqual(JSON.parse(request.options.body), { muted: true })
+})
+
+test('public page presents both submission paths and notification links open the recognition', () => {
+  const html = render(RecognitionFeedback, null)
+  assert.match(html, /Recognition &amp; feedback/)
+  assert.match(html, /Recognize someone/)
+  assert.match(html, /Share private feedback/)
+  assert.match(html, /self-declared and will not be verified/)
+  const target = renderToStaticMarkup(React.createElement(MemoryRouter, null,
+    React.createElement(NotificationTarget, { target: { kind: 'RECOGNITION', id: recognitionId } })))
+  assert.match(target, new RegExp(`href="/recognitions/${recognitionId}"`))
+})

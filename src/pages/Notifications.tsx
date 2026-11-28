@@ -17,6 +17,7 @@ const types: { type: NotificationType; label: string; description: string }[] = 
   { type: 'EVENT_REMINDER', label: 'Event reminders', description: 'Reminders 24 hours before an event.' },
   { type: 'FELLOWSHIP_POST', label: 'Fellowship posts', description: 'New posts in your fellowships.' },
   { type: 'FELLOWSHIP_REPLY', label: 'Fellowship replies', description: 'New replies in your fellowships.' },
+  { type: 'RECOGNITION', label: 'Recognitions', description: 'Public recognitions shared for you or your group.' },
 ]
 
 function message(error: unknown, fallback: string) {
@@ -35,6 +36,7 @@ export function NotificationTarget({ target }: { target: Notification['target'] 
   if (!target.id) return null
   if (target.kind === 'EVENT') return <Link to={`/events/${encodeURIComponent(target.id)}`}>View event →</Link>
   if (target.kind === 'ANNOUNCEMENT') return <Link to={`/announcements/${encodeURIComponent(target.id)}`}>View announcement →</Link>
+  if (target.kind === 'RECOGNITION') return <Link to={`/recognitions/${encodeURIComponent(target.id)}`}>View recognition →</Link>
   return null
 }
 

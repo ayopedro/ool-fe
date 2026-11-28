@@ -45,6 +45,7 @@ export function PortalLayout() {
             <NavLink to="/portal/people" onClick={() => setMenuOpen(false)}><UsersRound size={19} aria-hidden="true" />People</NavLink>
           </>}
           {!loading && hasAdminScope(user, 'counselling:read') && <NavLink to="/portal/counselling" onClick={() => setMenuOpen(false)}>Counselling requests</NavLink>}
+          {!loading && hasAdminScope(user, 'feedback:read') && <NavLink to="/portal/feedback" onClick={() => setMenuOpen(false)}>Private feedback</NavLink>}
           {!loading && user && <NavLink to="/portal/testimony" onClick={() => setMenuOpen(false)}><MessageSquareHeart size={19} aria-hidden="true" />Share a testimony</NavLink>}
           <Link className="member-website-link" to="/" onClick={() => setMenuOpen(false)}>Visit the website →</Link>
         </nav>

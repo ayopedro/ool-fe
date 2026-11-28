@@ -24,6 +24,7 @@ const connect = [
   { to: '/care', label: 'Care & volunteering', description: 'Support and serving together' },
   { to: '/counselling', label: 'Talk to someone', description: 'Request counselling support' },
   { to: '/testimony', label: 'Share a testimony', description: 'Tell us your story' },
+  { to: '/recognition-feedback', label: 'Recognition & feedback', description: 'Celebrate people or share feedback' },
   { to: '/give', label: 'Give', description: 'Support the church' },
 ]
 
