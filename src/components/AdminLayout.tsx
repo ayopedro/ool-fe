@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { CalendarDays, ChevronDown, ChevronRight, ExternalLink, LayoutDashboard, Menu, Settings, ShieldCheck, Users, PanelsTopLeft, X } from 'lucide-react'
 import { churchLogo } from '../data/homeContent'
+import { useAuth } from '../auth/useAuth'
 import './AdminLayout.css'
 
 const workspaceLinks = [
@@ -27,6 +28,7 @@ const administrationLinks = [
 
 export function AdminLayout() {
   const { pathname } = useLocation()
+  const { user } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
   const [moduleOverride, setModuleOverride] = useState<{ path: string; open: boolean } | null>(null)
   const modulesOpen = moduleOverride?.path === pathname ? moduleOverride.open : moduleLinks.some((link) => link.to === pathname)
@@ -69,7 +71,7 @@ export function AdminLayout() {
       <div className="admin-workspace">
         <header className="admin-topbar">
           <p>Church workspace <span aria-hidden="true">/</span> <strong>{current?.label ?? 'Overview'}</strong></p>
-          <span className="admin-preview-badge">Preview</span>
+          <Link className="admin-preview-badge" to="/login">{user ? 'Account / sign out' : 'Sign in'}</Link>
         </header>
         <main className="portal-main admin-main">
           <p className="admin-preview-notice"><strong>Preview workspace.</strong> Member records and insights are fictional. This area is public, not protected by sign-in; please don’t enter real information.</p>

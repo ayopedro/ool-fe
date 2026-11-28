@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { Bell, BookOpen, CircleUserRound, Gift, HandHeart, House, Menu, UsersRound, X } from 'lucide-react'
 import { churchLogo } from '../data/homeContent'
+import { useAuth } from '../auth/useAuth'
 import './MemberLayout.css'
 
 const links = [
@@ -14,6 +15,7 @@ const links = [
 
 export function PortalLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const { user } = useAuth()
   return (
     <div className="portal portal-member member-shell">
       <aside className="member-sidebar">
@@ -40,7 +42,7 @@ export function PortalLayout() {
           <div className="member-topbar-actions">
             <NavLink className="member-icon-link" to="/portal/notifications" aria-label="Notifications" title="Notifications" onClick={() => setMenuOpen(false)}><Bell size={20} aria-hidden="true" /></NavLink>
             <NavLink className="member-icon-link" to="/portal/profile" aria-label="Profile and settings" title="Profile and settings" onClick={() => setMenuOpen(false)}><CircleUserRound size={21} aria-hidden="true" /></NavLink>
-            <Link className="portal-sign-in" to="/login">Sign in</Link>
+            <Link className="portal-sign-in" to="/login">{user ? 'Account / sign out' : 'Sign in'}</Link>
           </div>
         </header>
         <main className="portal-main">

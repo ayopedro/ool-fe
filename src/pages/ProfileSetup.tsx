@@ -49,7 +49,7 @@ export function ProfileSetup() {
       </section>
       <section className="profile-panel" aria-labelledby="profile-security-title">
         <div><h2 id="profile-security-title">Account security</h2><p>Explore the password recovery journey.</p></div>
-        <Link className="link" to="/forgot-password">Preview password recovery →</Link>
+        <Link className="link" to="/forgot-password">Reset password →</Link>
       </section>
     </div>
   )
