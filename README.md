@@ -23,8 +23,9 @@ To connect the content editor, create a Sanity project and public dataset, copy
 CORS settings with credentials enabled. Editors can sign in at `/studio`;
 configure their project roles and dataset permissions in Sanity.
 
-Without configuration, the site displays sample content. Only published
-editorial content is fetched when connected. The dataset is public: never put
+Without configuration, the site displays existing church information and
+empty states where content is unavailable. Only published editorial content is
+fetched when connected. The dataset is public: never put
 secrets, member records or private requests in it or in `VITE_` variables.
 
 ## Integration
@@ -77,6 +78,12 @@ uploads are publicly accessible before the announcement is published.
 The admin event and announcement pages are unavailable while the flag is disabled.
 Events can optionally include an exact start time and IANA time zone for timed
 reminders; events without an exact start cannot receive them.
+
+Once the testimony API is deployed, set `VITE_TESTIMONIES_API_ENABLED=true` to
+enable member submissions, the admin review queue and approved public stories.
+Members need a profile to submit. Review requires an administrator with the
+explicitly granted `testimonies:moderate` scope. Anonymous attribution hides
+the member's name publicly, but the review team can see who submitted it.
 
 ## Images
 

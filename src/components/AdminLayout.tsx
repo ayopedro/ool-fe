@@ -5,6 +5,7 @@ import { churchLogo } from '../data/homeContent'
 import { useAuth } from '../auth/useAuth'
 import { canSeeAdminLink } from '../auth/navigationAccess'
 import { communityApiEnabled } from '../content/community'
+import { testimoniesEnabled } from '../testimonies/api'
 import { UnsavedChangesContext } from './UnsavedChanges'
 import './AdminLayout.css'
 
@@ -18,6 +19,7 @@ const moduleLinks = [
   { to: '/admin/fellowship-manual', label: 'Fellowship manual' },
   ...(communityApiEnabled ? [{ to: '/admin/announcements', label: 'Announcements' }] : []),
   { to: '/admin/newsletter', label: 'Newsletter' },
+  ...(testimoniesEnabled ? [{ to: '/admin/testimonies', label: 'Testimonies' }] : []),
 ]
 
 export function AdminLayout() {

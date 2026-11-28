@@ -11,6 +11,7 @@ const originalFetch = globalThis.fetch
 before(async () => {
   process.env.VITE_API_URL = 'http://localhost:3000'
   process.env.VITE_COUNSELLING_API_ENABLED = 'true'
+  process.env.VITE_TESTIMONIES_API_ENABLED = 'true'
   server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' })
   ;({ counsellingSchema, submitCounsellingRequest } = await server.ssrLoadModule('/src/counselling/api.ts'))
   ;({ Counselling, CounsellingStaff } = await server.ssrLoadModule('/src/pages/Counselling.tsx'))
@@ -72,6 +73,8 @@ test('staff navigation and page require role and explicit scope, not admin statu
   }
   const authorised = user('admin', ['counselling:read'])
   assert.match(render(PortalLayout, authorised), /href="\/portal\/counselling"/)
+  assert.match(render(PortalLayout, authorised), /href="\/portal\/testimony"/)
   assert.match(render(CounsellingStaff, authorised), /Loading requests/)
   assert.match(render(AppRoutes, authorised, '/portal/counselling'), /Counselling requests/)
+  assert.match(render(AppRoutes, authorised, '/portal/testimony'), /Share your testimony/)
 })

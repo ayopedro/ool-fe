@@ -21,22 +21,10 @@ function ministryEntry(item: Group, index: number) {
 export const initialContent: Content = {
   livestream: { url: '', enabled: false },
   recordings: [],
-  pastorDesk: [{
-    id: 'pastor-sample', title: 'A word from the pastor (sample)', date: '2026-01-01',
-    excerpt: 'A placeholder for a message from the pastor.', body: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Replace this sample with a message from the pastor.', url: '', image: '',
-  }],
-  devotionals: [{
-    id: 'devotional-sample', title: 'A moment in the Word (sample)', date: '2026-01-01',
-    excerpt: 'A placeholder for a devotional from the church.', body: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Replace this sample with a devotional the church has permission to share.', url: '', image: '',
-  }],
-  hymns: [{
-    id: 'hymn-example', title: 'Amazing Grace (example)',
-    url: 'https://hymnary.org/text/amazing_grace_how_sweet_the_sound',
-  }],
-  declarations: [{
-    id: 'declaration-example', title: 'Example declaration (placeholder)',
-    body: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Replace this sample with the church’s own declaration.',
-  }],
+  pastorDesk: [],
+  devotionals: [],
+  hymns: [],
+  declarations: [],
   posts: posts.map((post, index) => ({
     id: `post-${index + 1}`, title: post.title, date: post.dateTime, excerpt: post.excerpt,
     body: '', url: post.url, image: post.image,
