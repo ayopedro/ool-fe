@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../auth/useAuth'
+import { hasAdminScope } from '../auth/permissions'
 import { formErrorMessage } from '../auth/formErrors'
 import { useContent } from '../content/ContentContext'
 import type { Announcement } from '../content/community'
@@ -19,7 +20,7 @@ export function LiveAnnouncements() {
   const [error, setError] = useState<string | null>(null)
   const [saveFailure, setSaveFailure] = useState<unknown>(null)
   const [notice, setNotice] = useState<string | null>(null)
-  const canWrite = user?.role === 'admin' && user.scopes.includes('announcements:write')
+  const canWrite = hasAdminScope(user, 'announcements:write')
 
   const getDrafts = useCallback(async () => {
     const items = await request<Announcement[]>('announcements/drafts', 'GET')

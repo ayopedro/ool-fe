@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
+import { hasAdminScope } from '../auth/permissions'
 import { canSeeAdminLink } from '../auth/navigationAccess'
 import { useContent } from '../content/ContentContext'
 import type { Announcement, CommunityEvent } from '../content/community'
@@ -43,8 +44,8 @@ export function LiveEvents() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
-  const canWrite = user?.role === 'admin' && user.scopes.includes('events:write')
-  const canAnnounce = user?.role === 'admin' && user.scopes.includes('announcements:write')
+  const canWrite = hasAdminScope(user, 'events:write')
+  const canAnnounce = hasAdminScope(user, 'announcements:write')
 
   function edit(entry: Entry | 'new') {
     setEditing(entry)

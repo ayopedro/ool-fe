@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Link, unstable_usePrompt, useBeforeUnload, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
+import { hasAdminScope } from '../auth/permissions'
 import { deleteManualLesson, getManualLessons, saveManualLesson } from '../fellowships/api'
 import type { ManualKind, ManualLesson, ManualLessonInput } from '../fellowships/api'
 import { UnsavedChangesContext } from '../components/UnsavedChanges'
@@ -142,7 +143,7 @@ export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKi
   const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
-  const canManage = user?.role === 'admin' && user.scopes.includes(manual.scope)
+  const canManage = hasAdminScope(user, manual.scope)
   const dirty = formOpen && (title !== initial.title || content !== initial.content || position !== initial.position || startYear !== initial.startYear)
   const setHasUnsavedChanges = useContext(UnsavedChangesContext)
   const discardMessage = 'Discard your unsaved lesson changes?'

@@ -7,6 +7,7 @@ import { createServer } from 'vite'
 
 let server
 let canSeeAdminLink
+let hasAdminScope
 let AuthContext
 let AdminLayout
 let PortalLayout
@@ -19,6 +20,7 @@ let AppRoutes
 before(async () => {
   server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' })
   ;({ canSeeAdminLink } = await server.ssrLoadModule('/src/auth/navigationAccess.ts'))
+  ;({ hasAdminScope } = await server.ssrLoadModule('/src/auth/permissions.ts'))
   ;({ AuthContext } = await server.ssrLoadModule('/src/auth/useAuth.ts'))
   ;({ AdminLayout } = await server.ssrLoadModule('/src/components/AdminLayout.tsx'))
   ;({ PortalLayout } = await server.ssrLoadModule('/src/components/PortalLayout.tsx'))
@@ -50,6 +52,25 @@ test('admin links use effective scopes and the backend role and OR requirements'
   assert.equal(canSeeAdminLink('/admin/sunday-school/manual', user('member', ['manuals:manage'])), false)
   assert.equal(canSeeAdminLink('/admin/newsletter', user('admin', ['newsletter:send'])), true)
   assert.equal(canSeeAdminLink('/admin/newsletter', null), false)
+})
+
+test('only an explicitly identified super admin receives all scopes', () => {
+  const superAdmin = { ...user('admin'), isSuperAdmin: true }
+  for (const path of ['/admin', '/admin/members', '/admin/fellowship-manual', '/admin/sunday-school/manual', '/admin/newsletter', '/admin/testimonies', '/admin/events', '/admin/announcements']) {
+    assert.equal(canSeeAdminLink(path, superAdmin), true, path)
+  }
+  const html = render(AdminLayout, superAdmin)
+  assert.match(html, /href="\/admin\/members"/)
+  assert.match(html, /href="\/admin\/events"/)
+  assert.doesNotMatch(html, /href="\/admin\/access"/)
+  assert.equal(hasAdminScope(superAdmin, 'future:scope'), true)
+  assert.equal(hasAdminScope(superAdmin, 'counselling:read'), true)
+  assert.equal(hasAdminScope({ ...superAdmin, scopes: ['counselling:read'] }, 'counselling:read'), true)
+  for (const account of [user('admin'), { ...user('admin'), isSuperAdmin: false }, { ...user('member'), isSuperAdmin: true }, null]) {
+    assert.equal(hasAdminScope(account, 'future:scope'), false)
+    assert.equal(canSeeAdminLink('/admin/events', account), false)
+  }
+  assert.equal(hasAdminScope(user('admin', ['events:write']), 'events:write'), true)
 })
 
 test('admin navigation hides restricted and preview-only destinations', () => {
