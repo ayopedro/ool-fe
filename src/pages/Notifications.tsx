@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
+import { communityApiEnabled } from '../content/community'
 import {
   getNotificationPreferences,
   getNotificationFellowships,
@@ -26,6 +27,16 @@ function message(error: unknown, fallback: string) {
 function dateLabel(value: string) {
   const date = new Date(value)
   return Number.isNaN(date.getTime()) ? 'Date unavailable' : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date)
+}
+
+export function NotificationTarget({ target }: { target: Notification['target'] }) {
+  if (target.kind === 'FELLOWSHIP_POST' && target.fellowshipId) {
+    return <Link to={`/fellowships/${encodeURIComponent(target.fellowshipId)}`}>Visit fellowship wall →</Link>
+  }
+  if (!target.id || !communityApiEnabled) return null
+  if (target.kind === 'EVENT') return <Link to={`/events/${encodeURIComponent(target.id)}`}>View event →</Link>
+  if (target.kind === 'ANNOUNCEMENT') return <Link to={`/announcements/${encodeURIComponent(target.id)}`}>View announcement →</Link>
+  return null
 }
 
 export function Notifications() {
@@ -155,7 +166,7 @@ export function Notifications() {
                   <h3>{item.title}</h3>
                   <p>{item.body}</p>
                   <div className="notification-actions">
-                    {item.target.kind === 'FELLOWSHIP_POST' && item.target.fellowshipId && <Link to={`/fellowships/${encodeURIComponent(item.target.fellowshipId)}`}>Visit fellowship wall →</Link>}
+                    <NotificationTarget target={item.target} />
                     {!item.readAt && <button type="button" disabled={busy !== null} onClick={() => markRead(item.id)}>{busy === item.id ? 'Saving…' : 'Mark as read'}</button>}
                   </div>
                 </article>

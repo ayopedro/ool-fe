@@ -33,7 +33,7 @@ export function AdminLayout() {
   const visibleWorkspace = workspaceLinks.filter((link) => (link.to === '/admin/events' || import.meta.env.VITE_MEMBERS_API_ENABLED === 'true') && canSeeAdminLink(link.to, navigationUser))
   const visibleModules = moduleLinks.filter((link) => canSeeAdminLink(link.to, navigationUser))
   const modulesOpen = moduleOverride?.path === pathname ? moduleOverride.open : visibleModules.some((link) => link.to === pathname)
-  const current = [...visibleWorkspace, ...visibleModules].find((link) => link.to === pathname)
+  const current = [...workspaceLinks, ...moduleLinks].find((link) => link.to === pathname)
 
   async function signOut() {
     if (signingOut) return
@@ -52,6 +52,7 @@ export function AdminLayout() {
 
   return (
     <div className="portal portal-admin admin-shell">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <aside className="admin-sidebar">
         <div className="admin-sidebar-top">
           <Link to="/" className="brand admin-brand">
@@ -90,7 +91,7 @@ export function AdminLayout() {
             <button className="admin-account-icon" type="button" aria-label={signingOut ? 'Signing out' : 'Sign out'} title="Sign out" disabled={signingOut} onClick={signOut}><LogOut size={20} aria-hidden="true" /></button>
           </div> : <Link className="admin-preview-badge" to="/login">Sign in</Link>}
         </header>
-        <main className="portal-main admin-main" inert={signingOut}>
+        <main id="main-content" className="portal-main admin-main" tabIndex={-1} inert={signingOut}>
           {signOutError && <p className="admin-preview-notice" role="alert">{signOutError}</p>}
           {pathname === '/admin/newsletter' &&
             <p className="admin-preview-notice">Newsletters are sent to confirmed subscribers through the backend. Sending requires the newsletter permission.</p>}
