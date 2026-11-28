@@ -34,6 +34,7 @@ import { FellowshipDetail, FellowshipDirectory } from './pages/Fellowships'
 import { AdminFellowshipManual, FellowshipManual, FellowshipManualLesson } from './pages/FellowshipManual'
 import { AdminNewsletter, Newsletter, NewsletterTokenAction } from './pages/Newsletter'
 import { AdminTestimonies, SubmitTestimony } from './pages/Testimonies'
+import { FeedbackStaff, RecognitionDetail, RecognitionFeedback } from './pages/RecognitionFeedback'
 
 export default function App() {
   const [router] = useState(() => createBrowserRouter(createRoutesFromElements(routeElements())))
@@ -75,6 +76,8 @@ function routeElements() {
             <Route path="pastors" element={<Pastors />} />
             <Route path="prayer" element={<PrayerRequest />} />
             <Route path="testimony" element={<Testimony />} />
+            <Route path="recognition-feedback" element={<RecognitionFeedback />} />
+            <Route path="recognitions/:id" element={<RecognitionDetail />} />
             <Route path="give" element={<Give />} />
             <Route path="resources" element={<Resources />} />
             <Route path="newsletter" element={<Newsletter />} />
@@ -99,6 +102,7 @@ function routeElements() {
             <Route path="profile" element={<ProfileSetup />} />
             <Route path="notifications" element={<Notifications />} />
             <Route path="counselling" element={<CounsellingStaff />} />
+            <Route path="feedback" element={<FeedbackStaff />} />
             <Route path="testimony" element={<SubmitTestimony />} />
           </Route>
           <Route path="admin" element={<RequireAuth admin><AdminLayout /></RequireAuth>}>
