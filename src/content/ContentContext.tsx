@@ -2,19 +2,48 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { initialContent } from './seed'
 import { fetchEditorial, sanityConfigured, sanityIncomplete, type RichBodies } from './sanity'
 import type { Content } from './schema'
+import { apiRequest } from '../auth/api'
+import { communityApiEnabled, eventEntry, type Announcement, type CommunityEvent } from './community'
 
 type Status = 'sample' | 'loading' | 'ready' | 'error'
-type ContentState = { content: Content; richBodies: RichBodies; editorialStatus: Status; retry: () => void }
+type ContentState = { content: Content; richBodies: RichBodies; editorialStatus: Status; retry: () => void; eventsStatus: Status; announcementsStatus: Status; announcements: Announcement[]; retryCommunity: () => void }
 const emptyEditorial = { ...initialContent, posts: [], pastorDesk: [], devotionals: [], messages: [] }
-const ContentContext = createContext<ContentState>({ content: initialContent, richBodies: {}, editorialStatus: 'sample', retry: () => {} })
+const ContentContext = createContext<ContentState>({ content: initialContent, richBodies: {}, editorialStatus: 'sample', retry: () => {}, eventsStatus: 'sample', announcementsStatus: 'sample', announcements: [], retryCommunity: () => {} })
 
 export function ContentProvider({ children }: { children: ReactNode }) {
   const [attempt, setAttempt] = useState(0)
-  const [state, setState] = useState<Omit<ContentState, 'retry'>>({
+  const [state, setState] = useState<Pick<ContentState, 'content' | 'richBodies' | 'editorialStatus'>>({
     content: sanityConfigured || sanityIncomplete ? emptyEditorial : initialContent,
     richBodies: {},
     editorialStatus: sanityIncomplete ? 'error' : sanityConfigured ? 'loading' : 'sample',
   })
+  const [communityAttempt, setCommunityAttempt] = useState(0)
+  const [events, setEvents] = useState<{ items: CommunityEvent[]; status: Status }>({ items: [], status: communityApiEnabled ? 'loading' : 'sample' })
+  const [announcements, setAnnouncements] = useState<{ items: Announcement[]; status: Status }>({ items: [], status: communityApiEnabled ? 'loading' : 'sample' })
+
+  useEffect(() => {
+    if (!communityApiEnabled) return
+    let active = true
+    apiRequest<CommunityEvent[]>('events', 'GET').then((items) => {
+      if (!Array.isArray(items)) throw new Error('Unexpected events response.')
+      if (active) setEvents({ items, status: 'ready' })
+    }).catch((failure: unknown) => {
+      if (active) {
+        console.error('Unable to load events:', failure)
+        setEvents({ items: [], status: 'error' })
+      }
+    })
+    apiRequest<Announcement[]>('announcements', 'GET').then((items) => {
+      if (!Array.isArray(items)) throw new Error('Unexpected announcements response.')
+      if (active) setAnnouncements({ items, status: 'ready' })
+    }).catch((failure: unknown) => {
+      if (active) {
+        console.error('Unable to load announcements:', failure)
+        setAnnouncements({ items: [], status: 'error' })
+      }
+    })
+    return () => { active = false }
+  }, [communityAttempt])
 
   useEffect(() => {
     if (!sanityConfigured) return
@@ -35,7 +64,14 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     setAttempt((current) => current + 1)
   }
 
-  return <ContentContext.Provider value={{ ...state, retry }}>{children}</ContentContext.Provider>
+  function retryCommunity() {
+    setEvents((current) => ({ ...current, status: 'loading' }))
+    setAnnouncements((current) => ({ ...current, status: 'loading' }))
+    setCommunityAttempt((current) => current + 1)
+  }
+
+  const content = communityApiEnabled ? { ...state.content, events: events.items.map(eventEntry) } : state.content
+  return <ContentContext.Provider value={{ ...state, content, retry, eventsStatus: events.status, announcementsStatus: announcements.status, announcements: announcements.items, retryCommunity }}>{children}</ContentContext.Provider>
 }
 
 // eslint-disable-next-line react-refresh/only-export-components

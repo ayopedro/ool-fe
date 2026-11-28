@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { AuthError, authRequest, getMe } from './api'
+import { AuthError, apiRequest, authRequest, getMe } from './api'
 import type { AuthSession, AuthUser, Tokens } from './api'
 import { AuthContext } from './useAuth'
 
@@ -25,6 +25,10 @@ function saveTokens(tokens: Tokens) {
   sessionStorage.setItem(storageKey, JSON.stringify(tokens))
 }
 
+function requireCurrentSession(refreshToken: string) {
+  if (readTokens()?.refreshToken !== refreshToken) throw new AuthError('Your session changed. Please try again.', 401)
+}
+
 let restorePromise: Promise<AuthUser | null> | null = null
 function restoreSession(): Promise<AuthUser | null> {
   if (restorePromise) return restorePromise
@@ -32,16 +36,26 @@ function restoreSession(): Promise<AuthUser | null> {
     const tokens = readTokens()
     if (!tokens) return null
     try {
-      return await getMe(tokens.accessToken)
+      const user = await getMe(tokens.accessToken)
+      requireCurrentSession(tokens.refreshToken)
+      return user
     } catch (error) {
       if (!(error instanceof AuthError) || error.status !== 401) throw error
+      requireCurrentSession(tokens.refreshToken)
     }
+    let activeRefreshToken = tokens.refreshToken
     try {
       const rotated = await authRequest<Tokens>('refresh', undefined, tokens.refreshToken)
+      requireCurrentSession(tokens.refreshToken)
       saveTokens(rotated)
-      return await getMe(rotated.accessToken)
+      activeRefreshToken = rotated.refreshToken
+      const user = await getMe(rotated.accessToken)
+      requireCurrentSession(rotated.refreshToken)
+      return user
     } catch (error) {
       if (error instanceof AuthError && error.status === 401) {
+        const current = readTokens()
+        if (current?.refreshToken !== activeRefreshToken) throw error
         sessionStorage.removeItem(storageKey)
         return null
       }
@@ -93,6 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch (failure) {
         if (!(failure instanceof AuthError) || failure.status !== 401) throw failure
       }
+      requireCurrentSession(tokens.refreshToken)
     }
     clearSession()
   }
@@ -103,5 +118,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setError(null)
   }
 
-  return <AuthContext.Provider value={{ user, loading, error, login, googleLogin, logout, clearSession }}>{children}</AuthContext.Provider>
+  const request = useCallback(async <T,>(path: string, method: 'GET' | 'POST' | 'PATCH', body?: object): Promise<T> => {
+    const tokens = readTokens()
+    if (!tokens) throw new AuthError('Please sign in to continue.', 401)
+    try {
+      return await apiRequest<T>(path, method, body, tokens.accessToken)
+    } catch (failure) {
+      if (!(failure instanceof AuthError) || failure.status !== 401) throw failure
+      const restored = await restoreSession()
+      if (!restored) {
+        setUser(null)
+        throw new AuthError('Your session has expired. Please sign in again.', 401)
+      }
+      const current = readTokens()
+      if (!current) throw new AuthError('Please sign in to continue.', 401)
+      setUser(restored)
+      return apiRequest<T>(path, method, body, current.accessToken)
+    }
+  }, [])
+
+  return <AuthContext.Provider value={{ user, loading, error, login, googleLogin, logout, clearSession, request }}>{children}</AuthContext.Provider>
 }

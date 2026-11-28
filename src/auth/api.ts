@@ -18,7 +18,7 @@ export class AuthError extends Error {
   }
 }
 
-export async function authRequest<T>(path: string, body?: object, token?: string): Promise<T> {
+export async function apiRequest<T>(path: string, method: 'GET' | 'POST' | 'PATCH', body?: object, token?: string): Promise<T> {
   const configuredUrl = import.meta.env.VITE_API_URL?.trim()
   if (!configuredUrl) throw new AuthError('Sign-in is unavailable. The API has not been configured.')
   let base: URL
@@ -36,13 +36,13 @@ export async function authRequest<T>(path: string, body?: object, token?: string
 
   let response: Response
   try {
-    response = await fetch(`${base.href.replace(/\/$/, '')}/auth/${path}`, {
-      method: path === 'me' ? 'GET' : 'POST',
+    response = await fetch(`${base.href.replace(/\/$/, '')}/${path}`, {
+      method,
       headers: {
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(body !== undefined && !(body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+      ...(body !== undefined ? { body: body instanceof FormData ? body : JSON.stringify(body) } : {}),
     })
   } catch {
     throw new AuthError('Could not reach the server. Check your connection and try again.')
@@ -58,6 +58,10 @@ export async function authRequest<T>(path: string, body?: object, token?: string
     throw new AuthError('The server returned an unexpected response. Please try again.')
   }
   return payload.data as T
+}
+
+export function authRequest<T>(path: string, body?: object, token?: string): Promise<T> {
+  return apiRequest<T>(`auth/${path}`, path === 'me' ? 'GET' : 'POST', body, token)
 }
 
 export function getMe(token: string): Promise<AuthUser> {

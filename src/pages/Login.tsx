@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, LockKeyhole, Mail, UsersRound } from 'lucide-react'
+import { ArrowLeft, LockKeyhole, Mail, UsersRound } from 'lucide-react'
 import { gsap } from 'gsap'
 import { churchLogo, communityPhoto } from '../data/homeContent'
 import { useAuth } from '../auth/useAuth'
@@ -88,7 +88,6 @@ export function Login() {
         <p className="auth-preview-link">New here? <Link to="/signup">Create an account</Link></p>
         <p className="auth-preview-link">Need to verify your email? <Link to="/signup?verify=1">Request a code</Link></p>
         </>}
-        <p className="auth-preview-link">Want a look around? <Link to="/portal">Member preview <ArrowRight size={16} aria-hidden="true" /></Link> · <Link to="/admin">Admin preview <ArrowRight size={16} aria-hidden="true" /></Link></p>
       </form>
     </div>
   )

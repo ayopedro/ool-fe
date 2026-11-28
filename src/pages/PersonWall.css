@@ -11,7 +11,7 @@
 .people-directory > p { color: #536d64; }
 .people-directory > label { max-width: 24rem; margin-top: 1.5rem; }
 .people-list { display: grid; gap: .75rem; margin-top: 1.5rem; }
-.people-list a { display: flex; align-items: center; gap: .85rem; padding: 1rem 1.2rem; border: 1px solid #dfe9e3; border-radius: .75rem; background: #fff; }
+.people-list a, .people-list > div { display: flex; align-items: center; gap: .85rem; padding: 1rem 1.2rem; border: 1px solid #dfe9e3; border-radius: .75rem; background: #fff; }
 .people-list a:hover { border-color: #9fbfae; }
 .people-list a > span:nth-child(2) { flex: 1; }
 .people-list strong, .people-list small { display: block; }
