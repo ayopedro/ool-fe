@@ -28,6 +28,13 @@ export type FellowshipPost = {
   createdAt: string
   author: { id: string; memberId: string; displayName: string }
   replies?: FellowshipPost[]
+  repliesNextCursor?: string | null
+}
+
+export function mergeReplies(current: FellowshipPost[], incoming: FellowshipPost[]) {
+  const replies = new Map(current.map((reply) => [reply.id, reply]))
+  for (const reply of incoming) replies.set(reply.id, reply)
+  return [...replies.values()].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
 }
 
 export type MembershipRequest = {
@@ -70,6 +77,10 @@ export function getMeetingLocation(id: string) {
 export function getFellowshipWall(id: string, cursor?: string) {
   const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''
   return request<Page<FellowshipPost>>(`fellowships/${encodeURIComponent(id)}/posts${query}`, 'GET', undefined, true)
+}
+
+export function getFellowshipReplies(id: string, postId: string, cursor: string) {
+  return request<Page<FellowshipPost>>(`fellowships/${encodeURIComponent(id)}/posts/${encodeURIComponent(postId)}/replies?cursor=${encodeURIComponent(cursor)}`, 'GET', undefined, true)
 }
 
 export function createFellowshipPost(id: string, content: string, parentId?: string) {

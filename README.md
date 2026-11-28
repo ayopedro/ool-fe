@@ -4,7 +4,8 @@ The church website and member and admin portals, built with React, TypeScript an
 
 ## Getting started
 
-Use Node.js 22.22.2 or newer in the Node 22 release line.
+Use Node.js 24.15.0 or newer in the Node 24 release line, or Node.js 26 or
+newer. Node.js 25 is not supported by some dependencies.
 
 ```sh
 npm install

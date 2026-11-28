@@ -68,6 +68,8 @@
 .fellowship-reply-form { margin-top: 1rem; }
 .fellowship-replies { margin: 1.25rem 0 0 clamp(.5rem, 2vw, 1.5rem); padding-left: clamp(.75rem, 2vw, 1.5rem); border-left: 1px solid #b7cfc0; }
 .fellowship-replies .fellowship-post { padding-bottom: 0; border-bottom: 0; }
+.fellowship-reply-pagination { margin: 1rem 0 0 clamp(.5rem, 2vw, 1.5rem); }
+.fellowship-reply-pagination .fellowship-error { margin-bottom: .5rem; }
 .fellowship-empty-wall { padding: 2rem 0; }
 .fellowship-message { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 1.25rem; border: 1px solid var(--line); border-radius: .6rem; }
 .fellowship-message-error { color: #a62232; }
