@@ -97,8 +97,8 @@ scopes.
 
 Signed-in members can see their personal feed at `/portal`, including church
 announcements, recognition, posts from joined fellowships and member posts.
-Sharing a text post requires a member profile; authors can delete their own
-posts. These features require the backend feed API, which enforces access and
+Reading the feed and sharing a text post require a member profile; authors can
+delete their own posts. These features require the backend feed API, which enforces access and
 ownership.
 
 Public events and published announcements, and the admin event and announcement

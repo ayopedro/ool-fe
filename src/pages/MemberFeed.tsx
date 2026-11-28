@@ -34,6 +34,7 @@ export function MemberFeed() {
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
   const version = useRef(0)
+  const hasProfile = Boolean(user?.profile)
 
   useEffect(() => { setDraft('') }, [user?.id])
 
@@ -46,6 +47,10 @@ export function MemberFeed() {
     setActionError(null)
     setBusy(null)
     setConfirmDelete(null)
+    if (!hasProfile) {
+      setLoading(false)
+      return () => { version.current += 1 }
+    }
     getFeed().then((page) => {
       if (version.current === current) {
         setItems(page.items)
@@ -57,7 +62,7 @@ export function MemberFeed() {
       if (version.current === current) setLoading(false)
     })
     return () => { version.current += 1 }
-  }, [user?.id, attempt])
+  }, [user?.id, hasProfile, attempt])
 
   async function share(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -124,13 +129,13 @@ export function MemberFeed() {
       <label htmlFor="feed-post">Share with the community</label>
       <p id="feed-post-help">Your post will be visible to signed-in members.</p>
       <textarea id="feed-post" value={draft} onChange={(event) => setDraft(event.target.value)} rows={3} maxLength={5000} aria-describedby="feed-post-help" placeholder="Share an update or encouragement…" disabled={!user?.profile || loading || Boolean(error) || busy === 'share'} />
-      {!user?.profile && <p>Complete your <Link to="/portal/profile">profile</Link> before sharing a post.</p>}
+      {!hasProfile && <p>Complete your <Link to="/portal/profile">profile</Link> to read and share updates.</p>}
       <button className="btn btn-small" type="submit" disabled={!user?.profile || loading || Boolean(error) || !draft.trim() || Boolean(busy)}>{busy === 'share' ? 'Sharing…' : 'Share post'}</button>
     </form>
     <section className="member-feed-updates" aria-labelledby="feed-updates-heading">
       <h2 id="feed-updates-heading">Latest updates</h2>
       {actionError && <p className="member-feed-error" role="alert">{actionError}</p>}
-      {loading ? <p role="status">Loading your feed…</p> : error ? (
+      {!hasProfile ? <div className="member-feed-state"><h3>Your profile is needed</h3><p>Complete your <Link to="/portal/profile">profile</Link> to see your community feed.</p></div> : loading ? <p role="status">Loading your feed…</p> : error ? (
         <div className="member-feed-state" role="alert"><p>{error}</p><button type="button" onClick={() => setAttempt((value) => value + 1)}>Try again</button></div>
       ) : items.length === 0 ? (
         <div className="member-feed-state"><h3>Nothing here yet</h3><p>Church news and posts from your community will appear here.</p></div>

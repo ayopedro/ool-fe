@@ -191,6 +191,7 @@ test('preview-only URLs no longer resolve while live destinations remain', () =>
   }
   assert.match(renderPath('/portal/notifications', user('member')), /Notifications/)
   assert.match(renderPath('/portal', user('member')), /Your community feed/)
+  assert.match(renderPath('/portal', user('member')), /Your profile is needed/)
   assert.doesNotMatch(renderPath('/portal', null), /Your community feed/)
   assert.match(renderPath('/admin/events', user('admin', ['events:write'])), /Events/)
   assert.match(renderPath('/sunday-school/manual'), /Sunday school manual/)
