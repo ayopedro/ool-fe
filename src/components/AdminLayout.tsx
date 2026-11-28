@@ -14,6 +14,7 @@ const moduleLinks = [
   { to: '/admin/groups', label: 'Groups' },
   { to: '/admin/departments', label: 'Departments' },
   { to: '/admin/sunday-school', label: 'Sunday School' },
+  { to: '/admin/fellowship-manual', label: 'Fellowship manual' },
   { to: '/admin/prayer', label: 'Prayer wall' },
   { to: '/admin/help-bank', label: 'Help Bank' },
   { to: '/admin/media', label: 'Media' },
@@ -31,8 +32,8 @@ export function AdminLayout() {
   const { user } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
   const [moduleOverride, setModuleOverride] = useState<{ path: string; open: boolean } | null>(null)
-  const modulesOpen = moduleOverride?.path === pathname ? moduleOverride.open : moduleLinks.some((link) => link.to === pathname)
-  const current = [...workspaceLinks, ...moduleLinks, ...administrationLinks].find((link) => link.to === pathname)
+  const modulesOpen = moduleOverride?.path === pathname ? moduleOverride.open : moduleLinks.some((link) => link.to === pathname || (link.to === '/admin/sunday-school' && pathname === '/admin/sunday-school/manual'))
+  const current = [...workspaceLinks, ...moduleLinks, ...administrationLinks].find((link) => link.to === pathname || (link.to === '/admin/sunday-school' && pathname === '/admin/sunday-school/manual'))
 
   return (
     <div className="portal portal-admin admin-shell">
@@ -74,7 +75,9 @@ export function AdminLayout() {
           <Link className="admin-preview-badge" to="/login">{user ? 'Account / sign out' : 'Sign in'}</Link>
         </header>
         <main className="portal-main admin-main">
-          <p className="admin-preview-notice"><strong>Preview workspace.</strong> Member records and insights are fictional. This area is public, not protected by sign-in; please don’t enter real information.</p>
+          {pathname === '/admin/fellowship-manual' || pathname === '/admin/sunday-school/manual'
+            ? <p className="admin-preview-notice">Manual changes are shared and visible to everyone. Other workspace modules remain previews.</p>
+            : <p className="admin-preview-notice"><strong>Preview workspace.</strong> Member records and insights are fictional. This area is public, not protected by sign-in; please don’t enter real information.</p>}
           <Outlet />
         </main>
       </div>

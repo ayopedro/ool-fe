@@ -10,6 +10,7 @@ export function AdminSundaySchool() {
         <button className="btn btn-small" type="button" disabled>Add lesson</button>
       </div>
       <p className="school-notice">Sample content only. Adding, editing and publishing lessons require a connected backend.</p>
+      <p className="school-notice"><Link className="link" to="/admin/sunday-school/manual">Manage the shared Sunday school manual</Link></p>
       <div className="school-portal-list">
         {lessons.map((lesson) => (
           <article key={lesson.id}>

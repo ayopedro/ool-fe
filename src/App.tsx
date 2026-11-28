@@ -40,6 +40,8 @@ import { ContentProvider } from './content/ContentContext'
 import { MemberGiving, MemberGroups } from './pages/Portal'
 import { StudioRoute } from './studio/StudioRoute'
 import { AuthProvider } from './auth/AuthContext'
+import { FellowshipDetail, FellowshipDirectory } from './pages/Fellowships'
+import { AdminFellowshipManual, FellowshipManual, FellowshipManualLesson } from './pages/FellowshipManual'
 
 export default function App() {
   return (
@@ -50,6 +52,10 @@ export default function App() {
             <Route index element={<Home />} />
             <Route path="groups" element={<Groups />} />
             <Route path="groups/:slug" element={<GroupDetail />} />
+            <Route path="fellowships" element={<FellowshipDirectory />} />
+            <Route path="fellowships/:id" element={<FellowshipDetail />} />
+            <Route path="fellowship-manual" element={<FellowshipManual key="fellowship" />} />
+            <Route path="fellowship-manual/:lessonId" element={<FellowshipManualLesson key="fellowship" />} />
             <Route path="departments" element={<Groups kind="departments" />} />
             <Route path="departments/:slug" element={<GroupDetail kind="departments" />} />
             <Route path="posts/:id" element={<PostDetail />} />
@@ -68,6 +74,8 @@ export default function App() {
             <Route path="give" element={<Give />} />
             <Route path="resources" element={<Resources />} />
             <Route path="sunday-school" element={<SundaySchool />} />
+            <Route path="sunday-school/manual" element={<FellowshipManual key="school" kind="sunday-school" />} />
+            <Route path="sunday-school/manual/:lessonId" element={<FellowshipManualLesson key="school" kind="sunday-school" />} />
             <Route path="sunday-school/:lessonId" element={<SundaySchoolLesson />} />
             <Route path="pastors-desk" element={<Editorial kind="pastorDesk" />} />
             <Route path="pastors-desk/:id" element={<EditorialDetail kind="pastorDesk" />} />
@@ -108,6 +116,8 @@ export default function App() {
             <Route path="announcements" element={<AdminAnnouncements />} />
             <Route path="livestream" element={<AdminLivestream />} />
             <Route path="sunday-school" element={<AdminSundaySchool />} />
+            <Route path="sunday-school/manual" element={<AdminFellowshipManual key="school" kind="sunday-school" />} />
+            <Route path="fellowship-manual" element={<AdminFellowshipManual key="fellowship" />} />
             <Route path="access" element={<AdminAccess />} />
             <Route path="settings" element={<AdminSettings />} />
           </Route>

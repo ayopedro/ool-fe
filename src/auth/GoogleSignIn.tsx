@@ -30,7 +30,7 @@ function loadGoogle(): Promise<void> {
   return scriptPromise
 }
 
-export function GoogleSignIn() {
+export function GoogleSignIn({ returnTo }: { returnTo?: string }) {
   const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim()
   const element = useRef<HTMLDivElement>(null)
   const { googleLogin } = useAuth()
@@ -53,7 +53,7 @@ export function GoogleSignIn() {
           setBusy(true)
           setError(null)
           loginRef.current(response.credential).then((user) => {
-            if (active) navigate(user.role === 'admin' ? '/admin' : '/portal')
+            if (active) navigate(returnTo ?? (user.role === 'admin' ? '/admin' : '/portal'))
           }).catch((failure: unknown) => {
             if (active) setError(failure instanceof Error ? failure.message : 'Google sign-in failed. Please try again.')
           }).finally(() => { if (active) setBusy(false) })
@@ -65,7 +65,7 @@ export function GoogleSignIn() {
       if (active) setError(failure instanceof Error ? failure.message : 'Google sign-in could not load.')
     })
     return () => { active = false }
-  }, [clientId, navigate])
+  }, [clientId, navigate, returnTo])
 
   if (!clientId) return <p className="auth-method-notice">Google sign-in is not configured.</p>
   return <div>

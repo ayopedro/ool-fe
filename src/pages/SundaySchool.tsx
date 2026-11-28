@@ -9,6 +9,7 @@ export function SundaySchool() {
         <div><h1>Sunday School</h1><p>Make space for Scripture, questions and the conversations that deepen our faith.</p><a className="school-hero-link" href="#lessons">Explore the lessons</a></div>
       </section>
       <section className="section school-content" id="lessons">
+        <p><Link className="link" to="/sunday-school/manual">Read the shared Sunday school manual</Link></p>
         <div className="school-heading"><div><h2>Explore the lessons</h2><p>Follow this sample learning journey in order, or choose a lesson that speaks to you.</p></div><span>Sample lessons</span></div>
         <div className="school-lessons">
           {lessons.map((lesson) => (

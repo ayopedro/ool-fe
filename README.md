@@ -37,9 +37,15 @@ JavaScript and are cleared when the tab closes. To enable Google sign-in, set
 and authorize the frontend origin in Google Cloud. Existing email accounts are
 not automatically linked to Google accounts.
 
-The portals still use sample data and are not protected by sign-in; do not
-enter real personal information there. Before launch, enforce permissions and
-privacy server-side, including Help Bank approval and private requests.
+House fellowships and the shared house fellowship and Sunday school manuals use
+the backend. Their pages and walls are public, while posting requires approved
+membership and meeting addresses require sign-in. Manual editing requires an
+administrator with the `manuals:manage` scope, which must be granted explicitly.
+Manual lessons are grouped by ministry year, from September through August.
+
+Other portal modules still use sample data and are not protected by sign-in;
+do not enter real personal information there. Before launch, enforce permissions
+and privacy server-side, including Help Bank approval and private requests.
 
 ## Images
 
