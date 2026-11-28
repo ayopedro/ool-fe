@@ -6,6 +6,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, LockKeyhole, Mail, UserRound } from 'lucide-react'
 import { authRequest } from '../auth/api'
 import { GoogleSignIn, googleSignInEnabled } from '../auth/GoogleSignIn'
+import { useAuth } from '../auth/useAuth'
 import { codeField, emailField, firstNameField, lastNameField, newPasswordField } from '../auth/formSchemas'
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
 import { FormError } from '../components/FormError'
@@ -14,6 +15,7 @@ import './Login.css'
 import './SignUp.css'
 
 export function SignUp() {
+  const { user, loading } = useAuth()
   const [params] = useSearchParams()
   const verifyOnly = params.get('verify') === '1'
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1)
@@ -104,7 +106,7 @@ export function SignUp() {
       <main className="auth-card signup-card">
         <Link to="/login" className="auth-back"><ArrowLeft size={17} aria-hidden="true" /> Back to sign in</Link>
         <div className="auth-heading"><span className="auth-heading-icon"><UserRound size={23} aria-hidden="true" /></span><h1>{verifyOnly ? 'Verify your email' : 'Create an account'}</h1><p>Join your church community.</p></div>
-        {step === 1 && !verifyOnly && googleSignInEnabled && <><GoogleSignIn /><div className="auth-separator"><span>or use email</span></div></>}
+        {step === 1 && !verifyOnly && !loading && !user && googleSignInEnabled && <><GoogleSignIn /><div className="auth-separator"><span>or use email</span></div></>}
         {error && <p className="auth-notice" role="alert">{error}</p>}
         {notice && <p className="signup-hint" role="status">{notice}</p>}
         <form className="signup-step" onSubmit={handleSubmit(submit)} noValidate>
