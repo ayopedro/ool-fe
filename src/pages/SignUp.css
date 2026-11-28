@@ -1,0 +1,9 @@
+.signup-card { gap: 1.15rem; }
+.signup-step { display: grid; gap: 1rem; }
+.signup-step h2 { margin: 0 0 .25rem; font: 700 1.15rem var(--sans); }
+.signup-step h2:focus { outline: none; }
+.signup-step p, .signup-hint { color: #536b5f; font-size: .9rem; }
+.signup-example-button, .signup-back { justify-self: start; padding: .3rem 0; border: 0; background: none; color: #176f5e; font: 700 .9rem var(--sans); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.signup-back { display: inline-flex; align-items: center; gap: .4rem; }
+.signup-password button { display: grid; place-items: center; flex-shrink: 0; width: 2.75rem; height: 2.75rem; border: 0; background: transparent; color: #38594e; cursor: pointer; }
+.signup-example-button:focus-visible, .signup-back:focus-visible, .signup-password button:focus-visible { outline: 2px solid #176f5e; outline-offset: 3px; }
