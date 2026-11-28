@@ -21,6 +21,7 @@
 .cms-editor .cms-checkbox { display: flex; align-items: center; gap: .6rem; }
 .cms-checkbox input { width: auto; margin: 0; }
 .cms-event-image { display: block; width: min(100%, 20rem); max-height: 14rem; margin-top: .75rem; border-radius: .6rem; object-fit: contain; object-position: left; }
+.admin-announcement-sections { display: grid; gap: 1rem; }
 .cms-editor textarea, .cms-editor select {
   width: 100%; padding: .8rem 1rem; border-radius: .7rem; border: 1px solid var(--line);
   background: var(--bg); color: var(--ink); font: inherit; resize: vertical;
