@@ -1,9 +1,17 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Camera, UserRound } from 'lucide-react'
+import { LiveProfile } from '../members/LiveProfile'
+import { useAuth } from '../auth/useAuth'
 import './ProfileSetup.css'
 
 export function ProfileSetup() {
+  const { user } = useAuth()
+  if (import.meta.env.VITE_MEMBERS_API_ENABLED === 'true') return <LiveProfile key={user?.id ?? 'anonymous'} />
+  return <PreviewProfile />
+}
+
+function PreviewProfile() {
   const [examplePhone, setExamplePhone] = useState(false)
   const [emailUpdates, setEmailUpdates] = useState(true)
   const [groupUpdates, setGroupUpdates] = useState(true)

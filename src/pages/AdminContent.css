@@ -18,6 +18,8 @@
 .cms-editor { display: grid; gap: 1rem; max-width: 45rem; }
 .cms-editor label { color: var(--ink); }
 .cms-editor label span { color: var(--muted); }
+.cms-editor .cms-checkbox { display: flex; align-items: center; gap: .6rem; }
+.cms-checkbox input { width: auto; margin: 0; }
 .cms-event-image { display: block; width: min(100%, 20rem); max-height: 14rem; margin-top: .75rem; border-radius: .6rem; object-fit: contain; object-position: left; }
 .cms-editor textarea, .cms-editor select {
   width: 100%; padding: .8rem 1rem; border-radius: .7rem; border: 1px solid var(--line);

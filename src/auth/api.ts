@@ -49,10 +49,10 @@ async function request<T>(path: string, { method = 'GET', body, token, signal }:
     response = await fetch(`${base.href.replace(/\/$/, '')}/${path.replace(/^\//, '')}`, {
       method,
       headers: {
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(body !== undefined && !(body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+      ...(body !== undefined ? { body: body instanceof FormData ? body : JSON.stringify(body) } : {}),
       ...(signal ? { signal } : {}),
     })
   } catch (failure) {

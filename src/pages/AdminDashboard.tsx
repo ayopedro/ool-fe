@@ -4,9 +4,17 @@ import { AdminMemberTable } from '../components/AdminMemberTable'
 import { AdminDemographics } from '../components/AdminDemographics'
 import { useContent } from '../content/ContentContext'
 import { sampleMembers } from '../data/adminMembers'
+import { LiveAdminDirectory, LiveAdminOverview } from '../members/LiveAdminMembers'
+import { useAuth } from '../auth/useAuth'
 import './AdminDashboard.css'
 
 export function AdminOverview() {
+  const { user } = useAuth()
+  if (import.meta.env.VITE_MEMBERS_API_ENABLED === 'true') return <LiveAdminOverview key={user?.id ?? 'anonymous'} />
+  return <PreviewAdminOverview />
+}
+
+function PreviewAdminOverview() {
   const { content: { groups, departments } } = useContent()
   const active = sampleMembers.filter((member) => member.status === 'Active').length
   const newMembers = sampleMembers.filter((member) => member.status === 'New').length
@@ -48,6 +56,8 @@ export function AdminOverview() {
 }
 
 export function AdminMembers() {
+  const { user } = useAuth()
+  if (import.meta.env.VITE_MEMBERS_API_ENABLED === 'true') return <LiveAdminDirectory key={user?.id ?? 'anonymous'} />
   return (
     <div className="admin-page">
       <div className="admin-page-heading"><div><h1>Members</h1><p>Find and explore your church community.</p></div></div>
