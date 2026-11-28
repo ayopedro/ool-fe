@@ -6,7 +6,7 @@ export const departmentSchema = z.object({
   name: z.string().trim().min(1, 'Enter a name.').max(200),
   tagline: z.string().trim().min(1, 'Enter a tagline.').max(500),
   description: z.string().trim().min(1, 'Enter a description.').max(5000),
-  leaderName: z.string().trim().min(1, 'Enter the leader’s name.').max(200),
+  leaderUserId: z.string().min(1, 'Select a department leader.').uuid('Select a valid department leader.'),
   activities: z.string().refine((value) => {
     const lines = value.split('\n').map((line) => line.trim()).filter(Boolean)
     return lines.length <= 100 && lines.every((line) => line.length <= 500)
@@ -20,6 +20,18 @@ export const departmentSchema = z.object({
 })
 
 export type DepartmentValues = z.infer<typeof departmentSchema>
+
+const eligibleLeadersSchema = z.array(z.object({
+  id: z.string().uuid(),
+  name: z.string().trim().min(1),
+}))
+
+export async function getEligibleLeaders() {
+  const result = await authenticatedRequest<unknown>('departments/eligible-leaders')
+  const parsed = eligibleLeadersSchema.safeParse(result)
+  if (!parsed.success) throw new Error('Could not load department leaders. The server returned an unexpected response.')
+  return parsed.data
+}
 
 export function departmentPayload(values: DepartmentValues) {
   return {

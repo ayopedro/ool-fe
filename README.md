@@ -70,7 +70,9 @@ Manual lessons are grouped by ministry year, from September through August.
 
 The public group and department directories use the backend. Only departments
 explicitly marked public appear in the directory. Seed the backend to populate
-the existing directory entries and preserve their URLs.
+the existing directory entries and preserve their URLs. Department creation
+requires the backend's eligible-leaders endpoint and an active administrator
+selected as the leader.
 
 Public counselling requests are available at `/counselling` when the backend
 counselling API is deployed.
