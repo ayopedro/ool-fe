@@ -9,6 +9,7 @@ export type AuthContextValue = {
   googleLogin: (idToken: string) => Promise<AuthUser>
   logout: () => Promise<void>
   clearSession: () => void
+  request: <T>(path: string, method: 'GET' | 'POST' | 'PATCH', body?: object) => Promise<T>
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

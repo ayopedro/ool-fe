@@ -21,7 +21,7 @@ export class ApiError extends Error {
 export class AuthError extends ApiError {}
 
 type RequestOptions = {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: object
   token?: string
   signal?: AbortSignal
@@ -49,10 +49,10 @@ async function request<T>(path: string, { method = 'GET', body, token, signal }:
     response = await fetch(`${base.href.replace(/\/$/, '')}/${path.replace(/^\//, '')}`, {
       method,
       headers: {
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(body !== undefined && !(body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+      ...(body !== undefined ? { body: body instanceof FormData ? body : JSON.stringify(body) } : {}),
       ...(signal ? { signal } : {}),
     })
   } catch (failure) {

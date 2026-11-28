@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, LockKeyhole, Mail, UsersRound } from 'lucide-react'
+import { ArrowLeft, LockKeyhole, Mail, UsersRound } from 'lucide-react'
 import { gsap } from 'gsap'
 import { churchLogo, communityPhoto } from '../data/homeContent'
 import { useAuth } from '../auth/useAuth'
@@ -16,7 +16,8 @@ export function Login() {
   const state: unknown = location.state
   const returnTo = state && typeof state === 'object' && 'returnTo' in state &&
     typeof state.returnTo === 'string' && (/^\/fellowships\/[^/?#]+$/.test(state.returnTo) ||
-      state.returnTo === '/admin/fellowship-manual' || state.returnTo === '/admin/sunday-school/manual')
+      state.returnTo === '/admin/fellowship-manual' || state.returnTo === '/admin/sunday-school/manual' ||
+      state.returnTo === '/portal/notifications')
     ? state.returnTo : undefined
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -94,7 +95,6 @@ export function Login() {
         <p className="auth-preview-link">New here? <Link to="/signup">Create an account</Link></p>
         <p className="auth-preview-link">Need to verify your email? <Link to="/signup?verify=1">Request a code</Link></p>
         </>}
-        <p className="auth-preview-link">Want a look around? <Link to="/portal">Member preview <ArrowRight size={16} aria-hidden="true" /></Link> · <Link to="/admin">Admin preview <ArrowRight size={16} aria-hidden="true" /></Link></p>
       </form>
     </div>
   )

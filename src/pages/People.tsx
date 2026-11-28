@@ -1,10 +1,18 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { sampleMembers } from '../data/adminMembers'
+import { LivePeople } from '../members/LivePeople'
+import { useAuth } from '../auth/useAuth'
 import './MemberWall.css'
 import './PersonWall.css'
 
 export function People() {
+  const { user } = useAuth()
+  if (import.meta.env.VITE_MEMBERS_API_ENABLED === 'true') return <LivePeople key={user?.id ?? 'anonymous'} />
+  return <PreviewPeople />
+}
+
+function PreviewPeople() {
   const [query, setQuery] = useState('')
   const search = query.trim().toLocaleLowerCase()
   const people = sampleMembers.filter((member) => member.name.toLocaleLowerCase().includes(search))

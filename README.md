@@ -57,6 +57,19 @@ Other portal modules still use sample data and are not protected by sign-in;
 do not enter real personal information there. Before launch, enforce permissions
 and privacy server-side, including Help Bank approval and private requests.
 
+Once the member directory API is deployed, set `VITE_MEMBERS_API_ENABLED=true`
+to connect the member directory, profile page and admin member overview and
+directory. Other portal and admin sections remain previews; member walls are
+not connected. Admin directory access requires the backend's member scopes.
+
+Once the events and announcements API and image storage are deployed, set
+`VITE_EVENTS_API_ENABLED=true` to connect public events and published
+announcements, and the admin event and announcement draft workflows. Managing
+events and announcements requires their respective backend write scopes. Image
+uploads are publicly accessible before the announcement is published.
+Events can optionally include an exact start time and IANA time zone for timed
+reminders; events without an exact start cannot receive them.
+
 ## Images
 
 Group and Help Bank photos are illustrative stock imagery from Pexels:

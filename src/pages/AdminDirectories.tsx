@@ -8,6 +8,10 @@ import { isStreamUrl } from '../content/livestream'
 import { getGroupAccess } from '../content/groupAccess'
 import type { Entry } from '../content/schema'
 import { sampleAnnouncement } from '../data/announcements'
+import { communityApiEnabled } from '../content/community'
+import { LiveEvents } from '../components/LiveEvents'
+import { LiveAnnouncements } from '../components/LiveAnnouncements'
+import { useAuth } from '../auth/useAuth'
 import './AdminDashboard.css'
 import './AdminContent.css'
 
@@ -32,6 +36,11 @@ export function AdminGroups({ kind = 'groups' }: { kind?: 'groups' | 'department
 }
 
 export function AdminEvents() {
+  if (communityApiEnabled) return <LiveEvents />
+  return <PreviewEvents />
+}
+
+function PreviewEvents() {
   const { content: { events } } = useContent()
   const [adding, setAdding] = useState(false)
   const [previews, setPreviews] = useState<Entry[]>([])
@@ -58,6 +67,8 @@ export function AdminEvents() {
 }
 
 export function AdminAnnouncements() {
+  const { user } = useAuth()
+  if (communityApiEnabled) return <LiveAnnouncements key={user?.id ?? 'guest'} />
   return (
     <div className="admin-page">
       <div className="admin-page-heading"><div><h1>Announcements</h1><p>Updates for your church community.</p></div></div>
