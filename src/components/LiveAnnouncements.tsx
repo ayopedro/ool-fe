@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../auth/useAuth'
+import { formErrorMessage } from '../auth/formErrors'
 import { useContent } from '../content/ContentContext'
 import type { Announcement } from '../content/community'
 import { isStreamUrl } from '../content/livestream'
@@ -16,6 +17,7 @@ export function LiveAnnouncements() {
   const [loading, setLoading] = useState(true)
   const [loadFailed, setLoadFailed] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [saveFailure, setSaveFailure] = useState<unknown>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const canWrite = user?.role === 'admin' && user.scopes.includes('announcements:write')
 
@@ -55,6 +57,7 @@ export function LiveAnnouncements() {
     if (!editing || busy) return
     setBusy(true)
     setError(null)
+    setSaveFailure(null)
     setNotice(null)
     try {
       let imageUrl = editing === 'new' ? null : editing.imageUrl
@@ -76,7 +79,8 @@ export function LiveAnnouncements() {
       setNotice('Announcement draft saved.')
       await loadDrafts()
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Could not save the draft.')
+      setSaveFailure(failure)
+      setError(formErrorMessage(failure, 'Could not save the draft.', ['title', 'body', 'date', 'location', 'imageAlt']))
     } finally { setBusy(false) }
   }
 
@@ -97,11 +101,11 @@ export function LiveAnnouncements() {
 
   return <div className="admin-page">
     <div className="admin-page-heading"><div><h1>Announcements</h1><p>Review drafts and share updates with your community.</p></div>
-      {canWrite && !editing && <button className="admin-outline-button admin-add-event" type="button" onClick={() => { setError(null); setEditing('new') }}>Add announcement</button>}
+      {canWrite && !editing && <button className="admin-outline-button admin-add-event" type="button" onClick={() => { setError(null); setSaveFailure(null); setEditing('new') }}>Add announcement</button>}
     </div>
     {!canWrite && <p className="admin-access-notice">You need announcement management access to create or publish announcements.</p>}
     {notice && <p role="status">{notice}</p>}
-    {canWrite && editing && <section className="admin-panel admin-event-editor"><AnnouncementEditor key={editing === 'new' ? 'new' : editing.id} initial={editing === 'new' ? emptyDraft : editing} saving={busy} error={error} onSave={(values) => { void save(values) }} onCancel={() => { setEditing(null); setError(null) }} /></section>}
+    {canWrite && editing && <section className="admin-panel admin-event-editor"><AnnouncementEditor key={editing === 'new' ? 'new' : editing.id} initial={editing === 'new' ? emptyDraft : editing} saving={busy} error={error} failure={saveFailure} onSave={(values) => { void save(values) }} onCancel={() => { setEditing(null); setError(null); setSaveFailure(null) }} /></section>}
     {!editing && error && <p role="alert">{error} <button type="button" onClick={() => { setLoading(true); void loadDrafts() }}>Try again</button></p>}
     {canWrite && <section className="admin-panel">
       <div className="admin-panel-heading"><div><h2>Drafts</h2><p>Drafts are private until published.</p></div></div>
@@ -109,7 +113,7 @@ export function LiveAnnouncements() {
         <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Announcement drafts">
           <table className="admin-table"><thead><tr><th scope="col">Title</th><th scope="col">Message</th><th scope="col">Actions</th></tr></thead><tbody>
             {drafts.map((draft) => <tr key={draft.id}><th scope="row">{draft.title}</th><td>{draft.body}</td><td><div className="cms-actions">
-              <button type="button" disabled={busy} onClick={() => { setError(null); setEditing(draft) }}>Edit</button>
+              <button type="button" disabled={busy} onClick={() => { setError(null); setSaveFailure(null); setEditing(draft) }}>Edit</button>
               <button type="button" disabled={busy} onClick={() => { void publish(draft) }}>Publish</button>
             </div></td></tr>)}
           </tbody></table>

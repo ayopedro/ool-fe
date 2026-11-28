@@ -1,24 +1,29 @@
 import { useEffect, useState } from 'react'
-import type { FormEvent } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { toast } from 'sonner'
 import { Link } from 'react-router-dom'
 import { ApiError } from '../auth/api'
 import { useAuth } from '../auth/useAuth'
-import type { Gender, OwnMember } from './types'
+import { firstNameField, lastNameField } from '../auth/formSchemas'
+import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
+import { FormError } from '../components/FormError'
+import type { OwnMember } from './types'
 
-type Form = {
-  firstName: string
-  lastName: string
-  phone: string
-  gender: Gender
-  dateOfBirth: string
-  ageVisible: boolean
-}
+const schema = z.object({
+  firstName: firstNameField, lastName: lastNameField, phone: z.string().max(40),
+  gender: z.enum(['UNSPECIFIED', 'FEMALE', 'MALE']), dateOfBirth: z.string(), ageVisible: z.boolean(),
+})
+type Form = z.infer<typeof schema>
 
 const empty: Form = { firstName: '', lastName: '', phone: '', gender: 'UNSPECIFIED', dateOfBirth: '', ageVisible: false }
 
 export function LiveProfile() {
   const { user, loading, request } = useAuth()
-  const [form, setForm] = useState<Form>(empty)
+  const { register, handleSubmit, reset, setError: setFieldError, formState: { errors } } = useForm<Form>({
+    resolver: zodResolver(schema), defaultValues: empty,
+  })
   const [fetching, setFetching] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -32,11 +37,11 @@ export function LiveProfile() {
     if (!userId) return
     let active = true
     request<OwnMember>('members/me', 'GET').then((member) => {
-      if (active) setForm({ firstName: member.firstName, lastName: member.lastName, phone: member.phone ?? '', gender: member.gender, dateOfBirth: member.dateOfBirth ?? '', ageVisible: member.ageVisible })
+      if (active) reset({ firstName: member.firstName, lastName: member.lastName, phone: member.phone ?? '', gender: member.gender, dateOfBirth: member.dateOfBirth ?? '', ageVisible: member.ageVisible })
     }).catch((failure: unknown) => {
       if (!active) return
       if (failure instanceof ApiError && failure.status === 404) {
-        setForm(empty)
+        reset(empty)
         setNotice('Add your name to create your profile.')
       } else {
         setLoadFailed(true)
@@ -44,10 +49,9 @@ export function LiveProfile() {
       }
     }).finally(() => { if (active) setFetching(false) })
     return () => { active = false }
-  }, [loading, userId, request, attempt])
+  }, [loading, userId, request, attempt, reset])
 
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  async function save(form: Form) {
     if (busy) return
     setBusy(true)
     setError(null)
@@ -57,10 +61,12 @@ export function LiveProfile() {
         firstName: form.firstName.trim(), lastName: form.lastName.trim(), phone: form.phone.trim() || null,
         gender: form.gender, dateOfBirth: form.dateOfBirth || null, ageVisible: form.ageVisible,
       })
-      setForm({ firstName: saved.firstName, lastName: saved.lastName, phone: saved.phone ?? '', gender: saved.gender, dateOfBirth: saved.dateOfBirth ?? '', ageVisible: saved.ageVisible })
-      setNotice('Your profile was saved.')
+      reset({ firstName: saved.firstName, lastName: saved.lastName, phone: saved.phone ?? '', gender: saved.gender, dateOfBirth: saved.dateOfBirth ?? '', ageVisible: saved.ageVisible })
+      toast.success('Your profile was saved.')
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Could not save your profile.')
+      const fields: (keyof Form)[] = ['firstName', 'lastName', 'phone', 'gender', 'dateOfBirth', 'ageVisible']
+      applyServerErrors(failure, fields, setFieldError)
+      setError(formErrorMessage(failure, 'Could not save your profile.', fields))
     } finally { setBusy(false) }
   }
 
@@ -71,19 +77,19 @@ export function LiveProfile() {
     {loading ? <p role="status">Loading your profile…</p> : !user ? null : fetching ? <p role="status">Loading your profile…</p> : <>
       {error && <p className="profile-notice" role="alert">{error}{loadFailed && <> <button type="button" onClick={() => { setError(null); setLoadFailed(false); setFetching(true); setAttempt((value) => value + 1) }}>Try again</button></>}</p>}
       {notice && <p className="profile-notice" role="status">{notice}</p>}
-      {!loadFailed && <form onSubmit={save}>
+      {!loadFailed && <form onSubmit={handleSubmit(save)} noValidate>
         <section className="profile-panel">
           <h2>Account details</h2>
           <p>Members can see your name, email, phone number and gender in the directory.</p>
           <div className="profile-fields">
-            <label>First name<input value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} maxLength={100} required autoComplete="given-name" /></label>
-            <label>Last name<input value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} maxLength={100} required autoComplete="family-name" /></label>
+            <label>First name<input {...register('firstName')} aria-invalid={Boolean(errors.firstName)} aria-describedby={errors.firstName ? 'profile-first-name-error' : undefined} maxLength={100} required autoComplete="given-name" /><FormError id="profile-first-name-error" message={errors.firstName?.message} /></label>
+            <label>Last name<input {...register('lastName')} aria-invalid={Boolean(errors.lastName)} aria-describedby={errors.lastName ? 'profile-last-name-error' : undefined} maxLength={100} required autoComplete="family-name" /><FormError id="profile-last-name-error" message={errors.lastName?.message} /></label>
             <label>Email address<input value={user.email} readOnly /></label>
-            <label>Phone number <span>(optional)</span><input type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} maxLength={40} autoComplete="tel" /></label>
-            <label>Gender<select value={form.gender} onChange={(e) => setForm({ ...form, gender: e.target.value as Gender })}><option value="UNSPECIFIED">Not specified</option><option value="FEMALE">Female</option><option value="MALE">Male</option></select></label>
-            <label>Date of birth <span>(optional)</span><input type="date" value={form.dateOfBirth} onChange={(e) => setForm({ ...form, dateOfBirth: e.target.value })} /></label>
+            <label>Phone number <span>(optional)</span><input {...register('phone')} aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? 'profile-phone-error' : undefined} type="tel" maxLength={40} autoComplete="tel" /><FormError id="profile-phone-error" message={errors.phone?.message} /></label>
+            <label>Gender<select {...register('gender')} aria-invalid={Boolean(errors.gender)} aria-describedby={errors.gender ? 'profile-gender-error' : undefined}><option value="UNSPECIFIED">Not specified</option><option value="FEMALE">Female</option><option value="MALE">Male</option></select><FormError id="profile-gender-error" message={errors.gender?.message} /></label>
+            <label>Date of birth <span>(optional)</span><input {...register('dateOfBirth')} aria-invalid={Boolean(errors.dateOfBirth)} aria-describedby={errors.dateOfBirth ? 'profile-birth-error' : undefined} type="date" /><FormError id="profile-birth-error" message={errors.dateOfBirth?.message} /></label>
           </div>
-          <label className="profile-option"><span><strong>Share my age band</strong><small>Your date of birth is private. Your age band is visible in the directory and insights only if enabled.</small></span><input type="checkbox" checked={form.ageVisible} onChange={(e) => setForm({ ...form, ageVisible: e.target.checked })} /></label>
+          <label className="profile-option"><span><strong>Share my age band</strong><small>Your date of birth is private. Your age band is visible in the directory and insights only if enabled.</small><FormError id="profile-age-error" message={errors.ageVisible?.message} /></span><input {...register('ageVisible')} aria-invalid={Boolean(errors.ageVisible)} aria-describedby={errors.ageVisible ? 'profile-age-error' : undefined} type="checkbox" /></label>
           <button className="btn btn-small" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save profile'}</button>
         </section>
       </form>}

@@ -1,9 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import { useForm, useWatch } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, LockKeyhole, Mail, UserRound } from 'lucide-react'
 import { authRequest } from '../auth/api'
 import { GoogleSignIn } from '../auth/GoogleSignIn'
+import { codeField, emailField, firstNameField, lastNameField, newPasswordField } from '../auth/formSchemas'
+import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
+import { FormError } from '../components/FormError'
 import { churchLogo, communityPhoto } from '../data/homeContent'
 import './Login.css'
 import './SignUp.css'
@@ -12,11 +17,18 @@ export function SignUp() {
   const [params] = useSearchParams()
   const verifyOnly = params.get('verify') === '1'
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1)
-  const [firstName, setFirstName] = useState('')
-  const [lastName, setLastName] = useState('')
-  const [email, setEmail] = useState('')
-  const [code, setCode] = useState('')
-  const [password, setPassword] = useState('')
+  const schema = z.object({
+    firstName: step === 1 && !verifyOnly ? firstNameField : z.string(),
+    lastName: step === 1 && !verifyOnly ? lastNameField : z.string(),
+    email: step === 1 ? emailField : z.string(),
+    code: step === 2 ? codeField : z.string(),
+    password: step === 3 ? newPasswordField : z.string(),
+  })
+  type Values = z.infer<typeof schema>
+  const { register, handleSubmit, control, setValue, setError: setFieldError, formState: { errors } } = useForm<Values>({
+    resolver: zodResolver(schema), defaultValues: { firstName: '', lastName: '', email: '', code: '', password: '' },
+  })
+  const email = useWatch({ control, name: 'email' })
   const [token, setToken] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -29,8 +41,7 @@ export function SignUp() {
     stepHeading.current?.focus()
   }, [step])
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  async function submit({ firstName, lastName, email, code, password }: Values) {
     if (busy) return
     setBusy(true)
     setError(null)
@@ -54,13 +65,15 @@ export function SignUp() {
         }
       } else if (step === 3) {
         await authRequest('signup/complete', { token, password })
-        setPassword('')
+        setValue('password', '')
         setToken('')
         setNotice('Your account is ready. You can now sign in.')
         setStep(4)
       }
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Something went wrong. Please try again.')
+      const fields: (keyof Values)[] = step === 1 ? (verifyOnly ? ['email'] : ['firstName', 'lastName', 'email']) : step === 2 ? ['code'] : ['password']
+      applyServerErrors(failure, fields, setFieldError)
+      setError(formErrorMessage(failure, 'Something went wrong. Please try again.', fields))
     } finally {
       setBusy(false)
     }
@@ -94,26 +107,26 @@ export function SignUp() {
         {step === 1 && !verifyOnly && <><GoogleSignIn /><div className="auth-separator"><span>or use email</span></div></>}
         {error && <p className="auth-notice" role="alert">{error}</p>}
         {notice && <p className="signup-hint" role="status">{notice}</p>}
-        <form className="signup-step" onSubmit={submit}>
+        <form className="signup-step" onSubmit={handleSubmit(submit)} noValidate>
           {step === 1 ? <>
             <div><h2 ref={stepHeading} tabIndex={-1}>{verifyOnly ? 'Your email' : 'Your details'}</h2><p>We’ll send a verification code if your email is eligible.</p></div>
-            {!verifyOnly && <><label>First name<span className="auth-input"><UserRound size={18} aria-hidden="true" /><input value={firstName} onChange={(event) => setFirstName(event.target.value)} required maxLength={100} autoComplete="given-name" /></span></label>
-            <label>Last name<span className="auth-input"><UserRound size={18} aria-hidden="true" /><input value={lastName} onChange={(event) => setLastName(event.target.value)} required maxLength={100} autoComplete="family-name" /></span></label></>}
-            <label>Email address<span className="auth-input"><Mail size={18} aria-hidden="true" /><input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={320} autoComplete="email" placeholder="you@example.com" /></span></label>
+            {!verifyOnly && <><label>First name<span className="auth-input"><UserRound size={18} aria-hidden="true" /><input {...register('firstName')} aria-invalid={Boolean(errors.firstName)} aria-describedby={errors.firstName ? 'signup-first-name-error' : undefined} required maxLength={100} autoComplete="given-name" /></span><FormError id="signup-first-name-error" message={errors.firstName?.message} /></label>
+            <label>Last name<span className="auth-input"><UserRound size={18} aria-hidden="true" /><input {...register('lastName')} aria-invalid={Boolean(errors.lastName)} aria-describedby={errors.lastName ? 'signup-last-name-error' : undefined} required maxLength={100} autoComplete="family-name" /></span><FormError id="signup-last-name-error" message={errors.lastName?.message} /></label></>}
+            <label>Email address<span className="auth-input"><Mail size={18} aria-hidden="true" /><input {...register('email')} type="email" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'signup-email-error' : undefined} required maxLength={320} autoComplete="email" placeholder="you@example.com" /></span><FormError id="signup-email-error" message={errors.email?.message} /></label>
             <button className="btn" disabled={busy}>{busy ? 'Sending…' : 'Continue'} <ArrowRight size={17} aria-hidden="true" /></button>
           </> : step === 2 ? <>
             <div><h2 ref={stepHeading} tabIndex={-1}>Verify your email</h2><p>If eligible, a code has been sent to {email.trim()}.</p></div>
-            <label>Verification code<span className="auth-input"><Mail size={18} aria-hidden="true" /><input inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={code} onChange={(event) => setCode(event.target.value)} required autoComplete="one-time-code" /></span></label>
+            <label>Verification code<span className="auth-input"><Mail size={18} aria-hidden="true" /><input {...register('code')} aria-invalid={Boolean(errors.code)} aria-describedby={errors.code ? 'signup-code-error' : undefined} inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required autoComplete="one-time-code" /></span><FormError id="signup-code-error" message={errors.code?.message} /></label>
             <button className="btn" disabled={busy}>{busy ? 'Verifying…' : 'Verify code'}</button>
             <button className="signup-back" type="button" disabled={busy} onClick={resend}>Resend code</button>
             <button className="signup-back" type="button" disabled={busy} onClick={() => { setError(null); setNotice(null); setStep(1) }}><ArrowLeft size={16} aria-hidden="true" /> Back to details</button>
           </> : step === 3 ? <>
             <div><h2 ref={stepHeading} tabIndex={-1}>Create a password</h2><p>Use at least 12 characters.</p></div>
-            <label>Password<span className="auth-input"><LockKeyhole size={18} aria-hidden="true" /><input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength={12} maxLength={1024} autoComplete="new-password" /></span></label>
+            <label>Password<span className="auth-input"><LockKeyhole size={18} aria-hidden="true" /><input {...register('password')} aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? 'signup-password-error' : undefined} type="password" required minLength={12} maxLength={1024} autoComplete="new-password" /></span><FormError id="signup-password-error" message={errors.password?.message} /></label>
             <button className="btn" disabled={busy}>{busy ? 'Creating account…' : 'Create account'}</button>
           </> : <div><h2 ref={stepHeading} tabIndex={-1}>Email verified</h2><Link className="link" to="/login">Sign in</Link></div>}
         </form>
-        <p className="auth-preview-link">Already have an account? <Link to="/login">Sign in</Link></p>
+        {step !== 4 && <p className="auth-preview-link">Already have an account? <Link to="/login">Sign in</Link></p>}
       </main>
     </div>
   )

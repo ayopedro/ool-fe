@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { FormEvent } from 'react'
+import { useForm, useWatch } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
 import { Link } from 'react-router-dom'
 import { ApiError } from '../auth/api'
 import { useAuth } from '../auth/useAuth'
+import { emailField } from '../auth/formSchemas'
+import { applyServerErrors, formErrorMessage, serverFieldMessage } from '../auth/formErrors'
+import { FormError } from '../components/FormError'
 import { RichArticle } from '../components/RichArticle'
 import { NewsletterCampaign } from '../components/NewsletterCampaign'
 import { getPublishedNewsletters, sendNewsletter, subscribe, updateSubscription } from '../newsletter/api'
@@ -16,13 +21,16 @@ function messageFor(failure: unknown) {
 }
 
 export function Newsletter() {
-  const [email, setEmail] = useState('')
+  const schema = z.object({ email: emailField })
+  type Values = z.infer<typeof schema>
+  const { register, handleSubmit, reset, setError: setFieldError, formState: { errors } } = useForm<Values>({
+    resolver: zodResolver(schema), defaultValues: { email: '' },
+  })
   const [busy, setBusy] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  async function submit({ email }: Values) {
     if (busy) return
     setBusy(true)
     setError(null)
@@ -30,7 +38,8 @@ export function Newsletter() {
       await subscribe(email.trim())
       setSubmitted(true)
     } catch (failure) {
-      setError(messageFor(failure))
+      applyServerErrors(failure, ['email'], setFieldError)
+      setError(formErrorMessage(failure, 'Something went wrong. Please try again.', ['email']))
     } finally {
       setBusy(false)
     }
@@ -43,9 +52,9 @@ export function Newsletter() {
     {submitted ? <div className="newsletter-result" role="status">
       <h2>Check your inbox</h2>
       <p>If your address is eligible, we’ll send a confirmation email. Follow its link to complete your subscription.</p>
-      <button className="newsletter-text-button" type="button" onClick={() => { setSubmitted(false); setEmail('') }}>Use another email address</button>
-    </div> : <form className="newsletter-form" onSubmit={submit}>
-      <label>Email address<input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} maxLength={320} required /></label>
+      <button className="newsletter-text-button" type="button" onClick={() => { setSubmitted(false); reset() }}>Use another email address</button>
+    </div> : <form className="newsletter-form" onSubmit={handleSubmit(submit)} noValidate>
+      <label>Email address<input {...register('email')} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'newsletter-email-error' : undefined} type="email" autoComplete="email" maxLength={320} required /><FormError id="newsletter-email-error" message={errors.email?.message} /></label>
       <p>We’ll ask you to confirm by email. You can unsubscribe using the link in any newsletter.</p>
       {error && <p className="error" role="alert">{error}</p>}
       <button className="btn" type="submit" disabled={busy}>{busy ? 'Submitting…' : 'Subscribe'}</button>
@@ -113,7 +122,11 @@ export function AdminNewsletter() {
 
 function NewsletterEditor({ userId }: { userId: string }) {
   const [newsletters, setNewsletters] = useState<PublishedNewsletter[]>([])
-  const [selectedId, setSelectedId] = useState('')
+  const { register, handleSubmit, control, setValue, setError: setFieldError, formState: { errors } } = useForm<{ selectedId: string }>({
+    resolver: zodResolver(z.object({ selectedId: z.string().min(1, 'Select a published newsletter.') })),
+    defaultValues: { selectedId: '' },
+  })
+  const selectedId = useWatch({ control, name: 'selectedId' })
   const [listLoading, setListLoading] = useState(false)
   const [listError, setListError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
@@ -143,7 +156,7 @@ function NewsletterEditor({ userId }: { userId: string }) {
     const controller = new AbortController()
     setListLoading(true)
     setListError(null)
-    setSelectedId('')
+    setValue('selectedId', '')
     Promise.resolve().then(() => getPublishedNewsletters(controller.signal)).then((items) => {
       if (!controller.signal.aborted) setNewsletters(items)
     }).catch((failure: unknown) => {
@@ -152,7 +165,7 @@ function NewsletterEditor({ userId }: { userId: string }) {
       if (!controller.signal.aborted) setListLoading(false)
     })
     return () => controller.abort()
-  }, [attempt])
+  }, [attempt, setValue])
 
   useEffect(() => {
     function sync(event: StorageEvent) {
@@ -167,8 +180,7 @@ function NewsletterEditor({ userId }: { userId: string }) {
     return () => window.removeEventListener('storage', sync)
   }, [userId])
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  async function submit() {
     if (busy) return
     if (!selected || duplicate || saved.error) {
       setError('Select a published newsletter before sending.')
@@ -180,29 +192,31 @@ function NewsletterEditor({ userId }: { userId: string }) {
     try {
       const record = { documentId: selected.id, revision: selected.revision, requestId: crypto.randomUUID() }
       updateCampaign(record)
-      setSelectedId('')
+      setValue('selectedId', '')
       const response = await sendNewsletter(record.documentId, record.revision, record.requestId)
       if (response.campaignId !== record.requestId) throw new Error('The server returned an unexpected campaign ID. Check delivery before sending again.')
       updateCampaign({ ...record, campaignId: response.campaignId })
     } catch (failure) {
-      setError(`${messageFor(failure)} Check the saved campaign or resume the same request before sending again.`)
+      const fieldError = serverFieldMessage(failure, 'documentId')
+      if (fieldError) setFieldError('selectedId', { type: 'server', message: fieldError })
+      setError(`${formErrorMessage(failure, 'Something went wrong. Please try again.', ['documentId'])} Check the saved campaign or resume the same request before sending again.`)
     } finally {
       setBusy(false)
     }
   }
 
   return <>
-    <form className="newsletter-form" onSubmit={submit}>
+    <form className="newsletter-form" onSubmit={handleSubmit(submit)} noValidate>
       <Link className="link" to="/studio">Open content editor</Link>
       <p>Sanity editor sign-in is separate from your church account. Published newsletters are public in the configured dataset.</p>
-      <button className="newsletter-text-button newsletter-refresh" type="button" disabled={busy || listLoading} onClick={() => { setSelectedId(''); setError(null); setListLoading(true); setAttempt((value) => value + 1) }}>Refresh published newsletters</button>
+      <button className="newsletter-text-button newsletter-refresh" type="button" disabled={busy || listLoading} onClick={() => { setValue('selectedId', ''); setError(null); setListLoading(true); setAttempt((value) => value + 1) }}>Refresh published newsletters</button>
       {listLoading && <p role="status">Loading published newsletters…</p>}
       {listError && <p className="error" role="alert">{listError}</p>}
       {!listLoading && !listError && newsletters.length === 0 && <p>No published newsletters yet. Create and publish one in the content editor.</p>}
-      {!listLoading && !listError && newsletters.length > 0 && <label>Published newsletter<select value={selectedId} onChange={(event) => { setSelectedId(event.target.value); setError(null) }} required>
+      {!listLoading && !listError && newsletters.length > 0 && <label>Published newsletter<select {...register('selectedId', { onChange: () => setError(null) })} aria-invalid={Boolean(errors.selectedId)} aria-describedby={errors.selectedId ? 'newsletter-selection-error' : undefined} required>
         <option value="">Select a newsletter</option>
         {newsletters.map((item) => <option key={item.id} value={item.id}>{item.subject}</option>)}
-      </select></label>}
+      </select><FormError id="newsletter-selection-error" message={errors.selectedId?.message} /></label>}
       {selected && <section className="newsletter-preview"><h2>{selected.subject}</h2><p className="newsletter-hint">Content preview. An unsubscribe link is added to each email.</p><RichArticle value={selected.body} /></section>}
       {error && <p className="error" role="alert">{error}</p>}
       {saved.error && <p className="error" role="alert">{saved.error}</p>}

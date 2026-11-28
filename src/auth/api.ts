@@ -11,10 +11,12 @@ export type AuthSession = Tokens & { user: AuthUser }
 
 export class ApiError extends Error {
   status: number
+  errors: unknown
 
-  constructor(message: string, status = 0) {
+  constructor(message: string, status = 0, errors?: unknown) {
     super(message)
     this.status = status
+    this.errors = errors
   }
 }
 
@@ -62,9 +64,14 @@ async function request<T>(path: string, { method = 'GET', body, token, signal }:
   const payload: unknown = await response.json().catch(() => null)
   if (!response.ok) {
     const error = payload && typeof payload === 'object' && 'error' in payload ? payload.error : null
-    const message = error && typeof error === 'object' && 'message' in error && typeof error.message === 'string'
-      ? error.message : 'Something went wrong. Please try again.'
-    throw new ErrorType(message, response.status)
+    const rawMessage = error && typeof error === 'object' && 'message' in error ? error.message : undefined
+    const message = typeof rawMessage === 'string' ? rawMessage
+      : Array.isArray(rawMessage) && rawMessage.every((item) => typeof item === 'string') && rawMessage.length
+        ? rawMessage.join(' ') : 'Something went wrong. Please try again.'
+    const errors = error && typeof error === 'object' && 'errors' in error ? error.errors : undefined
+    const root = errors && typeof errors === 'object' && '$' in errors ? errors.$ : undefined
+    const rootMessage = Array.isArray(root) ? root.filter((item): item is string => typeof item === 'string').join(' ') : ''
+    throw new ErrorType(rootMessage ? `${message} ${rootMessage}` : message, response.status, errors)
   }
   if (!payload || typeof payload !== 'object' || !('data' in payload)) {
     throw new ErrorType('The server returned an unexpected response. Please try again.')
