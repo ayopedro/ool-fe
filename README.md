@@ -68,6 +68,10 @@ membership and meeting addresses require sign-in. Manual editing requires an
 administrator with the `manuals:manage` scope, which must be granted explicitly.
 Manual lessons are grouped by ministry year, from September through August.
 
+The public group and department directories use the backend. Only departments
+explicitly marked public appear in the directory. Seed the backend to populate
+the existing directory entries and preserve their URLs.
+
 Public counselling requests are available at `/counselling` when the backend
 counselling API is deployed.
 Requests are available at `/portal/counselling` only to administrators explicitly

@@ -11,7 +11,7 @@ import { EditorialHighlights } from '../components/EditorialHighlights'
 export function Home() {
   const page = useReveal<HTMLDivElement>()
   const hero = useRef<HTMLElement>(null)
-  const { content: { groups, services } } = useContent()
+  const { content: { groups, services }, directoryStatus, retryDirectory } = useContent()
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
@@ -101,9 +101,12 @@ export function Home() {
           <h2>Find your people</h2>
           <Link to="/groups" className="link">All groups</Link>
         </div>
+        {directoryStatus.groups === 'loading' && <p role="status">Loading groups…</p>}
+        {directoryStatus.groups === 'error' && <div role="alert"><p>Unable to load groups. Please try again.</p><button className="btn" type="button" onClick={() => retryDirectory('groups')}>Try again</button></div>}
+        {directoryStatus.groups === 'ready' && groups.length === 0 && <p className="muted">No groups are listed yet.</p>}
         <div className="chips" data-stagger>
           {groups.map((g) => (
-            <Link key={g.id} to={`/groups/${g.id}`} className="chip" style={{ '--hue': g.hue || '40' } as React.CSSProperties}>
+            <Link key={g.id} to={`/groups/${encodeURIComponent(g.id)}`} className="chip" style={{ '--hue': g.hue || '40' } as React.CSSProperties}>
               {g.name}
             </Link>
           ))}
