@@ -1,0 +1,22 @@
+import { CalendarDays, LayoutDashboard, Settings, Users } from 'lucide-react'
+import type { AuthUser } from '../auth/api'
+import { canSeeAdminLink } from '../auth/navigationAccess'
+
+export const workspaceLinks = [
+  { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
+  { to: '/admin/members', label: 'Members', icon: Users },
+  { to: '/admin/events', label: 'Events', icon: CalendarDays },
+  { to: '/admin/email-settings', label: 'Email settings', icon: Settings },
+]
+
+export const moduleLinks = [
+  { to: '/admin/sunday-school/manual', label: 'Sunday school manual' },
+  { to: '/admin/fellowship-manual', label: 'Fellowship manual' },
+  { to: '/admin/announcements', label: 'Announcements' },
+  { to: '/admin/newsletter', label: 'Newsletter' },
+  { to: '/admin/testimonies', label: 'Testimonies' },
+]
+
+export function adminLandingPath(user: AuthUser | null): string | undefined {
+  return [...workspaceLinks, ...moduleLinks].find((link) => canSeeAdminLink(link.to, user))?.to
+}

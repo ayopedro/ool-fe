@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { Bell, CircleUserRound, LogOut, Menu, MessageSquareHeart, UsersRound, X } from 'lucide-react'
+import { Bell, CircleUserRound, LayoutDashboard, LogOut, Menu, MessageSquareHeart, UsersRound, X } from 'lucide-react'
 import { churchLogo } from '../data/homeContent'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
+import { adminLandingPath } from './adminNavigation'
 import './MemberLayout.css'
 
 export function PortalLayout() {
@@ -12,6 +13,7 @@ export function PortalLayout() {
   const navigate = useNavigate()
   const [signingOut, setSigningOut] = useState(false)
   const [signOutError, setSignOutError] = useState<string | null>(null)
+  const adminLanding = loading ? undefined : adminLandingPath(user)
 
   async function signOut() {
     if (signingOut) return
@@ -54,6 +56,7 @@ export function PortalLayout() {
         <header className="member-topbar">
           <p>Our community</p>
           <div className="member-topbar-actions">
+            {adminLanding && <Link className="member-icon-link" to={adminLanding} aria-label="Admin dashboard" title="Admin dashboard" onClick={() => setMenuOpen(false)}><LayoutDashboard size={20} aria-hidden="true" /></Link>}
             {!loading && user && <NavLink className="member-icon-link" to="/portal/notifications" aria-label="Notifications" title="Notifications" onClick={() => setMenuOpen(false)}><Bell size={20} aria-hidden="true" /></NavLink>}
             {!loading && user && <NavLink className="member-icon-link" to="/portal/profile" aria-label="Profile and settings" title="Profile and settings" onClick={() => setMenuOpen(false)}><CircleUserRound size={21} aria-hidden="true" /></NavLink>}
             {user

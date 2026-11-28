@@ -1,25 +1,12 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { CalendarDays, ChevronDown, ChevronRight, CircleUserRound, ExternalLink, LayoutDashboard, LogOut, Menu, Users, PanelsTopLeft, Settings, X } from 'lucide-react'
+import { ChevronDown, ChevronRight, CircleUserRound, ExternalLink, LogOut, Menu, PanelsTopLeft, X } from 'lucide-react'
 import { churchLogo } from '../data/homeContent'
 import { useAuth } from '../auth/useAuth'
 import { canSeeAdminLink } from '../auth/navigationAccess'
+import { moduleLinks, workspaceLinks } from './adminNavigation'
 import { UnsavedChangesContext } from './UnsavedChanges'
 import './AdminLayout.css'
-
-const workspaceLinks = [
-  { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
-  { to: '/admin/members', label: 'Members', icon: Users },
-  { to: '/admin/events', label: 'Events', icon: CalendarDays },
-  { to: '/admin/email-settings', label: 'Email settings', icon: Settings },
-]
-const moduleLinks = [
-  { to: '/admin/sunday-school/manual', label: 'Sunday school manual' },
-  { to: '/admin/fellowship-manual', label: 'Fellowship manual' },
-  { to: '/admin/announcements', label: 'Announcements' },
-  { to: '/admin/newsletter', label: 'Newsletter' },
-  { to: '/admin/testimonies', label: 'Testimonies' },
-]
 
 export function AdminLayout() {
   const { pathname } = useLocation()
