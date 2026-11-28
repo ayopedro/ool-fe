@@ -28,10 +28,18 @@ secrets, member records or private requests in it or in `VITE_` variables.
 
 ## Integration
 
-Authentication, authorization, uploads and private member workflows require a
-backend. The portals currently use sample data and are not protected; do not
-enter real personal information. Before launch, enforce permissions and privacy
-server-side, including Help Bank approval and access to private requests.
+Set `VITE_API_URL` in `.env.local` to the backend origin (for example
+`http://localhost:3000`). HTTPS is required except for localhost. Email sign-in,
+sign-up, verification and password recovery use the backend. Tokens are stored
+in the browser's session storage for the current tab; they are accessible to
+JavaScript and are cleared when the tab closes. To enable Google sign-in, set
+`VITE_GOOGLE_CLIENT_ID` to the same Google client ID configured on the backend
+and authorize the frontend origin in Google Cloud. Existing email accounts are
+not automatically linked to Google accounts.
+
+The portals still use sample data and are not protected by sign-in; do not
+enter real personal information there. Before launch, enforce permissions and
+privacy server-side, including Help Bank approval and private requests.
 
 ## Images
 

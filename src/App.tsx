@@ -39,10 +39,11 @@ import { Recording } from './pages/Recording'
 import { ContentProvider } from './content/ContentContext'
 import { MemberGiving, MemberGroups } from './pages/Portal'
 import { StudioRoute } from './studio/StudioRoute'
+import { AuthProvider } from './auth/AuthContext'
 
 export default function App() {
   return (
-    <ContentProvider>
+    <AuthProvider><ContentProvider>
       <BrowserRouter>
         <Routes>
           <Route element={<SiteLayout />}>
@@ -112,6 +113,6 @@ export default function App() {
           </Route>
         </Routes>
       </BrowserRouter>
-    </ContentProvider>
+    </ContentProvider></AuthProvider>
   )
 }
