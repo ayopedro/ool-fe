@@ -1,5 +1,3 @@
-export const communityApiEnabled = import.meta.env.VITE_EVENTS_API_ENABLED === 'true'
-
 export type CommunityEvent = {
   id: string
   title: string

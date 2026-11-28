@@ -17,8 +17,6 @@ let Login
 let AppRoutes
 
 before(async () => {
-  process.env.VITE_MEMBERS_API_ENABLED = 'true'
-  process.env.VITE_EVENTS_API_ENABLED = 'true'
   server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' })
   ;({ canSeeAdminLink } = await server.ssrLoadModule('/src/auth/navigationAccess.ts'))
   ;({ AuthContext } = await server.ssrLoadModule('/src/auth/useAuth.ts'))
@@ -164,37 +162,15 @@ test('notification targets link to the corresponding public content', () => {
   assert.equal(targetHtml({ kind: 'EVENT', id: '' }), '')
 })
 
-test('API-backed links are unavailable when their APIs are disabled', async () => {
-  process.env.VITE_MEMBERS_API_ENABLED = 'false'
-  process.env.VITE_EVENTS_API_ENABLED = 'false'
-  const previewServer = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' })
-  try {
-    const { PortalLayout: PreviewPortal } = await previewServer.ssrLoadModule('/src/components/PortalLayout.tsx')
-    const { AdminLayout: PreviewAdmin } = await previewServer.ssrLoadModule('/src/components/AdminLayout.tsx')
-    const { AuthContext: PreviewAuthContext } = await previewServer.ssrLoadModule('/src/auth/useAuth.ts')
-    const { AppRoutes: DisabledRoutes } = await previewServer.ssrLoadModule('/src/App.tsx')
-    const { NotificationTarget: DisabledTarget } = await previewServer.ssrLoadModule('/src/pages/Notifications.tsx')
-    const html = renderToStaticMarkup(React.createElement(PreviewAuthContext.Provider, {
-      value: { user: null, loading: false, error: null },
-    }, React.createElement(MemoryRouter, null, React.createElement(PreviewPortal))))
-    assert.doesNotMatch(html, /href="\/portal\/profile"/)
-    assert.doesNotMatch(html, /href="\/portal\/notifications"/)
-    const adminHtml = renderToStaticMarkup(React.createElement(PreviewAuthContext.Provider, {
-      value: { user: null, loading: false, error: null },
-    }, React.createElement(MemoryRouter, null, React.createElement(PreviewAdmin))))
-    assert.doesNotMatch(adminHtml, /href="\/admin\/events"/)
-    assert.doesNotMatch(adminHtml, /href="\/admin\/announcements"/)
-    assert.doesNotMatch(adminHtml, /href="\/admin\/members"/)
-    assert.equal(renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(DisabledTarget, { target: { kind: 'EVENT', id: 'event' } }))), '')
-    for (const path of ['/admin/events', '/admin/announcements', '/admin/members', '/portal/profile', '/portal/people']) {
-      const page = renderToStaticMarkup(React.createElement(PreviewAuthContext.Provider, {
-        value: { user: null, loading: false, error: null },
-      }, React.createElement(MemoryRouter, { initialEntries: [path] }, React.createElement(DisabledRoutes))))
-      assert.match(page, /Page not found/)
-    }
-  } finally {
-    await previewServer.close()
-    process.env.VITE_MEMBERS_API_ENABLED = 'true'
-    process.env.VITE_EVENTS_API_ENABLED = 'true'
+test('API-backed routes are available by default without bypassing authentication', () => {
+  const renderPath = (path, currentUser) => renderToStaticMarkup(React.createElement(AuthContext.Provider, {
+    value: { user: currentUser, loading: false, error: null },
+  }, React.createElement(MemoryRouter, { initialEntries: [path] }, React.createElement(AppRoutes))))
+  const admin = user('admin', ['member:read', 'events:write', 'announcements:write', 'testimonies:moderate'])
+  for (const path of ['/admin', '/admin/events', '/admin/announcements', '/admin/members', '/admin/testimonies', '/portal/profile', '/portal/people', '/portal/testimony']) {
+    assert.doesNotMatch(renderPath(path, admin), /Page not found/)
+    assert.equal(renderPath(path, null), '')
   }
+  assert.match(render(AdminLayout, admin), /href="\/admin\/testimonies"/)
+  assert.doesNotMatch(render(AdminLayout, user('admin')), /href="\/admin\/testimonies"/)
 })

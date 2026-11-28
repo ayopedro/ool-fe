@@ -6,7 +6,7 @@ import { ApiError } from '../auth/api'
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
 import { useAuth } from '../auth/useAuth'
 import { FormError } from '../components/FormError'
-import { counsellingEnabled, counsellingSchema, submitCounsellingRequest } from '../counselling/api'
+import { counsellingSchema, submitCounsellingRequest } from '../counselling/api'
 import type { CounsellingForm, CounsellingPage } from '../counselling/api'
 import './ChurchPages.css'
 import './Counselling.css'
@@ -20,7 +20,7 @@ export function Counselling() {
   const [error, setError] = useState<string | null>(null)
 
   async function submit(values: CounsellingForm) {
-    if (busy || !counsellingEnabled) return
+    if (busy) return
     setBusy(true)
     setError(null)
     try {
@@ -52,11 +52,7 @@ export function Counselling() {
           <p>This form is not for emergencies and may not be read immediately. If you or someone else is in immediate danger, contact your local emergency services or go to a safe place and seek urgent help.</p>
         </div>
       </div>
-      {!counsellingEnabled ? <div className="connect-panel">
-        <h2>Online requests are not available yet</h2>
-        <p>Please contact the church directly to ask about support.</p>
-        <a className="link" href="tel:+442382549777">Call the church</a>
-      </div> : submitted ? <div className="connect-panel" role="status">
+      {submitted ? <div className="connect-panel" role="status">
         <h2>Request received</h2>
         <p>Thank you for reaching out. The church can follow up using the email address you provided.</p>
         <Link className="link" to="/care">Return to care and support</Link>
@@ -78,8 +74,7 @@ export function CounsellingStaff() {
   return <div className="counselling-staff">
     <h1>Counselling requests</h1>
     <p>These requests are for authorised counselling staff. Use the supplied email address to follow up.</p>
-    {!counsellingEnabled ? <p role="status">Counselling requests are not available yet.</p>
-      : loading ? <p role="status">Checking your access…</p>
+    {loading ? <p role="status">Checking your access…</p>
         : error ? <p role="alert" className="error">{error}</p>
           : !canRead ? <p role="alert">You do not have permission to view counselling requests.</p>
             : <CounsellingList key={user?.id} />}

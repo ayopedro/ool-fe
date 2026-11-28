@@ -10,7 +10,6 @@ const originalFetch = globalThis.fetch
 
 before(async () => {
   process.env.VITE_API_URL = 'http://localhost:3000'
-  process.env.VITE_TESTIMONIES_API_ENABLED = 'true'
   server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' })
   api = await server.ssrLoadModule('/src/testimonies/api.ts')
   ;({ AuthContext } = await server.ssrLoadModule('/src/auth/useAuth.ts'))
@@ -49,7 +48,9 @@ test('public endpoint only exposes public fields and reports malformed results',
 })
 
 test('submission explains the profile requirement and anonymous review', () => {
-  assert.match(render(SubmitTestimony, user('member', [], null)), /member profile is required/)
+  const missingProfile = render(SubmitTestimony, user('member', [], null))
+  assert.match(missingProfile, /member profile is required/)
+  assert.match(missingProfile, /href="\/portal\/profile"/)
   const html = render(SubmitTestimony, user('member'))
   assert.match(html, /name is visible to the review team/)
   assert.match(html, /Share anonymously/)

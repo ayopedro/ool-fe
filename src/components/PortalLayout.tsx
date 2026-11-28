@@ -3,8 +3,6 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { Bell, CircleUserRound, LogOut, Menu, MessageSquareHeart, UsersRound, X } from 'lucide-react'
 import { churchLogo } from '../data/homeContent'
 import { useAuth } from '../auth/useAuth'
-import { counsellingEnabled } from '../counselling/api'
-import { testimoniesEnabled } from '../testimonies/api'
 import './MemberLayout.css'
 
 export function PortalLayout() {
@@ -41,12 +39,12 @@ export function PortalLayout() {
           </button>
         </div>
         <nav id="member-navigation" className={`member-navigation${menuOpen ? ' is-open' : ''}`} aria-label="Member portal">
-          {import.meta.env.VITE_MEMBERS_API_ENABLED === 'true' && !loading && (user?.role === 'member' || user?.role === 'admin') && <>
+          {!loading && (user?.role === 'member' || user?.role === 'admin') && <>
             <p>Community</p>
             <NavLink to="/portal/people" onClick={() => setMenuOpen(false)}><UsersRound size={19} aria-hidden="true" />People</NavLink>
           </>}
-          {counsellingEnabled && !loading && user?.role === 'admin' && user.scopes.includes('counselling:read') && <NavLink to="/portal/counselling" onClick={() => setMenuOpen(false)}>Counselling requests</NavLink>}
-          {testimoniesEnabled && !loading && user && <NavLink to="/portal/testimony" onClick={() => setMenuOpen(false)}><MessageSquareHeart size={19} aria-hidden="true" />Share a testimony</NavLink>}
+          {!loading && user?.role === 'admin' && user.scopes.includes('counselling:read') && <NavLink to="/portal/counselling" onClick={() => setMenuOpen(false)}>Counselling requests</NavLink>}
+          {!loading && user && <NavLink to="/portal/testimony" onClick={() => setMenuOpen(false)}><MessageSquareHeart size={19} aria-hidden="true" />Share a testimony</NavLink>}
           <Link className="member-website-link" to="/" onClick={() => setMenuOpen(false)}>Visit the website →</Link>
         </nav>
       </aside>
@@ -55,7 +53,7 @@ export function PortalLayout() {
           <p>Our community</p>
           <div className="member-topbar-actions">
             {!loading && user && <NavLink className="member-icon-link" to="/portal/notifications" aria-label="Notifications" title="Notifications" onClick={() => setMenuOpen(false)}><Bell size={20} aria-hidden="true" /></NavLink>}
-            {import.meta.env.VITE_MEMBERS_API_ENABLED === 'true' && !loading && user && <NavLink className="member-icon-link" to="/portal/profile" aria-label="Profile and settings" title="Profile and settings" onClick={() => setMenuOpen(false)}><CircleUserRound size={21} aria-hidden="true" /></NavLink>}
+            {!loading && user && <NavLink className="member-icon-link" to="/portal/profile" aria-label="Profile and settings" title="Profile and settings" onClick={() => setMenuOpen(false)}><CircleUserRound size={21} aria-hidden="true" /></NavLink>}
             {user
               ? <button className="member-icon-link member-sign-out" type="button" aria-label={signingOut ? 'Signing out' : 'Sign out'} title="Sign out" disabled={signingOut} onClick={signOut}><LogOut size={20} aria-hidden="true" /></button>
               : <Link className="portal-sign-in" to="/login">Sign in</Link>}

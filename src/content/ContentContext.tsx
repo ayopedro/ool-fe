@@ -3,7 +3,7 @@ import { initialContent } from './seed'
 import { fetchEditorial, sanityConfigured, sanityIncomplete, type RichBodies } from './sanity'
 import type { Content } from './schema'
 import { apiRequest } from '../auth/api'
-import { communityApiEnabled, eventEntry, type Announcement, type CommunityEvent } from './community'
+import { eventEntry, type Announcement, type CommunityEvent } from './community'
 
 type Status = 'unavailable' | 'loading' | 'ready' | 'error'
 type ContentState = { content: Content; richBodies: RichBodies; editorialStatus: Status; retry: () => void; eventsStatus: Status; announcementsStatus: Status; announcements: Announcement[]; retryCommunity: () => void }
@@ -18,11 +18,10 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     editorialStatus: sanityIncomplete ? 'error' : sanityConfigured ? 'loading' : 'ready',
   })
   const [communityAttempt, setCommunityAttempt] = useState(0)
-  const [events, setEvents] = useState<{ items: CommunityEvent[]; status: Status }>({ items: [], status: communityApiEnabled ? 'loading' : 'unavailable' })
-  const [announcements, setAnnouncements] = useState<{ items: Announcement[]; status: Status }>({ items: [], status: communityApiEnabled ? 'loading' : 'unavailable' })
+  const [events, setEvents] = useState<{ items: CommunityEvent[]; status: Status }>({ items: [], status: 'loading' })
+  const [announcements, setAnnouncements] = useState<{ items: Announcement[]; status: Status }>({ items: [], status: 'loading' })
 
   useEffect(() => {
-    if (!communityApiEnabled) return
     let active = true
     apiRequest<CommunityEvent[]>('events').then((items) => {
       if (!Array.isArray(items)) throw new Error('Unexpected events response.')
@@ -65,13 +64,12 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   }
 
   function retryCommunity() {
-    if (!communityApiEnabled) return
     setEvents((current) => ({ ...current, status: 'loading' }))
     setAnnouncements((current) => ({ ...current, status: 'loading' }))
     setCommunityAttempt((current) => current + 1)
   }
 
-  const content = communityApiEnabled ? { ...state.content, events: events.items.map(eventEntry) } : state.content
+  const content = { ...state.content, events: events.items.map(eventEntry) }
   return <ContentContext.Provider value={{ ...state, content, retry, eventsStatus: events.status, announcementsStatus: announcements.status, announcements: announcements.items, retryCommunity }}>{children}</ContentContext.Provider>
 }
 

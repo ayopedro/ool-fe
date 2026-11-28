@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
-import { communityApiEnabled } from '../content/community'
 import {
   getNotificationPreferences,
   getNotificationFellowships,
@@ -33,7 +32,7 @@ export function NotificationTarget({ target }: { target: Notification['target'] 
   if (target.kind === 'FELLOWSHIP_POST' && target.fellowshipId) {
     return <Link to={`/fellowships/${encodeURIComponent(target.fellowshipId)}`}>Visit fellowship wall →</Link>
   }
-  if (!target.id || !communityApiEnabled) return null
+  if (!target.id) return null
   if (target.kind === 'EVENT') return <Link to={`/events/${encodeURIComponent(target.id)}`}>View event →</Link>
   if (target.kind === 'ANNOUNCEMENT') return <Link to={`/announcements/${encodeURIComponent(target.id)}`}>View announcement →</Link>
   return null

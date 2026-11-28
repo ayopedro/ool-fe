@@ -45,12 +45,11 @@ membership and meeting addresses require sign-in. Manual editing requires an
 administrator with the `manuals:manage` scope, which must be granted explicitly.
 Manual lessons are grouped by ministry year, from September through August.
 
-Once the counselling API and its staff permissions are deployed, set
-`VITE_COUNSELLING_API_ENABLED=true` to enable public requests at `/counselling`.
+Public counselling requests are available at `/counselling` when the backend
+counselling API is deployed.
 Requests are available at `/portal/counselling` only to administrators explicitly
 granted the backend's `counselling:read` permission. The backend must enforce
 that permission; the frontend navigation is not an authorization boundary.
-Until enabled, visitors are directed to contact the church instead.
 
 Newsletter subscriptions are public and require email confirmation. The links
 in confirmation and newsletter emails open `/newsletter/confirm` and
@@ -65,25 +64,26 @@ for recovery after an interruption; clearing site data removes that tracking.
 Unknown delivery outcomes require an explicit retry and may produce duplicates.
 Email delivery and subscription management require the configured backend.
 
-Once the member directory API is deployed, set `VITE_MEMBERS_API_ENABLED=true`
-to connect the member directory, profile page and admin member overview and
-directory. These pages are unavailable while the flag is disabled. Admin
-directory access requires the backend's member scopes.
+The member directory, profile page and admin member overview and directory use
+the backend member API. Admin directory access requires the backend's member
+scopes.
 
-Once the events and announcements API and image storage are deployed, set
-`VITE_EVENTS_API_ENABLED=true` to connect public events and published
-announcements, and the admin event and announcement draft workflows. Managing
+Public events and published announcements, and the admin event and announcement
+draft workflows, use the backend events and announcements API and image storage. Managing
 events and announcements requires their respective backend write scopes. Image
 uploads are publicly accessible before the announcement is published.
-The admin event and announcement pages are unavailable while the flag is disabled.
 Events can optionally include an exact start time and IANA time zone for timed
 reminders; events without an exact start cannot receive them.
 
-Once the testimony API is deployed, set `VITE_TESTIMONIES_API_ENABLED=true` to
-enable member submissions, the admin review queue and approved public stories.
+Member testimony submissions, the admin review queue and approved public stories
+use the backend testimony API.
 Members need a profile to submit. Review requires an administrator with the
 explicitly granted `testimonies:moderate` scope. Anonymous attribution hides
 the member's name publicly, but the review team can see who submitted it.
+
+These features are visible without feature flags; their operations require the
+corresponding backend endpoints and permissions. Missing or unavailable APIs
+are reported in the interface.
 
 ## Images
 
