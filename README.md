@@ -47,7 +47,10 @@ Newsletter subscriptions are public and require email confirmation. The links
 in confirmation and newsletter emails open `/newsletter/confirm` and
 `/newsletter/unsubscribe`; configure the backend to use this frontend's origin.
 Sending from `/admin/newsletter` requires an administrator account with the
-`newsletter:send` permission.
+`newsletter:send` permission. Write and publish newsletters in `/studio`, then
+select and review the published version before sending it. Publishing does not
+send email. Newsletters in the public Sanity dataset are public; do not include
+private information. The backend must use the same Sanity project and dataset.
 Email delivery and subscription management require the configured backend.
 
 Other portal modules still use sample data and are not protected by sign-in;
