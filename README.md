@@ -23,8 +23,9 @@ To connect the content editor, create a Sanity project and public dataset, copy
 CORS settings with credentials enabled. Editors can sign in at `/studio`;
 configure their project roles and dataset permissions in Sanity.
 
-Without configuration, the site displays sample content. Only published
-editorial content is fetched when connected. The dataset is public: never put
+Without configuration, the site displays existing church information and
+empty states where content is unavailable. Only published editorial content is
+fetched when connected. The dataset is public: never put
 secrets, member records or private requests in it or in `VITE_` variables.
 
 ## Integration
