@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError } from '../auth/api'
-import { getCampaign, retryCampaign, sendNewsletter } from '../newsletter/api'
+import { cancelCampaign, getCampaign, retryCampaign, sendNewsletter } from '../newsletter/api'
 import type { Campaign } from '../newsletter/api'
 import type { CampaignRecord } from '../newsletter/campaigns'
 
@@ -18,12 +18,16 @@ function messageFor(failure: unknown) {
 export function NewsletterCampaign({ record, update, remove, starting }: Props) {
   const [campaign, setCampaign] = useState<Campaign | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [cancelError, setCancelError] = useState<string | null>(null)
   const [notFound, setNotFound] = useState(false)
   const [busy, setBusy] = useState(false)
+  const refreshVersion = useRef(0)
 
   const refresh = useCallback(async () => {
+    const version = ++refreshVersion.current
     try {
       const current = await getCampaign(record.campaignId ?? record.requestId)
+      if (version !== refreshVersion.current) return
       if (current.id !== record.requestId || current.documentId !== record.documentId || current.revision !== record.revision) {
         throw new Error('The saved request belongs to a different newsletter. Check delivery before taking further action.')
       }
@@ -32,6 +36,7 @@ export function NewsletterCampaign({ record, update, remove, starting }: Props) 
       setNotFound(false)
       setError(null)
     } catch (failure) {
+      if (version !== refreshVersion.current) return
       if (!record.campaignId && failure instanceof ApiError && failure.status === 404) {
         setNotFound(true)
         return
@@ -42,7 +47,7 @@ export function NewsletterCampaign({ record, update, remove, starting }: Props) 
 
   useEffect(() => {
     void refresh()
-    if (campaign?.status === 'completed' || campaign?.status === 'completed_with_unknown') return
+    if (campaign?.status === 'completed' || campaign?.status === 'completed_with_unknown' || campaign?.status === 'cancelled') return
     const timer = window.setInterval(() => { void refresh() }, 5000)
     return () => window.clearInterval(timer)
   }, [refresh, campaign?.status])
@@ -59,6 +64,21 @@ export function NewsletterCampaign({ record, update, remove, starting }: Props) 
     } catch (failure) {
       setError(`${messageFor(failure)} Check the campaign status or resume this request; do not start a duplicate.`)
       await refresh()
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function cancel() {
+    if (busy || !record.campaignId) return
+    if (!window.confirm('Cancel remaining deliveries? This cannot be undone. Already accepted messages cannot be recalled, and unknown outcomes may already have been delivered and cannot be retried after cancellation.')) return
+    setBusy(true)
+    setCancelError(null)
+    try {
+      await cancelCampaign(record.campaignId)
+      await refresh()
+    } catch (failure) {
+      setCancelError(`${messageFor(failure)} Refresh the campaign status and try again if needed.`)
     } finally {
       setBusy(false)
     }
@@ -102,14 +122,16 @@ export function NewsletterCampaign({ record, update, remove, starting }: Props) 
     {campaign ? <>
       <p role="status">Status: {campaign.status.replaceAll('_', ' ')}</p>
       <p>{campaign.counts.accepted} accepted by the email provider, {campaign.counts.pending} pending, {campaign.counts.sending} sending, {campaign.counts.unknown} unknown, {campaign.counts.skipped} skipped. Acceptance does not guarantee delivery.</p>
-      {campaign.counts.unknown > 0 && <p>Unknown outcomes may already have been accepted. Retrying may send duplicates.</p>}
-      {(campaign.status === 'completed_with_unknown' || record.retryRequestId) && <button className="btn btn-ghost btn-small" type="button" disabled={busy} onClick={retryUnknown}>{busy ? 'Please wait…' : record.retryRequestId ? 'Resume retry' : 'Retry unknown outcomes'}</button>}
+      {campaign.counts.unknown > 0 && <p>{campaign.status === 'cancelled' ? 'Unknown outcomes may already have been accepted and cannot be retried after cancellation.' : 'Unknown outcomes may already have been accepted. Retrying may send duplicates.'}</p>}
+      {campaign.status !== 'cancelled' && (campaign.status === 'completed_with_unknown' || record.retryRequestId) && <button className="btn btn-ghost btn-small" type="button" disabled={busy} onClick={retryUnknown}>{busy ? 'Please wait…' : record.retryRequestId ? 'Resume retry' : 'Retry unknown outcomes'}</button>}
     </> : <p role="status">{notFound ? 'No campaign found yet. Resume the same request to check or start it safely.' : 'Checking campaign status…'}</p>}
     {error && <p className="error" role="alert">{error}</p>}
+    {cancelError && <p className="error" role="alert">{cancelError}</p>}
     <div className="newsletter-campaign-actions">
       {!record.campaignId && <button className="btn btn-small" type="button" disabled={busy || starting} onClick={resume}>{busy || starting ? 'Please wait…' : 'Resume send request'}</button>}
+      {record.campaignId && campaign && (campaign.status === 'processing' || campaign.status === 'completed_with_unknown') && <button className="newsletter-text-button" type="button" disabled={busy || starting} onClick={cancel}>Cancel remaining deliveries</button>}
       <button className="newsletter-text-button" type="button" disabled={busy || starting} onClick={() => { void refresh() }}>Refresh status</button>
-      {(campaign?.status === 'completed' || campaign?.status === 'completed_with_unknown' || notFound) && <button className="newsletter-text-button" type="button" disabled={busy || starting} onClick={dismiss}>Remove tracking</button>}
+      {(campaign?.status === 'completed' || campaign?.status === 'completed_with_unknown' || campaign?.status === 'cancelled' || notFound) && <button className="newsletter-text-button" type="button" disabled={busy || starting} onClick={dismiss}>Remove tracking</button>}
     </div>
   </section>
 }

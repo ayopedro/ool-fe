@@ -1,3 +1,11 @@
 .email-settings-status { max-width: 42rem; margin-top: 2rem; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: .6rem; background: #fff; }
 .email-settings-status p { margin-top: .35rem; color: var(--muted); }
 .email-settings-form label { display: grid; gap: .4rem; }
+.email-settings-section { max-width: 42rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.email-settings-section h2 { margin-bottom: .5rem; font-size: 1.5rem; }
+.email-settings-section > p { color: var(--muted); }
+.email-settings-blockers { margin-top: 1.5rem; overflow-wrap: anywhere; }
+.email-settings-blockers h3 { margin-bottom: .5rem; font-size: 1.1rem; }
+.email-settings-blockers ul { padding-left: 1.25rem; }
+.email-settings-blockers li { margin-top: .75rem; }
+.email-settings-blockers .newsletter-text-button { display: block; margin-top: .35rem; }
