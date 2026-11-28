@@ -30,6 +30,8 @@ test('feed requests use authentication, cursor encoding and the agreed post rout
   await api.getFeed('next page/+')
   await api.createFeedPost('Hello')
   await api.deleteFeedPost('post/id')
+  await api.setFeedReaction({ type: 'MEMBER_POST', sourceId: 'post/id' }, 'LOVE')
+  await api.setFeedReaction({ type: 'ANNOUNCEMENT', sourceId: 'post/id' }, null)
   assert.ok(requests.every((request) => request.headers.Authorization === 'Bearer access'))
   assert.equal(requests[0].url, 'http://localhost:3000/feed')
   assert.equal(requests[1].url, 'http://localhost:3000/feed?cursor=next%20page%2F%2B')
@@ -38,6 +40,12 @@ test('feed requests use authentication, cursor encoding and the agreed post rout
   assert.deepEqual(JSON.parse(requests[2].body), { content: 'Hello' })
   assert.equal(requests[3].url, 'http://localhost:3000/feed/posts/post%2Fid')
   assert.equal(requests[3].method, 'DELETE')
+  assert.equal(requests[4].url, 'http://localhost:3000/feed/items/MEMBER_POST/post%2Fid/reaction')
+  assert.equal(requests[4].method, 'PUT')
+  assert.deepEqual(JSON.parse(requests[4].body), { reaction: 'LOVE' })
+  assert.equal(requests[5].url, 'http://localhost:3000/feed/items/ANNOUNCEMENT/post%2Fid/reaction')
+  assert.equal(requests[5].method, 'DELETE')
+  assert.equal(requests[5].body, undefined)
 })
 
 test('feed errors propagate and paginated items are deduplicated', async () => {

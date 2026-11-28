@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { toast } from 'sonner'
 import { useAuth } from '../auth/useAuth'
-import { createFeedPost, deleteFeedPost, getFeed, mergeFeedItems } from '../feed/api'
-import type { FeedItem } from '../feed/api'
+import { createFeedPost, deleteFeedPost, getFeed, mergeFeedItems, setFeedReaction } from '../feed/api'
+import type { FeedItem, FeedReaction } from '../feed/api'
 import './MemberFeed.css'
 
 const labels: Record<FeedItem['type'], string> = {
@@ -12,6 +14,14 @@ const labels: Record<FeedItem['type'], string> = {
   RECOGNITION: 'Recognition',
   MEMBER_POST: 'Member post',
 }
+
+const reactions: { type: FeedReaction; emoji: string; label: string }[] = [
+  { type: 'LIKE', emoji: '👍', label: 'Like' },
+  { type: 'LOVE', emoji: '❤️', label: 'Love' },
+  { type: 'PRAY', emoji: '🙏', label: 'Pray' },
+  { type: 'CELEBRATE', emoji: '🎉', label: 'Celebrate' },
+  { type: 'LAUGH', emoji: '😂', label: 'Laugh' },
+]
 
 function dateLabel(value: string) {
   const date = new Date(value)
@@ -34,6 +44,8 @@ export function MemberFeed() {
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
   const version = useRef(0)
+  const itemCursors = useRef(new Map<string, string | undefined>())
+  const reactionPending = useRef(false)
   const hasProfile = Boolean(user?.profile)
 
   useEffect(() => { setDraft('') }, [user?.id])
@@ -47,12 +59,15 @@ export function MemberFeed() {
     setActionError(null)
     setBusy(null)
     setConfirmDelete(null)
+    itemCursors.current.clear()
+    reactionPending.current = false
     if (!hasProfile) {
       setLoading(false)
       return () => { version.current += 1 }
     }
     getFeed().then((page) => {
       if (version.current === current) {
+        page.items.forEach((item) => itemCursors.current.set(item.id, undefined))
         setItems(page.items)
         setCursor(page.nextCursor)
       }
@@ -74,6 +89,7 @@ export function MemberFeed() {
     try {
       const post = await createFeedPost(content)
       if (version.current === current) {
+        itemCursors.current.set(post.id, undefined)
         setItems((previous) => mergeFeedItems([post], previous))
         setDraft('')
       }
@@ -102,6 +118,50 @@ export function MemberFeed() {
     }
   }
 
+  async function react(item: FeedItem, selected: FeedReaction) {
+    if (busy || reactionPending.current) return
+    reactionPending.current = true
+    const current = version.current
+    const reaction = item.myReaction === selected ? null : selected
+    const reactionCounts = { ...item.reactionCounts }
+    if (item.myReaction) reactionCounts[item.myReaction] = Math.max(0, reactionCounts[item.myReaction] - 1)
+    if (reaction) reactionCounts[reaction] += 1
+    setBusy(`reaction:${item.id}`)
+    setItems((previous) => previous.map((entry) => entry.id === item.id ? {
+      ...entry, myReaction: reaction, reactionCounts,
+    } : entry))
+    try {
+      await setFeedReaction(item, reaction)
+    } catch (failure) {
+      if (version.current === current) {
+        setItems((previous) => previous.map((entry) => entry.id === item.id ? {
+          ...entry, myReaction: item.myReaction, reactionCounts: item.reactionCounts,
+        } : entry))
+        toast.error(errorMessage(failure, 'Your reaction could not be saved. Please try again.'))
+        setBusy(null)
+        reactionPending.current = false
+      }
+      return
+    }
+    try {
+      const page = await getFeed(itemCursors.current.get(item.id))
+      if (version.current === current) {
+        const refreshed = page.items.find((entry) => entry.id === item.id)
+        if (!refreshed) throw new Error('Reaction saved, but the count could not be refreshed.')
+        setItems((previous) => previous.map((entry) => entry.id === item.id ? {
+          ...entry, reactionCounts: refreshed.reactionCounts, myReaction: refreshed.myReaction,
+        } : entry))
+      }
+    } catch {
+      if (version.current === current) toast.error('Reaction saved, but the count could not be refreshed. Reload the feed to update it.')
+    } finally {
+      if (version.current === current) {
+        setBusy(null)
+        reactionPending.current = false
+      }
+    }
+  }
+
   async function loadMore() {
     if (!cursor || busy) return
     const current = version.current
@@ -110,6 +170,9 @@ export function MemberFeed() {
     try {
       const page = await getFeed(cursor)
       if (version.current === current) {
+        page.items.forEach((item) => {
+          if (!itemCursors.current.has(item.id)) itemCursors.current.set(item.id, cursor)
+        })
         setItems((previous) => mergeFeedItems(previous, page.items))
         setCursor(page.nextCursor)
       }
@@ -141,23 +204,32 @@ export function MemberFeed() {
         <div className="member-feed-state"><h3>Nothing here yet</h3><p>Church news and posts from your community will appear here.</p></div>
       ) : <div className="member-feed-list">{items.map((item) => (
         <article className="member-feed-item" key={item.id}>
-          <div className="member-feed-meta">
-            <strong>{item.author?.displayName ?? (item.type === 'ANNOUNCEMENT' ? 'Oasis of Life' : 'Anonymous')}</strong>
-            <span>{labels[item.type]}{item.fellowshipName ? ` · ${item.fellowshipName}` : ''}</span>
-            <time dateTime={item.createdAt}>{dateLabel(item.createdAt)}</time>
+          <div className="member-feed-item-header">
+            <div className="member-feed-meta">
+              <strong>{item.author?.displayName ?? (item.type === 'ANNOUNCEMENT' ? 'Oasis of Life' : 'Anonymous')}</strong>
+              <span>{labels[item.type]}{item.fellowshipName ? ` · ${item.fellowshipName}` : ''}</span>
+              <time dateTime={item.createdAt}>{dateLabel(item.createdAt)}</time>
+            </div>
+            {item.type === 'MEMBER_POST' && item.isOwner && <button className="member-feed-delete" type="button" aria-label="Delete post" title="Delete post" aria-expanded={confirmDelete === item.id} disabled={Boolean(busy)} onClick={() => setConfirmDelete(confirmDelete === item.id ? null : item.id)}><Trash2 size={19} aria-hidden="true" /></button>}
           </div>
           {item.title && <h3>{item.title}</h3>}
           {item.type === 'RECOGNITION' && item.recipientName && <p className="member-feed-recipient">Celebrating {item.recipientName}</p>}
           <p className="member-feed-text">{item.text}</p>
           <div className="member-feed-actions">
+            <div className="member-feed-reactions" role="group" aria-label="Reactions">
+              {reactions.map(({ type, emoji, label }) => <button className="member-feed-reaction" type="button" key={type} aria-label={`${label}, ${item.reactionCounts[type]} ${item.reactionCounts[type] === 1 ? 'reaction' : 'reactions'}`} aria-pressed={item.myReaction === type} disabled={Boolean(busy)} onClick={() => react(item, type)}><span aria-hidden="true">{emoji}</span> <span aria-hidden="true">{item.reactionCounts[type]}</span></button>)}
+            </div>
             {item.type === 'ANNOUNCEMENT' && <Link to={`/announcements/${encodeURIComponent(item.sourceId)}`}>View announcement</Link>}
             {item.type === 'RECOGNITION' && <Link to={`/recognitions/${encodeURIComponent(item.sourceId)}`}>View recognition</Link>}
             {item.type === 'FELLOWSHIP_POST' && item.fellowshipId && <Link to={`/fellowships/${encodeURIComponent(item.fellowshipId)}`}>Visit fellowship wall</Link>}
-            {item.type === 'MEMBER_POST' && item.isOwner && (confirmDelete === item.id ? <>
+            {item.type === 'MEMBER_POST' && item.isOwner && confirmDelete === item.id && <>
               <span>Delete this post?</span>
               <button type="button" disabled={Boolean(busy)} onClick={() => remove(item)}>{busy === item.id ? 'Deleting…' : 'Yes, delete'}</button>
-              <button type="button" disabled={Boolean(busy)} onClick={() => setConfirmDelete(null)}>Cancel</button>
-            </> : <button type="button" disabled={Boolean(busy)} onClick={() => setConfirmDelete(item.id)}>Delete post</button>)}
+              <button type="button" disabled={Boolean(busy)} onClick={(event) => {
+                event.currentTarget.closest('article')?.querySelector<HTMLButtonElement>('.member-feed-delete')?.focus()
+                setConfirmDelete(null)
+              }}>Cancel</button>
+            </>}
           </div>
         </article>
       ))}</div>}

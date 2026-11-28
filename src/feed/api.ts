@@ -1,5 +1,7 @@
 import { authenticatedRequest } from '../auth/session'
 
+export type FeedReaction = 'LIKE' | 'LOVE' | 'PRAY' | 'CELEBRATE' | 'LAUGH'
+
 export type FeedItem = {
   id: string
   sourceId: string
@@ -12,6 +14,8 @@ export type FeedItem = {
   fellowshipName?: string
   recipientName?: string
   isOwner: boolean
+  reactionCounts: Record<FeedReaction, number>
+  myReaction: FeedReaction | null
 }
 
 export type FeedPage = { items: FeedItem[]; nextCursor: string | null }
@@ -27,6 +31,11 @@ export function createFeedPost(content: string) {
 
 export function deleteFeedPost(id: string) {
   return authenticatedRequest<null>(`feed/posts/${encodeURIComponent(id)}`, 'DELETE')
+}
+
+export function setFeedReaction(item: FeedItem, reaction: FeedReaction | null) {
+  const path = `feed/items/${encodeURIComponent(item.type)}/${encodeURIComponent(item.sourceId)}/reaction`
+  return reaction ? authenticatedRequest<null>(path, 'PUT', { reaction }) : authenticatedRequest<null>(path, 'DELETE')
 }
 
 export function mergeFeedItems(current: FeedItem[], incoming: FeedItem[]) {

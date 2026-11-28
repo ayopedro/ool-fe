@@ -12,14 +12,20 @@
 .portal-main .member-feed-updates h2 { margin: 0 0 .8rem; font-size: 1.3rem; }
 .member-feed-list { border-top: 1px solid #d5e2da; }
 .member-feed-item { padding: 1.4rem 0; border-bottom: 1px solid #d5e2da; overflow-wrap: anywhere; }
+.member-feed-item-header { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
 .member-feed-meta { display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: baseline; color: #536b5f; font-size: .85rem; }
 .member-feed-meta strong { color: #203d32; font-size: 1rem; }
+.member-feed-delete { display: grid; flex: 0 0 2.75rem; place-items: center; min-height: 2.75rem; margin: -.6rem 0 0; padding: 0; border: 0; border-radius: .5rem; background: transparent; color: #536b5f; cursor: pointer; }
+.member-feed-delete:hover:not(:disabled) { background: #e7efea; color: #203d32; }
 .member-feed-item h3 { margin: .7rem 0 .4rem; font: 700 1.05rem var(--sans); }
 .member-feed-item .member-feed-recipient { margin: .7rem 0 0; font-weight: 700; }
 .member-feed-text { margin: .7rem 0 0; color: #405b4f; white-space: pre-wrap; }
 .member-feed-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; margin-top: .5rem; font-size: .9rem; }
 .member-feed-actions:empty { display: none; }
 .member-feed-actions button { min-height: 2.75rem; padding: .5rem 0; border: 0; background: none; color: #176f5e; font: 700 .9rem var(--sans); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.member-feed-reactions { display: flex; flex-wrap: wrap; gap: .25rem; }
+.member-feed-actions .member-feed-reaction { display: inline-flex; align-items: center; justify-content: center; gap: .3rem; min-width: 2.75rem; padding: .5rem; border-radius: .5rem; text-decoration: none; }
+.member-feed-reaction:hover:not(:disabled), .member-feed-reaction[aria-pressed="true"] { background: #e7efea; }
 .member-feed-state { padding: 1.25rem; border: 1px solid #d5e2da; border-radius: .6rem; background: #fff; }
 .member-feed-state h3 { margin: 0 0 .4rem; }
 .member-feed-state p { margin: 0 0 .8rem; }
