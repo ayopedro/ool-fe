@@ -1,0 +1,20 @@
+.daily-life { display: grid; grid-template-columns: 1.15fr 1fr; max-width: 1440px; margin: 0 auto; padding: 0 clamp(1.25rem, 5vw, 5rem); }
+.daily-verse, .daily-actions { padding: clamp(2rem, 5vw, 4.5rem); }
+.daily-verse { background: #dceddf; border-radius: 1.2rem 0 0 1.2rem; }
+.daily-illustration { display: block; margin-bottom: 1.25rem; font-size: 2.6rem; line-height: 1; }
+.daily-verse > p { font-weight: 700; color: #176f5e; margin-bottom: 1rem; }
+.daily-verse h2, .daily-actions h2 { font-size: clamp(1.8rem, 3vw, 2.8rem); }
+.daily-verse blockquote { background: none; padding: 0; border-radius: 0; font-size: clamp(1.3rem, 2vw, 1.8rem); }
+.daily-verse blockquote::before { display: none; }
+.daily-verse > a { display: inline-block; margin-top: 2rem; font-weight: 700; color: #176252; text-decoration: underline; text-underline-offset: .2em; }
+.daily-actions { background: #153c35; color: #fff; border-radius: 0 1.2rem 1.2rem 0; }
+.daily-actions > p { color: #d4e5dc; margin-bottom: 1.5rem; }
+.daily-actions a { display: flex; align-items: center; gap: .9rem; padding: 1rem 0; border-top: 1px solid #ffffff50; font-weight: 700; }
+.daily-actions a span:not(.daily-action-icon) { text-decoration: underline; text-underline-offset: .2em; }
+.daily-actions .daily-action-icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; flex-shrink: 0; border-radius: .8rem; background: #ffffff1a; font-size: 1.4rem; }
+.daily-verse a:hover { text-decoration: underline; }
+@media (max-width: 760px) {
+  .daily-life { grid-template-columns: 1fr; }
+  .daily-verse { border-radius: 1.2rem 1.2rem 0 0; }
+  .daily-actions { border-radius: 0 0 1.2rem 1.2rem; }
+}

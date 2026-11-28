@@ -1,0 +1,15 @@
+.member-groups-heading { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; }
+.portal-main .member-groups-heading h1 { margin-bottom: .6rem; }
+.member-groups-heading p { max-width: 46ch; color: var(--muted); font-size: 1.1rem; }
+.member-groups-browse { flex-shrink: 0; padding: .65rem 1rem; border: 1px solid #b7c8c0; border-radius: .6rem; color: #155e4b; font-weight: 700; }
+.member-groups-browse:hover { background: #e7f2eb; }
+.member-groups-notice { margin-top: 1.5rem; color: var(--muted); font-size: .9rem; }
+.member-group-grid { margin-top: 1.5rem; }
+.member-group-grid .group-card-body { gap: .85rem; }
+.member-group-grid .group-card-view { display: inline-flex; align-items: center; gap: .55rem; margin-top: auto; padding: .55rem .85rem .55rem .55rem; border-radius: 2rem; background: #153c35; color: #fff; text-decoration: none; transition: background .2s, transform .2s; }
+.member-group-symbol { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: #cce8d7; color: #176f5e; font-size: 1rem; }
+.member-group-wall-label { color: #c8e8d8; font-size: .8rem; font-weight: 600; }
+.member-group-grid .group-card:hover .group-card-view, .member-group-grid .group-card:focus-visible .group-card-view { background: #176f5e; transform: translateY(-2px); }
+@media (max-width: 600px) {
+  .member-groups-heading { align-items: flex-start; flex-direction: column; }
+}

@@ -1,0 +1,6 @@
+.role-editor-intro { padding: 1.4rem; }
+.role-editor-intro > p { margin-top: .35rem; color: #536b5f; font-size: .9rem; }
+.role-editor-intro .role-editor-notice { margin: 1rem 0 1.25rem; padding: .8rem 1rem; border: 1px solid #e4d7b6; border-radius: .55rem; background: #fffaf0; color: #6b542b; }
+.role-editor-intro label { max-width: 24rem; }
+.role-editor-table input { width: 1.15rem; height: 1.15rem; accent-color: #176f5e; cursor: pointer; }
+.role-editor-actions { display: flex; flex-wrap: wrap; gap: .75rem; padding: 1.4rem; border-top: 1px solid #ebf0ec; }

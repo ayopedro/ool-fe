@@ -1,0 +1,109 @@
+import { Link } from 'react-router-dom'
+import { church } from '../data/site'
+import { useContent } from '../content/ContentContext'
+import { formatEventDate, upcomingEvents } from '../content/events'
+import { isStreamUrl } from '../content/livestream'
+import { VisitWelcome } from '../components/VisitWelcome'
+import './ChurchPages.css'
+
+const uploads = 'https://rccgsouthampton.org/wp-content/uploads'
+const albums = [
+  ['2022 International Sunday', '2022IntlSunday-279.jpg', '1'],
+  ['2022 Baptism', '2022_Baptism-115.jpg', '5'],
+  ['2022 Mothers Day', '2022_Mothers-107.jpg', '3'],
+  ['2022 Just Praise', 'JustPraise-181.jpg', '4'],
+  ['16th Year Anniversary', 'OOL_16th-169.jpg', '6'],
+]
+const leaders = [
+  ['Pastor Oloruntuyi Temitayo', 'Parish Pastor', 'WhatsApp-Image-2023-01-08-at-3.31.47-PM.jpeg'],
+  ['Pastor Mrs. Oloruntuyi Yemi', 'Pastor', 'WhatsApp-Image-2023-01-08-at-3.34.55-PM.jpeg'],
+  ['Minister Ife Abimbola', 'Minister', 'WhatsApp-Image-2023-01-08-at-3.46.35-PM.jpeg'],
+  ['Deacon Morenikeji Bello', 'Deacon', 'WhatsApp-Image-2023-01-08-at-6.54.35-PM.jpeg'],
+]
+
+export function Visit() {
+  const { content: { services, livestream } } = useContent()
+  return (
+    <>
+      <div className="church-page-hero">
+        <h1>Come as you are.</h1><p>We’d love to welcome you to Oasis of Life, whether you’re joining us in Southampton or online.</p>
+        <div className="visit-quick-links"><a href="#service-times">Service times</a><a href="#directions">Directions</a><Link to="/live">Watch online</Link></div>
+      </div>
+      <VisitWelcome />
+      <section className="section visit-grid" id="directions">
+        <div>
+          <h2>Find us in Southampton</h2>
+          <p>{church.address}</p>
+          <p><a className="link" href="tel:+442382549777">{church.phone}</a></p>
+          <a className="btn" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(church.address)}`} target="_blank" rel="noopener noreferrer">Get directions <span className="external-note">(opens in a new tab)</span></a>
+        </div>
+        <iframe className="visit-map" title="Map of Oasis of Life Southampton" src={`https://maps.google.com/maps?q=${encodeURIComponent(church.address)}&output=embed`} loading="lazy" referrerPolicy="no-referrer" />
+      </section>
+      <section className="section visit-services" id="service-times">
+        <h2>Worship with us</h2>
+        <p>Every service is in person and streamed online, unless stated otherwise.</p>
+        <div className="cards">
+          {services.map((service) => <article className="service-card" key={service.id}>
+            <h3>{service.name}</h3>
+            {service.times.split('\n').filter(Boolean).map((time) => <p className="time" key={time}>{time}</p>)}
+            {service.exception && <p className="muted">{service.exception}</p>}
+          </article>)}
+        </div>
+        {livestream.enabled ? <Link className="btn" to="/live">Join us live</Link> : <p className="muted">The live player will appear when the church enables it.</p>}
+      </section>
+    </>
+  )
+}
+
+export function Events() {
+  const { content: { events } } = useContent()
+  const upcoming = upcomingEvents(events)
+  return (
+    <>
+      <div className="church-page-hero"><h1>What’s coming up.</h1><p>Gather, worship and grow together at Oasis of Life.</p></div>
+      <section className="section event-page">
+        <h2>Upcoming events</h2>
+        {upcoming.length ? upcoming.map((event) => <article className="event-row" key={event.id}>
+          <time dateTime={event.date}>{formatEventDate(event.date)}</time>
+          <div><h3><Link className="link" to={`/events/${event.id}`}>{event.title}</Link></h3><p>{event.times}</p>{event.description && <p>{event.description}</p>}</div>
+          {isStreamUrl(event.image) && <img className="event-row-image" src={event.image} alt={event.imageAlt || ''} loading="lazy" />}
+        </article>) : <p>No upcoming events are listed yet. Please check back soon.</p>}
+        <Link className="link" to="/visit">See regular service times</Link>
+      </section>
+    </>
+  )
+}
+
+export function Gallery() {
+  return (
+    <>
+      <div className="church-page-hero"><h1>Life together.</h1><p>A glimpse of worship, celebration and community at Oasis of Life.</p></div>
+      <section className="section">
+        <h2>From the gallery</h2>
+        <div className="gallery-grid">
+          {albums.map(([title, image, id]) => <a className="gallery-item" key={id} href={`https://rccgsouthampton.org/photo-gallery/?type_0=gallery&album_gallery_id_0=${id}`} target="_blank" rel="noopener noreferrer">
+            <img src={`${uploads}/photo-gallery/thumb/${image}`} alt="" loading="lazy" />
+            <strong>{title} <span className="external-note">(opens in a new tab)</span></strong>
+          </a>)}
+        </div>
+      </section>
+    </>
+  )
+}
+
+export function Pastors() {
+  return (
+    <>
+      <div className="church-page-hero"><h1>Meet our church leaders.</h1><p>Get to know the people serving the Oasis of Life family.</p></div>
+      <section className="section">
+        <div className="pastor-intro"><h2>A welcome from our parish pastor</h2><p>“Oasis of Life, RCCG Southampton is a place for you to feel at home.”</p><a className="link" href="https://rccgsouthampton.org/meet-our-pastor/" target="_blank" rel="noopener noreferrer">Read the pastor’s welcome <span className="external-note">(opens in a new tab)</span></a></div>
+        <div className="leader-grid">
+          {leaders.map(([name, role, image]) => <article key={name}>
+            <img src={`${uploads}/2023/01/${image}`} alt={name} loading="lazy" />
+            <h3>{name}</h3><p className="muted">{role}</p>
+          </article>)}
+        </div>
+      </section>
+    </>
+  )
+}

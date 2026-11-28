@@ -1,0 +1,14 @@
+.portal-main > .portal-activity { max-width: 56rem; }
+.portal-activity > h1 { margin: 1.5rem 0 .4rem; }
+.portal-activity > p, .activity-card p { color: #536b5f; }
+.activity-notice { margin: 1.4rem 0; padding: 1rem; border: 1px solid #e4d7b6; border-radius: .6rem; background: #fffaf0; font-size: .9rem; }
+.activity-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin: 2rem 0 1rem; }
+.portal-main .activity-heading h2 { margin: 0; font-size: 1.35rem; }
+.activity-heading button, .activity-card button { padding: .6rem .8rem; border: 1px solid #b7cfc0; border-radius: .5rem; background: #fff; color: #176f5e; font: 700 .88rem var(--sans); cursor: pointer; }
+.activity-heading button:disabled { opacity: .6; cursor: not-allowed; }
+.activity-list { display: grid; gap: .75rem; }
+.activity-card { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding: 1.25rem; border: 1px solid #dfe9e3; border-radius: .75rem; background: #fff; }
+.activity-card h3 { margin: .45rem 0; font: 700 1rem var(--sans); }
+.activity-card p { margin: 0 0 .5rem; font-size: .9rem; }
+.activity-status { color: #176f5e; font-size: .75rem; font-weight: 700; }
+@media (max-width: 480px) { .activity-card { flex-direction: column; } }

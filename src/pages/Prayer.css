@@ -1,0 +1,10 @@
+.prayer-demo-notice { padding: 1.25rem; margin: 1.5rem 0; border: 1px solid #b7c8c0; border-radius: .7rem; background: #fff; }
+.prayer-demo-notice p { margin: .5rem 0 0; }
+.prayer-wall { max-width: 62rem; }
+.prayer-wall-intro { color: var(--muted); }
+.prayer-wall-list { display: grid; gap: 1rem; margin-top: 2rem; }
+.prayer-wall-item { padding: 1.5rem; border: 1px solid var(--line); border-radius: .8rem; background: #fff; }
+.prayer-wall-heading { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.prayer-wall-heading strong { min-width: 0; overflow-wrap: anywhere; }
+.prayer-wall-heading span { color: var(--muted); font-size: .9rem; }
+.prayer-wall-item p { margin: 1rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
