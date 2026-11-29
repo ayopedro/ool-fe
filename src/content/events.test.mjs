@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert'
 import { test } from 'node:test'
-import { formatEventDate, upcomingEvents } from './events.ts'
+import { announcementPreview, formatEventDate, upcomingEvents } from './events.ts'
 
 test('upcoming events include today, exclude past events, and sort without mutating the source', () => {
   const entries = [
@@ -15,4 +15,11 @@ test('upcoming events include today, exclude past events, and sort without mutat
 
 test('event dates display independently of browser timezone', () => {
   assert.equal(formatEventDate('2026-11-28'), '28 November 2026')
+})
+
+test('announcement previews retain short text and clip long text including unbroken and unicode content', () => {
+  assert.equal(announcementPreview('  A short\n announcement.  '), 'A short announcement.')
+  assert.equal(announcementPreview('x'.repeat(200)), 'x'.repeat(200))
+  assert.equal(announcementPreview('x'.repeat(201)), `${'x'.repeat(200)}…`)
+  assert.equal(announcementPreview('🌱'.repeat(201)), `${'🌱'.repeat(200)}…`)
 })

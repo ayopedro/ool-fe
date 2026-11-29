@@ -21,6 +21,12 @@
 .event-row:has(.event-row-image) { grid-template-columns: minmax(10rem, .5fr) 1.5fr minmax(8rem, .6fr); }
 .event-row-image { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .6rem; }
 .event-row p + p { margin-top: .5rem; }
+.announcement-row { grid-template-columns: minmax(0, 1fr); }
+.announcement-row:has(.event-row-image) { grid-template-columns: minmax(0, 1fr) minmax(0, .6fr); }
+.announcement-row > div { min-width: 0; overflow-wrap: anywhere; }
+.announcement-preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.announcement-details-link { display: inline-block; margin-top: .75rem; }
+.announcement-body { overflow-wrap: anywhere; }
 .event-page > .link { display: inline-block; margin-top: 2rem; }
 .event-detail { max-width: 900px; }
 .event-detail h1 { margin: 2rem 0 1rem; }
@@ -52,6 +58,7 @@
   .visit-grid, .connect-layout, .resource-grid { grid-template-columns: 1fr; }
   .gallery-grid, .leader-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .event-row, .event-row:has(.event-row-image) { grid-template-columns: 1fr; gap: .5rem; }
+  .announcement-row, .announcement-row:has(.event-row-image) { grid-template-columns: minmax(0, 1fr); }
   .event-row-image { max-width: 24rem; margin-top: .5rem; }
 }
 @media (max-width: 400px) {

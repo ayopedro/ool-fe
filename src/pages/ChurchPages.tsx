@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { church } from '../data/site'
 import { useContent } from '../content/ContentContext'
-import { formatEventDate, upcomingEvents } from '../content/events'
+import { announcementPreview, formatEventDate, upcomingEvents } from '../content/events'
 import { isStreamUrl } from '../content/livestream'
 import { VisitWelcome } from '../components/VisitWelcome'
 import { NewTabIndicator } from '../components/NewTabIndicator'
@@ -74,8 +74,8 @@ export function Events() {
       </section>
       <section className="section event-page">
         <h2>Announcements</h2>
-        {announcementsStatus === 'loading' ? <p role="status">Loading announcements…</p> : announcementsStatus === 'unavailable' ? <p>Announcements are not currently available. Contact the church for details.</p> : announcementsStatus === 'error' ? <p role="alert">Could not load announcements. <button className="btn btn-small" type="button" onClick={retryCommunity}>Try again</button></p> : announcements.length === 0 ? <p>No announcements yet.</p> : announcements.map((item) => <article className="event-row" key={item.id}>
-          <div>{item.date && <time dateTime={item.date}>{formatEventDate(item.date)}</time>}<h3>{item.title}</h3>{item.location && <p>{item.location}</p>}<p>{item.body}</p></div>
+        {announcementsStatus === 'loading' ? <p role="status">Loading announcements…</p> : announcementsStatus === 'unavailable' ? <p>Announcements are not currently available. Contact the church for details.</p> : announcementsStatus === 'error' ? <p role="alert">Could not load announcements. <button className="btn btn-small" type="button" onClick={retryCommunity}>Try again</button></p> : announcements.length === 0 ? <p>No announcements yet.</p> : announcements.map((item) => <article className="event-row announcement-row" key={item.id}>
+          <div>{item.date && <time dateTime={item.date}>{formatEventDate(item.date)}</time>}<h3>{item.title}</h3>{item.location && <p>{item.location}</p>}<p className="announcement-preview">{announcementPreview(item.body)}</p><Link className="link announcement-details-link" to={`/announcements/${encodeURIComponent(item.id)}`} aria-label={`See details: ${item.title}`}>See details</Link></div>
           {item.imageUrl && isStreamUrl(item.imageUrl) && <img className="event-row-image" src={item.imageUrl} alt={item.imageAlt ?? ''} loading="lazy" />}
         </article>)}
       </section>
@@ -96,7 +96,7 @@ export function AnnouncementDetail() {
             {announcement.date && <p className="event-detail-date"><time dateTime={announcement.date}>{formatEventDate(announcement.date)}</time></p>}
             {announcement.location && <p>{announcement.location}</p>}
             {announcement.imageUrl && isStreamUrl(announcement.imageUrl) && <img className="event-detail-image" src={announcement.imageUrl} alt={announcement.imageAlt ?? ''} />}
-            <p>{announcement.body}</p>
+            <p className="announcement-body">{announcement.body}</p>
           </>}
   </article>
 }
