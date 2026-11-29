@@ -11,3 +11,8 @@ export function formatEventDate(date: string): string {
   return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
     .format(new Date(Date.UTC(year, month - 1, day)))
 }
+
+export function announcementPreview(body: string): string {
+  const characters = Array.from(body.replace(/\s+/g, ' ').trim())
+  return characters.length > 200 ? `${characters.slice(0, 200).join('').trimEnd()}…` : characters.join('')
+}
