@@ -25,7 +25,7 @@ after(async () => {
 
 test('public list and PDF links use the backend contract', async () => {
   let request
-  const bulletin = { id: 'one', sundayDate: '2026-11-29', createdAt: '2026-11-28T10:00:00Z' }
+  const bulletin = { id: 'one', sundayDate: '2026-11-29', title: 'First Sunday of Advent', createdAt: '2026-11-28T10:00:00Z' }
   globalThis.fetch = async (url, options) => {
     request = { url, ...options }
     return new Response(JSON.stringify({ data: [bulletin] }))
@@ -44,15 +44,17 @@ test('upload and replacement send authorized multipart requests', async () => {
     return new Response(JSON.stringify({ data: { id: 'one', sundayDate: '2026-11-29' } }))
   }
   const file = new File(['%PDF-1.7'], 'bulletin.pdf', { type: 'application/pdf' })
-  await api.uploadBulletin('2026-11-29', file)
+  await api.uploadBulletin('2026-11-29', 'First Sunday of Advent', file)
   await api.replaceBulletin('one', file)
   assert.equal(requests[0].url, 'http://localhost:3000/api/bulletins')
   assert.equal(requests[0].method, 'POST')
   assert.equal(requests[0].body.get('sundayDate'), '2026-11-29')
+  assert.equal(requests[0].body.get('title'), 'First Sunday of Advent')
   assert.equal(requests[0].body.get('file').name, 'bulletin.pdf')
   assert.equal(requests[1].url, 'http://localhost:3000/api/bulletins/one/pdf')
   assert.equal(requests[1].method, 'PUT')
   assert.equal(requests[1].body.get('sundayDate'), null)
+  assert.equal(requests[1].body.get('title'), null)
   assert.equal(requests[1].body.get('file').name, 'bulletin.pdf')
   for (const request of requests) {
     assert.equal(request.headers.Authorization, 'Bearer access')

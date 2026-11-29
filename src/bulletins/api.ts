@@ -1,7 +1,7 @@
 import { apiRequest, apiUrl } from '../auth/api'
 import { authenticatedRequest } from '../auth/session'
 
-export type Bulletin = { id: string; sundayDate: string; createdAt: string }
+export type Bulletin = { id: string; sundayDate: string; title: string | null; createdAt: string }
 
 export const MAX_BULLETIN_SIZE = 10 * 1024 * 1024
 
@@ -13,9 +13,10 @@ export function bulletinPdfUrl(id: string, download = false) {
   return apiUrl(`bulletins/${encodeURIComponent(id)}/pdf${download ? '?download=1' : ''}`)
 }
 
-export function uploadBulletin(sundayDate: string, file: File) {
+export function uploadBulletin(sundayDate: string, title: string, file: File) {
   const body = new FormData()
   body.append('sundayDate', sundayDate)
+  body.append('title', title)
   body.append('file', file)
   return authenticatedRequest<Bulletin>('bulletins', 'POST', body)
 }
