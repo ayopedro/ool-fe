@@ -74,10 +74,10 @@ export function PrayerRequest() {
               <textarea value={message} onChange={(event) => setMessage(event.target.value)} rows={6} maxLength={MAX_LENGTH} required placeholder="Tell us how we can pray for you…" aria-describedby="prayer-count" aria-invalid={Boolean(error && !message.trim())} />
               <span id="prayer-count" className="prayer-hint">{message.length}/{MAX_LENGTH}</span>
             </label>
-            {profileName ? <p className="prayer-signed-in">Sharing as <strong>{anonymous ? 'Anonymous' : profileName}</strong>. The Intercessors’ leader can reach you through your account if they need to follow up.</p>
+            {profileName ? <p className="prayer-signed-in">Sharing as <strong>{anonymous ? 'Anonymous' : profileName}</strong>. {anonymous ? 'Your name and contact details stay hidden from the Intercessors.' : 'Any member of the Intercessors team can reach you through your account if they need to follow up.'}</p>
               : <div className="prayer-fields">
                 <label><span>Name <span className="prayer-optional">Optional</span></span><input value={name} onChange={(event) => setName(event.target.value)} maxLength={120} autoComplete="name" /></label>
-                <label><span>Email <span className="prayer-optional">Optional</span></span><input type="email" value={email} onChange={(event) => setEmail(event.target.value)} maxLength={320} autoComplete="email" aria-describedby="prayer-email-hint" /><span id="prayer-email-hint" className="prayer-hint">Only the Intercessors’ leader sees this, if they need to follow up.</span></label>
+                <label><span>Email <span className="prayer-optional">Optional</span></span><input type="email" value={email} onChange={(event) => setEmail(event.target.value)} maxLength={320} autoComplete="email" aria-describedby="prayer-email-hint" /><span id="prayer-email-hint" className="prayer-hint">Only the Intercessors team sees this, so they can follow up. It stays hidden if you share anonymously.</span></label>
               </div>}
             <label className="prayer-switch"><input type="checkbox" role="switch" checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} /><span className="prayer-switch-track" aria-hidden="true" /><span><strong>Share anonymously</strong><small>Your name won’t be shown to the Intercessors.</small></span></label>
             <label className="prayer-trap" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={website} onChange={(event) => setWebsite(event.target.value)} /></label>
