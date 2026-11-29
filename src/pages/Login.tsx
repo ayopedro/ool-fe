@@ -24,7 +24,7 @@ export function Login() {
   const location = useLocation()
   const state: unknown = location.state
   const returnTo = state && typeof state === 'object' && 'returnTo' in state &&
-    typeof state.returnTo === 'string' && (/^\/(?:fellowships|groups)\/[^/?#]+$/.test(state.returnTo) ||
+    typeof state.returnTo === 'string' && (/^\/(?:fellowships|groups)\/[^/?#]+$/.test(state.returnTo) || /^\/portal\/bible(?:\/[A-Za-z0-9]+\.[0-9A-Za-z]+(?:\.[0-9-]+)?)?$/.test(state.returnTo) ||
       ['/admin', '/admin/members', '/admin/events', '/admin/departments', '/admin/email-settings', '/admin/announcements', '/admin/newsletter',
         '/admin/fellowship-manual', '/admin/sunday-school/manual', '/admin/access', '/admin/audit', '/admin/homepage', '/admin/groups', '/portal', '/portal/notifications',
         '/portal/profile', '/portal/people', '/portal/community', '/portal/counselling', '/portal/testimony', '/admin/testimonies',
