@@ -99,3 +99,10 @@
 .portal-main .directory-hero h1 { margin: 0; font-size: clamp(1.8rem, 3vw, 2.3rem); }
 .portal-main .directory-hero h1 + p { margin-top: .4rem; font-size: 1rem; }
 .portal-main .directory-page .directory-body { padding: 0; }
+
+/* Portal: join straight from a card */
+.group-card-with-action { display: grid; grid-template-rows: 1fr auto; min-width: 0; border-radius: 1.1rem; }
+.group-card-with-action > .group-card { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.group-card-action { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: .75rem 1rem; border: 1px solid var(--line, #dfe9e3); border-top: 0; border-radius: 0 0 1.1rem 1.1rem; background: #fafcfb; }
+.group-card-action .btn { margin-left: auto; }
+.group-card-pending { display: inline-flex; align-items: center; gap: .35rem; color: #8a5a00; font-size: .85rem; font-weight: 700; }

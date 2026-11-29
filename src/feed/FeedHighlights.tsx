@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { OwnCelebration } from './ownCelebrations'
 import { Link } from 'react-router-dom'
-import { BookOpen, Cake, HandHeart, Heart, MessageSquareQuote, Moon, PartyPopper, Radio, Sun, Sunrise } from 'lucide-react'
+import { BookOpen, Cake, Check, HandHeart, Heart, MessageSquareQuote, Moon, PartyPopper, Radio, Sun, Sunrise } from 'lucide-react'
 import { celebrationLabel, celebrationWhen, getCelebrations, greetingFor, wishesFor } from './celebrations'
 import type { Celebration } from './celebrations'
 import type { Mention } from './mentions'
@@ -54,7 +54,7 @@ function CelebrationIcon({ type }: { type: Celebration['type'] }) {
   </span>
 }
 
-export function FeedCelebrations({ enabled, sharing, selfMemberId, onSendWishes }: { enabled: boolean; sharing: boolean | null; selfMemberId?: string; onSendWishes: (message: string, mention: Mention) => void }) {
+export function FeedCelebrations({ enabled, sharing, selfMemberId, wishedIds, onSendWishes }: { enabled: boolean; sharing: boolean | null; selfMemberId?: string; wishedIds?: ReadonlySet<string>; onSendWishes: (message: string, mention: Mention) => void }) {
   const [items, setItems] = useState<Celebration[] | null>(null)
   const [failed, setFailed] = useState(false)
 
@@ -84,7 +84,9 @@ export function FeedCelebrations({ enabled, sharing, selfMemberId, onSendWishes 
               ? (item.type === 'BIRTHDAY' ? 'It’s your birthday today 🎉' : 'It’s your anniversary today 💍')
               : (item.type === 'BIRTHDAY' ? 'Celebrating a birthday today' : 'Celebrating their wedding anniversary today')}</span>
           </div>
-          {item.memberId !== selfMemberId && <button type="button" onClick={() => onSendWishes(wishesFor(item), { id: item.memberId, name: item.name })} aria-label={`Send wishes to ${item.name}`}>Send wishes</button>}
+          {item.memberId !== selfMemberId && (item.wishedByMe || wishedIds?.has(item.memberId)
+            ? <button type="button" className="is-sent" disabled aria-label={`You’ve sent wishes to ${item.name}`}><Check size={14} aria-hidden="true" />Wishes sent</button>
+            : <button type="button" onClick={() => onSendWishes(wishesFor(item), { id: item.memberId, name: item.name })} aria-label={`Send wishes to ${item.name}`}>Send wishes</button>)}
         </li>)}
       </ul>}
       {upcoming.length > 0 && <>
