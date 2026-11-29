@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Award, Send, SmilePlus, Trash2, Users } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Award, MessageCircle, Send, SmilePlus, Trash2, Users } from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
@@ -10,6 +10,7 @@ import { deleteFellowshipPost } from '../fellowships/api'
 import { VerseOfTheDay } from '../bible/VerseOfTheDay'
 import type { FeedItem, FeedReaction } from '../feed/api'
 import { FeedCelebrations, FeedGreeting } from '../feed/FeedHighlights'
+import { CommentThread } from '../feed/Comments'
 import './MemberFeed.css'
 
 const labels: Record<FeedItem['type'], string> = {
@@ -121,6 +122,30 @@ export function MemberFeed() {
   const canDelete = (item: FeedItem) => item.type === 'MEMBER_POST' ? owned(item) || canModerate
     : item.type === 'FELLOWSHIP_POST' && Boolean(item.fellowshipId) && (owned(item) || canManageFellowships)
   const composer = useRef<HTMLTextAreaElement>(null)
+  const [openComments, setOpenComments] = useState<Set<string>>(() => new Set())
+  const [focusComments, setFocusComments] = useState<string | null>(null)
+  const [searchParams] = useSearchParams()
+  const linkedPost = searchParams.get('post')
+
+  // Opening a comment notification links to ?post=<id>: that post's comments start open and it scrolls into view.
+  const [closedLinked, setClosedLinked] = useState<string | null>(null)
+  const linkedItemId = linkedPost ? items.find((entry) => entry.type === 'MEMBER_POST' && entry.sourceId === linkedPost)?.id : undefined
+  const isCommentsOpen = (id: string) => openComments.has(id) || (id === linkedItemId && closedLinked !== id)
+  useEffect(() => {
+    if (!linkedItemId || !linkedPost) return
+    requestAnimationFrame(() => document.getElementById(`feed-item-${linkedPost}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+  }, [linkedItemId, linkedPost])
+
+  function toggleComments(id: string) {
+    setFocusComments(id)
+    if (isCommentsOpen(id)) {
+      if (id === linkedItemId) setClosedLinked(id)
+      setOpenComments((current) => { const next = new Set(current); next.delete(id); return next })
+    } else {
+      if (id === linkedItemId) setClosedLinked(null)
+      setOpenComments((current) => new Set(current).add(id))
+    }
+  }
 
   useEffect(() => { setDraft('') }, [user?.id])
 
@@ -289,7 +314,7 @@ export function MemberFeed() {
             <div className="member-feed-state"><h3>Nothing here yet</h3><p>Church news and posts from your community will appear here. Why not share the first encouragement?</p></div>
           ) : <div className="member-feed-list">{items.map((item) => {
             const author = item.author?.displayName ?? (item.type === 'ANNOUNCEMENT' ? 'Oasis of Life' : 'Anonymous')
-            return <article className={`member-feed-item member-feed-item-${item.type.toLowerCase().replace('_', '-')}`} key={item.id}>
+            return <article className={`member-feed-item member-feed-item-${item.type.toLowerCase().replace('_', '-')}`} key={item.id} id={`feed-item-${item.sourceId}`}>
               <div className="member-feed-item-header">
                 <span className="member-feed-avatar" aria-hidden="true" style={avatarStyle(author)}>{initial(author)}</span>
                 <div className="member-feed-meta">
@@ -306,6 +331,10 @@ export function MemberFeed() {
               <p className={`member-feed-text${item.type === 'ANNOUNCEMENT' ? ' member-feed-announcement-text' : ''}`}>{item.text}</p>
               <div className="member-feed-actions">
                 <ReactionPicker item={item} busy={Boolean(busy)} onReact={(type) => { void react(item, type) }} />
+                {item.commentCount !== null && item.commentCount !== undefined && <button className="member-feed-comment-toggle" type="button" aria-expanded={isCommentsOpen(item.id)} aria-controls={`comments-${item.id}`} onClick={() => toggleComments(item.id)}>
+                  <MessageCircle size={18} aria-hidden="true" />
+                  {item.commentCount > 0 ? `${item.commentCount} ${item.commentCount === 1 ? 'comment' : 'comments'}` : 'Comment'}
+                </button>}
                 {item.type === 'ANNOUNCEMENT' && <Link to={`/announcements/${encodeURIComponent(item.sourceId)}`}>See details</Link>}
                 {item.type === 'RECOGNITION' && <Link to={`/portal/recognitions/${encodeURIComponent(item.sourceId)}`}>View recognition</Link>}
                 {item.type === 'FELLOWSHIP_POST' && item.fellowshipId && <Link to={`/portal/fellowships/${encodeURIComponent(item.fellowshipId)}`}>Visit fellowship wall</Link>}
@@ -318,6 +347,10 @@ export function MemberFeed() {
                   }}>Cancel</button>
                 </span>}
               </div>
+              {isCommentsOpen(item.id) && <div id={`comments-${item.id}`}>
+                <CommentThread item={item} autoFocus={focusComments === item.id} viewerInitial={initial(firstName ?? 'You')}
+                  onCountChange={(delta) => setItems((previous) => previous.map((entry) => entry.id === item.id ? { ...entry, commentCount: Math.max(0, (entry.commentCount ?? 0) + delta) } : entry))} />
+              </div>}
             </article>
           })}</div>}
           {cursor && !error && !loading && <button className="member-feed-more" type="button" disabled={Boolean(busy)} onClick={loadMore}>{busy === 'more' ? 'Loading…' : 'Load more updates'}</button>}

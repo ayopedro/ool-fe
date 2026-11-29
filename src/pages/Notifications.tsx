@@ -29,6 +29,7 @@ export function NotificationTarget({ target }: { target: Notification['target'] 
   if (target.kind === 'EVENT') return <Link to={`/events/${encodeURIComponent(target.id)}`}>View event →</Link>
   if (target.kind === 'ANNOUNCEMENT') return <Link to={`/announcements/${encodeURIComponent(target.id)}`}>View announcement →</Link>
   if (target.kind === 'RECOGNITION') return <Link to={`/portal/recognitions/${encodeURIComponent(target.id)}`}>View recognition →</Link>
+  if (target.kind === 'MEMBER_POST') return <Link to={`/portal?post=${encodeURIComponent(target.id)}`}>View post →</Link>
   return null
 }
 
