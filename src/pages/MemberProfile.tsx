@@ -13,7 +13,7 @@ type Profile = {
   name: string
   firstName: string
   lastName: string
-  email: string
+  email: string | null
   phone: string | null
   ageBand: string | null
   isSelf: boolean
@@ -61,7 +61,8 @@ export function MemberProfile() {
             <div>
               <h1>{profile.name}{profile.isSelf && <span className="member-profile-you">You</span>}</h1>
               <ul className="member-profile-contact">
-                <li><Mail size={15} aria-hidden="true" /><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
+                {profile.email && <li><Mail size={15} aria-hidden="true" /><a href={`mailto:${profile.email}`}>{profile.email}</a></li>}
+                {!profile.isSelf && !profile.email && !profile.phone && <li>Contact details are private</li>}
                 {profile.phone && <li><Phone size={15} aria-hidden="true" /><a href={`tel:${profile.phone}`}>{profile.phone}</a></li>}
               </ul>
               {(profile.birthday || profile.weddingAnniversary) && <ul className="member-profile-days">

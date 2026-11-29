@@ -20,7 +20,7 @@ export function getPrayerAccess() {
   return authenticatedRequest<PrayerAccess>('prayer-requests/access')
 }
 
-/** Open: nobody has prayed for it yet. Prayed: at least one intercessor has. */
+/** Per person. Open: you haven't prayed for it yet. Prayed: you have. */
 export type PrayerWallStatus = 'open' | 'prayed'
 
 export function getPrayerWall(status: PrayerWallStatus, offset = 0) {

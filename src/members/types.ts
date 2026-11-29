@@ -4,7 +4,8 @@ export type Member = {
   firstName: string
   lastName: string
   name: string
-  email: string
+  /** Null when the member chose not to share it (admins and the member always see it). */
+  email: string | null
   phone: string | null
   gender: Gender
   ageBand: string | null
@@ -15,6 +16,8 @@ export type OwnMember = Member & {
   ageVisible: boolean
   weddingDate?: string | null
   celebrationsVisible?: boolean
+  emailVisible?: boolean
+  phoneVisible?: boolean
 }
 
 export type MemberPage = {

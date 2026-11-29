@@ -18,17 +18,18 @@ import type { OwnMember } from './types'
 const schema = z.object({
   firstName: firstNameField, lastName: lastNameField, phone: optionalPhoneField,
   gender: z.enum(['UNSPECIFIED', 'FEMALE', 'MALE']), dateOfBirth: z.string(), ageVisible: z.boolean(),
-  weddingDate: z.string(), celebrationsVisible: z.boolean(),
+  weddingDate: z.string(), celebrationsVisible: z.boolean(), emailVisible: z.boolean(), phoneVisible: z.boolean(),
 })
 type Form = z.infer<typeof schema>
 
-const empty: Form = { firstName: '', lastName: '', phone: '', gender: 'UNSPECIFIED', dateOfBirth: '', ageVisible: false, weddingDate: '', celebrationsVisible: false }
+const empty: Form = { firstName: '', lastName: '', phone: '', gender: 'UNSPECIFIED', dateOfBirth: '', ageVisible: false, weddingDate: '', celebrationsVisible: false, emailVisible: true, phoneVisible: true }
 
 function toForm(member: OwnMember): Form {
   return {
     firstName: member.firstName, lastName: member.lastName, phone: member.phone ?? '', gender: member.gender,
     dateOfBirth: member.dateOfBirth ?? '', ageVisible: member.ageVisible,
     weddingDate: member.weddingDate ?? '', celebrationsVisible: member.celebrationsVisible ?? false,
+    emailVisible: member.emailVisible ?? true, phoneVisible: member.phoneVisible ?? true,
   }
 }
 
@@ -74,11 +75,12 @@ export function LiveProfile() {
         firstName: form.firstName.trim(), lastName: form.lastName.trim(), phone: form.phone.trim() || null,
         gender: form.gender, dateOfBirth: form.dateOfBirth || null, ageVisible: form.ageVisible,
         weddingDate: form.weddingDate || null, celebrationsVisible: form.celebrationsVisible,
+        emailVisible: form.emailVisible, phoneVisible: form.phoneVisible,
       })
       reset(toForm(saved))
       toast.success('Your profile was saved.')
     } catch (failure) {
-      const fields: (keyof Form)[] = ['firstName', 'lastName', 'phone', 'gender', 'dateOfBirth', 'ageVisible', 'weddingDate', 'celebrationsVisible']
+      const fields: (keyof Form)[] = ['firstName', 'lastName', 'phone', 'gender', 'dateOfBirth', 'ageVisible', 'weddingDate', 'celebrationsVisible', 'emailVisible', 'phoneVisible']
       applyServerErrors(failure, fields, setFieldError)
       toast.error(formErrorMessage(failure, 'Could not save your profile.', fields))
     } finally { setBusy(false) }
@@ -93,7 +95,7 @@ export function LiveProfile() {
       {notice && <p className="profile-notice" role="status">{notice}</p>}
       {!loadFailed && <form className="profile-sections" onSubmit={handleSubmit(save)} noValidate>
         <ProfileSection icon={UserRound} title="Personal details" summary="Your name, phone number and gender" defaultOpen>
-          <p>Members can see your name, email, phone number and gender in the directory.</p>
+          <p>Members can see your name and gender in the directory. You choose whether they also see your email and phone number.</p>
           <div className="profile-fields">
             <label>First name<input {...register('firstName')} aria-invalid={Boolean(errors.firstName)} aria-describedby={errors.firstName ? 'profile-first-name-error' : undefined} maxLength={100} required autoComplete="given-name" /><FormError id="profile-first-name-error" message={errors.firstName?.message} /></label>
             <label>Last name<input {...register('lastName')} aria-invalid={Boolean(errors.lastName)} aria-describedby={errors.lastName ? 'profile-last-name-error' : undefined} maxLength={100} required autoComplete="family-name" /><FormError id="profile-last-name-error" message={errors.lastName?.message} /></label>
@@ -101,6 +103,8 @@ export function LiveProfile() {
             <label>Phone number <span>(optional)</span><input {...register('phone')} aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? 'profile-phone-hint profile-phone-error' : 'profile-phone-hint'} type="tel" inputMode="tel" maxLength={40} autoComplete="tel" /><span id="profile-phone-hint">Use a UK number or include the international country code.</span><FormError id="profile-phone-error" message={errors.phone?.message} /></label>
             <label>Gender<select {...register('gender')} aria-invalid={Boolean(errors.gender)} aria-describedby={errors.gender ? 'profile-gender-error' : undefined}><option value="UNSPECIFIED">Not specified</option><option value="FEMALE">Female</option><option value="MALE">Male</option></select><FormError id="profile-gender-error" message={errors.gender?.message} /></label>
           </div>
+          <label className="profile-option"><span><strong>Show my email address to members</strong><small>When off, only you and church admins can see it.</small></span><input {...register('emailVisible')} type="checkbox" /></label>
+          <label className="profile-option"><span><strong>Show my phone number to members</strong><small>When off, only you and church admins can see it.</small></span><input {...register('phoneVisible')} type="checkbox" /></label>
           <button className="btn btn-small" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save details'}</button>
         </ProfileSection>
         <ProfileSection icon={Cake} title="Special days & privacy" summary="Birthday, wedding anniversary and what you share">

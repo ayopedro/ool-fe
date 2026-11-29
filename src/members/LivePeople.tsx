@@ -47,7 +47,7 @@ export function LivePeople() {
         <p role="status">{result.total} {result.total === 1 ? 'person' : 'people'} found</p>
         {result.data.length ? <div className="people-list">{result.data.map((person) => <Link key={person.id} to={`/portal/people/${encodeURIComponent(person.id)}`}>
           <span className="wall-avatar" aria-hidden="true">{`${person.firstName[0] ?? ''}${person.lastName[0] ?? ''}`}</span>
-          <span><strong>{person.name}</strong><small>{person.email}{person.phone ? ` · ${person.phone}` : ''}</small></span>
+          <span><strong>{person.name}</strong>{(person.email || person.phone) && <small>{[person.email, person.phone].filter(Boolean).join(' · ')}</small>}</span>
           <ChevronRight size={18} aria-hidden="true" />
         </Link>)}</div> : <p className="people-empty">No members match your search.</p>}
         {result.totalPages > 1 && <div className="directory-pagination">
