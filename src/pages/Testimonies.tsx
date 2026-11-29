@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import { useConfirmation } from '../components/Confirmation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -64,9 +65,11 @@ export function SubmitTestimony() {
       await request('testimonies', 'POST', { content: values.content, anonymous: values.attribution === 'anonymous' })
       reset()
       setSubmitted(true)
+      toast.success('Your testimony was submitted for review.')
     } catch (failure) {
       applyServerErrors(failure, ['content'], setFieldError)
       setError(`${formErrorMessage(failure, 'Your testimony could not be submitted.', ['content'])} If the connection was interrupted, check with the church before submitting again to avoid duplicates.`)
+      toast.error('Your testimony could not be submitted. See the guidance below.')
     }
   }
 
@@ -112,7 +115,6 @@ function TestimonyReview() {
   const { request } = useAuth()
   const [items, setItems] = useState<PendingTestimony[] | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
 
@@ -130,13 +132,13 @@ function TestimonyReview() {
     if (busy || !await confirm({ message: action === 'approve' ? 'Approve and publish this testimony?' : 'Reject this testimony? It will not be published.', confirmLabel: action === 'approve' ? 'Approve and publish' : 'Reject' })) return
     setBusy(item.id)
     setError(null)
-    setNotice(null)
     try {
       await request(`testimonies/${encodeURIComponent(item.id)}/${action}`, 'POST')
       setItems((current) => current?.filter((entry) => entry.id !== item.id) ?? null)
-      setNotice(action === 'approve' ? 'Testimony approved and published.' : 'Testimony rejected.')
+      toast.success(action === 'approve' ? 'Testimony approved and published.' : 'Testimony rejected.')
     } catch (failure) {
       setError(`${message(failure)} Refresh the queue before trying again.`)
+      toast.error('The review could not be completed. Refresh the queue before trying again.')
     } finally {
       setBusy(null)
     }
@@ -144,7 +146,6 @@ function TestimonyReview() {
 
   return <section aria-labelledby="pending-testimonies">
     <h2 id="pending-testimonies">Awaiting review</h2>
-    {notice && <p role="status">{notice}</p>}
     {error && <div role="alert"><p className="testimony-error">{error}</p><button className="testimony-text-button" type="button" disabled={busy !== null} onClick={() => { setError(null); setItems(null); setAttempt((value) => value + 1) }}>Refresh queue</button></div>}
     {items === null && !error ? <p role="status">Loading testimonies…</p>
       : items?.length === 0 ? <p>No testimonies are awaiting review.</p>

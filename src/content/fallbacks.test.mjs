@@ -29,8 +29,8 @@ before(async () => {
 
 after(async () => { await server?.close() })
 
-function render(component) {
-  return renderToStaticMarkup(React.createElement(MemoryRouter, null,
+function render(component, path = '/') {
+  return renderToStaticMarkup(React.createElement(MemoryRouter, { initialEntries: [path] },
     React.createElement(ContentProvider, null, component)))
 }
 
@@ -57,11 +57,12 @@ test('community content loads by default while unconfigured editorial content sh
   assert.match(render(React.createElement(Groups)), /Blessed Generation/)
 })
 
-test('testimony contact page remains available', () => {
+test('testimony page directs visitors to sign up or share through the portal', () => {
   const html = render(React.createElement(Testimony))
   assert.match(html, /Share your testimony/)
-  assert.match(html, /mailto:info@rccgsouthampton\.org/)
-  assert.match(html, /tel:\+442382549777/)
+  assert.match(html, /href="\/signup"/)
+  assert.match(html, /Already have an account\? Sign in to share/)
+  assert.match(html, /reviews each story before it is published/)
   assert.match(html, /href="\/portal\/testimony"/)
   assert.match(html, /Loading testimonies/)
 })
@@ -72,4 +73,16 @@ test('new-tab links show an icon and retain a screen-reader announcement', () =>
   assert.ok(link)
   assert.match(link, /<svg[^>]*aria-hidden="true"/)
   assert.match(link, /<span class="sr-only"> \(opens in a new tab\)<\/span>/)
+})
+
+test('group directory prompts appear on the public site but not in the portal', () => {
+  const publicPage = render(React.createElement(Groups), '/groups')
+  const portalPage = render(React.createElement(Groups), '/portal/groups')
+  for (const prompt of [/Looking for a place to serve\?/, /Looking for a local gathering\?/]) {
+    assert.match(publicPage, prompt)
+    assert.doesNotMatch(portalPage, prompt)
+  }
+  assert.match(publicPage, /href="\/departments"/)
+  assert.match(publicPage, /href="\/fellowships"/)
+  assert.match(portalPage, /Our groups/)
 })

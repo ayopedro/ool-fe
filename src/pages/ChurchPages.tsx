@@ -23,7 +23,7 @@ const leaders = [
 ]
 
 export function Visit() {
-  const { content: { services, livestream } } = useContent()
+  const { content: { services, livestream }, livestreamStatus } = useContent()
   return (
     <>
       <div className="church-page-hero">
@@ -50,7 +50,7 @@ export function Visit() {
             {service.exception && <p className="muted">{service.exception}</p>}
           </article>)}
         </div>
-        {livestream.enabled ? <Link className="btn" to="/live">Join us live</Link> : <p className="muted">The live player will appear when the church enables it.</p>}
+        {livestreamStatus === 'ready' && livestream.enabled ? <Link className="btn" to="/live">Join us live</Link> : <Link className="link" to="/live">Watch online</Link>}
       </section>
     </>
   )

@@ -5,8 +5,8 @@ import { NewTabIndicator } from '../components/NewTabIndicator'
 import './WatchLive.css'
 
 export function WatchLive() {
-  const { content: { livestream } } = useContent()
-  const embed = livestream.enabled ? youtubeEmbedUrl(livestream.url) : null
+  const { content: { livestream }, livestreamStatus, retryLivestream } = useContent()
+  const embed = livestreamStatus === 'ready' && livestream.enabled ? youtubeEmbedUrl(livestream.url) : null
   return (
     <>
       <section className="watch-hero">
@@ -15,7 +15,7 @@ export function WatchLive() {
             <h1>Worship with us, wherever you are.</h1>
             <p>Join the Oasis of Life family online for our services.</p>
           </div>
-          {embed ? (
+          {livestreamStatus === 'loading' ? <div className="watch-offline"><p role="status">Loading livestream settings…</p></div> : livestreamStatus !== 'ready' ? <div className="watch-offline" role="alert"><h2>Livestream unavailable</h2><p>We couldn’t load the livestream. Please try again.</p><button className="btn watch-retry" type="button" onClick={retryLivestream}>Try again</button></div> : embed ? (
             <div className="watch-player">
               <iframe
                 src={embed}
@@ -27,8 +27,8 @@ export function WatchLive() {
             </div>
           ) : (
             <div className="watch-offline">
-              <h2>{livestream.enabled ? 'This stream can’t be played here.' : 'Livestream status is not connected yet.'}</h2>
-              <p>{livestream.enabled ? 'The stream link is not a supported YouTube video link.' : 'The player will appear here when livestream settings are connected and the church enables the stream.'}</p>
+              <h2>{livestream.enabled ? 'This stream can’t be played here.' : 'We’re not streaming right now.'}</h2>
+              <p>{livestream.enabled ? 'The stream link is not a supported YouTube video link.' : 'Please check back when the next service begins.'}</p>
               {livestream.enabled && <a className="watch-external" href={livestream.url} target="_blank" rel="noopener noreferrer">Open the saved stream <NewTabIndicator /></a>}
             </div>
           )}

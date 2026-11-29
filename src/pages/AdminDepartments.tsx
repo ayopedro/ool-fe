@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from 'react-router-dom'
@@ -61,8 +62,8 @@ function DepartmentManager({ canCreate, canView, canEdit, canArchive, canManageM
   async function toggleArchive(item: Department) {
     if (busy || !await confirm({ message: `${item.archived ? 'Restore' : 'Archive'} ${item.name}?`, confirmLabel: item.archived ? 'Restore department' : 'Archive department' })) return
     setBusy(true); setError(null)
-    try { await request(`departments/${encodeURIComponent(item.id)}/${item.archived ? 'restore' : 'archive'}`, 'PUT'); setAttempt((n) => n + 1); setSelected(null); retryDirectory('departments') }
-    catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not update the department.') } finally { setBusy(false) }
+    try { await request(`departments/${encodeURIComponent(item.id)}/${item.archived ? 'restore' : 'archive'}`, 'PUT'); toast.success(item.archived ? 'Department restored.' : 'Department archived.'); setAttempt((n) => n + 1); setSelected(null); retryDirectory('departments') }
+    catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not update the department.') } finally { setBusy(false) }
   }
   return <div className="admin-groups">
     {canCreate && <button className="btn btn-small" type="button" onClick={() => setCreating(!creating)}>{creating ? 'Close creation form' : 'Create department'}</button>}
@@ -105,8 +106,9 @@ function DepartmentEditor({ department, onClose, onSaved }: { department: Depart
     setBusy(true); setError(null)
     try {
       await request(`departments/${encodeURIComponent(department.id)}`, 'PATCH', { ...parsed.data, leaderName: values.leaderName.trim(), ...(leader !== 'keep' ? { leaderMemberId: leader === 'unlink' ? null : leader } : {}), activities: parsed.data.activities.split('\n').map((line) => line.trim()).filter(Boolean), image: parsed.data.image || null, hue: parsed.data.hue || null })
+      toast.success('Department saved.')
       onSaved()
-    } catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not save the department.') } finally { setBusy(false) }
+    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not save the department.') } finally { setBusy(false) }
   }
   return <form className="cms-editor newsletter-form" onSubmit={(event) => { void save(event) }}><h2>Edit {department.name}</h2>
     {(['name', 'slug', 'tagline', 'leaderName', 'image', 'hue'] as const).map((field) => <label key={field}>{({ name: 'Name', slug: 'Slug', tagline: 'Tagline', leaderName: 'Leader name', image: 'Image URL', hue: 'Hue' })[field]}<input value={values[field]} required={['name', 'slug', 'tagline', 'leaderName'].includes(field)} onChange={(event) => setValues({ ...values, [field]: event.target.value })} /></label>)}
@@ -152,8 +154,8 @@ function DepartmentMembers({ department, onClose }: { department: Department; on
   async function change(memberId: string, adding: boolean, name: string) {
     if (busy || (!adding && !await confirm({ message: `Remove ${name} from ${department.name}?`, confirmLabel: 'Remove member' }))) return
     setBusy(true); setError(null)
-    try { await request(`departments/${encodeURIComponent(department.id)}/members/${encodeURIComponent(memberId)}`, adding ? 'PUT' : 'DELETE'); setAttempt((n) => n + 1) }
-    catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not update membership.') } finally { setBusy(false) }
+    try { await request(`departments/${encodeURIComponent(department.id)}/members/${encodeURIComponent(memberId)}`, adding ? 'PUT' : 'DELETE'); toast.success(adding ? 'Member added.' : 'Member removed.'); setAttempt((n) => n + 1) }
+    catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not update membership.') } finally { setBusy(false) }
   }
   return <section className="admin-group-members"><h2>Members of {department.name}</h2><button type="button" className="newsletter-text-button" onClick={onClose}>Close member management</button>
     {error && <p role="alert">{error} <button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Reload members</button></p>}
@@ -172,8 +174,7 @@ function DepartmentForm({ onCreated }: { onCreated: () => void }) {
     resolver: zodResolver(departmentSchema), defaultValues: empty,
   })
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState<string | null>(null)
+  const [showDirectoryLink, setShowDirectoryLink] = useState(false)
   const [leaders, setLeaders] = useState<Awaited<ReturnType<typeof getEligibleLeaders>> | null>(null)
   const [leadersError, setLeadersError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
@@ -191,24 +192,24 @@ function DepartmentForm({ onCreated }: { onCreated: () => void }) {
   async function submit(values: DepartmentValues) {
     if (busy || !leaders?.some((leader) => leader.id === values.leaderUserId)) return
     setBusy(true)
-    setError(null)
-    setSuccess(null)
+    setShowDirectoryLink(false)
     try {
       await createDepartment(values)
       onCreated()
-      setSuccess(values.isPublic ? 'Department created and visible in the public directory.' : 'Department created. It is not visible in the public directory.')
+      setShowDirectoryLink(values.isPublic)
+      toast.success(values.isPublic ? 'Department created and visible in the public directory.' : 'Department created. It is not visible in the public directory.')
       reset(empty)
       if (values.isPublic) retryDirectory('departments')
     } catch (failure) {
       applyServerErrors(failure, fields, setFieldError)
-      setError(formErrorMessage(failure, 'Could not create the department.', fields))
+      toast.error(formErrorMessage(failure, 'Could not create the department.', fields))
     } finally {
       setBusy(false)
     }
   }
 
   return <>
-      {success && <p className="newsletter-feedback" role="status">{success} <Link className="link" to="/departments">View public directory</Link></p>}
+      {showDirectoryLink && <p className="newsletter-feedback"><Link className="link" to="/departments">View public directory</Link></p>}
       <form className="cms-editor newsletter-form" onSubmit={handleSubmit(submit)} noValidate>
         <label>Name<input {...register('name')} required maxLength={200} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'department-name-error' : undefined} /><FormError id="department-name-error" message={errors.name?.message} /></label>
         <label>Slug<input {...register('slug')} required maxLength={100} aria-invalid={Boolean(errors.slug)} aria-describedby={errors.slug ? 'department-slug-hint department-slug-error' : 'department-slug-hint'} /><span className="small" id="department-slug-hint">Used in the public URL; lowercase letters, numbers and hyphens only.</span><FormError id="department-slug-error" message={errors.slug?.message} /></label>
@@ -226,7 +227,6 @@ function DepartmentForm({ onCreated }: { onCreated: () => void }) {
         <label>Hue (optional)<input {...register('hue')} maxLength={20} aria-invalid={Boolean(errors.hue)} aria-describedby={errors.hue ? 'department-hue-error' : undefined} /><FormError id="department-hue-error" message={errors.hue?.message} /></label>
         <label className="cms-checkbox"><input type="checkbox" {...register('isPublic')} aria-invalid={Boolean(errors.isPublic)} aria-describedby={errors.isPublic ? 'department-public-error' : undefined} /> Show in the public directory</label>
         <FormError id="department-public-error" message={errors.isPublic?.message} />
-        {error && <p className="error" role="alert">{error}</p>}
         <button className="btn btn-small" type="submit" disabled={busy || !leaders?.length}>{busy ? 'Creating…' : 'Create department'}</button>
       </form>
   </>

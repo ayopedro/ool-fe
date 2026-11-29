@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Toaster } from 'sonner'
-import { createBrowserRouter, createRoutesFromElements, Link, Navigate, Route, RouterProvider, Routes } from 'react-router-dom'
+import { createBrowserRouter, createRoutesFromElements, Link, Navigate, Route, RouterProvider, Routes, useLocation } from 'react-router-dom'
 import { SiteLayout } from './components/SiteLayout'
 import { PortalLayout } from './components/PortalLayout'
 import { AdminLayout } from './components/AdminLayout'
@@ -36,6 +36,7 @@ import { AdminNewsletter, Newsletter, NewsletterTokenAction } from './pages/News
 import { AdminTestimonies, SubmitTestimony } from './pages/Testimonies'
 import { FeedbackStaff, RecognitionDetail, RecognitionFeedback } from './pages/RecognitionFeedback'
 import { AdminEmailSettings } from './pages/AdminEmailSettings'
+import { AdminLivestream } from './pages/AdminLivestream'
 import { AdminDepartments } from './pages/AdminDepartments'
 import { AdminGroups } from './pages/AdminGroups'
 import { MemberFeed } from './pages/MemberFeed'
@@ -55,6 +56,12 @@ export default function App() {
 
 export function AppRoutes() {
   return <ConfirmationProvider><Routes>{routeElements()}</Routes></ConfirmationProvider>
+}
+
+function PublicPortalRedirect() {
+  const { pathname, search, hash } = useLocation()
+  const publicPath = pathname === '/portal/care/counselling' ? '/counselling' : pathname.slice('/portal'.length)
+  return <Navigate to={`${publicPath}${search}${hash}`} replace />
 }
 
 function routeElements() {
@@ -104,6 +111,9 @@ function routeElements() {
           <Route path="forgot-password" element={<PasswordRecovery />} />
           <Route path="studio/*" element={<StudioRoute />} />
           <Route path="admin/login" element={<Navigate to="/login" replace />} />
+          {['departments/*', 'events/*', 'announcements/*', 'newsletter', 'pastors-desk/*', 'fellowship-manual/*', 'sunday-school/manual/*', 'care/counselling', 'recognition-feedback', 'recognitions/*'].map((path) =>
+            <Route key={path} path={`portal/${path}`} element={<PublicPortalRedirect />} />
+          )}
           <Route path="portal" element={<RequireAuth><PortalLayout /></RequireAuth>}>
             <Route index element={<MemberFeed />} />
             <Route path="people" element={<People />} />
@@ -113,6 +123,10 @@ function routeElements() {
             <Route path="counselling" element={<CounsellingStaff />} />
             <Route path="feedback" element={<FeedbackStaff />} />
             <Route path="testimony" element={<SubmitTestimony />} />
+            <Route path="groups" element={<Groups />} />
+            <Route path="groups/:slug" element={<GroupDetail />} />
+            <Route path="fellowships" element={<FellowshipDirectory />} />
+            <Route path="fellowships/:id" element={<FellowshipDetail />} />
           </Route>
           <Route path="admin" element={<RequireAuth admin><AdminLayout /></RequireAuth>}>
             <Route index element={<AdminOverview />} />
@@ -124,6 +138,7 @@ function routeElements() {
             <Route path="audit" element={<AdminAudit />} />
             <Route path="announcements" element={<AdminAnnouncements />} />
             <Route path="email-settings" element={<AdminEmailSettings />} />
+            <Route path="livestream" element={<AdminLivestream />} />
             <Route path="newsletter" element={<AdminNewsletter />} />
             <Route path="testimonies" element={<AdminTestimonies />} />
             <Route path="sunday-school/manual" element={<AdminFellowshipManual key="school" kind="sunday-school" />} />

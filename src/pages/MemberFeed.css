@@ -1,7 +1,7 @@
-.portal-main > .member-feed { max-width: 48rem; }
+.portal-main > .member-feed { max-width: 58rem; }
 .member-feed-header h1 { margin: 1.5rem 0 .4rem; }
 .member-feed-header p, .member-feed-composer p, .member-feed-state p { color: #536b5f; }
-.member-feed-composer { display: grid; gap: .6rem; margin-top: 2rem; padding: 1.35rem; border: 1px solid #d5e2da; border-radius: .75rem; background: #fff; }
+.member-feed-composer { display: grid; gap: .6rem; margin-top: 2rem; padding: clamp(1.25rem, 2vw, 1.75rem); border: 1px solid #cfe0d5; border-radius: 1rem; background: #fff; box-shadow: 0 8px 24px #153c350a; }
 .member-feed-composer label { font-weight: 700; }
 .member-feed-composer p { margin: 0; font-size: .9rem; }
 .member-feed-composer textarea { width: 100%; min-width: 0; padding: .8rem; border: 1px solid #b7cfc0; border-radius: .5rem; color: #203d32; font: inherit; resize: vertical; }
@@ -10,9 +10,11 @@
 .member-feed-composer .btn { justify-self: start; margin-top: .2rem; }
 .member-feed-updates { margin-top: 2rem; }
 .portal-main .member-feed-updates h2 { margin: 0 0 .8rem; font-size: 1.3rem; }
-.member-feed-list { border-top: 1px solid #d5e2da; }
-.member-feed-item { padding: 1.4rem 0; border-bottom: 1px solid #d5e2da; overflow-wrap: anywhere; }
-.member-feed-item-header { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
+.member-feed-list { display: grid; gap: .8rem; }
+.member-feed-item { padding: 1.4rem; border: 1px solid #d5e2da; border-radius: 1rem; background: #fff; overflow-wrap: anywhere; }
+.member-feed-item-header { display: flex; align-items: flex-start; gap: .75rem; }
+.member-feed-avatar { display: grid; flex: 0 0 2.75rem; height: 2.75rem; place-items: center; border-radius: 50%; background: #e4f2e9; color: #176252; font-weight: 700; }
+.member-feed-meta { flex: 1; min-width: 0; }
 .member-feed-meta { display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: baseline; color: #536b5f; font-size: .85rem; }
 .member-feed-meta strong { color: #203d32; font-size: 1rem; }
 .member-feed-delete { display: grid; flex: 0 0 2.75rem; place-items: center; min-height: 2.75rem; margin: -.6rem 0 0; padding: 0; border: 0; border-radius: .5rem; background: transparent; color: #536b5f; cursor: pointer; }

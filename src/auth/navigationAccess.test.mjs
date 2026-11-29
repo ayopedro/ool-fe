@@ -90,6 +90,8 @@ test('admin navigation hides restricted and preview-only destinations', () => {
     assert.match(html, /href="\//)
   }
   const html = render(AdminLayout, user('admin', ['member:manage', 'manuals:manage', 'access:read']))
+  assert.match(html, /Content &amp; communications/)
+  assert.doesNotMatch(html, />Modules /)
   assert.match(html, /href="\/admin\/members"/)
   assert.match(html, /href="\/admin\/fellowship-manual"/)
   assert.match(html, /Content &amp; communications/)
@@ -200,16 +202,19 @@ test('member navigation hides authenticated destinations when signed out or load
 
 test('member navigation exposes existing destinations without staff-only links', () => {
   const destinations = [
-    '/portal', '/portal/people', '/fellowships', '/groups', '/departments',
-    '/events', '/newsletter', '/pastors-desk', '/fellowship-manual', '/sunday-school/manual',
-    '/counselling', '/recognition-feedback', '/portal/testimony', '/portal/notifications', '/portal/profile',
+    '/portal', '/portal/people', '/portal/fellowships', '/portal/groups',
+    '/portal/testimony', '/portal/notifications', '/portal/profile',
   ]
   const html = render(PortalLayout, user('member'))
   const navigation = html.match(/<nav id="member-navigation".*?<\/nav>/)?.[0]
   assert.ok(navigation)
-  for (const heading of ['Community', 'Church life', 'Care &amp; sharing', 'Account']) {
+  for (const heading of ['Community', 'Care &amp; sharing', 'Account']) {
     assert.ok(navigation.includes(`<p>${heading}</p>`), heading)
   }
+  for (const path of ['/portal/departments', '/portal/events', '/portal/newsletter', '/portal/pastors-desk', '/portal/fellowship-manual', '/portal/sunday-school/manual', '/portal/care/counselling', '/portal/recognition-feedback']) {
+    assert.ok(!navigation.includes(`href="${path}"`), path)
+  }
+  assert.match(navigation, /href="\/"[^>]*>Visit the website/)
   for (const path of destinations) {
     assert.ok(navigation.includes(`href="${path}"`), path)
     const page = renderToStaticMarkup(React.createElement(AuthContext.Provider, {
@@ -276,6 +281,8 @@ test('public navigation hides sign-in while signed in or restoring a session', (
     assert.doesNotMatch(html, /href="\/login"/)
     assert.doesNotMatch(html, /href="\/signup"/)
     assert.match(html, /href="\/visit"/)
+    if (!loading) assert.match(html, /href="\/portal"[^>]*>Member portal/)
+    else assert.doesNotMatch(html, /href="\/portal"/)
   }
 })
 
@@ -283,7 +290,7 @@ test('preview-only URLs no longer resolve while live destinations remain', () =>
   const renderPath = (path, currentUser = null) => renderToStaticMarkup(React.createElement(AuthContext.Provider, {
     value: { user: currentUser, loading: false, error: null },
   }, React.createElement(MemoryRouter, { initialEntries: [path] }, React.createElement(AppRoutes))))
-  for (const path of ['/admin/help-bank', '/admin/livestream', '/portal/help-bank', '/portal/groups', '/portal/sunday-school', '/sunday-school/sample-lesson']) {
+  for (const path of ['/admin/help-bank', '/portal/help-bank', '/portal/sunday-school', '/sunday-school/sample-lesson']) {
     assert.match(renderPath(path), /Page not found/)
   }
   assert.match(renderPath('/portal/notifications', user('member')), /Notifications/)
@@ -295,6 +302,22 @@ test('preview-only URLs no longer resolve while live destinations remain', () =>
   assert.doesNotMatch(renderPath('/portal', null), /Your community feed/)
   assert.match(renderPath('/admin/events', user('admin', ['events:write'])), /Events/)
   assert.match(renderPath('/sunday-school/manual'), /Sunday school manual/)
+})
+
+test('livestream settings require an admin with the dedicated scope', () => {
+  const path = '/admin/livestream'
+  for (const account of [null, user('member', ['livestream:manage']), user('admin')]) {
+    assert.equal(canSeeAdminLink(path, account), false)
+    assert.doesNotMatch(render(AdminLayout, account), /href="\/admin\/livestream"/)
+  }
+  const admin = user('admin', ['livestream:manage'])
+  assert.equal(canSeeAdminLink(path, admin), true)
+  assert.match(render(AdminLayout, admin), /href="\/admin\/livestream"/)
+  const page = (account) => renderToStaticMarkup(React.createElement(AuthContext.Provider, {
+    value: { user: account, loading: false, error: null },
+  }, React.createElement(MemoryRouter, { initialEntries: [path] }, React.createElement(AppRoutes))))
+  assert.match(page(user('admin')), /livestream:manage permission is required/)
+  assert.match(page(admin), /Loading livestream settings/)
 })
 
 test('admin navigation provides member portal access only for signed-in admins', () => {

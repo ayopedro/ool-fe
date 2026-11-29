@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import { Link } from 'react-router-dom'
 import { Ban, Pencil, RotateCcw } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
@@ -69,15 +70,15 @@ function MemberRows({ members, canEdit, onChanged }: { members: AdminMember[]; c
     setBusy(true); setError(null)
     try {
       await request(`members/admin/${encodeURIComponent(editing.id)}`, 'PATCH', { firstName: firstName.trim(), lastName: lastName.trim(), phone: phone.trim() || null, gender })
-      setEditing(null); onChanged()
-    } catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not save this member.') } finally { setBusy(false) }
+      setEditing(null); toast.success('Member saved.'); onChanged()
+    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not save this member.') } finally { setBusy(false) }
   }
   async function suspend(member: AdminMember) {
     const isSuspended = member.status !== 'SUSPENDED'
     if (busy || !await confirm({ message: `${isSuspended ? 'Suspend' : 'Restore'} ${member.name}'s account?`, confirmLabel: isSuspended ? 'Suspend account' : 'Restore account' })) return
     setBusy(true); setError(null)
-    try { await request(`members/admin/${encodeURIComponent(member.id)}/suspension`, 'PATCH', { isSuspended }); onChanged() }
-    catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not change suspension.') } finally { setBusy(false) }
+    try { await request(`members/admin/${encodeURIComponent(member.id)}/suspension`, 'PATCH', { isSuspended }); toast.success(isSuspended ? 'Account suspended.' : 'Account restored.'); onChanged() }
+    catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not change suspension.') } finally { setBusy(false) }
   }
   return <>
     {error && <p role="alert" className="error">{error}</p>}
@@ -93,9 +94,9 @@ function MemberRows({ members, canEdit, onChanged }: { members: AdminMember[]; c
     <table className="admin-table admin-table-detailed">
       <thead><tr><th>Member</th><th>Email</th><th>Phone</th><th>Status</th><th>Last login</th>{canEdit && <th>Actions</th>}</tr></thead>
       <tbody>{members.map((member) => <tr key={member.id}>
-        <th scope="row">{member.name}</th><td>{member.email}</td><td>{member.phone ?? 'Not provided'}</td>
-        <td>{member.status.toLowerCase()}</td><td>{member.lastLogin ? new Date(member.lastLogin).toLocaleString('en-GB') : 'Not available'}</td>
-        {canEdit && <td><div className="admin-group-actions"><button className="admin-group-icon" type="button" aria-label={`Edit ${member.name}`} title="Edit member" disabled={busy} onClick={() => { setEditing(member); setFirstName(member.firstName); setLastName(member.lastName); setPhone(member.phone ?? ''); setGender(member.gender); setError(null) }}><Pencil size={18} aria-hidden="true" /></button><button className="admin-group-icon" type="button" aria-label={`${member.status === 'SUSPENDED' ? 'Restore' : 'Suspend'} ${member.name}`} title={member.status === 'SUSPENDED' ? 'Restore account' : 'Suspend account'} disabled={busy} onClick={() => { void suspend(member) }}>{member.status === 'SUSPENDED' ? <RotateCcw size={18} aria-hidden="true" /> : <Ban size={18} aria-hidden="true" />}</button></div></td>}
+        <th scope="row">{member.name}</th><td data-label="Email">{member.email}</td><td data-label="Phone">{member.phone ?? 'Not provided'}</td>
+        <td data-label="Status">{member.status.toLowerCase()}</td><td data-label="Last login">{member.lastLogin ? new Date(member.lastLogin).toLocaleString('en-GB') : 'Not available'}</td>
+        {canEdit && <td data-label="Actions"><div className="admin-group-actions"><button className="admin-group-icon" type="button" aria-label={`Edit ${member.name}`} title="Edit member" disabled={busy} onClick={() => { setEditing(member); setFirstName(member.firstName); setLastName(member.lastName); setPhone(member.phone ?? ''); setGender(member.gender); setError(null) }}><Pencil size={18} aria-hidden="true" /></button><button className="admin-group-icon" type="button" aria-label={`${member.status === 'SUSPENDED' ? 'Restore' : 'Suspend'} ${member.name}`} title={member.status === 'SUSPENDED' ? 'Restore account' : 'Suspend account'} disabled={busy} onClick={() => { void suspend(member) }}>{member.status === 'SUSPENDED' ? <RotateCcw size={18} aria-hidden="true" /> : <Ban size={18} aria-hidden="true" />}</button></div></td>}
       </tr>)}</tbody>
     </table>
     {!members.length && <p className="admin-empty">No members match these filters.</p>}

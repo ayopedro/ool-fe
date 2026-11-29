@@ -14,6 +14,7 @@ export const workspaceLinks = [
 
 export const moduleLinks = [
   { to: '/admin/events', label: 'Events' },
+  { to: '/admin/livestream', label: 'Livestream' },
   { to: '/admin/sunday-school/manual', label: 'Sunday school manual' },
   { to: '/admin/fellowship-manual', label: 'Fellowship manual' },
   { to: '/admin/announcements', label: 'Announcements' },

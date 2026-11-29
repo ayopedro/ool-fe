@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from 'react-router-dom'
@@ -18,19 +19,18 @@ export function Counselling() {
   })
   const [busy, setBusy] = useState(false)
   const [submitted, setSubmitted] = useState(false)
-  const [error, setError] = useState<string | null>(null)
 
   async function submit(values: CounsellingForm) {
     if (busy) return
     setBusy(true)
-    setError(null)
     try {
       await submitCounsellingRequest(values)
       reset()
       setSubmitted(true)
+      toast.success('Your request was sent.')
     } catch (failure) {
       applyServerErrors(failure, ['email', 'name', 'message'], setFieldError)
-      setError(failure instanceof ApiError && failure.status === 429
+      toast.error(failure instanceof ApiError && failure.status === 429
         ? 'Too many requests. Please wait a little while before trying again.'
         : formErrorMessage(failure, 'Could not send your request. Please try again.', ['email', 'name', 'message']))
     } finally {
@@ -62,7 +62,6 @@ export function Counselling() {
         <label>Email address<input {...register('email')} type="email" autoComplete="email" required maxLength={320} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'counselling-email-error' : undefined} /><FormError id="counselling-email-error" message={errors.email?.message} /></label>
         <label>Name (optional)<input {...register('name')} autoComplete="name" maxLength={120} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'counselling-name-error' : undefined} /><FormError id="counselling-name-error" message={errors.name?.message} /></label>
         <label>Anything you would like us to know? (optional)<textarea {...register('message')} rows={5} maxLength={2000} aria-invalid={Boolean(errors.message)} aria-describedby={`counselling-message-hint${errors.message ? ' counselling-message-error' : ''}`} /><span className="counselling-hint" id="counselling-message-hint">Please avoid sharing sensitive details in this form.</span><FormError id="counselling-message-error" message={errors.message?.message} /></label>
-        {error && <p className="error" role="alert">{error}</p>}
         <button className="btn" type="submit" disabled={busy}>{busy ? 'Sending…' : 'Send request'}</button>
       </form>}
     </section>

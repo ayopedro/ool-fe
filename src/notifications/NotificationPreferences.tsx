@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { toast } from 'sonner'
 import {
   getNotificationFellowships,
   getNotificationPreferences,
@@ -59,9 +60,9 @@ export function NotificationPreferences() {
     setPreferencesError(null)
     try {
       const result = await update()
-      if (version.current === current) setPreferences(result)
+      if (version.current === current) { setPreferences(result); toast.success('Notification preferences saved.') }
     } catch (failure) {
-      if (version.current === current) setPreferencesError(message(failure, 'Your preference could not be saved.'))
+      if (version.current === current) toast.error(message(failure, 'Your preference could not be saved.'))
     } finally {
       if (version.current === current) setPreferenceBusy(false)
     }
