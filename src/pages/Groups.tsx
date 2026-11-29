@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { useConfirmation } from '../components/Confirmation'
@@ -25,12 +26,13 @@ export function Groups({ kind = 'groups' }: { kind?: DirectoryKind }) {
   const { content, directoryStatus } = useContent()
   const items = content[kind]
   const departments = kind === 'departments'
+  const isPublicSite = portalPath('/groups') === '/groups'
   return (
     <div ref={ref} className="section page-top">
       <h1 data-reveal>{departments ? 'Departments' : 'Our groups'}</h1>
       <p className="lead" data-reveal>{departments ? 'Find a place to serve alongside others in the life of the church.' : 'Find fellowship and a place to grow together.'}</p>
-      <p className="directory-switch" data-reveal>{departments ? <>Looking for fellowship? <Link className="link" to={portalPath('/groups')}>Explore groups</Link></> : <>Looking for a place to serve? <Link className="link" to="/departments">Explore departments</Link></>}</p>
-      {!departments && <p className="directory-switch" data-reveal>Looking for a local gathering? <Link className="link" to={portalPath('/fellowships')}>Explore house fellowships</Link></p>}
+      {(departments || isPublicSite) && <p className="directory-switch" data-reveal>{departments ? <>Looking for fellowship? <Link className="link" to={portalPath('/groups')}>Explore groups</Link></> : <>Looking for a place to serve? <Link className="link" to="/departments">Explore departments</Link></>}</p>}
+      {!departments && isPublicSite && <p className="directory-switch" data-reveal>Looking for a local gathering? <Link className="link" to={portalPath('/fellowships')}>Explore house fellowships</Link></p>}
       <DirectoryState kind={kind} />
       {directoryStatus[kind] === 'ready' && <>
         <div className="group-grid" data-stagger>
@@ -116,11 +118,13 @@ function GroupMembership({ id, access, returnTo }: { id: string; access: string;
       if (status === 'none') {
         const result = await request<{ status: 'member' | 'pending' }>(`groups/${encodeURIComponent(id)}/join`, 'POST')
         setStatus(result.status)
+        toast.success(result.status === 'member' ? 'You joined the group.' : 'Your request to join was sent.')
       } else {
         await request(`groups/${encodeURIComponent(id)}/join`, 'DELETE')
+        toast.success(status === 'member' ? 'You left the group.' : 'Your request was cancelled.')
         setStatus('none')
       }
-    } catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not update membership.') } finally { setBusy(false) }
+    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not update membership.') } finally { setBusy(false) }
   }
   if (loading) return <p role="status">Checking membership…</p>
   if (!user) return <p><Link className="link" to="/login" state={{ returnTo }}>Sign in to join</Link></p>

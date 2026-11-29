@@ -1,4 +1,5 @@
 import { useContext, useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -144,7 +145,6 @@ export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKi
   const [initial, setInitial] = useState({ title: '', content: '', position: '0', startYear: String(currentMinistryYear()) })
   const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
-  const [message, setMessage] = useState<string | null>(null)
   const canManage = hasAdminScope(user, manual.scope)
   const dirty = formOpen && (title !== initial.title || content !== initial.content || position !== initial.position || startYear !== initial.startYear)
   const setHasUnsavedChanges = useContext(UnsavedChangesContext)
@@ -183,7 +183,6 @@ export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKi
     reset(values)
     setInitial(values)
     setActionError(null)
-    setMessage(null)
     setFormOpen(true)
   }
 
@@ -192,16 +191,15 @@ export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKi
     const input: ManualLessonInput = { title: values.title.trim(), content: values.content.trim(), startYear: Number(values.startYear), position: Number(values.position) }
     setBusy(true)
     setActionError(null)
-    setMessage(null)
     try {
       const saved = await saveManualLesson(input, editing ?? undefined, kind)
       setLessons((current) => sortLessons([...current.filter((item) => item.id !== saved.id), saved]))
       setFormOpen(false)
-      setMessage(editing ? 'Lesson updated.' : 'Lesson added.')
+      toast.success(editing ? 'Lesson updated.' : 'Lesson added.')
     } catch (failure) {
       const fields: (keyof ManualForm)[] = ['title', 'content', 'startYear', 'position']
       applyServerErrors(failure, fields, setFieldError)
-      setActionError(formErrorMessage(failure, 'The lesson could not be saved.', fields))
+      toast.error(formErrorMessage(failure, 'The lesson could not be saved.', fields))
     } finally {
       setBusy(false)
     }
@@ -213,14 +211,13 @@ export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKi
     if (!await confirm({ message: `Delete “${lesson.title}” from the shared manual? Everyone will lose access to this lesson.`, confirmLabel: 'Delete lesson' })) return
     setBusy(true)
     setActionError(null)
-    setMessage(null)
     try {
       await deleteManualLesson(lesson.id, kind)
       setLessons((current) => current.filter((item) => item.id !== lesson.id))
       if (editing === lesson.id) setFormOpen(false)
-      setMessage('Lesson deleted.')
+      toast.success('Lesson deleted.')
     } catch (failure) {
-      setActionError(failure instanceof Error ? failure.message : 'The lesson could not be deleted.')
+      toast.error(failure instanceof Error ? failure.message : 'The lesson could not be deleted.')
     } finally {
       setBusy(false)
     }
@@ -245,7 +242,6 @@ export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKi
         <button className="btn" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save lesson'}</button>
       </form>}
       {actionError && <p className="fellowship-error manual-feedback" role="alert">{actionError}</p>}
-      {message && <p className="fellowship-success manual-feedback" role="status">{message}</p>}
       {loading && <p className="manual-feedback" role="status">Loading lessons…</p>}
       {error && <ManualLoadError error={error} retry={retry} />}
       {!loading && !error && lessons.length === 0 && <p className="manual-feedback">No lessons have been added yet.</p>}

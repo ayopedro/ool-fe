@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { toast } from 'sonner'
 import { ApiError } from '../auth/api'
 import { cancelCampaign, getCampaign, retryCampaign, sendNewsletter } from '../newsletter/api'
 import type { Campaign } from '../newsletter/api'
@@ -63,8 +64,10 @@ export function NewsletterCampaign({ record, update, remove, starting }: Props) 
       if (result.campaignId !== record.requestId) throw new Error('The server returned an unexpected campaign ID. Check delivery before sending again.')
       update({ ...record, campaignId: result.campaignId })
       setNotFound(false)
+      toast.success('Newsletter campaign started.')
     } catch (failure) {
       setError(`${messageFor(failure)} Check the campaign status or resume this request; do not start a duplicate.`)
+      toast.error('The send request could not be resumed. Check the recovery guidance below.')
       await refresh()
     } finally {
       setBusy(false)
@@ -78,9 +81,11 @@ export function NewsletterCampaign({ record, update, remove, starting }: Props) 
     setCancelError(null)
     try {
       await cancelCampaign(record.campaignId)
+      toast.success('Cancellation requested.')
       await refresh()
     } catch (failure) {
       setCancelError(`${messageFor(failure)} Refresh the campaign status and try again if needed.`)
+      toast.error('Cancellation could not be confirmed. Check the guidance below.')
     } finally {
       setBusy(false)
     }
@@ -95,12 +100,14 @@ export function NewsletterCampaign({ record, update, remove, starting }: Props) 
       const retryRequestId = record.retryRequestId ?? crypto.randomUUID()
       if (!record.retryRequestId) update({ ...record, retryRequestId })
       await retryCampaign(record.campaignId, retryRequestId)
+      toast.success('Retry requested.')
       const { retryRequestId: _, ...next } = record
       update(next)
       setCampaign(null)
       await refresh()
     } catch (failure) {
       setError(`${messageFor(failure)} Resume this retry using the same request to avoid duplicate retries.`)
+      toast.error('The retry could not be confirmed. Check the recovery guidance below.')
     } finally {
       setBusy(false)
     }
@@ -113,8 +120,10 @@ export function NewsletterCampaign({ record, update, remove, starting }: Props) 
     if (!await confirm({ message: warning, confirmLabel: 'Remove tracking' })) return
     try {
       remove(record.requestId)
+      toast.success('Campaign tracking removed from this browser.')
     } catch (failure) {
       setError(messageFor(failure))
+      toast.error('Campaign tracking could not be removed.')
     }
   }
 

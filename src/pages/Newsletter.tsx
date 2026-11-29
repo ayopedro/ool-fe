@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { toast } from 'sonner'
 import { Link } from 'react-router-dom'
 import { ApiError } from '../auth/api'
 import { useAuth } from '../auth/useAuth'
@@ -30,18 +31,17 @@ export function Newsletter() {
   })
   const [busy, setBusy] = useState(false)
   const [submitted, setSubmitted] = useState(false)
-  const [error, setError] = useState<string | null>(null)
 
   async function submit({ email }: Values) {
     if (busy) return
     setBusy(true)
-    setError(null)
     try {
       await subscribe(email.trim())
       setSubmitted(true)
+      toast.success('Subscription request received.')
     } catch (failure) {
       applyServerErrors(failure, ['email'], setFieldError)
-      setError(formErrorMessage(failure, 'Something went wrong. Please try again.', ['email']))
+      toast.error(formErrorMessage(failure, 'Something went wrong. Please try again.', ['email']))
     } finally {
       setBusy(false)
     }
@@ -58,7 +58,6 @@ export function Newsletter() {
     </div> : <form className="newsletter-form" onSubmit={handleSubmit(submit)} noValidate>
       <label>Email address<input {...register('email')} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'newsletter-email-error' : undefined} type="email" autoComplete="email" maxLength={320} required /><FormError id="newsletter-email-error" message={errors.email?.message} /></label>
       <p>We’ll ask you to confirm by email. You can unsubscribe using the link in any newsletter.</p>
-      {error && <p className="error" role="alert">{error}</p>}
       <button className="btn" type="submit" disabled={busy}>{busy ? 'Submitting…' : 'Subscribe'}</button>
     </form>}
   </div>
@@ -87,10 +86,12 @@ export function NewsletterTokenAction({ action }: { action: 'confirm' | 'unsubsc
       await updateSubscription(action, token)
       setToken(null)
       setDone(true)
+      toast.success(confirm ? 'Your subscription is confirmed.' : 'You have been unsubscribed.')
     } catch (failure) {
       setError(failure instanceof ApiError && failure.status === 400
         ? 'This link is invalid or has expired. Please use a recent email or subscribe again.'
         : messageFor(failure))
+      toast.error('The request could not be completed. Check the guidance below.')
     } finally {
       setBusy(false)
     }
@@ -199,10 +200,12 @@ function NewsletterEditor({ userId }: { userId: string }) {
       const response = await sendNewsletter(record.documentId, record.revision, record.requestId)
       if (response.campaignId !== record.requestId) throw new Error('The server returned an unexpected campaign ID. Check delivery before sending again.')
       updateCampaign({ ...record, campaignId: response.campaignId })
+      toast.success('Newsletter campaign started.')
     } catch (failure) {
       const fieldError = serverFieldMessage(failure, 'documentId')
       if (fieldError) setFieldError('selectedId', { type: 'server', message: fieldError })
       setError(`${formErrorMessage(failure, 'Something went wrong. Please try again.', ['documentId'])} Check the saved campaign or resume the same request before sending again.`)
+      toast.error('The campaign could not be started. Check the recovery guidance below.')
     } finally {
       setBusy(false)
     }

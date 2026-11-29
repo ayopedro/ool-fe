@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { toast } from 'sonner'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
 import { useContent } from '../content/ContentContext'
@@ -26,7 +27,6 @@ function LivestreamForm() {
   const [attempt, setAttempt] = useState(0)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState(false)
   const [urlError, setUrlError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -49,14 +49,13 @@ function LivestreamForm() {
     }
     setUrlError(null)
     setError(null)
-    setSuccess(false)
     setBusy(true)
     try {
       setValues(await saveLivestream(settings))
       retryLivestream()
-      setSuccess(true)
+      toast.success('Livestream settings saved.')
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Could not save livestream settings.')
+      toast.error(failure instanceof Error ? failure.message : 'Could not save livestream settings.')
     } finally {
       setBusy(false)
     }
@@ -66,12 +65,10 @@ function LivestreamForm() {
   if (!values) return <div role="alert"><p>{error}</p><button className="btn" type="button" onClick={() => { setError(null); setLoading(true); setAttempt((n) => n + 1) }}>Try again</button></div>
   return <form className="livestream-form" onSubmit={(event) => { void submit(event) }} noValidate>
     <label htmlFor="livestream-url">Stream URL</label>
-    <input id="livestream-url" type="url" maxLength={2048} value={values.url} disabled={busy} aria-invalid={Boolean(urlError)} aria-describedby={`livestream-hint${urlError ? ' livestream-url-error' : ''}`} onChange={(event) => { setValues({ ...values, url: event.target.value }); setUrlError(null); setSuccess(false) }} />
+    <input id="livestream-url" type="url" maxLength={2048} value={values.url} disabled={busy} aria-invalid={Boolean(urlError)} aria-describedby={`livestream-hint${urlError ? ' livestream-url-error' : ''}`} onChange={(event) => { setValues({ ...values, url: event.target.value }); setUrlError(null) }} />
     <p id="livestream-hint">YouTube video links play on the website. Other links open on their original website.</p>
     {urlError && <p id="livestream-url-error" className="error" role="alert">{urlError}</p>}
-    <label className="livestream-toggle"><input type="checkbox" checked={values.enabled} disabled={busy} onChange={(event) => { setValues({ ...values, enabled: event.target.checked }); setUrlError(null); setSuccess(false) }} /><span>Show the livestream<span>Turn this off to hide the player while keeping the link.</span></span></label>
-    {error && <p className="error" role="alert">{error}</p>}
-    {success && <p role="status">Livestream settings saved.</p>}
+    <label className="livestream-toggle"><input type="checkbox" checked={values.enabled} disabled={busy} onChange={(event) => { setValues({ ...values, enabled: event.target.checked }); setUrlError(null) }} /><span>Show the livestream<span>Turn this off to hide the player while keeping the link.</span></span></label>
     <button className="btn" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save livestream settings'}</button>
   </form>
 }

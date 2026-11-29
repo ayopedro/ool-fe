@@ -135,9 +135,10 @@ export function MemberFeed() {
         itemCursors.current.set(post.id, undefined)
         setItems((previous) => mergeFeedItems([post], previous))
         setDraft('')
+        toast.success('Your post has been shared.')
       }
     } catch (failure) {
-      if (version.current === current) setActionError(errorMessage(failure, 'Your post could not be shared.'))
+      if (version.current === current) toast.error(errorMessage(failure, 'Your post could not be shared.'))
     } finally {
       if (version.current === current) setBusy(null)
     }
@@ -153,9 +154,10 @@ export function MemberFeed() {
       if (version.current === current) {
         setItems((previous) => previous.filter((entry) => entry.id !== item.id))
         setConfirmDelete(null)
+        toast.success('Your post has been deleted.')
       }
     } catch (failure) {
-      if (version.current === current) setActionError(errorMessage(failure, 'Your post could not be deleted.'))
+      if (version.current === current) toast.error(errorMessage(failure, 'Your post could not be deleted.'))
     } finally {
       if (version.current === current) setBusy(null)
     }
@@ -194,6 +196,7 @@ export function MemberFeed() {
         setItems((previous) => previous.map((entry) => entry.id === item.id ? {
           ...entry, reactionCounts: refreshed.reactionCounts, myReaction: refreshed.myReaction,
         } : entry))
+        toast.success(reaction ? 'Reaction saved.' : 'Reaction removed.')
       }
     } catch {
       if (version.current === current) toast.error('Reaction saved, but the count could not be refreshed. Reload the feed to update it.')

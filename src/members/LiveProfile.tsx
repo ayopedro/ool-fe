@@ -67,7 +67,7 @@ export function LiveProfile() {
     } catch (failure) {
       const fields: (keyof Form)[] = ['firstName', 'lastName', 'phone', 'gender', 'dateOfBirth', 'ageVisible']
       applyServerErrors(failure, fields, setFieldError)
-      setError(formErrorMessage(failure, 'Could not save your profile.', fields))
+      toast.error(formErrorMessage(failure, 'Could not save your profile.', fields))
     } finally { setBusy(false) }
   }
 
@@ -122,7 +122,7 @@ function ChangePassword() {
       clearSession()
       toast.success('Password changed. Please sign in again.')
       navigate('/login', { replace: true })
-    } catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not change your password.') } finally { setBusy(false) }
+    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not change your password.') } finally { setBusy(false) }
   }
   return <section className="profile-panel">
     <h2>Account security</h2><p>Changing your password signs you out.</p>

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { toast } from 'sonner'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -97,10 +98,11 @@ export function LiveEvents() {
         : startAction === 'none' ? { startsAt: null, startTimezone: null } : {}
       if (editing === 'new') {
         const result = await request<{ event: CommunityEvent; announcement: Announcement | null }>('events', 'POST', { ...body, ...start, createAnnouncement })
-        setNotice(result.announcement ? 'Event created. Its announcement is ready to review in Drafts.' : 'Event created.')
+        toast.success(result.announcement ? 'Event created. Its announcement is ready to review in Drafts.' : 'Event created.')
+        setNotice(result.announcement ? 'announcement' : null)
       } else {
         await request(`events/${encodeURIComponent(editing.id)}`, 'PATCH', { ...body, ...start })
-        setNotice('Event updated.')
+        toast.success('Event updated.')
       }
       setEditing(null)
       retryCommunity()
@@ -109,7 +111,8 @@ export function LiveEvents() {
       applyServerErrors(failure, ['title', 'date', 'times', 'location', 'description', 'imageAlt', 'calendarUrl', 'registrationUrl'], setFieldError)
       const imageError = serverFieldMessage(failure, 'imageUrl')
       if (imageError) setFieldError('image', { type: 'server', message: imageError })
-      setError(formErrorMessage(failure, 'Could not save the event.', ['title', 'date', 'times', 'location', 'description', 'imageUrl', 'imageAlt', 'calendarUrl', 'registrationUrl']))
+      if (failure instanceof AmbiguousEventStart) setError(formErrorMessage(failure, 'Could not save the event.', ['title', 'date', 'times', 'location', 'description', 'imageUrl', 'imageAlt', 'calendarUrl', 'registrationUrl']))
+      else toast.error(formErrorMessage(failure, 'Could not save the event.', ['title', 'date', 'times', 'location', 'description', 'imageUrl', 'imageAlt', 'calendarUrl', 'registrationUrl']))
     } finally { setBusy(false) }
   }
 
@@ -118,7 +121,7 @@ export function LiveEvents() {
       {canWrite && !editing && <button className="admin-outline-button admin-add-event" type="button" onClick={() => edit('new')}>Add event</button>}
     </div>
     {!canWrite && <p className="admin-access-notice">You need event management access to create or edit events.</p>}
-    {notice && <p role="status">{notice} {notice.includes('announcement') && canSeeAdminLink('/admin/announcements', loading ? null : user) && <Link className="link" to="/admin/announcements">Review drafts</Link>}</p>}
+    {notice && canSeeAdminLink('/admin/announcements', loading ? null : user) && <p><Link className="link" to="/admin/announcements">Review announcement drafts</Link></p>}
     {canWrite && editing && <section className="admin-panel admin-event-editor"><form className="cms-editor" onSubmit={handleSubmit(save)} noValidate>
       <h2>{editing === 'new' ? 'New event' : 'Edit event'}</h2>
       <label>Title<input {...register('title')} aria-invalid={Boolean(errors.title)} aria-describedby={errors.title ? 'event-title-error' : undefined} required maxLength={200} /><FormError id="event-title-error" message={errors.title?.message} /></label>
