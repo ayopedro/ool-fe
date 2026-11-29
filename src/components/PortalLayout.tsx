@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { Bell, CircleUserRound, House, LayoutDashboard, LogOut, Menu, MessageSquareHeart, UsersRound, X } from 'lucide-react'
+import { Bell, CircleUserRound, House, LayoutDashboard, LogOut, Menu, MessageSquareHeart, Newspaper, UsersRound, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { churchLogo } from '../data/homeContent'
 import { useAuth } from '../auth/useAuth'
@@ -53,6 +53,7 @@ export function PortalLayout() {
             <NavLink to="/portal/groups" onClick={() => setMenuOpen(false)}><UsersRound size={19} aria-hidden="true" />Groups</NavLink>
             <p>Care &amp; sharing</p>
             <NavLink to="/portal/testimony" onClick={() => setMenuOpen(false)}><MessageSquareHeart size={19} aria-hidden="true" />Share a testimony</NavLink>
+            <Link to="/bulletins" onClick={() => setMenuOpen(false)}><Newspaper size={19} aria-hidden="true" />Sunday bulletins</Link>
             <p>Account</p>
             <NavLink to="/portal/notifications" onClick={() => setMenuOpen(false)}><Bell size={19} aria-hidden="true" />Notifications</NavLink>
             <NavLink to="/portal/profile" onClick={() => setMenuOpen(false)}><CircleUserRound size={19} aria-hidden="true" />Profile &amp; settings</NavLink>
