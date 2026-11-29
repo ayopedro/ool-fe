@@ -7,14 +7,14 @@
 .person-wall-section { margin-top: 1.5rem; padding: clamp(1.5rem, 4vw, 2.5rem); border: 1px solid #dfe9e3; border-radius: .9rem; background: #fff; }
 .portal-main .person-wall-section h2 { margin: 0; font-size: 1.3rem; }
 @media (max-width: 480px) { .person-wall-header { align-items: flex-start; flex-direction: column; } }
-.portal-main > .people-directory { max-width: 48rem; }
+.portal-main > .people-directory { max-width: 68rem; }
 .people-directory > p { color: #536d64; }
 .people-directory form { display: flex; align-items: end; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
 .people-directory form label { flex: 1 1 16rem; max-width: 24rem; min-width: 0; }
 .people-directory .btn-small { min-height: 2.75rem; }
 .people-directory form + [role="status"] { margin-top: 1rem; }
-.people-list { display: grid; gap: .75rem; margin-top: 1.5rem; }
-.people-list a, .people-list > div { display: flex; align-items: center; gap: .85rem; padding: 1rem 1.2rem; border: 1px solid #dfe9e3; border-radius: .75rem; background: #fff; }
+.people-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: .9rem; margin-top: 1.5rem; }
+.people-list a, .people-list > div { display: flex; align-items: center; min-width: 0; gap: 1rem; padding: 1.35rem; border: 1px solid #dfe9e3; border-radius: .75rem; background: #fff; }
 .people-list a:hover { border-color: #9fbfae; }
 .people-list a > span:nth-child(2), .people-list > div > span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .people-list .wall-avatar { flex-shrink: 0; }

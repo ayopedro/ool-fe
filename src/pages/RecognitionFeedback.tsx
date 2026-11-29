@@ -3,6 +3,7 @@ import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Link, useParams } from 'react-router-dom'
+import { usePortalPath } from '../hooks/usePortalPath'
 import { ApiError } from '../auth/api'
 import { hasAdminScope } from '../auth/permissions'
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
@@ -342,6 +343,7 @@ function RecognitionPagination({ offset, onLoaded }: { offset: number; onLoaded:
 }
 
 export function RecognitionDetail() {
+  const portalPath = usePortalPath()
   const { id = '' } = useParams()
   const [recognition, setRecognition] = useState<Recognition | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -360,7 +362,7 @@ export function RecognitionDetail() {
   }, [id, attempt])
 
   return <div className="section recognition-detail">
-    <Link className="link" to="/recognition-feedback">All recognitions</Link>
+    <Link className="link" to={portalPath('/recognition-feedback')}>All recognitions</Link>
     <h1>Community recognition</h1>
     {error ? <p className="recognition-error" role="alert">This recognition could not be loaded. {error} <button className="recognition-text-button" type="button" onClick={() => { setError(null); setAttempt((value) => value + 1) }}>Try again</button></p>
       : !recognition ? <p role="status">Loading recognition…</p>

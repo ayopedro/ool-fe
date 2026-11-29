@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, MapPin, MonitorPlay, UsersRound } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
+import { usePortalPath } from '../hooks/usePortalPath'
 import { hasAdminScope } from '../auth/permissions'
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
 import { FormError } from '../components/FormError'
@@ -101,6 +102,7 @@ function PostComposer({ id, draft, onDraftChange, onShare, busy, reply = false }
 }
 
 export function FellowshipDirectory() {
+  const portalPath = usePortalPath()
   const { user, loading: authLoading } = useAuth()
   const canCreate = !authLoading && hasAdminScope(user, 'fellowships:create')
   const navigate = useNavigate()
@@ -188,7 +190,7 @@ export function FellowshipDirectory() {
     setCreateError(null)
     try {
       const fellowship = await createFellowship(input)
-      navigate(`/fellowships/${encodeURIComponent(fellowship.id)}`)
+      navigate(portalPath(`/fellowships/${encodeURIComponent(fellowship.id)}`))
     } catch (failure) {
       const fields: (keyof CreateValues)[] = ['name', 'description', 'area', 'meetingDayOfWeek', 'meetingStartTime', 'timezone', 'meetingMode', ...(mode !== 'IN_PERSON' ? ['onlineMeetingUrl' as const] : []), ...(mode !== 'ONLINE' ? ['address' as const, 'venueName' as const] : [])]
       applyServerErrors(failure, fields, setFieldError)
@@ -204,7 +206,7 @@ export function FellowshipDirectory() {
         <div>
           <h1>House fellowships</h1>
           <p>Find a nearby group to share faith, friendship and the week ahead.</p>
-          <p className="fellowship-manual-link"><Link className="link" to="/fellowship-manual">Read the shared fellowship manual</Link></p>
+          <p className="fellowship-manual-link"><Link className="link" to={portalPath('/fellowship-manual')}>Read the shared fellowship manual</Link></p>
         </div>
         {canCreate && <button className="btn btn-ghost" type="button" onClick={() => setShowCreate((shown) => !shown)}>
           {showCreate ? 'Close form' : 'Start a fellowship'}
@@ -259,7 +261,7 @@ export function FellowshipDirectory() {
           {fellowships.map((fellowship) => <article className="fellowship-result" key={fellowship.id}>
             <div className="fellowship-result-main">
               <p className="fellowship-area"><MapPin size={16} aria-hidden="true" />{fellowship.area}</p>
-              <h2><Link to={`/fellowships/${encodeURIComponent(fellowship.id)}`}>{fellowship.name}</Link></h2>
+              <h2><Link to={portalPath(`/fellowships/${encodeURIComponent(fellowship.id)}`)}>{fellowship.name}</Link></h2>
               <p>{fellowship.description}</p>
               <p className="fellowship-leader">Led by {leaderName(fellowship)}</p>
             </div>
@@ -267,7 +269,7 @@ export function FellowshipDirectory() {
               <span>{meetingLabel(fellowship)}</span>
               <span>{fellowship.meetingMode === 'ONLINE' ? 'Online' : fellowship.meetingMode === 'HYBRID' ? 'Online + in person' : 'In person'}</span>
               <span><UsersRound size={16} aria-hidden="true" />{fellowship.memberCount} {fellowship.memberCount === 1 ? 'member' : 'members'}</span>
-              <Link className="fellowship-open-link" to={`/fellowships/${encodeURIComponent(fellowship.id)}`}>Visit fellowship <span aria-hidden="true">→</span></Link>
+              <Link className="fellowship-open-link" to={portalPath(`/fellowships/${encodeURIComponent(fellowship.id)}`)}>Visit fellowship <span aria-hidden="true">→</span></Link>
             </div>
           </article>)}
           {moreError && <p className="fellowship-error" role="alert">{moreError}</p>}
@@ -279,6 +281,7 @@ export function FellowshipDirectory() {
 }
 
 export function FellowshipDetail() {
+  const portalPath = usePortalPath()
   const { id = '' } = useParams()
   const { user, loading: authLoading } = useAuth()
   const [fellowship, setFellowship] = useState<Fellowship | null>(null)
@@ -517,7 +520,7 @@ export function FellowshipDetail() {
 
   if (loading) return <div className="fellowships fellowship-detail page-top"><p role="status">Loading fellowship…</p></div>
   if (error || !fellowship) return <div className="fellowships fellowship-detail page-top">
-    <Link className="fellowship-back" to="/fellowships"><ArrowLeft size={17} aria-hidden="true" /> All house fellowships</Link>
+    <Link className="fellowship-back" to={portalPath('/fellowships')}><ArrowLeft size={17} aria-hidden="true" /> All house fellowships</Link>
     <div className="fellowship-message fellowship-message-error" role="alert"><p>{error ?? 'This fellowship could not be found.'}</p><button className="btn btn-small" type="button" onClick={() => setDetailAttempt((value) => value + 1)}>Try again</button></div>
   </div>
 
@@ -526,7 +529,7 @@ export function FellowshipDetail() {
 
   return (
     <div className="fellowships fellowship-detail page-top">
-      <Link className="fellowship-back" to="/fellowships"><ArrowLeft size={17} aria-hidden="true" /> All house fellowships</Link>
+      <Link className="fellowship-back" to={portalPath('/fellowships')}><ArrowLeft size={17} aria-hidden="true" /> All house fellowships</Link>
       <header className="fellowship-detail-heading">
         <div>
           <p className="fellowship-area"><MapPin size={16} aria-hidden="true" />{fellowship.area}</p>
@@ -556,14 +559,14 @@ export function FellowshipDetail() {
         {authLoading && <p role="status">Checking your session…</p>}
         {!authLoading && (!user || membershipStatus === 'NONE') && (user
           ? <button className="btn" type="button" disabled={requestBusy} onClick={joinFellowship}>{requestBusy ? 'Sending request…' : 'Request to join'}</button>
-          : <p><Link className="link" to="/login" state={{ returnTo: `/fellowships/${encodeURIComponent(id)}` }}>Sign in</Link> to request membership and join the conversation.</p>)}
+          : <p><Link className="link" to="/login" state={{ returnTo: portalPath(`/fellowships/${encodeURIComponent(id)}`) }}>Sign in</Link> to request membership and join the conversation.</p>)}
         {user && membershipStatus === 'PENDING' && <p className="fellowship-pending" role="status">Your membership request is awaiting leader approval.</p>}
         {user && (membershipStatus === 'MEMBER' || membershipStatus === 'LEADER') && <p className="fellowship-approved">You’re {membershipStatus === 'LEADER' ? 'the leader' : 'a member'} of this fellowship.</p>}
         {user && membershipStatus === null && <p className="fellowship-error">Membership status is unavailable. Refresh the page to try again.</p>}
         {membershipMessage && <p className="fellowship-success" role="status">{membershipMessage}</p>}
         {membershipError && <p className="fellowship-error" role="alert">{membershipError}</p>}
       </section>
-      <p className="fellowship-manual-link"><Link className="link" to="/fellowship-manual">Read the shared fellowship manual</Link></p>
+      <p className="fellowship-manual-link"><Link className="link" to={portalPath('/fellowship-manual')}>Read the shared fellowship manual</Link></p>
 
       {isLeader && <section className="fellowship-requests" aria-labelledby="fellowship-requests-title">
         <h2 id="fellowship-requests-title">Membership requests</h2>

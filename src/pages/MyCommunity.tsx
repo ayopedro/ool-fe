@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ArrowRight, UsersRound, House } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import './MemberGroups.css'
 
@@ -36,15 +37,25 @@ function CommunityMemberships() {
     return () => { active = false }
   }, [user, request, attempt])
   return <div className="my-community">
-    <h1>My groups and fellowships</h1>
-    <p>See your memberships and pending requests.</p>
+    <header className="my-community-header">
+      <h1>My groups and fellowships</h1>
+      <p>Your places to connect, grow and belong.</p>
+    </header>
     {error && <p role="alert">{error} <button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></p>}
     {!data && !error && <p role="status">Loading your community…</p>}
-    {data && <>
-      <section><h2>My groups</h2>{data.groups.length ? <ul>{data.groups.map((group) => <li key={group.id}><Link to={`/groups/${encodeURIComponent(group.slug ?? group.id)}`}>{group.name}</Link></li>)}</ul> : <p>You have not joined any groups.</p>}<Link className="link" to="/groups">Browse groups</Link></section>
-      <section><h2>Group requests</h2>{data.groupRequests.length ? <ul>{data.groupRequests.map(({ group }) => <li key={group.id}><Link to={`/groups/${encodeURIComponent(group.slug ?? group.id)}`}>{group.name}</Link> — pending</li>)}</ul> : <p>No pending group requests.</p>}</section>
-      <section><h2>My fellowships</h2>{data.fellowships.length ? <ul>{data.fellowships.map((item) => <li key={item.id}><Link to={`/fellowships/${encodeURIComponent(item.id)}`}>{item.name}</Link> — {item.area}</li>)}</ul> : <p>You have not joined any fellowships.</p>}<Link className="link" to="/fellowships">Browse fellowships</Link></section>
-      <section><h2>Fellowship requests</h2>{data.fellowshipRequests.length ? <ul>{data.fellowshipRequests.map(({ fellowship }) => <li key={fellowship.id}><Link to={`/fellowships/${encodeURIComponent(fellowship.slug)}`}>{fellowship.name}</Link> — pending</li>)}</ul> : <p>No pending fellowship requests.</p>}</section>
-    </>}
+    {data && <div className="my-community-grid">
+      <section className="my-community-panel">
+        <div className="my-community-panel-heading"><span className="my-community-icon"><UsersRound size={22} aria-hidden="true" /></span><div><h2>My groups</h2><p>Share interests and grow together.</p></div></div>
+        {data.groups.length ? <ul>{data.groups.map((group) => <li key={group.id}><Link to={`/portal/groups/${encodeURIComponent(group.slug ?? group.id)}`}>{group.name}<ArrowRight size={17} aria-hidden="true" /></Link></li>)}</ul> : <p className="my-community-empty">You have not joined any groups yet.</p>}
+        <Link className="my-community-browse" to="/portal/groups">Browse groups <ArrowRight size={17} aria-hidden="true" /></Link>
+        <div className="my-community-requests"><h3>Group requests</h3>{data.groupRequests.length ? <ul>{data.groupRequests.map(({ group }) => <li key={group.id}><Link to={`/portal/groups/${encodeURIComponent(group.slug ?? group.id)}`}>{group.name}<span>Pending</span></Link></li>)}</ul> : <p>No pending requests.</p>}</div>
+      </section>
+      <section className="my-community-panel">
+        <div className="my-community-panel-heading"><span className="my-community-icon"><House size={22} aria-hidden="true" /></span><div><h2>My fellowships</h2><p>Find community close to home.</p></div></div>
+        {data.fellowships.length ? <ul>{data.fellowships.map((item) => <li key={item.id}><Link to={`/portal/fellowships/${encodeURIComponent(item.id)}`}><span>{item.name}<small>{item.area}</small></span><ArrowRight size={17} aria-hidden="true" /></Link></li>)}</ul> : <p className="my-community-empty">You have not joined any fellowships yet.</p>}
+        <Link className="my-community-browse" to="/portal/fellowships">Browse fellowships <ArrowRight size={17} aria-hidden="true" /></Link>
+        <div className="my-community-requests"><h3>Fellowship requests</h3>{data.fellowshipRequests.length ? <ul>{data.fellowshipRequests.map(({ fellowship }) => <li key={fellowship.id}><Link to={`/portal/fellowships/${encodeURIComponent(fellowship.id)}`}>{fellowship.name}<span>Pending</span></Link></li>)}</ul> : <p>No pending requests.</p>}</div>
+      </section>
+    </div>}
   </div>
 }

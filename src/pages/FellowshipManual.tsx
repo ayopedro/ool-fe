@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Link, useBlocker, useBeforeUnload, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
+import { usePortalPath } from '../hooks/usePortalPath'
 import { hasAdminScope } from '../auth/permissions'
 import { deleteManualLesson, getManualLessons, saveManualLesson } from '../fellowships/api'
 import type { ManualKind, ManualLesson, ManualLessonInput } from '../fellowships/api'
@@ -76,10 +77,11 @@ function ManualLoadError({ error, retry }: { error: string; retry: () => void })
 }
 
 export function FellowshipManual({ kind = 'fellowship' }: { kind?: ManualKind }) {
+  const portalPath = usePortalPath()
   const { lessons, loading, error, retry } = useManualLessons(kind)
   const manual = manuals[kind]
   return <div className="fellowships manual-page page-top">
-    <Link className="fellowship-back" to={manual.backPath}>← {manual.backLabel}</Link>
+    <Link className="fellowship-back" to={kind === 'sunday-school' && portalPath('/') === '/portal/' ? '/portal' : portalPath(manual.backPath)}>← {kind === 'sunday-school' && portalPath('/') === '/portal/' ? 'My feed' : manual.backLabel}</Link>
     <header className="manual-header"><h1>{manual.title}</h1><p>{manual.description}</p></header>
     {loading && <p role="status">Loading the manual…</p>}
     {error && <ManualLoadError error={error} retry={retry} />}
@@ -88,8 +90,8 @@ export function FellowshipManual({ kind = 'fellowship' }: { kind?: ManualKind })
       <h2>{ministryYear(group.year)}</h2><p>September {group.year} – August {group.year + 1}</p>
       <div className="manual-lessons">
         {group.lessons.map((lesson) => <article className="manual-lesson-row" key={lesson.id}>
-          <h3><Link to={`${manual.publicPath}/${encodeURIComponent(lesson.id)}`}>{lesson.title}</Link></h3>
-          <Link className="link" to={`${manual.publicPath}/${encodeURIComponent(lesson.id)}`}>Read lesson →</Link>
+          <h3><Link to={portalPath(`${manual.publicPath}/${encodeURIComponent(lesson.id)}`)}>{lesson.title}</Link></h3>
+          <Link className="link" to={portalPath(`${manual.publicPath}/${encodeURIComponent(lesson.id)}`)}>Read lesson →</Link>
         </article>)}
       </div>
     </section>)}
@@ -97,6 +99,7 @@ export function FellowshipManual({ kind = 'fellowship' }: { kind?: ManualKind })
 }
 
 export function FellowshipManualLesson({ kind = 'fellowship' }: { kind?: ManualKind }) {
+  const portalPath = usePortalPath()
   const { lessonId } = useParams()
   const { lessons, loading, error, retry } = useManualLessons(kind)
   const manual = manuals[kind]
@@ -105,7 +108,7 @@ export function FellowshipManualLesson({ kind = 'fellowship' }: { kind?: ManualK
   const index = yearLessons.findIndex((item) => item.id === lessonId)
   const next = index >= 0 ? yearLessons[index + 1] : undefined
   return <article className="fellowships manual-page manual-reading page-top">
-    <Link className="fellowship-back" to={manual.publicPath}>← All manual lessons</Link>
+    <Link className="fellowship-back" to={portalPath(manual.publicPath)}>← All manual lessons</Link>
     {loading && <p role="status">Loading the lesson…</p>}
     {error && <ManualLoadError error={error} retry={retry} />}
     {!loading && !error && !lesson && <p>This lesson could not be found.</p>}
@@ -113,7 +116,7 @@ export function FellowshipManualLesson({ kind = 'fellowship' }: { kind?: ManualK
       <h1>{lesson.title}</h1>
       <p className="manual-reading-year">{ministryYear(lesson.startYear)} · September {lesson.startYear} – August {lesson.startYear + 1}</p>
       <div className="manual-content">{lesson.content}</div>
-      {next && <div className="manual-next"><p>Continue learning</p><Link className="link" to={`${manual.publicPath}/${encodeURIComponent(next.id)}`}>{next.title} →</Link></div>}
+      {next && <div className="manual-next"><p>Continue learning</p><Link className="link" to={portalPath(`${manual.publicPath}/${encodeURIComponent(next.id)}`)}>{next.title} →</Link></div>}
     </>}
   </article>
 }

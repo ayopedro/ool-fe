@@ -74,7 +74,7 @@ export function SiteNavigation() {
             <span className="site-nav-toggle-desktop">Explore</span><span className="site-nav-toggle-mobile">{open ? 'Close' : 'Menu'}</span>
             <span className={`site-nav-toggle-icon${open ? ' is-open' : ''}`} aria-hidden="true"><i /><i /></span>
           </button>
-          {!loading && !user && <Link className="site-nav-portal" to="/login" onClick={close}>Sign in</Link>}
+          {!loading && <Link className="site-nav-portal" to={user ? '/portal' : '/login'} onClick={close}>{user ? 'Member portal' : 'Sign in'}</Link>}
         </div>
       </div>
       {open && (
