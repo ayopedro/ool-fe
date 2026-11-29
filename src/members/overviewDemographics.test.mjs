@@ -19,8 +19,8 @@ after(async () => {
 test('shows clear empty states without inventing demographic data', () => {
   const html = renderToStaticMarkup(createElement(OverviewDemographics, { gender: [], ageBands: [] }))
   assert.match(html, /No gender data available\./)
-  assert.match(html, /No shared age bands\./)
-  assert.match(html, /only members who chose to share their age band/)
+  assert.match(html, /No dates of birth added yet\./)
+  assert.match(html, /every member who has added a date of birth/)
   assert.doesNotMatch(html, /<ul/)
 })
 

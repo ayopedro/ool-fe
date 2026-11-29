@@ -123,7 +123,7 @@ export function AdminOverviewDashboard() {
             <h3 className="overview-subhead">Gender</h3>
             <BarList label="Members by gender" emptyText="No gender data yet." items={[...data.members.gender].sort((a, b) => b._count._all - a._count._all).map((item) => ({ label: genderLabels[item.gender] ?? item.gender, value: item._count._all }))} />
             <h3 className="overview-subhead">Age</h3>
-            <BarList label="Members by age band" emptyText="No shared age bands yet." items={ageOrder.map((band) => ({ label: ageLabels[band], value: data.members?.ageBands.find((item) => item.ageBand === band)?._count._all ?? 0 }))} />
+            <BarList label="Members by age band" emptyText="No dates of birth added yet." items={ageOrder.map((band) => ({ label: ageLabels[band], value: data.members?.ageBands.find((item) => item.ageBand === band)?._count._all ?? 0 }))} />
           </section>}
 
           <section className="admin-panel overview-panel" aria-labelledby="coming-title">
