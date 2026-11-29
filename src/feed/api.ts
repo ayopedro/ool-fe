@@ -26,10 +26,28 @@ export type FeedPage = { items: FeedItem[]; nextCursor: string | null }
 /** Posts loaded per page; "Load more" fetches the next page. */
 export const FEED_PAGE_SIZE = 8
 
-export function getFeed(cursor?: string) {
+export function getFeed(cursor?: string, options: { mine?: boolean } = {}) {
   const query = new URLSearchParams({ limit: String(FEED_PAGE_SIZE) })
   if (cursor) query.set('cursor', cursor)
+  if (options.mine) query.set('mine', 'true')
   return authenticatedRequest<FeedPage>(`feed?${query}`)
+}
+
+/** One feed item as the feed shows it, e.g. to open a post from a notification. */
+export function getFeedItem(type: FeedItem['type'], sourceId: string) {
+  return authenticatedRequest<FeedItem>(`feed/items/${encodeURIComponent(type)}/${encodeURIComponent(sourceId)}`)
+}
+
+const feedTypes: FeedItem['type'][] = ['ANNOUNCEMENT', 'FELLOWSHIP_POST', 'RECOGNITION', 'MEMBER_POST']
+export function isFeedType(value: string | null): value is FeedItem['type'] {
+  return feedTypes.includes(value as FeedItem['type'])
+}
+
+/** Link that opens a post (with its comments) on the feed. */
+export function feedPostLink(type: FeedItem['type'], sourceId: string) {
+  const query = new URLSearchParams({ post: sourceId })
+  if (type !== 'MEMBER_POST') query.set('type', type)
+  return `/portal?${query}`
 }
 
 export function createFeedPost(content: string) {
@@ -66,8 +84,12 @@ export type CommentPage = { items: FeedComment[]; hasEarlier: boolean }
 
 const commentsPath = (item: Pick<FeedItem, 'type' | 'sourceId'>) => `feed/items/${encodeURIComponent(item.type)}/${encodeURIComponent(item.sourceId)}/comments`
 
-export function getComments(item: Pick<FeedItem, 'type' | 'sourceId'>, before?: string) {
-  return authenticatedRequest<CommentPage>(`${commentsPath(item)}${before ? `?before=${encodeURIComponent(before)}` : ''}`)
+export function getComments(item: Pick<FeedItem, 'type' | 'sourceId'>, options: { before?: string; limit?: number } = {}) {
+  const params = new URLSearchParams()
+  if (options.before) params.set('before', options.before)
+  if (options.limit) params.set('limit', String(options.limit))
+  const query = params.toString()
+  return authenticatedRequest<CommentPage>(`${commentsPath(item)}${query ? `?${query}` : ''}`)
 }
 
 export function addComment(item: Pick<FeedItem, 'type' | 'sourceId'>, body: string) {

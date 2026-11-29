@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { BookOpen, Cake, HandHeart, Heart, MessageSquareQuote, Moon, PartyPopper, Radio, Sun, Sunrise } from 'lucide-react'
 import { celebrationLabel, celebrationWhen, getCelebrations, greetingFor, wishesFor } from './celebrations'
 import type { Celebration } from './celebrations'
+import type { Mention } from './mentions'
 
 export function FeedGreeting({ firstName }: { firstName?: string }) {
   const [now] = useState(() => new Date())
@@ -47,7 +48,7 @@ function CelebrationIcon({ type }: { type: Celebration['type'] }) {
   </span>
 }
 
-export function FeedCelebrations({ enabled, onSendWishes }: { enabled: boolean; onSendWishes: (message: string) => void }) {
+export function FeedCelebrations({ enabled, onSendWishes }: { enabled: boolean; onSendWishes: (message: string, mention: Mention) => void }) {
   const sharing = useSharesCelebrations(enabled)
   const [items, setItems] = useState<Celebration[] | null>(null)
   const [failed, setFailed] = useState(false)
@@ -76,7 +77,7 @@ export function FeedCelebrations({ enabled, onSendWishes }: { enabled: boolean; 
             <strong>{item.name}</strong>
             <span>{item.type === 'BIRTHDAY' ? 'Celebrating a birthday today' : 'Celebrating their wedding anniversary today'}</span>
           </div>
-          <button type="button" onClick={() => onSendWishes(wishesFor(item))} aria-label={`Send wishes to ${item.name}`}>Send wishes</button>
+          <button type="button" onClick={() => onSendWishes(wishesFor(item), { id: item.memberId, name: item.name })} aria-label={`Send wishes to ${item.name}`}>Send wishes</button>
         </li>)}
       </ul>}
       {upcoming.length > 0 && <>
