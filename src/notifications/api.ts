@@ -1,6 +1,6 @@
 import { authenticatedRequest } from '../auth/session'
 
-export type NotificationType = 'ANNOUNCEMENT' | 'EVENT_REMINDER' | 'FELLOWSHIP_POST' | 'FELLOWSHIP_REPLY' | 'RECOGNITION'
+export type NotificationType = 'ANNOUNCEMENT' | 'EVENT_REMINDER' | 'FELLOWSHIP_POST' | 'FELLOWSHIP_REPLY' | 'RECOGNITION' | 'REACTION' | 'COMMENT'
 
 export type Notification = {
   id: string
@@ -9,7 +9,7 @@ export type Notification = {
   body: string
   createdAt: string
   readAt: string | null
-  target: { kind: 'ANNOUNCEMENT' | 'EVENT' | 'FELLOWSHIP_POST' | 'RECOGNITION'; id: string; fellowshipId?: string }
+  target: { kind: 'ANNOUNCEMENT' | 'EVENT' | 'FELLOWSHIP_POST' | 'RECOGNITION' | 'MEMBER_POST' | 'TESTIMONY'; id: string; fellowshipId?: string }
 }
 
 export type NotificationPage = { items: Notification[]; nextCursor: string | null }

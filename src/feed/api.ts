@@ -14,6 +14,8 @@ export type FeedItem = {
   isOwner: boolean
   reactionCounts: Record<FeedReaction, number>
   myReaction: FeedReaction | null
+  /** Null for items that do not take comments (fellowship posts use wall replies). */
+  commentCount?: number | null
 } & (
   | { type: 'ANNOUNCEMENT'; createdAt: string | null }
   | { type: 'FELLOWSHIP_POST' | 'RECOGNITION' | 'MEMBER_POST'; createdAt: string }
@@ -51,3 +53,29 @@ export function mergeFeedItems(current: FeedItem[], incoming: FeedItem[]) {
     return true
   })]
 }
+
+export type FeedComment = {
+  id: string
+  body: string
+  createdAt: string
+  author: { id: string; displayName: string }
+  isOwner: boolean
+  canDelete: boolean
+}
+export type CommentPage = { items: FeedComment[]; hasEarlier: boolean }
+
+const commentsPath = (item: Pick<FeedItem, 'type' | 'sourceId'>) => `feed/items/${encodeURIComponent(item.type)}/${encodeURIComponent(item.sourceId)}/comments`
+
+export function getComments(item: Pick<FeedItem, 'type' | 'sourceId'>, before?: string) {
+  return authenticatedRequest<CommentPage>(`${commentsPath(item)}${before ? `?before=${encodeURIComponent(before)}` : ''}`)
+}
+
+export function addComment(item: Pick<FeedItem, 'type' | 'sourceId'>, body: string) {
+  return authenticatedRequest<FeedComment>(commentsPath(item), 'POST', { body })
+}
+
+export function deleteComment(id: string) {
+  return authenticatedRequest<null>(`feed/comments/${encodeURIComponent(id)}`, 'DELETE')
+}
+
+export const COMMENT_MAX_LENGTH = 1000

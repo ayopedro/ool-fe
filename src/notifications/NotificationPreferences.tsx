@@ -15,6 +15,8 @@ const types: { type: NotificationType; label: string; description: string }[] = 
   { type: 'FELLOWSHIP_POST', label: 'Fellowship posts', description: 'New posts in your fellowships.' },
   { type: 'FELLOWSHIP_REPLY', label: 'Fellowship replies', description: 'New replies in your fellowships.' },
   { type: 'RECOGNITION', label: 'Recognitions', description: 'Public recognitions shared for you or your group.' },
+  { type: 'REACTION', label: 'Reactions', description: 'When someone reacts to your posts or testimonies.' },
+  { type: 'COMMENT', label: 'Comments', description: 'When someone comments on your posts.' },
 ]
 
 function message(error: unknown, fallback: string) {
