@@ -42,9 +42,10 @@ export function celebrationLabel(type: CelebrationType) {
   return type === 'BIRTHDAY' ? 'Birthday' : 'Wedding anniversary'
 }
 
-export function wishesFor(item: Pick<Celebration, 'firstName' | 'type' | 'daysAway'>) {
+/** A ready-made wish that mentions the person, so they are notified when it is shared. */
+export function wishesFor(item: Pick<Celebration, 'name' | 'type' | 'daysAway'>) {
   const when = item.daysAway === 0 ? '' : ' in advance'
   return item.type === 'BIRTHDAY'
-    ? `Happy birthday${when}, ${item.firstName}! 🎉 Praying God blesses you richly in this new year.`
-    : `Happy anniversary${when}, ${item.firstName}! 💍 May God keep strengthening your marriage.`
+    ? `Happy birthday${when}, @${item.name}! 🎉 Praying God blesses you richly in this new year.`
+    : `Happy anniversary${when}, @${item.name}! 💍 May God keep strengthening your marriage.`
 }

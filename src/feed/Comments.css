@@ -22,3 +22,5 @@
 .comment-form button:disabled { background: #b9cfc4; cursor: not-allowed; }
 .comment-form button:not(:disabled):hover { background: #10584b; }
 @media (prefers-reduced-motion: reduce) { .comment-delete, .comment-form button { transition: none; } }
+.comment-form .comment-input { flex: 1; min-width: 0; }
+.comment-form .comment-input textarea { display: block; }

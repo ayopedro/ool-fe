@@ -10,6 +10,7 @@ import {
 } from '../notifications/api'
 import type { Notification } from '../notifications/api'
 import { notificationsChanged } from '../notifications/useUnreadNotifications'
+import { feedPostLink } from '../feed/api'
 import './Notifications.css'
 
 function message(error: unknown, fallback: string) {
@@ -21,7 +22,11 @@ function dateLabel(value: string) {
   return Number.isNaN(date.getTime()) ? 'Date unavailable' : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date)
 }
 
-export function NotificationTarget({ target }: { target: Notification['target'] }) {
+export function NotificationTarget({ target, type }: { target: Notification['target']; type?: Notification['type'] }) {
+  // Comments and mentions open the post itself, with its comments, on the feed.
+  if (target.id && (type === 'COMMENT' || type === 'MENTION') && (target.kind === 'ANNOUNCEMENT' || target.kind === 'RECOGNITION' || target.kind === 'MEMBER_POST')) {
+    return <Link to={feedPostLink(target.kind, target.id)}>View post →</Link>
+  }
   if (target.kind === 'FELLOWSHIP_POST' && target.fellowshipId) {
     return <Link to={`/fellowships/${encodeURIComponent(target.fellowshipId)}`}>Visit fellowship wall →</Link>
   }
@@ -32,7 +37,7 @@ export function NotificationTarget({ target }: { target: Notification['target'] 
   if (target.kind === 'FELLOWSHIP') return <Link to={`/portal/fellowships/${encodeURIComponent(target.id)}`}>View fellowship →</Link>
   if (target.kind === 'DEPARTMENT' || target.kind === 'DEPARTMENT_POST') return <Link to={`/portal/departments/${encodeURIComponent(target.id)}`}>Open department wall →</Link>
   if (target.kind === 'RECOGNITION') return <Link to={`/portal/recognitions/${encodeURIComponent(target.id)}`}>View recognition →</Link>
-  if (target.kind === 'MEMBER_POST') return <Link to={`/portal?post=${encodeURIComponent(target.id)}`}>View post →</Link>
+  if (target.kind === 'MEMBER_POST') return <Link to={feedPostLink('MEMBER_POST', target.id)}>View post →</Link>
   return null
 }
 
@@ -163,7 +168,7 @@ export function Notifications() {
                   <h3>{item.title}</h3>
                   <p>{item.body}</p>
                   <div className="notification-actions">
-                    <NotificationTarget target={item.target} />
+                    <NotificationTarget target={item.target} type={item.type} />
                   </div>
                 </article>
               ))}</div>

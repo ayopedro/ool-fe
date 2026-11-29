@@ -1,16 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { FormEvent, MouseEvent } from 'react'
 import { Award, MessageCircle, Send, SmilePlus, Trash2, Users } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
-import { createFeedPost, deleteFeedPost, getFeed, mergeFeedItems, setFeedReaction } from '../feed/api'
+import { createFeedPost, deleteFeedPost, getFeed, getFeedItem, isFeedType, mergeFeedItems, setFeedReaction } from '../feed/api'
 import { deleteFellowshipPost } from '../fellowships/api'
 import { VerseOfTheDay } from '../bible/VerseOfTheDay'
 import type { FeedItem, FeedReaction } from '../feed/api'
 import { FeedCelebrations, FeedGreeting } from '../feed/FeedHighlights'
 import { CommentThread } from '../feed/Comments'
+import { Modal } from '../components/Modal'
+import { MentionText, MentionTextarea } from '../feed/MentionField'
+import { encodeMentions, plainMentions } from '../feed/mentions'
+import type { Mention } from '../feed/mentions'
 import './MemberFeed.css'
 
 const labels: Record<FeedItem['type'], string> = {
@@ -40,6 +44,11 @@ export function FeedTimestamp({ item }: { item: Pick<FeedItem, 'type' | 'created
 }
 
 const avatarHues = [158, 200, 32, 280, 340, 120, 12, 230]
+
+/** Long posts are clamped in the feed; the full text shows when the post is opened. */
+function isLongPost(text: string) {
+  return text.length > 360 || text.split('\n').length > 6
+}
 
 function initial(name: string) {
   return name.trim().charAt(0).toUpperCase() || '?'
@@ -108,10 +117,10 @@ export function MemberFeed() {
   const [actionError, setActionError] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
+  const [draftMentions, setDraftMentions] = useState<Mention[]>([])
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
   const version = useRef(0)
-  const itemCursors = useRef(new Map<string, string | undefined>())
   const reactionPending = useRef(false)
   const hasProfile = Boolean(user?.profile)
   const canModerate = hasAdminScope(user, 'feed:moderate')
@@ -122,32 +131,67 @@ export function MemberFeed() {
   const canDelete = (item: FeedItem) => item.type === 'MEMBER_POST' ? owned(item) || canModerate
     : item.type === 'FELLOWSHIP_POST' && Boolean(item.fellowshipId) && (owned(item) || canManageFellowships)
   const composer = useRef<HTMLTextAreaElement>(null)
-  const [openComments, setOpenComments] = useState<Set<string>>(() => new Set())
-  const [focusComments, setFocusComments] = useState<string | null>(null)
-  const [searchParams] = useSearchParams()
+  const [openPostId, setOpenPostId] = useState<string | null>(null)
+  const [focusComposer, setFocusComposer] = useState(false)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const mine = searchParams.get('view') === 'mine'
   const linkedPost = searchParams.get('post')
+  const linkedTypeParam = searchParams.get('type')
+  const linkedType = isFeedType(linkedTypeParam) ? linkedTypeParam : 'MEMBER_POST'
+  // A linked post that is not on the loaded pages is fetched on its own.
+  const [fetchedPost, setFetchedPost] = useState<FeedItem | null>(null)
 
-  // Opening a comment notification links to ?post=<id>: that post's comments start open and it scrolls into view.
-  const [closedLinked, setClosedLinked] = useState<string | null>(null)
-  const linkedItemId = linkedPost ? items.find((entry) => entry.type === 'MEMBER_POST' && entry.sourceId === linkedPost)?.id : undefined
-  const isCommentsOpen = (id: string) => openComments.has(id) || (id === linkedItemId && closedLinked !== id)
+  // Notifications link to ?post=<id>&type=<type>, which opens that post with its comments.
+  const linkedItemId = linkedPost ? items.find((entry) => entry.type === linkedType && entry.sourceId === linkedPost)?.id : undefined
+  const linkedFetched = !linkedItemId && fetchedPost && fetchedPost.type === linkedType && fetchedPost.sourceId === linkedPost ? fetchedPost : null
+  const openPost = items.find((entry) => entry.id === (openPostId ?? linkedItemId)) ?? (openPostId ? null : linkedFetched)
+
   useEffect(() => {
-    if (!linkedItemId || !linkedPost) return
-    requestAnimationFrame(() => document.getElementById(`feed-item-${linkedPost}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
-  }, [linkedItemId, linkedPost])
+    if (loading || !linkedPost || linkedItemId || linkedFetched) return
+    let active = true
+    getFeedItem(linkedType, linkedPost).then((item) => { if (active) setFetchedPost(item) }).catch(() => {
+      if (!active) return
+      toast.error('That post is no longer available.')
+      setSearchParams((current) => { const next = new URLSearchParams(current); next.delete('post'); next.delete('type'); return next }, { replace: true })
+    })
+    return () => { active = false }
+  }, [loading, linkedPost, linkedType, linkedItemId, linkedFetched, setSearchParams])
 
-  function toggleComments(id: string) {
-    setFocusComments(id)
-    if (isCommentsOpen(id)) {
-      if (id === linkedItemId) setClosedLinked(id)
-      setOpenComments((current) => { const next = new Set(current); next.delete(id); return next })
-    } else {
-      if (id === linkedItemId) setClosedLinked(null)
-      setOpenComments((current) => new Set(current).add(id))
-    }
+  /** Updates an item wherever it is shown: the feed list or a post opened from a link. */
+  function patchItem(id: string, patch: (item: FeedItem) => Partial<FeedItem>) {
+    setItems((previous) => previous.map((entry) => entry.id === id ? { ...entry, ...patch(entry) } as FeedItem : entry))
+    setFetchedPost((current) => current?.id === id ? { ...current, ...patch(current) } as FeedItem : current)
   }
 
-  useEffect(() => { setDraft('') }, [user?.id])
+  function switchView(next: 'all' | 'mine') {
+    if (next === (mine ? 'mine' : 'all')) return
+    setSearchParams((current) => {
+      const params = new URLSearchParams(current)
+      if (next === 'mine') params.set('view', 'mine'); else params.delete('view')
+      return params
+    })
+  }
+
+  function showPost(item: FeedItem, focus = false) {
+    setFocusComposer(focus)
+    setOpenPostId(item.id)
+  }
+
+  function closePost() {
+    setOpenPostId(null)
+    if (linkedPost) setSearchParams((current) => { const next = new URLSearchParams(current); next.delete('post'); next.delete('type'); return next }, { replace: true })
+  }
+
+  // Opening the post sits on the whole card, except where people press something else (reactions, links, delete).
+  function openFromCard(event: MouseEvent<HTMLElement>, item: FeedItem) {
+    if ((event.target as HTMLElement).closest('a, button, input, textarea, select, label, [role="menu"]')) return
+    if (window.getSelection()?.toString()) return
+    showPost(item)
+  }
+
+  const authorOf = (item: FeedItem) => item.author?.displayName ?? (item.type === 'ANNOUNCEMENT' ? 'Oasis of Life' : 'Anonymous')
+
+  useEffect(() => { setDraft(''); setDraftMentions([]) }, [user?.id])
 
   useEffect(() => {
     const current = ++version.current
@@ -158,15 +202,14 @@ export function MemberFeed() {
     setActionError(null)
     setBusy(null)
     setConfirmDelete(null)
-    itemCursors.current.clear()
+    setOpenPostId(null)
     reactionPending.current = false
     if (!hasProfile) {
       setLoading(false)
       return () => { version.current += 1 }
     }
-    getFeed().then((page) => {
+    getFeed(undefined, { mine }).then((page) => {
       if (version.current === current) {
-        page.items.forEach((item) => itemCursors.current.set(item.id, undefined))
         setItems(page.items)
         setCursor(page.nextCursor)
       }
@@ -176,7 +219,7 @@ export function MemberFeed() {
       if (version.current === current) setLoading(false)
     })
     return () => { version.current += 1 }
-  }, [user?.id, hasProfile, attempt])
+  }, [user?.id, hasProfile, attempt, mine])
 
   async function share(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -186,11 +229,11 @@ export function MemberFeed() {
     setBusy('share')
     setActionError(null)
     try {
-      const post = await createFeedPost(content)
+      const post = await createFeedPost(encodeMentions(content, draftMentions))
       if (version.current === current) {
-        itemCursors.current.set(post.id, undefined)
         setItems((previous) => mergeFeedItems([post], previous))
         setDraft('')
+        setDraftMentions([])
         toast.success('Your post has been shared.')
       }
     } catch (failure) {
@@ -229,16 +272,12 @@ export function MemberFeed() {
     if (item.myReaction) reactionCounts[item.myReaction] = Math.max(0, reactionCounts[item.myReaction] - 1)
     if (reaction) reactionCounts[reaction] += 1
     setBusy(`reaction:${item.id}`)
-    setItems((previous) => previous.map((entry) => entry.id === item.id ? {
-      ...entry, myReaction: reaction, reactionCounts,
-    } : entry))
+    patchItem(item.id, () => ({ myReaction: reaction, reactionCounts }))
     try {
       await setFeedReaction(item, reaction)
     } catch (failure) {
       if (version.current === current) {
-        setItems((previous) => previous.map((entry) => entry.id === item.id ? {
-          ...entry, myReaction: item.myReaction, reactionCounts: item.reactionCounts,
-        } : entry))
+        patchItem(item.id, () => ({ myReaction: item.myReaction, reactionCounts: item.reactionCounts }))
         toast.error(errorMessage(failure, 'Your reaction could not be saved. Please try again.'))
         setBusy(null)
         reactionPending.current = false
@@ -246,13 +285,9 @@ export function MemberFeed() {
       return
     }
     try {
-      const page = await getFeed(itemCursors.current.get(item.id))
+      const refreshed = await getFeedItem(item.type, item.sourceId)
       if (version.current === current) {
-        const refreshed = page.items.find((entry) => entry.id === item.id)
-        if (!refreshed) throw new Error('Reaction saved, but the count could not be refreshed.')
-        setItems((previous) => previous.map((entry) => entry.id === item.id ? {
-          ...entry, reactionCounts: refreshed.reactionCounts, myReaction: refreshed.myReaction,
-        } : entry))
+        patchItem(item.id, () => ({ reactionCounts: refreshed.reactionCounts, myReaction: refreshed.myReaction }))
         toast.success(reaction ? 'Reaction saved.' : 'Reaction removed.')
       }
     } catch {
@@ -271,11 +306,8 @@ export function MemberFeed() {
     setBusy('more')
     setActionError(null)
     try {
-      const page = await getFeed(cursor)
+      const page = await getFeed(cursor, { mine })
       if (version.current === current) {
-        page.items.forEach((item) => {
-          if (!itemCursors.current.has(item.id)) itemCursors.current.set(item.id, cursor)
-        })
         setItems((previous) => mergeFeedItems(previous, page.items))
         setCursor(page.nextCursor)
       }
@@ -287,6 +319,53 @@ export function MemberFeed() {
   }
 
   const firstName = user?.profile?.firstName
+
+  function renderPost(item: FeedItem, inModal: boolean) {
+    const author = authorOf(item)
+    const commentCount = item.commentCount ?? 0
+    const commentable = item.commentCount !== null && item.commentCount !== undefined
+    const long = !inModal && isLongPost(plainMentions(item.text))
+    return <>
+      <div className="member-feed-item-header">
+        <span className="member-feed-avatar" aria-hidden="true" style={avatarStyle(author)}>{initial(author)}</span>
+        <div className="member-feed-meta">
+          <strong>{author}</strong>
+          <span className="member-feed-meta-line">
+            <span className="member-feed-type">{labels[item.type]}{item.fellowshipName ? ` · ${item.fellowshipName}` : ''}</span>
+            <FeedTimestamp item={item} />
+          </span>
+        </div>
+        {!inModal && canDelete(item) && <button className="member-feed-delete" type="button" aria-label={owned(item) ? 'Delete post' : `Remove post by ${author}`} title={owned(item) ? 'Delete post' : 'Remove post'} aria-expanded={confirmDelete === item.id} disabled={Boolean(busy)} onClick={() => setConfirmDelete(confirmDelete === item.id ? null : item.id)}><Trash2 size={18} aria-hidden="true" /></button>}
+      </div>
+      {item.title && <h3>{item.title}</h3>}
+      {item.type === 'RECOGNITION' && item.recipientName && <p className="member-feed-recipient"><Award size={16} aria-hidden="true" />Celebrating {item.recipientName}</p>}
+      <p className={`member-feed-text${item.type === 'ANNOUNCEMENT' ? ' member-feed-announcement-text' : ''}${long ? ' member-feed-text-clamped' : ''}`}><MentionText text={item.text} /></p>
+      {long && <button className="member-feed-see-more" type="button" onClick={() => showPost(item)}>See more</button>}
+      <div className="member-feed-actions">
+        <ReactionPicker item={item} busy={Boolean(busy)} onReact={(type) => { void react(item, type) }} />
+        {commentable && <button className="member-feed-comment-toggle" type="button"
+          aria-label={commentCount ? `${commentCount} ${commentCount === 1 ? 'comment' : 'comments'}. ${inModal ? 'Write a comment' : 'Open the post to read and comment'}` : 'Write a comment'}
+          onClick={() => { if (inModal) document.getElementById(`comment-${item.type}-${item.sourceId}`)?.focus(); else showPost(item, true) }}>
+          <MessageCircle size={18} aria-hidden="true" />
+          {commentCount > 0 ? `${commentCount} ${commentCount === 1 ? 'comment' : 'comments'}` : 'Comment'}
+        </button>}
+        {item.type === 'ANNOUNCEMENT' && <Link to={`/announcements/${encodeURIComponent(item.sourceId)}`}>See details</Link>}
+        {item.type === 'RECOGNITION' && <Link to={`/portal/recognitions/${encodeURIComponent(item.sourceId)}`}>View recognition</Link>}
+        {item.type === 'FELLOWSHIP_POST' && item.fellowshipId && <Link to={`/portal/fellowships/${encodeURIComponent(item.fellowshipId)}`}>Visit fellowship wall</Link>}
+        {!inModal && canDelete(item) && confirmDelete === item.id && <span className="member-feed-confirm">
+          <span>{owned(item) ? 'Delete this post?' : `Remove this post by ${author} for everyone?`}{item.type === 'FELLOWSHIP_POST' ? ' Its replies on the fellowship wall will be deleted too.' : ''}</span>
+          <button type="button" disabled={Boolean(busy)} onClick={() => remove(item)}>{busy === item.id ? (owned(item) ? 'Deleting…' : 'Removing…') : (owned(item) ? 'Yes, delete' : 'Yes, remove')}</button>
+          <button type="button" disabled={Boolean(busy)} onClick={(event) => {
+            event.currentTarget.closest('article')?.querySelector<HTMLButtonElement>('.member-feed-delete')?.focus()
+            setConfirmDelete(null)
+          }}>Cancel</button>
+        </span>}
+      </div>
+      {inModal && commentable && <CommentThread key={item.id} item={item} total={commentCount} autoFocus={focusComposer} viewerInitial={initial(firstName ?? 'You')}
+        onCountChange={(delta) => patchItem(item.id, (entry) => ({ commentCount: Math.max(0, (entry.commentCount ?? 0) + delta) }))} />}
+    </>
+  }
+
   const composerDisabled = !user?.profile || loading || Boolean(error) || busy === 'share'
 
   return <div className="member-feed">
@@ -297,69 +376,43 @@ export function MemberFeed() {
           <span className="member-feed-avatar" aria-hidden="true" style={avatarStyle(firstName ?? 'You')}>{initial(firstName ?? 'You')}</span>
           <div className="member-feed-composer-body">
             <label htmlFor="feed-post" className="sr-only">Share with the community</label>
-            <textarea ref={composer} id="feed-post" value={draft} onChange={(event) => setDraft(event.target.value)} rows={draft ? 3 : 2} maxLength={5000} aria-describedby="feed-post-help" placeholder={firstName ? `What’s on your heart, ${firstName}?` : 'Share an update or encouragement…'} disabled={composerDisabled} />
+            <MentionTextarea textareaRef={composer} id="feed-post" value={draft} onValueChange={setDraft} mentions={draftMentions} onMentionsChange={setDraftMentions} rows={draft ? 3 : 2} maxLength={5000} aria-describedby="feed-post-help" placeholder={firstName ? `What’s on your heart, ${firstName}?` : 'Share an update or encouragement…'} disabled={composerDisabled} />
             {!hasProfile && <p>Complete your <Link to="/portal/profile">profile</Link> to read and share updates.</p>}
             <div className="member-feed-composer-footer">
-              <p id="feed-post-help"><Users size={14} aria-hidden="true" />Visible to signed-in members{draft.length > 4500 ? ` · ${5000 - draft.length} characters left` : ''}</p>
+              <p id="feed-post-help"><Users size={14} aria-hidden="true" />Visible to signed-in members · type @ to mention someone{draft.length > 4500 ? ` · ${5000 - draft.length} characters left` : ''}</p>
               <button className="btn btn-small" type="submit" disabled={!user?.profile || loading || Boolean(error) || !draft.trim() || Boolean(busy)}><Send size={15} aria-hidden="true" />{busy === 'share' ? 'Sharing…' : 'Share post'}</button>
             </div>
           </div>
         </form>
         <section className="member-feed-updates" aria-labelledby="feed-updates-heading">
-          <h2 id="feed-updates-heading">Your community feed</h2>
+          <div className="member-feed-updates-header">
+            <h2 id="feed-updates-heading">{mine ? 'Your posts' : 'Your community feed'}</h2>
+            <div className="member-feed-tabs" role="group" aria-label="Show">
+              <button type="button" aria-pressed={!mine} onClick={() => switchView('all')}>Everyone</button>
+              <button type="button" aria-pressed={mine} onClick={() => switchView('mine')}>My posts</button>
+            </div>
+          </div>
           {actionError && <p className="member-feed-error" role="alert">{actionError}</p>}
           {!hasProfile ? <div className="member-feed-state"><h3>Your profile is needed</h3><p>Complete your <Link to="/portal/profile">profile</Link> to see your community feed.</p></div> : loading ? <FeedSkeleton /> : error ? (
             <div className="member-feed-state" role="alert"><p>{error}</p><button type="button" onClick={() => setAttempt((value) => value + 1)}>Try again</button></div>
           ) : items.length === 0 ? (
-            <div className="member-feed-state"><h3>Nothing here yet</h3><p>Church news and posts from your community will appear here. Why not share the first encouragement?</p></div>
-          ) : <div className="member-feed-list">{items.map((item) => {
-            const author = item.author?.displayName ?? (item.type === 'ANNOUNCEMENT' ? 'Oasis of Life' : 'Anonymous')
-            return <article className={`member-feed-item member-feed-item-${item.type.toLowerCase().replace('_', '-')}`} key={item.id} id={`feed-item-${item.sourceId}`}>
-              <div className="member-feed-item-header">
-                <span className="member-feed-avatar" aria-hidden="true" style={avatarStyle(author)}>{initial(author)}</span>
-                <div className="member-feed-meta">
-                  <strong>{author}</strong>
-                  <span className="member-feed-meta-line">
-                    <span className="member-feed-type">{labels[item.type]}{item.fellowshipName ? ` · ${item.fellowshipName}` : ''}</span>
-                    <FeedTimestamp item={item} />
-                  </span>
-                </div>
-                {canDelete(item) && <button className="member-feed-delete" type="button" aria-label={owned(item) ? 'Delete post' : `Remove post by ${author}`} title={owned(item) ? 'Delete post' : 'Remove post'} aria-expanded={confirmDelete === item.id} disabled={Boolean(busy)} onClick={() => setConfirmDelete(confirmDelete === item.id ? null : item.id)}><Trash2 size={18} aria-hidden="true" /></button>}
-              </div>
-              {item.title && <h3>{item.title}</h3>}
-              {item.type === 'RECOGNITION' && item.recipientName && <p className="member-feed-recipient"><Award size={16} aria-hidden="true" />Celebrating {item.recipientName}</p>}
-              <p className={`member-feed-text${item.type === 'ANNOUNCEMENT' ? ' member-feed-announcement-text' : ''}`}>{item.text}</p>
-              <div className="member-feed-actions">
-                <ReactionPicker item={item} busy={Boolean(busy)} onReact={(type) => { void react(item, type) }} />
-                {item.commentCount !== null && item.commentCount !== undefined && <button className="member-feed-comment-toggle" type="button" aria-expanded={isCommentsOpen(item.id)} aria-controls={`comments-${item.id}`} onClick={() => toggleComments(item.id)}>
-                  <MessageCircle size={18} aria-hidden="true" />
-                  {item.commentCount > 0 ? `${item.commentCount} ${item.commentCount === 1 ? 'comment' : 'comments'}` : 'Comment'}
-                </button>}
-                {item.type === 'ANNOUNCEMENT' && <Link to={`/announcements/${encodeURIComponent(item.sourceId)}`}>See details</Link>}
-                {item.type === 'RECOGNITION' && <Link to={`/portal/recognitions/${encodeURIComponent(item.sourceId)}`}>View recognition</Link>}
-                {item.type === 'FELLOWSHIP_POST' && item.fellowshipId && <Link to={`/portal/fellowships/${encodeURIComponent(item.fellowshipId)}`}>Visit fellowship wall</Link>}
-                {canDelete(item) && confirmDelete === item.id && <span className="member-feed-confirm">
-                  <span>{owned(item) ? 'Delete this post?' : `Remove this post by ${author} for everyone?`}{item.type === 'FELLOWSHIP_POST' ? ' Its replies on the fellowship wall will be deleted too.' : ''}</span>
-                  <button type="button" disabled={Boolean(busy)} onClick={() => remove(item)}>{busy === item.id ? (owned(item) ? 'Deleting…' : 'Removing…') : (owned(item) ? 'Yes, delete' : 'Yes, remove')}</button>
-                  <button type="button" disabled={Boolean(busy)} onClick={(event) => {
-                    event.currentTarget.closest('article')?.querySelector<HTMLButtonElement>('.member-feed-delete')?.focus()
-                    setConfirmDelete(null)
-                  }}>Cancel</button>
-                </span>}
-              </div>
-              {isCommentsOpen(item.id) && <div id={`comments-${item.id}`}>
-                <CommentThread item={item} autoFocus={focusComments === item.id} viewerInitial={initial(firstName ?? 'You')}
-                  onCountChange={(delta) => setItems((previous) => previous.map((entry) => entry.id === item.id ? { ...entry, commentCount: Math.max(0, (entry.commentCount ?? 0) + delta) } : entry))} />
-              </div>}
-            </article>
-          })}</div>}
+            mine
+              ? <div className="member-feed-state"><h3>You haven’t posted yet</h3><p>Posts you share here and on your fellowship wall will show up in this list.</p><button type="button" onClick={() => composer.current?.focus()}>Write your first post</button></div>
+              : <div className="member-feed-state"><h3>Nothing here yet</h3><p>Church news and posts from your community will appear here. Why not share the first encouragement?</p></div>
+          ) : <div className="member-feed-list">{items.map((item) => <article className={`member-feed-item member-feed-item-${item.type.toLowerCase().replace('_', '-')}`} key={item.id} id={`feed-item-${item.sourceId}`} onClick={(event) => openFromCard(event, item)}>
+            {renderPost(item, false)}
+          </article>)}</div>}
           {cursor && !error && !loading && <button className="member-feed-more" type="button" disabled={Boolean(busy)} onClick={loadMore}>{busy === 'more' ? 'Loading…' : 'Load more updates'}</button>}
         </section>
       </div>
+      {openPost && <Modal open size="large" title={labels[openPost.type]} onClose={closePost}>
+        <article className="member-feed-item member-feed-post-detail">{renderPost(openPost, true)}</article>
+      </Modal>}
       <aside className="member-feed-aside" aria-label="Community highlights">
         <VerseOfTheDay />
-        <FeedCelebrations enabled={hasProfile} onSendWishes={(message) => {
+        <FeedCelebrations enabled={hasProfile} onSendWishes={(message, mention) => {
           setDraft(message)
+          setDraftMentions([mention])
           composer.current?.focus()
           composer.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
         }} />

@@ -1,6 +1,6 @@
 import { authenticatedRequest } from '../auth/session'
 
-export type NotificationType = 'ANNOUNCEMENT' | 'EVENT_REMINDER' | 'FELLOWSHIP_POST' | 'FELLOWSHIP_REPLY' | 'RECOGNITION' | 'REACTION' | 'COMMENT' | 'DEPARTMENT_POST' | 'MEMBERSHIP'
+export type NotificationType = 'ANNOUNCEMENT' | 'EVENT_REMINDER' | 'FELLOWSHIP_POST' | 'FELLOWSHIP_REPLY' | 'RECOGNITION' | 'REACTION' | 'COMMENT' | 'DEPARTMENT_POST' | 'MEMBERSHIP' | 'MENTION'
 
 export type Notification = {
   id: string
