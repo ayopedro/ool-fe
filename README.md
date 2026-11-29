@@ -46,20 +46,43 @@ Existing email accounts are not automatically linked to Google accounts.
 ### Browser telemetry
 
 Browser telemetry is off by default. To enable it for all visitors, set
-`VITE_TELEMETRY_ENABLED=true` and configure `VITE_API_URL` for a backend that
-supports `POST /telemetry/browser`. Never put collector URLs or authorization
-headers in Vite variables: the backend alone holds collector credentials.
+`VITE_TELEMETRY_ENABLED=true` and `VITE_FARO_RECEIVER_URL` to a separate,
+public Faro-compatible HTTP collector endpoint, and set `VITE_FARO_ENVIRONMENT`
+explicitly to `development`, `staging`, or `production`. This is not the OTLP endpoint
+or the existing backend `/telemetry/browser` endpoint. The URL must use HTTPS
+(HTTP is allowed only for localhost), with no credentials, query or fragment.
+Vite variables and URL paths are public: never put a private secret or
+authorization token in them. A public collector's ingestion identifier in its
+path is visible to anyone and must not be treated as an authentication secret.
+The browser sends directly to the collector without authorization credentials;
+any private upstream authorization must remain server-side.
 
-On each page load the browser sends its load duration, plus at most ten generic
-runtime-error or unhandled-rejection events. It sends no error messages, stack
-traces, form data, URLs, account identifiers, cookies, or authorization headers.
-The backend converts these events to independent page-load traces, duration
-metrics and error logs/counters; browser events are not correlated with API
-request traces. A failed export stops telemetry for that page and logs a generic
-warning in the browser console. Application requests are not instrumented.
-These limits do not prevent network infrastructure from seeing client IP
-addresses. Operators must assess applicable consent, privacy-notice, IP logging
-and retention requirements before enabling telemetry.
+The Faro SDK's default instrumentations and metadata are disabled. An
+allowlisting transport sends only page-load duration, first-contentful-paint
+duration when available, and at most ten generic runtime-error or
+unhandled-rejection events per page. It reconstructs the payload rather than
+forwarding SDK metadata, error messages, stacks, user content, URLs, user/session
+identifiers, or traces. Durations are rounded and capped at 60 seconds. There
+is no automatic request instrumentation or browser-to-API trace correlation:
+trace identifiers would introduce linkable identifiers. Cookies, referrers
+and authorization headers are omitted. A failed export disables telemetry for
+that page without affecting application requests. Errors contain only their
+generic category, so source maps are not generated or uploaded and would not
+provide additional detail for these events.
+
+Before rollout, configure the collector to accept cross-origin JSON POSTs and
+preflight requests from the frontend origin; CORS is not authentication. Since
+the public endpoint can be abused or receive forged telemetry, enforce
+server-side rate, size and ingestion limits, and do not rely on a browser
+secret. Check payload compatibility with the chosen Faro collector and monitor
+it in a test environment before enabling it in production. The application
+name is `ool-fe`; the custom measurements and generic events may require
+queries or dashboards rather than Grafana's standard error and Web Vitals views.
+Network
+infrastructure can still see client IP addresses, origin, and user-agent
+headers: configure appropriate IP handling and retention, and assess applicable
+consent and privacy-notice requirements. Disabling the flag stops browser
+collection on the next frontend build/deployment.
 
 Administrators with the `email-settings:manage` scope can configure separate
 delivery settings for authentication emails and newsletters at
