@@ -47,6 +47,7 @@ import { AdminAudit } from './pages/AdminAudit'
 import { NotFound } from './pages/NotFound'
 import { PrayerWall } from './pages/PrayerWall'
 import { Celebrations } from './pages/Celebrations'
+import { DepartmentPage } from './pages/DepartmentWall'
 import { HelpBank } from './pages/HelpBank'
 import { HelpBankOfferForm, HelpBankRequestForm } from './pages/HelpBankForms'
 import { HelpBankActivity } from './pages/HelpBankActivity'
@@ -139,7 +140,7 @@ function routeElements() {
             <Route path="people" element={<People />} />
             <Route path="community" element={<Navigate to="/portal/groups" replace />} />
             <Route path="departments" element={<Groups kind="departments" />} />
-            <Route path="departments/:slug" element={<GroupDetail kind="departments" />} />
+            <Route path="departments/:slug" element={<DepartmentPage />} />
             <Route path="profile" element={<ProfileSetup />} />
             <Route path="notifications" element={<Notifications />} />
             <Route path="counselling" element={<CounsellingStaff />} />

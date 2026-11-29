@@ -3,7 +3,11 @@ import { authenticatedRequest } from '../auth/session'
 
 /** The licence requires showing `copyright` as plain text next to any Bible text. */
 export type BibleVersion = { id: string | number; abbreviation: string; title: string; copyright: string }
-export type Passage = { passageId: string; reference: string; text: string; version: BibleVersion }
+export type PassageSegment = { text: string; verse?: string; wj?: true; em?: true }
+export type PassageBlock = { kind: 'heading'; text: string } | { kind: 'paragraph'; style: string; segments: PassageSegment[] }
+export type Passage = { passageId: string; reference: string; text: string; blocks: PassageBlock[]; version: BibleVersion }
+export type VersionOption = { id: number; abbreviation: string; title: string }
+export type VersionList = { defaultId: number; versions: VersionOption[] }
 export type VerseOfTheDay = Passage & { date: string }
 export type Canon = 'old_testament' | 'new_testament' | 'deuterocanon'
 export type BibleChapter = { number: string; passageId: string; verseCount: number }
@@ -27,9 +31,13 @@ function parseVersion(value: unknown): BibleVersion {
 
 function parsePassage(value: unknown): Passage {
   if (!value || typeof value !== 'object') throw invalid()
-  const { passageId, reference, text, version } = value as Record<string, unknown>
+  const { passageId, reference, text, version, blocks } = value as Record<string, unknown>
   if (!isText(passageId) || !isText(reference) || !isText(text)) throw invalid()
-  return { passageId, reference, text, version: parseVersion(version) }
+  // Older servers send text only; show it as one paragraph per line.
+  const parsedBlocks: PassageBlock[] = Array.isArray(blocks)
+    ? blocks as PassageBlock[]
+    : text.split('\n').filter(Boolean).map((line) => ({ kind: 'paragraph', style: 'p', segments: [{ text: line }] }))
+  return { passageId, reference, text, blocks: parsedBlocks, version: parseVersion(version) }
 }
 
 export async function getVerseOfTheDay(signal?: AbortSignal): Promise<VerseOfTheDay> {
@@ -39,14 +47,37 @@ export async function getVerseOfTheDay(signal?: AbortSignal): Promise<VerseOfThe
   return { ...parsePassage(value), date }
 }
 
-export async function getBooks(): Promise<BibleBook[]> {
-  const value = await authenticatedRequest<unknown>('bible/books')
+const withVersion = (path: string, version?: number) => version ? `${path}?version=${version}` : path
+
+export async function getVersions(): Promise<VersionList> {
+  const value = await authenticatedRequest<unknown>('bible/versions')
+  if (!value || typeof value !== 'object' || !('versions' in value) || !Array.isArray(value.versions)) throw invalid()
+  return value as VersionList
+}
+
+const VERSION_KEY = 'ool-bible-version'
+/** The member's chosen version, remembered on this device. */
+export function savedVersion(): number | undefined {
+  try {
+    const value = Number(localStorage.getItem(VERSION_KEY))
+    return Number.isInteger(value) && value > 0 ? value : undefined
+  } catch { return undefined }
+}
+export function saveVersion(version: number | undefined) {
+  try {
+    if (version) localStorage.setItem(VERSION_KEY, String(version))
+    else localStorage.removeItem(VERSION_KEY)
+  } catch { /* storage unavailable: the choice lasts for this visit only */ }
+}
+
+export async function getBooks(version?: number): Promise<BibleBook[]> {
+  const value = await authenticatedRequest<unknown>(withVersion('bible/books', version))
   if (!Array.isArray(value)) throw invalid()
   return value as BibleBook[]
 }
 
-export async function getPassage(passageId: string): Promise<Passage> {
-  return parsePassage(await authenticatedRequest<unknown>(`bible/passages/${encodeURIComponent(passageId)}`))
+export async function getPassage(passageId: string, version?: number): Promise<Passage> {
+  return parsePassage(await authenticatedRequest<unknown>(withVersion(`bible/passages/${encodeURIComponent(passageId)}`, version)))
 }
 
 export function bibleReaderPath(passageId?: string) {

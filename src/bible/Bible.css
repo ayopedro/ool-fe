@@ -45,3 +45,28 @@
 @media (max-width: 560px) {
   .bible-picker { grid-template-columns: auto minmax(0, 1fr); }
 }
+
+/* Version picker spans the full row under book and chapter. */
+.bible-picker .bible-version-select { grid-column: 2 / -1; }
+
+/* Formatted passage */
+.passage-text { color: var(--ink); font: 400 1.1rem/1.9 var(--serif); }
+.passage-heading { margin: 1.75rem 0 .5rem; color: #176f5e; font: 700 1rem/1.4 var(--sans); letter-spacing: .02em; }
+.passage-heading:first-child { margin-top: 0; }
+.passage-para { margin: 0 0 1rem; }
+.passage-m, .passage-nb { margin-top: -.5rem; }
+.passage-q1, .passage-q, .passage-q2, .passage-q3 { margin: 0; padding-left: 1.5rem; text-indent: -1rem; }
+.passage-q2 { padding-left: 2.75rem; }
+.passage-q3 { padding-left: 4rem; }
+.passage-q1 + .passage-p, .passage-q2 + .passage-p, .passage-q1 + .passage-m, .passage-q2 + .passage-m, .passage-q2 + .passage-heading, .passage-q1 + .passage-heading { margin-top: 1rem; }
+.passage-pi, .passage-pi1 { padding-left: 1.5rem; }
+.passage-qr { text-align: right; font-style: italic; }
+.passage-verse { position: relative; top: -.1em; margin: 0 .3rem 0 .15rem; color: #b8862b; font: 800 .68rem/1 var(--sans); letter-spacing: .02em; vertical-align: super; user-select: none; scroll-margin-top: 6rem; }
+.passage-para > span:first-child .passage-verse { margin-left: 0; }
+.passage-wj { color: #a8322d; }
+.passage-text em { font-style: italic; }
+@media (max-width: 520px) {
+  .bible-picker { grid-template-columns: auto minmax(0, 1fr); }
+  .bible-picker .bible-version-select { grid-column: 2; }
+  .passage-text { font-size: 1.04rem; line-height: 1.85; }
+}

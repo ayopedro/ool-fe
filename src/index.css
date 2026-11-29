@@ -80,6 +80,11 @@ ul, ol { padding-left: 1.2rem; }
 .footer-brand small { display: block; margin-top: .15rem; color: #c4d9d1; font: 600 .75rem var(--sans); }
 label { display: grid; gap: .35rem; font-size: .95rem; font-weight: 600; color: var(--ink); }
 input { width: 100%; padding: .8rem 1rem; border-radius: .55rem; border: 1px solid #becdc7; background: #fff; color: var(--ink); font: 400 1rem var(--sans); }
+/* WebKit gives date/time inputs an intrinsic min-width that ignores width:100%, so they spill out of cards on phones. */
+label > input, label > select, label > textarea { min-width: 0; }
+input:is([type="date"], [type="datetime-local"], [type="time"], [type="month"], [type="week"]) { display: block; min-width: 0; max-width: 100%; min-height: 3.1rem; -webkit-appearance: none; appearance: none; text-align: left; }
+input::-webkit-date-and-time-value { min-width: 0; text-align: left; }
+input::-webkit-datetime-edit { padding: 0; }
 select:where(:not([multiple]):not([size]), :not([multiple])[size="1"]) {
   min-height: 2.75rem; padding: .8rem 1rem; border: 1px solid #becdc7; border-radius: .55rem;
   background-color: #fff; color: var(--ink); font: 400 1rem var(--sans); cursor: pointer;

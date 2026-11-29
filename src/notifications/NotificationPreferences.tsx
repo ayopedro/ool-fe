@@ -17,6 +17,8 @@ const types: { type: NotificationType; label: string; description: string }[] = 
   { type: 'RECOGNITION', label: 'Recognitions', description: 'Public recognitions shared for you or your group.' },
   { type: 'REACTION', label: 'Reactions', description: 'When someone reacts to your posts or testimonies.' },
   { type: 'COMMENT', label: 'Comments', description: 'When someone comments on your posts.' },
+  { type: 'MEMBERSHIP', label: 'Joining requests', description: 'When you’re added to or accepted into a group, fellowship or department, and requests to join a fellowship you lead.' },
+  { type: 'DEPARTMENT_POST', label: 'Department walls', description: 'New posts and replies on walls of departments you’re in.' },
 ]
 
 function message(error: unknown, fallback: string) {
