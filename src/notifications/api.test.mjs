@@ -53,3 +53,46 @@ test('missing credentials and server errors do not look like success', async () 
   globalThis.fetch = async () => new Response(JSON.stringify({ error: { message: 'Not available' } }), { status: 403 })
   await assert.rejects(api.setNotificationTypeMuted('ANNOUNCEMENT', true), { status: 403, message: 'Not available' })
 })
+
+test('unread check follows pages and stops at the first unread notification', async () => {
+  const urls = []
+  globalThis.fetch = async (url) => {
+    urls.push(url)
+    const page = urls.length === 1
+      ? { items: [{ readAt: '2026-01-01' }], nextCursor: 'older' }
+      : { items: [{ readAt: null }], nextCursor: 'unused' }
+    return new Response(JSON.stringify({ data: page }), { status: 200 })
+  }
+  assert.equal(await api.hasUnreadNotifications(), true)
+  assert.equal(urls.length, 2)
+  assert.match(urls[1], /cursor=older/)
+})
+
+test('unread check returns false only after all pages are read and propagates errors', async () => {
+  globalThis.fetch = async () => new Response(JSON.stringify({ data: { items: [{ readAt: '2026-01-01' }], nextCursor: null } }), { status: 200 })
+  assert.equal(await api.hasUnreadNotifications(), false)
+  globalThis.fetch = async () => new Response(JSON.stringify({ error: { message: 'Not available' } }), { status: 503 })
+  await assert.rejects(api.hasUnreadNotifications(), { status: 503, message: 'Not available' })
+})
+
+test('mark all reads unread notifications on every page and preserves partial results on failure', async () => {
+  const marked = []
+  let failSecond = false
+  globalThis.fetch = async (url, options) => {
+    if (options.method === 'PATCH') {
+      if (url.includes('/second/') && failSecond) return new Response(JSON.stringify({ error: { message: 'Not available' } }), { status: 503 })
+      const id = url.includes('/first/') ? 'first' : 'second'
+      return new Response(JSON.stringify({ data: { id, readAt: '2026-01-01' } }), { status: 200 })
+    }
+    const page = url.includes('cursor=')
+      ? { items: [{ id: 'second', readAt: null }], nextCursor: null }
+      : { items: [{ id: 'first', readAt: null }, { id: 'already-read', readAt: '2026-01-01' }], nextCursor: 'older' }
+    return new Response(JSON.stringify({ data: page }), { status: 200 })
+  }
+  await api.markAllNotificationsRead((item) => marked.push(item.id), () => true)
+  assert.deepEqual(marked, ['first', 'second'])
+  marked.length = 0
+  failSecond = true
+  await assert.rejects(api.markAllNotificationsRead((item) => marked.push(item.id), () => true), { status: 503 })
+  assert.deepEqual(marked, ['first'])
+})

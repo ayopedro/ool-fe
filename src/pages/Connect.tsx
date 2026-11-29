@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import { useContent } from '../content/ContentContext'
+import { NewTabIndicator } from '../components/NewTabIndicator'
 import { PublicTestimonies } from './Testimonies'
 import './ChurchPages.css'
 
@@ -57,7 +58,7 @@ export function Resources() {
       </div>
       <section className="section resource-grid">
         <div><h2>Hymnal</h2>
-          {matchingHymns.length ? matchingHymns.map((hymn) => <p className="resource-item" key={hymn.id}><a className="link" href={hymn.url} target="_blank" rel="noopener noreferrer">{hymn.title} <span className="external-note">(opens in a new tab)</span></a></p>) : <p>{hymns.length ? 'No hymns match your search.' : 'The church’s hymnal links will appear here once they are added.'}</p>}
+          {matchingHymns.length ? matchingHymns.map((hymn) => <p className="resource-item" key={hymn.id}><a className="link" href={hymn.url} target="_blank" rel="noopener noreferrer">{hymn.title} <NewTabIndicator /></a></p>) : <p>{hymns.length ? 'No hymns match your search.' : 'The church’s hymnal links will appear here once they are added.'}</p>}
         </div>
         <div><h2>Declarations</h2>
           {matchingDeclarations.length ? matchingDeclarations.map((item) => <article className="resource-item" key={item.id}><h3>{item.title}</h3><p className="resource-text">{item.body}</p></article>) : <p>{declarations.length ? 'No declarations match your search.' : 'The church’s declarations will appear here once they are added.'}</p>}

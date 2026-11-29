@@ -29,7 +29,7 @@
 .auth-input input::placeholder { color: #65796e; opacity: 1; }
 .auth-card .btn { width: 100%; margin-top: .2rem; }
 .auth-preview-link { color: #536b5f; font-size: .9rem; text-align: center; }
-.auth-follow-up { margin-top: .5rem; }
+.auth-follow-up { margin-top: 1rem; }
 .auth-preview-link a { display: inline-flex; align-items: center; gap: .3rem; color: #176f5e; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
 .auth-separator { display: flex; align-items: center; gap: .8rem; color: #536b5f; font-size: .85rem; }
 .auth-separator::before, .auth-separator::after { content: ''; flex: 1; height: 1px; background: #d5e0d9; }

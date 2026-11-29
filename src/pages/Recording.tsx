@@ -2,6 +2,7 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { useContent } from '../content/ContentContext'
 import { formatEventDate } from '../content/events'
 import { isStreamUrl, youtubeEmbedUrl } from '../content/livestream'
+import { NewTabIndicator } from '../components/NewTabIndicator'
 import './Media.css'
 
 export function Recording() {
@@ -17,7 +18,7 @@ export function Recording() {
       <p className="media-meta"><time dateTime={recording.date}>{formatEventDate(recording.date)}</time></p>
       {embed ? <iframe className="recording-player" src={embed} title={recording.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /> : <p>This recording cannot be played here. Please contact the church for a working link.</p>}
       <p>{recording.description}</p>
-      {isStreamUrl(recording.url) && <a className="link" href={recording.url} target="_blank" rel="noopener noreferrer">Open recording <span className="external-note">(opens in a new tab)</span></a>}
+      {isStreamUrl(recording.url) && <a className="link" href={recording.url} target="_blank" rel="noopener noreferrer">Open recording <NewTabIndicator /></a>}
     </article>
   )
 }

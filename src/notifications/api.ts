@@ -29,8 +29,39 @@ export function getNotifications(cursor?: string) {
   return request<NotificationPage>(`notifications?${query}`)
 }
 
+export async function hasUnreadNotifications() {
+  let cursor: string | null = null
+  const seen = new Set<string>()
+  do {
+    const page = await getNotifications(cursor ?? undefined)
+    if (page.items.some((item) => !item.readAt)) return true
+    cursor = page.nextCursor
+    if (cursor && seen.has(cursor)) throw new Error('Notification pagination returned a repeated cursor.')
+    if (cursor) seen.add(cursor)
+  } while (cursor)
+  return false
+}
+
 export function markNotificationRead(id: string) {
   return request<Notification>(`notifications/${encodeURIComponent(id)}/read`, 'PATCH')
+}
+
+export async function markAllNotificationsRead(onRead: (notification: Notification) => void, isCurrent: () => boolean) {
+  let cursor: string | null = null
+  const seen = new Set<string>()
+  do {
+    const page = await getNotifications(cursor ?? undefined)
+    if (!isCurrent()) return
+    for (const item of page.items) {
+      if (item.readAt) continue
+      const updated = await markNotificationRead(item.id)
+      if (!isCurrent()) return
+      onRead(updated)
+    }
+    cursor = page.nextCursor
+    if (cursor && seen.has(cursor)) throw new Error('Notification pagination returned a repeated cursor.')
+    if (cursor) seen.add(cursor)
+  } while (cursor)
 }
 
 export function getNotificationPreferences() {

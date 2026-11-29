@@ -5,8 +5,6 @@ export type FeedReaction = 'LIKE' | 'LOVE' | 'PRAY' | 'CELEBRATE' | 'LAUGH'
 export type FeedItem = {
   id: string
   sourceId: string
-  type: 'ANNOUNCEMENT' | 'FELLOWSHIP_POST' | 'RECOGNITION' | 'MEMBER_POST'
-  createdAt: string
   text: string
   title: string | null
   author: { id: string; displayName: string } | null
@@ -16,7 +14,10 @@ export type FeedItem = {
   isOwner: boolean
   reactionCounts: Record<FeedReaction, number>
   myReaction: FeedReaction | null
-}
+} & (
+  | { type: 'ANNOUNCEMENT'; createdAt: string | null }
+  | { type: 'FELLOWSHIP_POST' | 'RECOGNITION' | 'MEMBER_POST'; createdAt: string }
+)
 
 export type FeedPage = { items: FeedItem[]; nextCursor: string | null }
 

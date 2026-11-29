@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Check, CheckCheck } from 'lucide-react'
+import { toast } from 'sonner'
 import { useAuth } from '../auth/useAuth'
 import {
   getNotifications,
+  markAllNotificationsRead,
   markNotificationRead,
 } from '../notifications/api'
 import type { Notification } from '../notifications/api'
+import { notificationsChanged } from '../notifications/useUnreadNotifications'
 import './Notifications.css'
 
 function message(error: unknown, fallback: string) {
@@ -89,11 +93,40 @@ export function Notifications() {
     setMoreError(null)
     try {
       const updated = await markNotificationRead(id)
-      if (version.current === current) setItems((previous) => previous.map((item) => item.id === id ? updated : item))
+      if (version.current === current) {
+        setItems((previous) => previous.map((item) => item.id === id ? updated : item))
+        window.dispatchEvent(new Event(notificationsChanged))
+        toast.success('Notification marked as read.')
+      }
     } catch (failure) {
-      if (version.current === current) setMoreError(message(failure, 'Notification could not be marked as read.'))
+      if (version.current === current) toast.error(message(failure, 'Notification could not be marked as read.'))
     } finally {
       if (version.current === current) setBusy(null)
+    }
+  }
+
+  async function markAllRead() {
+    if (busy) return
+    const current = version.current
+    setBusy('all')
+    setMoreError(null)
+    let updatedCount = 0
+    try {
+      await markAllNotificationsRead((updated) => {
+        updatedCount += 1
+        setItems((previous) => previous.map((existing) => existing.id === updated.id ? updated : existing))
+      }, () => version.current === current)
+      if (version.current === current) toast.success(updatedCount ? 'All notifications marked as read.' : 'No unread notifications.')
+    } catch (failure) {
+      if (version.current === current) {
+        const detail = message(failure, 'Notifications could not be marked as read. Please try again.')
+        toast.error(updatedCount ? `Some notifications were marked as read. ${detail}` : detail)
+      }
+    } finally {
+      if (version.current === current) {
+        if (updatedCount) window.dispatchEvent(new Event(notificationsChanged))
+        setBusy(null)
+      }
     }
   }
 
@@ -108,7 +141,10 @@ export function Notifications() {
       ) : !user ? null : (
         <div className="notifications-layout">
           <section aria-labelledby="notifications-recent">
-            <div className="notifications-section-heading"><h2 id="notifications-recent">Recent activity</h2></div>
+            <div className="notifications-section-heading">
+              <h2 id="notifications-recent">Recent activity</h2>
+              {!loading && !listError && items.length > 0 && <button className="notifications-mark-all" type="button" disabled={busy !== null} onClick={markAllRead}><CheckCheck size={17} aria-hidden="true" />{busy === 'all' ? 'Marking as read…' : 'Mark all as read'}</button>}
+            </div>
             {loading ? <p role="status">Loading notifications…</p> : listError ? (
               <div className="notifications-state" role="alert"><p>{listError}</p><button type="button" onClick={() => setAttempt((value) => value + 1)}>Try again</button></div>
             ) : items.length === 0 ? (
@@ -116,12 +152,14 @@ export function Notifications() {
             ) : (
               <div className="notifications-list">{items.map((item) => (
                 <article className={`notification-item${item.readAt ? '' : ' is-unread'}`} key={item.id}>
-                  <div className="notification-meta"><span>{item.readAt ? 'Read' : 'Unread'}</span><time dateTime={item.createdAt}>{dateLabel(item.createdAt)}</time></div>
+                  <div className="notification-item-top">
+                    <div className="notification-meta"><span>{item.readAt ? 'Read' : 'Unread'}</span><time dateTime={item.createdAt}>{dateLabel(item.createdAt)}</time></div>
+                    {!item.readAt && <button className="notification-read" type="button" disabled={busy !== null} onClick={() => markRead(item.id)} aria-label={`Mark ${item.title} as read`} title="Mark as read"><Check size={18} aria-hidden="true" /></button>}
+                  </div>
                   <h3>{item.title}</h3>
                   <p>{item.body}</p>
                   <div className="notification-actions">
                     <NotificationTarget target={item.target} />
-                    {!item.readAt && <button type="button" disabled={busy !== null} onClick={() => markRead(item.id)}>{busy === item.id ? 'Saving…' : 'Mark as read'}</button>}
                   </div>
                 </article>
               ))}</div>

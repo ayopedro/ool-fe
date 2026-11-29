@@ -62,7 +62,7 @@ export function AdminLayout() {
                 </NavLink>
             ))}
             {visibleModules.length > 0 && <><button type="button" className="admin-module-toggle" aria-expanded={modulesOpen} aria-controls="admin-modules" onClick={() => setModuleOverride({ path: pathname, open: !modulesOpen })}>
-              <PanelsTopLeft className="admin-nav-icon" size={18} aria-hidden="true" />Modules {modulesOpen ? <ChevronDown className="admin-module-chevron" size={16} aria-hidden="true" /> : <ChevronRight className="admin-module-chevron" size={16} aria-hidden="true" />}
+              <PanelsTopLeft className="admin-nav-icon" size={18} aria-hidden="true" />Content &amp; communications {modulesOpen ? <ChevronDown className="admin-module-chevron" size={16} aria-hidden="true" /> : <ChevronRight className="admin-module-chevron" size={16} aria-hidden="true" />}
             </button>
             <div id="admin-modules" className="admin-module-links" hidden={!modulesOpen}>
               {visibleModules.map((link) => <NavLink key={link.to} to={link.to} onClick={() => setMenuOpen(false)}>{link.label}</NavLink>)}

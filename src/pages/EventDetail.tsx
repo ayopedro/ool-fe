@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useContent } from '../content/ContentContext'
 import { formatEventDate } from '../content/events'
 import { isStreamUrl } from '../content/livestream'
+import { NewTabIndicator } from '../components/NewTabIndicator'
 import './ChurchPages.css'
 
 export function EventDetail() {
@@ -23,8 +24,8 @@ export function EventDetail() {
         <h2>Planning to join us?</h2>
         <p>Contact the church for event details, including whether registration is needed.</p>
         <div className="event-detail-links">
-          {isStreamUrl(event.registrationUrl) && <a className="btn" href={event.registrationUrl} target="_blank" rel="noopener noreferrer">Register <span className="external-note">(opens in a new tab)</span></a>}
-          {isStreamUrl(event.calendarUrl) && <a className="btn btn-ghost" href={event.calendarUrl} target="_blank" rel="noopener noreferrer">Add to calendar <span className="external-note">(opens in a new tab)</span></a>}
+          {isStreamUrl(event.registrationUrl) && <a className="btn" href={event.registrationUrl} target="_blank" rel="noopener noreferrer">Register <NewTabIndicator /></a>}
+          {isStreamUrl(event.calendarUrl) && <a className="btn btn-ghost" href={event.calendarUrl} target="_blank" rel="noopener noreferrer">Add to calendar <NewTabIndicator /></a>}
           <a className="link" href="tel:+442382549777">Call the church</a>
         </div>
         {!event.registrationUrl && !event.calendarUrl && <p className="muted small">No registration or calendar links have been provided for this event.</p>}

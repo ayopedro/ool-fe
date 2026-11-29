@@ -1,11 +1,12 @@
 import { PortableText, type PortableTextComponents, type PortableTextProps } from '@portabletext/react'
+import { NewTabIndicator } from './NewTabIndicator'
 
 const components: PortableTextComponents = {
   marks: {
     link: ({ value, children }) => {
       const href = typeof value?.href === 'string' ? value.href : ''
       if (!/^https?:\/\//i.test(href) && !/^mailto:/i.test(href)) return <>{children}</>
-      return <a className="link" href={href} target="_blank" rel="noopener noreferrer">{children}</a>
+      return <a className="link" href={href} target="_blank" rel="noopener noreferrer">{children} <NewTabIndicator /></a>
     },
   },
 }

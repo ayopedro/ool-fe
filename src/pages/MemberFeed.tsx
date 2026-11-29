@@ -28,6 +28,12 @@ function dateLabel(value: string) {
   return Number.isNaN(date.getTime()) ? 'Date unavailable' : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date)
 }
 
+export function FeedTimestamp({ item }: { item: Pick<FeedItem, 'type' | 'createdAt'> }) {
+  return item.createdAt
+    ? <time dateTime={item.createdAt}>{dateLabel(item.createdAt)}</time>
+    : <span>Publication date unavailable</span>
+}
+
 function errorMessage(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback
 }
@@ -251,16 +257,16 @@ export function MemberFeed() {
             <div className="member-feed-meta">
               <strong>{item.author?.displayName ?? (item.type === 'ANNOUNCEMENT' ? 'Oasis of Life' : 'Anonymous')}</strong>
               <span>{labels[item.type]}{item.fellowshipName ? ` · ${item.fellowshipName}` : ''}</span>
-              <time dateTime={item.createdAt}>{dateLabel(item.createdAt)}</time>
+              <FeedTimestamp item={item} />
             </div>
             {item.type === 'MEMBER_POST' && item.isOwner && <button className="member-feed-delete" type="button" aria-label="Delete post" title="Delete post" aria-expanded={confirmDelete === item.id} disabled={Boolean(busy)} onClick={() => setConfirmDelete(confirmDelete === item.id ? null : item.id)}><Trash2 size={19} aria-hidden="true" /></button>}
           </div>
           {item.title && <h3>{item.title}</h3>}
           {item.type === 'RECOGNITION' && item.recipientName && <p className="member-feed-recipient">Celebrating {item.recipientName}</p>}
-          <p className="member-feed-text">{item.text}</p>
+          <p className={`member-feed-text${item.type === 'ANNOUNCEMENT' ? ' member-feed-announcement-text' : ''}`}>{item.text}</p>
           <div className="member-feed-actions">
             <ReactionPicker item={item} busy={Boolean(busy)} onReact={(type) => { void react(item, type) }} />
-            {item.type === 'ANNOUNCEMENT' && <Link to={`/announcements/${encodeURIComponent(item.sourceId)}`}>View announcement</Link>}
+            {item.type === 'ANNOUNCEMENT' && <Link to={`/announcements/${encodeURIComponent(item.sourceId)}`}>See details</Link>}
             {item.type === 'RECOGNITION' && <Link to={`/recognitions/${encodeURIComponent(item.sourceId)}`}>View recognition</Link>}
             {item.type === 'FELLOWSHIP_POST' && item.fellowshipId && <Link to={`/fellowships/${encodeURIComponent(item.fellowshipId)}`}>Visit fellowship wall</Link>}
             {item.type === 'MEMBER_POST' && item.isOwner && confirmDelete === item.id && <>

@@ -9,6 +9,7 @@ import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
 import { FormError } from '../components/FormError'
+import { NewTabIndicator } from '../components/NewTabIndicator'
 import {
   approveMembershipRequest,
   createFellowship,
@@ -546,7 +547,7 @@ export function FellowshipDetail() {
             {user ? location ? <p><MapPin size={16} aria-hidden="true" />{location}</p> : locationError ? <p className="fellowship-error" role="alert">{locationError}</p> : locationLoading ? <p role="status">Loading meeting address…</p> : <p>No meeting address has been provided.</p>
               : <p><MapPin size={16} aria-hidden="true" />Sign in to see the meeting address.</p>}
           </div>}
-          {fellowship.meetingMode !== 'IN_PERSON' && onlineMeetingUrl && <a className="link" href={onlineMeetingUrl} target="_blank" rel="noopener noreferrer">Open online meeting</a>}
+          {fellowship.meetingMode !== 'IN_PERSON' && onlineMeetingUrl && <a className="link" href={onlineMeetingUrl} target="_blank" rel="noopener noreferrer">Open online meeting <NewTabIndicator /></a>}
           {fellowship.meetingMode !== 'IN_PERSON' && fellowship.onlineMeetingUrl && !onlineMeetingUrl && <p className="fellowship-error">The online meeting link is invalid. Contact the fellowship leader.</p>}
         </div>
         <p className="fellowship-member-count"><UsersRound size={17} aria-hidden="true" />{fellowship.memberCount} {fellowship.memberCount === 1 ? 'member' : 'members'}</p>

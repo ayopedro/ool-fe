@@ -4,6 +4,7 @@ import { useContent } from '../content/ContentContext'
 import { formatEventDate, upcomingEvents } from '../content/events'
 import { isStreamUrl } from '../content/livestream'
 import { VisitWelcome } from '../components/VisitWelcome'
+import { NewTabIndicator } from '../components/NewTabIndicator'
 import './ChurchPages.css'
 
 const uploads = 'https://rccgsouthampton.org/wp-content/uploads'
@@ -35,7 +36,7 @@ export function Visit() {
           <h2>Find us in Southampton</h2>
           <p>{church.address}</p>
           <p><a className="link" href="tel:+442382549777">{church.phone}</a></p>
-          <a className="btn" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(church.address)}`} target="_blank" rel="noopener noreferrer">Get directions <span className="external-note">(opens in a new tab)</span></a>
+          <a className="btn" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(church.address)}`} target="_blank" rel="noopener noreferrer">Get directions <NewTabIndicator /></a>
         </div>
         <iframe className="visit-map" title="Map of Oasis of Life Southampton" src={`https://maps.google.com/maps?q=${encodeURIComponent(church.address)}&output=embed`} loading="lazy" referrerPolicy="no-referrer" />
       </section>
@@ -109,7 +110,7 @@ export function Gallery() {
         <div className="gallery-grid">
           {albums.map(([title, image, id]) => <a className="gallery-item" key={id} href={`https://rccgsouthampton.org/photo-gallery/?type_0=gallery&album_gallery_id_0=${id}`} target="_blank" rel="noopener noreferrer">
             <img src={`${uploads}/photo-gallery/thumb/${image}`} alt="" loading="lazy" />
-            <strong>{title} <span className="external-note">(opens in a new tab)</span></strong>
+            <strong>{title} <NewTabIndicator /></strong>
           </a>)}
         </div>
       </section>
@@ -122,7 +123,7 @@ export function Pastors() {
     <>
       <div className="church-page-hero"><h1>Meet our church leaders.</h1><p>Get to know the people serving the Oasis of Life family.</p></div>
       <section className="section">
-        <div className="pastor-intro"><h2>A welcome from our parish pastor</h2><p>“Oasis of Life, RCCG Southampton is a place for you to feel at home.”</p><a className="link" href="https://rccgsouthampton.org/meet-our-pastor/" target="_blank" rel="noopener noreferrer">Read the pastor’s welcome <span className="external-note">(opens in a new tab)</span></a></div>
+        <div className="pastor-intro"><h2>A welcome from our parish pastor</h2><p>“Oasis of Life, RCCG Southampton is a place for you to feel at home.”</p><a className="link" href="https://rccgsouthampton.org/meet-our-pastor/" target="_blank" rel="noopener noreferrer">Read the pastor’s welcome <NewTabIndicator /></a></div>
         <div className="leader-grid">
           {leaders.map(([name, role, image]) => <article key={name}>
             <img src={`${uploads}/2023/01/${image}`} alt={name} loading="lazy" />

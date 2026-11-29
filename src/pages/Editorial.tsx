@@ -2,6 +2,7 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { useContent } from '../content/ContentContext'
 import { EditorialStatus } from '../components/EditorialStatus'
 import { RichArticle } from '../components/RichArticle'
+import { NewTabIndicator } from '../components/NewTabIndicator'
 import { newestFirst } from '../content/editorial'
 import { formatEventDate } from '../content/events'
 import type { Entry } from '../content/schema'
@@ -32,11 +33,11 @@ export function Editorial({ kind }: { kind: EditorialKind }) {
         {kind === 'devotionals' && <div className="devotional-sources">
           <aside className="devotional-source">
             <div><h2>RCCG Open Heavens</h2><p>Find the Open Heavens devotional app, linked from the RCCG website.</p></div>
-            <a className="btn" href="https://eopenheavens.com/" target="_blank" rel="noopener noreferrer">Explore the app <span className="external-note">(opens in a new tab)</span></a>
+            <a className="btn" href="https://eopenheavens.com/" target="_blank" rel="noopener noreferrer">Explore the app <NewTabIndicator /></a>
           </aside>
           <aside className="devotional-source">
             <div><h2>UCB Word For Today</h2><p>Read today’s devotional from United Christian Broadcasters.</p></div>
-            <a className="btn" href="https://www.ucb.co.uk/word-for-today" target="_blank" rel="noopener noreferrer">Read the devotional <span className="external-note">(opens in a new tab)</span></a>
+            <a className="btn" href="https://www.ucb.co.uk/word-for-today" target="_blank" rel="noopener noreferrer">Read the devotional <NewTabIndicator /></a>
           </aside>
         </div>}
         <h2>{kind === 'pastorDesk' ? 'Latest messages' : 'From our church'}</h2>
@@ -64,7 +65,7 @@ export function EditorialDetail({ kind }: { kind: EditorialKind }) {
       <p className="editorial-summary">{entry.excerpt}</p>
       {entry.body && <div className="editorial-body">{entry.body}</div>}
       {body && <RichArticle value={body} />}
-      {entry.url && <p><a className="link" href={entry.url} target="_blank" rel="noopener noreferrer">Read the original article <span className="external-note">(opens in a new tab)</span></a></p>}
+      {entry.url && <p><a className="link" href={entry.url} target="_blank" rel="noopener noreferrer">Read the original article <NewTabIndicator /></a></p>}
     </article>
   )
 }
