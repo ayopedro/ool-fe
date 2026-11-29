@@ -62,8 +62,8 @@ export function PrayerWall({ embedded = false }: { embedded?: boolean }) {
     setBusy(item.id)
     try {
       const result = await setPrayed(item.id, !item.prayedByMe)
-      // A request moves to "Prayed for" once someone prays, and back to "Open" if nobody has.
-      const moves = status === 'open' ? result.prayedCount > 0 : result.prayedCount === 0
+      // Your lists are your own: once you've prayed it moves to your "Prayed for", and back if you undo it.
+      const moves = status === 'open' ? result.prayedByMe : !result.prayedByMe
       setItems((current) => moves
         ? current?.filter((entry) => entry.id !== item.id) ?? null
         : current?.map((entry) => entry.id === item.id ? { ...entry, ...result } : entry) ?? null)
@@ -86,7 +86,7 @@ export function PrayerWall({ embedded = false }: { embedded?: boolean }) {
       ? <div className="prayer-wall-state"><h2>This wall is for the Intercessors department</h2><p>Ask the department leader to add you if you’d like to pray with the team. Anyone can <Link className="link" to="/prayer">share a prayer request</Link>.</p></div>
       : <div className="prayer-wall-state" role="alert"><p>{error.message}</p><button className="prayer-wall-more" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></div>)
       : !items ? <p role="status">Loading prayer requests…</p>
-        : items.length === 0 ? <div className="prayer-wall-state"><h2>{status === 'open' ? 'Every request has been prayed for' : 'Nothing prayed for yet'}</h2><p>{status === 'open' ? 'New requests will appear here. Thank you for standing in the gap.' : 'Requests move here once someone marks that they’ve prayed.'}</p></div>
+        : items.length === 0 ? <div className="prayer-wall-state"><h2>{status === 'open' ? 'You’ve prayed for every request' : 'Nothing here yet'}</h2><p>{status === 'open' ? 'New requests will appear here. Thank you for standing in the gap.' : 'Requests move here once you mark that you’ve prayed for them.'}</p></div>
           : <ul className="prayer-wall-list">
             {items.map((item) => <li key={item.id} className={`prayer-wall-item${item.prayedByMe ? ' is-prayed' : ''}`}>
               <div className="prayer-wall-meta">

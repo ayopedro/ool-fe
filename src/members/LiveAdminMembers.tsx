@@ -11,7 +11,8 @@ import type { Member, MemberPage } from './types'
 import '../pages/AdminGroups.css'
 import '../pages/AdminContent.css'
 
-type AdminMember = Member & { status: 'ACTIVE' | 'INACTIVE' | 'SUSPENDED'; lastLogin: string | null }
+// Admins always see contact details.
+type AdminMember = Omit<Member, 'email'> & { email: string; status: 'ACTIVE' | 'INACTIVE' | 'SUSPENDED'; lastLogin: string | null }
 type AdminPage = Omit<MemberPage, 'data'> & { data: AdminMember[] }
 type Overview = {
   total: number
