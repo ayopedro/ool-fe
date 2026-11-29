@@ -23,7 +23,10 @@
 .member-feed-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; margin-top: .5rem; font-size: .9rem; }
 .member-feed-actions:empty { display: none; }
 .member-feed-actions button { min-height: 2.75rem; padding: .5rem 0; border: 0; background: none; color: #176f5e; font: 700 .9rem var(--sans); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.member-feed-reaction-picker { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; min-width: 0; }
 .member-feed-reactions { display: flex; flex-wrap: wrap; gap: .25rem; }
+.member-feed-actions .member-feed-reaction-trigger { display: inline-flex; align-items: center; justify-content: center; gap: .3rem; min-width: 2.75rem; padding: .5rem; border-radius: .5rem; color: #536b5f; text-decoration: none; }
+.member-feed-reaction-trigger:hover, .member-feed-reaction-trigger[aria-expanded="true"] { background: #e7efea; }
 .member-feed-actions .member-feed-reaction { display: inline-flex; align-items: center; justify-content: center; gap: .3rem; min-width: 2.75rem; padding: .5rem; border-radius: .5rem; text-decoration: none; }
 .member-feed-reaction:hover:not(:disabled), .member-feed-reaction[aria-pressed="true"] { background: #e7efea; }
 .member-feed-state { padding: 1.25rem; border: 1px solid #d5e2da; border-radius: .6rem; background: #fff; }

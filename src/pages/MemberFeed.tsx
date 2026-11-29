@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Trash2 } from 'lucide-react'
+import { SmilePlus, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useAuth } from '../auth/useAuth'
@@ -30,6 +30,49 @@ function dateLabel(value: string) {
 
 function errorMessage(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback
+}
+
+function ReactionPicker({ item, busy, onReact }: {
+  item: FeedItem
+  busy: boolean
+  onReact: (reaction: FeedReaction) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const container = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const total = reactions.reduce((sum, reaction) => sum + item.reactionCounts[reaction.type], 0)
+  const selected = reactions.find((reaction) => reaction.type === item.myReaction)
+
+  useEffect(() => {
+    if (!open) return
+    function dismiss(event: PointerEvent) {
+      if (event.target instanceof Node && !container.current?.contains(event.target)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', dismiss)
+    return () => document.removeEventListener('pointerdown', dismiss)
+  }, [open])
+
+  return <div className="member-feed-reaction-picker" ref={container} onBlur={(event) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+  }} onKeyDown={(event) => {
+    if (event.key === 'Escape' && open) {
+      event.preventDefault()
+      setOpen(false)
+      trigger.current?.focus()
+    }
+  }}>
+    <button ref={trigger} className="member-feed-reaction-trigger" type="button" aria-expanded={open} aria-label={`Choose a reaction, ${total} ${total === 1 ? 'reaction' : 'reactions'}${selected ? `, your reaction: ${selected.label}` : ''}`} title="Choose a reaction" onClick={() => setOpen(!open)}>
+      <SmilePlus size={20} aria-hidden="true" />
+      {total > 0 && <span aria-hidden="true">{total}</span>}
+    </button>
+    {open && <div className="member-feed-reactions" role="group" aria-label="Reactions">
+      {reactions.map(({ type, emoji, label }) => <button className="member-feed-reaction" type="button" key={type} aria-label={`${label}, ${item.reactionCounts[type]} ${item.reactionCounts[type] === 1 ? 'reaction' : 'reactions'}`} aria-pressed={item.myReaction === type} disabled={busy} onClick={() => {
+        trigger.current?.focus()
+        setOpen(false)
+        onReact(type)
+      }}><span aria-hidden="true">{emoji}</span> <span aria-hidden="true">{item.reactionCounts[type]}</span></button>)}
+    </div>}
+  </div>
 }
 
 export function MemberFeed() {
@@ -216,9 +259,7 @@ export function MemberFeed() {
           {item.type === 'RECOGNITION' && item.recipientName && <p className="member-feed-recipient">Celebrating {item.recipientName}</p>}
           <p className="member-feed-text">{item.text}</p>
           <div className="member-feed-actions">
-            <div className="member-feed-reactions" role="group" aria-label="Reactions">
-              {reactions.map(({ type, emoji, label }) => <button className="member-feed-reaction" type="button" key={type} aria-label={`${label}, ${item.reactionCounts[type]} ${item.reactionCounts[type] === 1 ? 'reaction' : 'reactions'}`} aria-pressed={item.myReaction === type} disabled={Boolean(busy)} onClick={() => react(item, type)}><span aria-hidden="true">{emoji}</span> <span aria-hidden="true">{item.reactionCounts[type]}</span></button>)}
-            </div>
+            <ReactionPicker item={item} busy={Boolean(busy)} onReact={(type) => { void react(item, type) }} />
             {item.type === 'ANNOUNCEMENT' && <Link to={`/announcements/${encodeURIComponent(item.sourceId)}`}>View announcement</Link>}
             {item.type === 'RECOGNITION' && <Link to={`/recognitions/${encodeURIComponent(item.sourceId)}`}>View recognition</Link>}
             {item.type === 'FELLOWSHIP_POST' && item.fellowshipId && <Link to={`/fellowships/${encodeURIComponent(item.fellowshipId)}`}>Visit fellowship wall</Link>}
