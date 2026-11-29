@@ -1,4 +1,5 @@
 import { createElement, useEffect, useRef, useState } from 'react'
+import { usePortalPath } from '../hooks/usePortalPath'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -20,8 +21,9 @@ function message(failure: unknown, fallback: string) {
 }
 
 function FormShell({ title, intro, children }: { title: string; intro: string; children: React.ReactNode }) {
+  const hb = usePortalPath()
   return <div className="section help-form-page">
-    <Link className="directory-back" to="/help-bank"><ArrowLeft size={15} aria-hidden="true" />Help Bank</Link>
+    <Link className="directory-back" to={hb('/help-bank')}><ArrowLeft size={15} aria-hidden="true" />Help Bank</Link>
     <h1>{title}</h1>
     <p className="help-form-intro">{intro}</p>
     {children}
@@ -29,6 +31,7 @@ function FormShell({ title, intro, children }: { title: string; intro: string; c
 }
 
 export function HelpBankOfferForm() {
+  const hb = usePortalPath()
   const [params] = useSearchParams()
   const editId = params.get('edit')
   const navigate = useNavigate()
@@ -83,7 +86,7 @@ export function HelpBankOfferForm() {
       if (editId) await updateOffer(editId, body)
       else await createOffer(body)
       toast.success(editId ? 'Your changes were sent for review.' : 'Thank you! Your offer was sent for review.')
-      navigate('/help-bank/activity')
+      navigate(hb('/help-bank/activity'))
     } catch (failure) { setError(message(failure, 'Your offer could not be saved.')) } finally { setBusy(false) }
   }
 
@@ -105,7 +108,7 @@ export function HelpBankOfferForm() {
         </select></label>
       </div>
       <label>Description<textarea value={values.description} onChange={(event) => set('description', event.target.value)} rows={5} maxLength={2000} required placeholder="Condition, size, when you’re available, anything helpful to know…" /></label>
-      <label><span>General area <span className="prayer-optional">{room ? 'Required for rooms' : 'Optional'}</span></span><input value={values.location ?? ''} onChange={(event) => set('location', event.target.value)} maxLength={120} placeholder="e.g. Portswood, Southampton" /><span className="prayer-hint">Never your full address. You can share that privately later.</span></label>
+      <label><span>General area <span className="prayer-optional">{room ? 'Required for accommodation' : 'Optional'}</span></span><input value={values.location ?? ''} onChange={(event) => set('location', event.target.value)} maxLength={120} placeholder="e.g. Portswood, Southampton" /><span className="prayer-hint">Never your full address. You can share that privately later.</span></label>
       {room && <div className="help-form-grid">
         <label>Price<input value={values.roomPrice ?? ''} onChange={(event) => set('roomPrice', event.target.value)} maxLength={60} placeholder="e.g. £450 per month, bills included" /></label>
         <label>Availability<input value={values.roomAvailability ?? ''} onChange={(event) => set('roomAvailability', event.target.value)} maxLength={120} placeholder="e.g. From 1 January" /></label>
@@ -127,13 +130,14 @@ export function HelpBankOfferForm() {
       {error && <p className="error" role="alert">{error}</p>}
       <div className="help-form-actions">
         <button className="btn" type="submit" disabled={busy || uploading}>{busy ? 'Sending…' : editId ? 'Send changes for review' : 'Send for review'}</button>
-        <Link className="btn btn-ghost" to={editId ? '/help-bank/activity' : '/help-bank'}>Cancel</Link>
+        <Link className="btn btn-ghost" to={hb(editId ? '/help-bank/activity' : '/help-bank')}>Cancel</Link>
       </div>
     </form>}
   </FormShell>
 }
 
 export function HelpBankRequestForm() {
+  const hb = usePortalPath()
   const [title, setTitle] = useState('')
   const [details, setDetails] = useState('')
   const [busy, setBusy] = useState(false)
@@ -156,7 +160,7 @@ export function HelpBankRequestForm() {
       <span aria-hidden="true"><CheckCircle2 size={30} /></span>
       <h2>Your request has been sent</h2>
       <p>The Help Bank team will be in touch. You can follow its progress in your activity.</p>
-      <div className="help-form-actions"><Link className="btn" to="/help-bank/activity">My activity</Link><Link className="btn btn-ghost" to="/help-bank">Back to the Help Bank</Link></div>
+      <div className="help-form-actions"><Link className="btn" to={hb('/help-bank/activity')}>My activity</Link><Link className="btn btn-ghost" to={hb('/help-bank')}>Back to the Help Bank</Link></div>
     </div> : <form className="help-form" onSubmit={(event) => { void submit(event) }} noValidate>
       <p className="help-private"><Lock size={16} aria-hidden="true" />Private. Only the Help Bank team and the pastor see requests. They never appear in the public listings.</p>
       <label>What do you need help with?<input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={120} required placeholder="e.g. A lift to hospital appointments" /></label>

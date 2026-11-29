@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { RouteMeta } from '../seo/RouteMeta'
 import { toast } from 'sonner'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { CircleUserRound, ExternalLink, LogOut, Menu, X } from 'lucide-react'
@@ -41,6 +42,7 @@ export function AdminLayout() {
 
   return (
     <div className="portal portal-admin admin-shell">
+      <RouteMeta />
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <aside className="admin-sidebar">
         <div className="admin-sidebar-top">

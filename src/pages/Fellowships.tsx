@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import type { FormEvent } from 'react'
-import { useForm, useWatch } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, MapPin, MonitorPlay, Trash2, UsersRound } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import { usePortalPath } from '../hooks/usePortalPath'
@@ -15,7 +15,6 @@ import { NewTabIndicator } from '../components/NewTabIndicator'
 import { useConfirmation } from '../components/Confirmation'
 import {
   approveMembershipRequest,
-  createFellowship,
   createFellowshipPost,
   deleteFellowshipPost,
   getFellowship,
@@ -28,13 +27,12 @@ import {
   rejectMembershipRequest,
   requestFellowshipMembership,
 } from '../fellowships/api'
-import type { CreateFellowshipInput, Fellowship, FellowshipPost, MembershipRequest } from '../fellowships/api'
+import type { Fellowship, FellowshipPost, MembershipRequest } from '../fellowships/api'
 import './Fellowships.css'
 import { ExploreHeading, YourMemberships } from '../components/YourMemberships'
 import { useMyMemberships } from '../community/memberships'
 
 const meetingDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
-const currentTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
 
 function meetingDay(day: number) {
   return meetingDays[day] ?? 'Weekly'
@@ -57,24 +55,6 @@ function safeMeetingUrl(value: string | null | undefined) {
     return null
   }
 }
-
-const createSchema = z.object({
-  name: z.string().trim().min(1, 'Enter a fellowship name.').max(200),
-  description: z.string().trim().min(1, 'Enter a description.').max(10000),
-  area: z.string().trim().min(1, 'Enter an area.').max(120),
-  meetingDayOfWeek: z.number().int().min(0).max(6),
-  meetingStartTime: z.string().min(1, 'Enter a start time.'),
-  timezone: z.string().trim().min(1, 'Enter a time zone.').refine((value) => {
-    try { new Intl.DateTimeFormat('en', { timeZone: value }); return true } catch { return false }
-  }, 'Enter a valid IANA time zone, such as Europe/London.'),
-  meetingMode: z.enum(['ONLINE', 'IN_PERSON', 'HYBRID']),
-  onlineMeetingUrl: z.string().max(2048), venueName: z.string().max(200), address: z.string().max(1000),
-}).superRefine((value, ctx) => {
-  if (value.meetingMode !== 'IN_PERSON' && !safeMeetingUrl(value.onlineMeetingUrl.trim())) {
-    ctx.addIssue({ code: 'custom', path: ['onlineMeetingUrl'], message: 'Enter a valid online meeting link beginning with http:// or https://.' })
-  }
-})
-type CreateValues = z.infer<typeof createSchema>
 
 const postSchema = z.object({ content: z.string().trim().min(1, 'Write a message before sharing.').max(5000) })
 type PostValues = z.infer<typeof postSchema>
@@ -112,25 +92,15 @@ export function FellowshipDirectory() {
   const isPortal = portalPath('/fellowships') !== '/fellowships'
   const mine = useMyMemberships('fellowships', isPortal)
   const mineIds = new Set((mine.items ?? []).filter((item) => !item.pending).map((item) => item.id))
-  const { user, loading: authLoading } = useAuth()
-  const canCreate = !authLoading && hasAdminScope(user, 'fellowships:create')
-  const navigate = useNavigate()
   const [area, setArea] = useState('')
   const [search, setSearch] = useState('')
   const [fellowships, setFellowships] = useState<Fellowship[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [showCreate, setShowCreate] = useState(false)
-  const [creating, setCreating] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [nextCursor, setNextCursor] = useState<string | null>(null)
   const [loadingMore, setLoadingMore] = useState(false)
   const [moreError, setMoreError] = useState<string | null>(null)
-  const { register, handleSubmit, control, setError: setFieldError, formState: { errors } } = useForm<CreateValues>({
-    resolver: zodResolver(createSchema),
-    defaultValues: { name: '', description: '', area: '', meetingDayOfWeek: 0, meetingStartTime: '19:00', timezone: currentTimezone, meetingMode: 'ONLINE', onlineMeetingUrl: '', venueName: '', address: '' },
-  })
-  const mode = useWatch({ control, name: 'meetingMode' })
   const searchVersion = useRef(0)
 
   useEffect(() => {
@@ -174,40 +144,6 @@ export function FellowshipDirectory() {
     setArea(search.trim())
   }
 
-  async function submitCreate(form: CreateValues) {
-    if (creating || !canCreate) return
-    const input: CreateFellowshipInput = {
-      name: form.name.trim(),
-      description: form.description.trim(),
-      area: form.area.trim(),
-      meetingDayOfWeek: form.meetingDayOfWeek,
-      meetingStartTime: form.meetingStartTime,
-      timezone: form.timezone.trim(),
-      meetingMode: mode,
-      ...(mode !== 'IN_PERSON' && form.onlineMeetingUrl.trim()
-        ? { onlineMeetingUrl: form.onlineMeetingUrl.trim() }
-        : {}),
-      ...(mode !== 'ONLINE' && form.address.trim()
-        ? { address: form.address.trim() }
-        : {}),
-      ...(mode !== 'ONLINE' && form.venueName.trim()
-        ? { venueName: form.venueName.trim() }
-        : {}),
-    }
-    setCreating(true)
-    try {
-      const fellowship = await createFellowship(input)
-      toast.success('Fellowship created.')
-      navigate(portalPath(`/fellowships/${encodeURIComponent(fellowship.id)}`))
-    } catch (failure) {
-      const fields: (keyof CreateValues)[] = ['name', 'description', 'area', 'meetingDayOfWeek', 'meetingStartTime', 'timezone', 'meetingMode', ...(mode !== 'IN_PERSON' ? ['onlineMeetingUrl' as const] : []), ...(mode !== 'ONLINE' ? ['address' as const, 'venueName' as const] : [])]
-      applyServerErrors(failure, fields, setFieldError)
-      toast.error(formErrorMessage(failure, 'The fellowship could not be created.', fields))
-    } finally {
-      setCreating(false)
-    }
-  }
-
   return (
     <div className="fellowships page-top">
       <header className="fellowships-heading">
@@ -216,35 +152,7 @@ export function FellowshipDirectory() {
           <p>Find a nearby group to share faith, friendship and the week ahead.</p>
           <p className="fellowship-manual-link"><Link className="link" to="/fellowship-manual">Read the shared fellowship manual</Link></p>
         </div>
-        {canCreate && <button className="btn btn-ghost" type="button" onClick={() => setShowCreate((shown) => !shown)}>
-          {showCreate ? 'Close form' : 'Start a fellowship'}
-        </button>}
       </header>
-
-      {showCreate && canCreate && (
-        <form className="fellowship-form fellowship-create-form" onSubmit={handleSubmit(submitCreate)} noValidate>
-          <div className="fellowship-form-heading"><h2>Start a house fellowship</h2><p>You’ll be its first leader. Membership requests need your approval.</p></div>
-          <label>Fellowship name<input {...register('name')} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'fellowship-name-error' : undefined} required maxLength={200} /><FormError id="fellowship-name-error" message={errors.name?.message} /></label>
-          <label>About this fellowship<textarea {...register('description')} aria-invalid={Boolean(errors.description)} aria-describedby={errors.description ? 'fellowship-description-error' : undefined} rows={3} required maxLength={10000} /><FormError id="fellowship-description-error" message={errors.description?.message} /></label>
-          <label>Area<input {...register('area')} aria-invalid={Boolean(errors.area)} aria-describedby={errors.area ? 'fellowship-area-error' : undefined} required maxLength={120} placeholder="Neighbourhood or town" /><FormError id="fellowship-area-error" message={errors.area?.message} /></label>
-          <div className="fellowship-form-row">
-            <label>Meeting day<select {...register('meetingDayOfWeek', { valueAsNumber: true })} aria-invalid={Boolean(errors.meetingDayOfWeek)} aria-describedby={errors.meetingDayOfWeek ? 'fellowship-day-error' : undefined}>{meetingDays.map((day, index) => <option value={index} key={day}>{day}</option>)}</select><FormError id="fellowship-day-error" message={errors.meetingDayOfWeek?.message} /></label>
-            <label>Start time<input {...register('meetingStartTime')} aria-invalid={Boolean(errors.meetingStartTime)} aria-describedby={errors.meetingStartTime ? 'fellowship-time-error' : undefined} type="time" required /><FormError id="fellowship-time-error" message={errors.meetingStartTime?.message} /></label>
-            <label>Time zone<input {...register('timezone')} aria-invalid={Boolean(errors.timezone)} aria-describedby={errors.timezone ? 'fellowship-zone-error' : undefined} required /><FormError id="fellowship-zone-error" message={errors.timezone?.message} /></label>
-          </div>
-          <label>Meeting format<select {...register('meetingMode')} aria-invalid={Boolean(errors.meetingMode)} aria-describedby={errors.meetingMode ? 'fellowship-mode-error' : undefined}>
-            <option value="ONLINE">Online</option>
-            <option value="IN_PERSON">In person</option>
-            <option value="HYBRID">Online and in person</option>
-          </select><FormError id="fellowship-mode-error" message={errors.meetingMode?.message} /></label>
-          {mode !== 'IN_PERSON' && <label>Online meeting link<input {...register('onlineMeetingUrl')} aria-invalid={Boolean(errors.onlineMeetingUrl)} aria-describedby={errors.onlineMeetingUrl ? 'fellowship-url-error' : undefined} type="url" required maxLength={2048} placeholder="https://" /><FormError id="fellowship-url-error" message={errors.onlineMeetingUrl?.message} /></label>}
-          {mode !== 'ONLINE' && <>
-            <label>Venue name <span className="fellowship-field-hint">Optional</span><input {...register('venueName')} aria-invalid={Boolean(errors.venueName)} aria-describedby={errors.venueName ? 'fellowship-venue-error' : undefined} maxLength={200} /><FormError id="fellowship-venue-error" message={errors.venueName?.message} /></label>
-            <label>Meeting address <span className="fellowship-field-hint">Optional; only signed-in users can view it</span><textarea {...register('address')} aria-invalid={Boolean(errors.address)} aria-describedby={errors.address ? 'fellowship-address-error' : undefined} rows={2} maxLength={1000} /><FormError id="fellowship-address-error" message={errors.address?.message} /></label>
-          </>}
-          <button className="btn" type="submit" disabled={creating}>{creating ? 'Creating…' : 'Create fellowship'}</button>
-        </form>
-      )}
 
       {isPortal && <>
         <YourMemberships kind="fellowships" items={mine.items} error={mine.error} onRetry={mine.retry} hrefFor={(item) => portalPath(`/fellowships/${encodeURIComponent(item.id)}`)} />
@@ -263,8 +171,7 @@ export function FellowshipDirectory() {
       {error && <div className="fellowship-message fellowship-message-error" role="alert"><p>{error}</p><button className="btn btn-small" type="button" onClick={() => setAttempt((value) => value + 1)}>Try again</button></div>}
       {!loading && !error && fellowships.length === 0 && <div className="fellowship-empty">
         <h2>{area ? 'No fellowships found in this area yet' : 'No house fellowships listed yet'}</h2>
-        <p>{area ? 'Try another neighbourhood or town.' : canCreate ? 'Start one and invite people nearby to grow together.' : 'Please check back later for a fellowship near you.'}</p>
-        {canCreate && <button type="button" className="btn btn-small" onClick={() => setShowCreate(true)}>Start a fellowship</button>}
+        <p>{area ? 'Try another neighbourhood or town.' : 'Please check back later for a fellowship near you.'}</p>
       </div>}
       {!loading && !error && fellowships.length > 0 && (
         <div className="fellowship-results" aria-live="polite">

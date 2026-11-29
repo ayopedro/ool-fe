@@ -1,6 +1,9 @@
 import { authenticatedRequest } from '../auth/session'
 
-export type WallAccess = { departmentId: string; canView: boolean; canPost: boolean; canModerate: boolean }
+export type WallKind = 'departments' | 'groups'
+/** Which wall: a department or a group, by id or slug. */
+export type WallTarget = { kind: WallKind; ref: string }
+export type WallAccess = { departmentId?: string; groupId?: string; canView: boolean; canPost: boolean; canModerate: boolean }
 export type WallPost = {
   id: string
   parentId: string | null
@@ -25,19 +28,19 @@ export type DepartmentDetail = {
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const base = (department: string) => `departments/${encodeURIComponent(department)}`
+const base = (target: WallTarget) => `${target.kind}/${encodeURIComponent(target.ref)}`
 
 export const WALL_PAGE_SIZE = 10
 
-export const getWallAccess = (department: string) => authenticatedRequest<WallAccess>(`${base(department)}/wall`)
+export const getWallAccess = (target: WallTarget) => authenticatedRequest<WallAccess>(`${base(target)}/wall`)
 /** Department details (with members) by id or slug. Only visible to people who can see the wall. */
 export const getDepartmentDetail = (department: string) =>
-  authenticatedRequest<DepartmentDetail>(UUID.test(department) ? base(department) : `departments/by-slug/${encodeURIComponent(department)}`)
-export const getWallPosts = (department: string, cursor?: string) =>
-  authenticatedRequest<WallPage>(`${base(department)}/posts?${new URLSearchParams({ limit: String(WALL_PAGE_SIZE), ...(cursor ? { cursor } : {}) })}`)
-export const getWallReplies = (department: string, postId: string, cursor?: string) =>
-  authenticatedRequest<{ items: WallPost[]; nextCursor: string | null }>(`${base(department)}/posts/${encodeURIComponent(postId)}/replies${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`)
-export const createWallPost = (department: string, content: string) => authenticatedRequest<WallPost>(`${base(department)}/posts`, 'POST', { content })
-export const replyToWallPost = (department: string, postId: string, content: string) =>
-  authenticatedRequest<WallPost>(`${base(department)}/posts/${encodeURIComponent(postId)}/replies`, 'POST', { content })
-export const deleteWallPost = (department: string, postId: string) => authenticatedRequest<null>(`${base(department)}/posts/${encodeURIComponent(postId)}`, 'DELETE')
+  authenticatedRequest<DepartmentDetail>(UUID.test(department) ? `departments/${encodeURIComponent(department)}` : `departments/by-slug/${encodeURIComponent(department)}`)
+export const getWallPosts = (target: WallTarget, cursor?: string) =>
+  authenticatedRequest<WallPage>(`${base(target)}/posts?${new URLSearchParams({ limit: String(WALL_PAGE_SIZE), ...(cursor ? { cursor } : {}) })}`)
+export const getWallReplies = (target: WallTarget, postId: string, cursor?: string) =>
+  authenticatedRequest<{ items: WallPost[]; nextCursor: string | null }>(`${base(target)}/posts/${encodeURIComponent(postId)}/replies${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`)
+export const createWallPost = (target: WallTarget, content: string) => authenticatedRequest<WallPost>(`${base(target)}/posts`, 'POST', { content })
+export const replyToWallPost = (target: WallTarget, postId: string, content: string) =>
+  authenticatedRequest<WallPost>(`${base(target)}/posts/${encodeURIComponent(postId)}/replies`, 'POST', { content })
+export const deleteWallPost = (target: WallTarget, postId: string) => authenticatedRequest<null>(`${base(target)}/posts/${encodeURIComponent(postId)}`, 'DELETE')

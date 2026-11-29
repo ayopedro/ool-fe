@@ -1,14 +1,20 @@
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { CheckCircle2, HandHeart, Lock, Phone, Send, Users } from 'lucide-react'
 import { submitPrayerRequest } from '../prayer/api'
+import { AuthContext } from '../auth/useAuth'
+import { CHURCH_PHONE, telHref, useChurchSettings } from '../settings/church'
 import './ChurchPages.css'
 import './Prayer.css'
 
 const MAX_LENGTH = 2000
 
 export function PrayerRequest() {
+  const user = useContext(AuthContext)?.user ?? null
+  const profileName = user?.profile ? `${user.profile.firstName} ${user.profile.lastName}`.trim() : null
+  const settings = useChurchSettings(user?.id ?? '')
+  const phone = settings?.intercessorPhone || CHURCH_PHONE
   const [message, setMessage] = useState('')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -26,7 +32,9 @@ export function PrayerRequest() {
     setBusy(true)
     setError(null)
     try {
-      await submitPrayerRequest({ message: text, name: name.trim() || undefined, email: email.trim() || undefined, isAnonymous: anonymous, website: website || undefined })
+      await submitPrayerRequest(profileName
+        ? { message: text, isAnonymous: anonymous, website: website || undefined }
+        : { message: text, name: name.trim() || undefined, email: email.trim() || undefined, isAnonymous: anonymous, website: website || undefined })
       setSent(true)
       setMessage(''); setName(''); setEmail(''); setAnonymous(false)
     } catch (failure) {
@@ -45,13 +53,13 @@ export function PrayerRequest() {
       <section className="section prayer-layout">
         <div className="prayer-intro">
           <h2>Share a prayer request</h2>
-          <p>You don’t need an account. Your request goes to our Intercessors, a team who pray faithfully for every need shared with the church.</p>
+          <p>{profileName ? 'Your' : 'You don’t need an account. Your'} request goes to our Intercessors, a team who pray faithfully for every need shared with the church.</p>
           <ul className="prayer-assurances">
             <li><span aria-hidden="true"><Users size={18} /></span><div><strong>Seen only by our Intercessors</strong>Requests are never shown publicly on the website.</div></li>
             <li><span aria-hidden="true"><Lock size={18} /></span><div><strong>Share as much or as little as you like</strong>Your name and email are optional, and you can stay anonymous.</div></li>
             <li><span aria-hidden="true"><HandHeart size={18} /></span><div><strong>Prayed for by name or need</strong>Intercessors mark each request as they pray for it.</div></li>
           </ul>
-          <p className="prayer-call"><Phone size={16} aria-hidden="true" />Prefer to talk? Call <a className="link" href="tel:+442382549777">+44 (0) 2382549777</a>.</p>
+          <p className="prayer-call"><Phone size={16} aria-hidden="true" />Prefer to talk? Call <a className="link" href={telHref(phone)}>{phone}</a>.</p>
         </div>
 
         <div className="prayer-card">
@@ -66,11 +74,12 @@ export function PrayerRequest() {
               <textarea value={message} onChange={(event) => setMessage(event.target.value)} rows={6} maxLength={MAX_LENGTH} required placeholder="Tell us how we can pray for you…" aria-describedby="prayer-count" aria-invalid={Boolean(error && !message.trim())} />
               <span id="prayer-count" className="prayer-hint">{message.length}/{MAX_LENGTH}</span>
             </label>
-            <div className="prayer-fields">
-              <label><span>Name <span className="prayer-optional">Optional</span></span><input value={name} onChange={(event) => setName(event.target.value)} maxLength={120} autoComplete="name" /></label>
-              <label><span>Email <span className="prayer-optional">Optional</span></span><input type="email" value={email} onChange={(event) => setEmail(event.target.value)} maxLength={320} autoComplete="email" aria-describedby="prayer-email-hint" /><span id="prayer-email-hint" className="prayer-hint">Only the Intercessors’ leader sees this, if they need to follow up.</span></label>
-            </div>
-            <label className="prayer-toggle"><input type="checkbox" checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} /><span><strong>Keep me anonymous</strong><small>Your name won’t be shown to the Intercessors.</small></span></label>
+            {profileName ? <p className="prayer-signed-in">Sharing as <strong>{anonymous ? 'Anonymous' : profileName}</strong>. The Intercessors’ leader can reach you through your account if they need to follow up.</p>
+              : <div className="prayer-fields">
+                <label><span>Name <span className="prayer-optional">Optional</span></span><input value={name} onChange={(event) => setName(event.target.value)} maxLength={120} autoComplete="name" /></label>
+                <label><span>Email <span className="prayer-optional">Optional</span></span><input type="email" value={email} onChange={(event) => setEmail(event.target.value)} maxLength={320} autoComplete="email" aria-describedby="prayer-email-hint" /><span id="prayer-email-hint" className="prayer-hint">Only the Intercessors’ leader sees this, if they need to follow up.</span></label>
+              </div>}
+            <label className="prayer-switch"><input type="checkbox" role="switch" checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} /><span className="prayer-switch-track" aria-hidden="true" /><span><strong>Share anonymously</strong><small>Your name won’t be shown to the Intercessors.</small></span></label>
             <label className="prayer-trap" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={website} onChange={(event) => setWebsite(event.target.value)} /></label>
             {error && <p className="error" role="alert">{error}</p>}
             <button className="btn" type="submit" disabled={busy}><Send size={17} aria-hidden="true" />{busy ? 'Sending…' : 'Send prayer request'}</button>

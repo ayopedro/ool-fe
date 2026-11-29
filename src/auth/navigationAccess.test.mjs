@@ -178,14 +178,13 @@ test('department creation is available only to admins with the create scope', ()
   assert.doesNotMatch(render(AdminLayout, user('admin', ['departments:create']), true), /href="\/admin\/departments"/)
 })
 
-test('fellowship creation is available only to authorized admins', () => {
-  for (const account of [null, user('member'), user('member', ['fellowships:create']), user('admin'), user('admin', ['fellowships:read'])]) {
+test('fellowships are only started from the admin panel', () => {
+  for (const account of [null, user('member'), user('member', ['fellowships:create']), user('admin'), user('admin', ['fellowships:create']), { ...user('admin'), isSuperAdmin: true }]) {
     assert.doesNotMatch(render(FellowshipDirectory, account), /Start a fellowship<\/button>/)
   }
-  for (const account of [user('admin', ['fellowships:create']), { ...user('admin'), isSuperAdmin: true }]) {
-    assert.match(render(FellowshipDirectory, account), /Start a fellowship<\/button>/)
-    assert.doesNotMatch(render(FellowshipDirectory, account, true), /Start a fellowship<\/button>/)
-  }
+  assert.equal(canSeeAdminLink('/admin/fellowships', user('admin', ['fellowships:create'])), true)
+  assert.equal(canSeeAdminLink('/admin/fellowships', user('admin')), false)
+  assert.equal(canSeeAdminLink('/admin/fellowships', user('member', ['fellowships:create'])), false)
 })
 
 test('member navigation hides authenticated destinations when signed out or loading', () => {

@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ChevronRight } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import type { MemberPage } from './types'
 
@@ -43,10 +45,11 @@ export function LivePeople() {
       {error && <p className="profile-notice" role="alert">{error} <button className="btn btn-small" type="button" onClick={() => setAttempt((value) => value + 1)}>Try again</button></p>}
       {result && <>
         <p role="status">{result.total} {result.total === 1 ? 'person' : 'people'} found</p>
-        {result.data.length ? <div className="people-list">{result.data.map((person) => <div key={person.id}>
+        {result.data.length ? <div className="people-list">{result.data.map((person) => <Link key={person.id} to={`/portal/people/${encodeURIComponent(person.id)}`}>
           <span className="wall-avatar" aria-hidden="true">{`${person.firstName[0] ?? ''}${person.lastName[0] ?? ''}`}</span>
           <span><strong>{person.name}</strong><small>{person.email}{person.phone ? ` · ${person.phone}` : ''}</small></span>
-        </div>)}</div> : <p className="people-empty">No members match your search.</p>}
+          <ChevronRight size={18} aria-hidden="true" />
+        </Link>)}</div> : <p className="people-empty">No members match your search.</p>}
         {result.totalPages > 1 && <div className="directory-pagination">
           <button className="btn btn-small" type="button" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>Previous</button>
           <span>Page {result.page} of {result.totalPages}</span>

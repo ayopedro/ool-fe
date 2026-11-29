@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
-import { Archive, ArchiveRestore, HandHeart } from 'lucide-react'
+import { HandHeart } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
-import { getPrayerWall, setPrayed, setPrayerArchived } from '../prayer/api'
-import type { PrayerAccess, PrayerWallItem } from '../prayer/api'
+import { getPrayerWall, setPrayed } from '../prayer/api'
+import type { PrayerWallItem, PrayerWallStatus } from '../prayer/api'
 import './Prayer.css'
 
-type Status = 'open' | 'archived'
+type Status = PrayerWallStatus
 
 function timeAgo(value: string) {
   const date = new Date(value)
@@ -19,11 +19,11 @@ function timeAgo(value: string) {
   return 'just now'
 }
 
-export function PrayerWall() {
+/** Every prayer request: "Open" until someone prays, then "Prayed for". `embedded` drops the page heading (used as a tab on the Intercessors wall). */
+export function PrayerWall({ embedded = false }: { embedded?: boolean }) {
   const { user } = useAuth()
   const [status, setStatus] = useState<Status>('open')
   const [items, setItems] = useState<PrayerWallItem[] | null>(null)
-  const [access, setAccess] = useState<PrayerAccess | null>(null)
   const [nextOffset, setNextOffset] = useState<number | null>(null)
   const [error, setError] = useState<{ message: string; forbidden: boolean } | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
@@ -33,7 +33,7 @@ export function PrayerWall() {
     let active = true
     getPrayerWall(status).then((page) => {
       if (!active) return
-      setItems(page.items); setAccess(page.access); setNextOffset(page.nextOffset); setError(null)
+      setItems(page.items); setNextOffset(page.nextOffset); setError(null)
     }).catch((failure: unknown) => {
       if (!active) return
       const forbidden = typeof failure === 'object' && failure !== null && 'status' in failure && failure.status === 403
@@ -62,36 +62,31 @@ export function PrayerWall() {
     setBusy(item.id)
     try {
       const result = await setPrayed(item.id, !item.prayedByMe)
-      setItems((current) => current?.map((entry) => entry.id === item.id ? { ...entry, ...result } : entry) ?? null)
+      // A request moves to "Prayed for" once someone prays, and back to "Open" if nobody has.
+      const moves = status === 'open' ? result.prayedCount > 0 : result.prayedCount === 0
+      setItems((current) => moves
+        ? current?.filter((entry) => entry.id !== item.id) ?? null
+        : current?.map((entry) => entry.id === item.id ? { ...entry, ...result } : entry) ?? null)
+      if (moves && status === 'open') toast.success('Thank you for praying. It’s now under “Prayed for”.')
     } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not update this request.') } finally { setBusy(null) }
   }
 
-  async function toggleArchived(item: PrayerWallItem) {
-    if (busy) return
-    setBusy(item.id)
-    try {
-      await setPrayerArchived(item.id, !item.archivedAt)
-      setItems((current) => current?.filter((entry) => entry.id !== item.id) ?? null)
-      toast.success(item.archivedAt ? 'Request moved back to the wall.' : 'Request archived.')
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not update this request.') } finally { setBusy(null) }
-  }
-
-  return <div className="prayer-wall">
+  return <div className={`prayer-wall${embedded ? ' is-embedded' : ''}`}>
     <div className="prayer-wall-header">
-      <div>
+      {embedded ? <p className="prayer-wall-intro">Prayer requests shared with the church. Please keep them confidential, and mark each one as you pray.</p> : <div>
         <h1>Intercessors prayer wall</h1>
-        <p>Prayer requests shared through the website. Please keep them confidential, and mark each one as you pray.</p>
-      </div>
+        <p>Prayer requests shared with the church. Please keep them confidential, and mark each one as you pray.</p>
+      </div>}
       {!error?.forbidden && <div className="prayer-wall-tabs" role="group" aria-label="Show requests">
         <button type="button" aria-pressed={status === 'open'} onClick={() => changeStatus('open')}>Open</button>
-        <button type="button" aria-pressed={status === 'archived'} onClick={() => changeStatus('archived')}>Archived</button>
+        <button type="button" aria-pressed={status === 'prayed'} onClick={() => changeStatus('prayed')}>Prayed for</button>
       </div>}
     </div>
     {error ? (error.forbidden
       ? <div className="prayer-wall-state"><h2>This wall is for the Intercessors department</h2><p>Ask the department leader to add you if you’d like to pray with the team. Anyone can <Link className="link" to="/prayer">share a prayer request</Link>.</p></div>
       : <div className="prayer-wall-state" role="alert"><p>{error.message}</p><button className="prayer-wall-more" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></div>)
       : !items ? <p role="status">Loading prayer requests…</p>
-        : items.length === 0 ? <div className="prayer-wall-state"><h2>{status === 'open' ? 'No open requests right now' : 'No archived requests'}</h2><p>{status === 'open' ? 'New requests shared through the website will appear here.' : 'Requests the leader archives will appear here.'}</p></div>
+        : items.length === 0 ? <div className="prayer-wall-state"><h2>{status === 'open' ? 'Every request has been prayed for' : 'Nothing prayed for yet'}</h2><p>{status === 'open' ? 'New requests will appear here. Thank you for standing in the gap.' : 'Requests move here once someone marks that they’ve prayed.'}</p></div>
           : <ul className="prayer-wall-list">
             {items.map((item) => <li key={item.id} className={`prayer-wall-item${item.prayedByMe ? ' is-prayed' : ''}`}>
               <div className="prayer-wall-meta">
@@ -108,9 +103,6 @@ export function PrayerWall() {
                   <HandHeart size={16} aria-hidden="true" />{item.prayedByMe ? 'I prayed' : 'I’ll pray'}
                 </button>
                 <span className="prayer-wall-count">{item.prayedCount === 0 ? 'No one yet' : `${item.prayedCount} prayed`}</span>
-                {access?.canManage && <button className="prayer-wall-archive" type="button" disabled={busy === item.id} onClick={() => { void toggleArchived(item) }}>
-                  {item.archivedAt ? <><ArchiveRestore size={15} aria-hidden="true" /> Restore</> : <><Archive size={15} aria-hidden="true" /> Archive</>}
-                </button>}
               </div>
             </li>)}
           </ul>}

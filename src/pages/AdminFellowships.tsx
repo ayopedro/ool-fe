@@ -1,0 +1,74 @@
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
+import { CalendarClock, MapPin, Plus, Users } from 'lucide-react'
+import { useAuth } from '../auth/useAuth'
+import { hasAdminScope } from '../auth/permissions'
+import { AdminPageHeader } from '../components/AdminPageHeader'
+import { Modal } from '../components/Modal'
+import { CreateFellowshipForm } from '../fellowships/CreateFellowshipForm'
+import { listFellowships } from '../fellowships/api'
+import type { Fellowship } from '../fellowships/api'
+import './Fellowships.css'
+
+const days = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays']
+const modes = { ONLINE: 'Online', IN_PERSON: 'In person', HYBRID: 'Online and in person' } as const
+
+/** House fellowships are started here, by admins, and nowhere else. */
+export function AdminFellowships() {
+  const { user, loading } = useAuth()
+  const navigate = useNavigate()
+  const canCreate = hasAdminScope(user, 'fellowships:create')
+  const [items, setItems] = useState<Fellowship[] | null>(null)
+  const [cursor, setCursor] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
+  const [creating, setCreating] = useState(false)
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    listFellowships('').then((page) => { if (active) { setItems(page.items); setCursor(page.nextCursor); setError(null) } })
+      .catch((failure: unknown) => { if (active) setError(failure instanceof Error ? failure.message : 'Fellowships could not be loaded.') })
+    return () => { active = false }
+  }, [attempt])
+
+  async function loadMore() {
+    if (!cursor || busy) return
+    setBusy(true)
+    try {
+      const page = await listFellowships('', cursor)
+      setItems((current) => [...(current ?? []), ...page.items])
+      setCursor(page.nextCursor)
+    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'More fellowships could not be loaded.') } finally { setBusy(false) }
+  }
+
+  return <div className="admin-page">
+    <AdminPageHeader eyebrow="COMMUNITY" title="House fellowships" description="Start house fellowships and choose who leads them. Leaders approve their own members." />
+    {loading ? <p role="status">Checking your access…</p> : <>
+      <div className="admin-toolbar">
+        <span className="admin-toolbar-count">{items ? `${items.length}${cursor ? '+' : ''} ${items.length === 1 ? 'fellowship' : 'fellowships'}` : ''}</span>
+        <Link className="admin-outline-button" to="/portal/fellowships">View in the portal</Link>
+        {canCreate && <button className="btn btn-small" type="button" onClick={() => setCreating(true)}><Plus size={16} aria-hidden="true" />New fellowship</button>}
+      </div>
+      {error && <p role="alert">{error} <button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></p>}
+      {!items && !error && <p role="status">Loading fellowships…</p>}
+      {items?.length === 0 && <div className="admin-empty-state"><h2>No house fellowships yet</h2><p>Start the first one and choose who will lead it.</p>{canCreate && <button className="btn btn-small" type="button" onClick={() => setCreating(true)}><Plus size={16} aria-hidden="true" />New fellowship</button>}</div>}
+      {items && items.length > 0 && <div className="cms-list">{items.map((item) => <article className="cms-row" key={item.id}>
+        <div className="cms-row-main">
+          <h2>{item.name}</h2>
+          <p className="admin-fellowship-facts">
+            <span><MapPin size={14} aria-hidden="true" />{item.area}</span>
+            <span><CalendarClock size={14} aria-hidden="true" />{days[item.meetingDayOfWeek] ?? 'Weekly'} at {item.meetingStartTime} · {modes[item.meetingMode]}</span>
+            <span><Users size={14} aria-hidden="true" />{item.memberCount} {item.memberCount === 1 ? 'member' : 'members'} · Led by {item.leader.displayName}</span>
+          </p>
+        </div>
+        <div className="cms-actions"><Link className="admin-outline-button" to={`/portal/fellowships/${encodeURIComponent(item.id)}`}>Open</Link></div>
+      </article>)}</div>}
+      {cursor && <button className="admin-outline-button" type="button" disabled={busy} onClick={() => { void loadMore() }}>{busy ? 'Loading…' : 'Load more'}</button>}
+    </>}
+    {creating && <Modal open size="large" title="Start a house fellowship" description="Members ask to join, and the leader approves them. Each member belongs to one house fellowship." onClose={() => setCreating(false)}>
+      <CreateFellowshipForm onCancel={() => setCreating(false)} onCreated={(fellowship) => { setCreating(false); setAttempt((n) => n + 1); navigate(`/portal/fellowships/${encodeURIComponent(fellowship.id)}`) }} />
+    </Modal>}
+  </div>
+}

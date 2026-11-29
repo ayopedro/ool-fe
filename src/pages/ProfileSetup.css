@@ -24,3 +24,22 @@
 .profile-photo-label { display: inline-flex; align-items: center; gap: .5rem; padding: .6rem .8rem; border: 1px solid #cbdad2; border-radius: .5rem; background: #f7faf8; color: #536b5f; font-size: .9rem; cursor: not-allowed; }
 .profile-photo-label input { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
 .profile-photo-row .profile-hint { margin-top: .5rem; }
+
+/* Each part of the profile is its own collapsible card */
+.profile-sections { display: grid; gap: 0; }
+.profile-accordion { padding: 0; overflow: hidden; }
+.profile-accordion > summary { display: flex; align-items: center; gap: .9rem; padding: 1.1rem 1.35rem; cursor: pointer; list-style: none; }
+.profile-accordion > summary::-webkit-details-marker { display: none; }
+.profile-accordion > summary:hover { background: #fafcfb; }
+.profile-accordion > summary:focus-visible { outline: 3px solid rgb(23 111 94 / .3); outline-offset: -3px; }
+.profile-accordion-icon { display: grid; place-items: center; flex-shrink: 0; width: 2.4rem; height: 2.4rem; border-radius: .75rem; background: #e4f2e9; color: #176252; }
+.profile-accordion-title { flex: 1; min-width: 0; }
+.profile-accordion-title strong, .profile-accordion-title small { display: block; }
+.profile-accordion-title strong { color: #1f3b30; font-size: 1.02rem; }
+.profile-panel .profile-accordion-title small { color: #64766d; font-size: .85rem; }
+.profile-accordion-chevron { flex-shrink: 0; color: #64766d; transition: transform .2s; }
+.profile-accordion[open] .profile-accordion-chevron { transform: rotate(180deg); }
+.profile-accordion[open] > summary { border-bottom: 1px solid #edf2ef; }
+.profile-accordion-body { display: grid; gap: 1rem; padding: 1.25rem 1.35rem 1.4rem; }
+.profile-accordion-body > .btn { justify-self: start; }
+@media (prefers-reduced-motion: reduce) { .profile-accordion-chevron { transition: none; } }

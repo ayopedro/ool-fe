@@ -96,3 +96,10 @@ cite { display: block; font: 700 .9rem var(--sans); color: #176f5e; margin-top: 
   .section-heading { align-items: start; flex-direction: column; gap: 1rem; }
   .row { flex-wrap: wrap; }
 }
+
+/* Events happening today are never labelled "upcoming". */
+.event-today-label { display: inline-flex; align-items: center; gap: .4rem; color: #a8322d; font-weight: 800; }
+.event-today-label::before { content: ''; width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; animation: event-today-pulse 1.6s ease-in-out infinite; }
+.event-today-badge { display: block; width: fit-content; margin-top: .35rem; padding: .1rem .5rem; border-radius: 999px; background: #fbeeed; color: #a8322d; font-size: .72rem; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; }
+@keyframes event-today-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .event-today-label::before { animation: none; } }

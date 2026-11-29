@@ -1,22 +1,17 @@
 import { createElement, useEffect, useState } from 'react'
+import { usePortalPath } from '../hooks/usePortalPath'
 import { Link, useLocation } from 'react-router-dom'
 import { toast } from 'sonner'
 import { BedDouble, Check, ClipboardList, Hammer, HandHeart, Heart, MapPin, Package, Plus, Search } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import { Modal } from '../components/Modal'
-import { listOffers, offerTypeLabels, showInterest, withdrawInterest } from '../help-bank/api'
-import type { Offer, OfferType } from '../help-bank/api'
+import { listOfferCategories, listOffers, offerTypeLabels, showInterest, withdrawInterest } from '../help-bank/api'
+import type { Offer, OfferCategory, OfferType } from '../help-bank/api'
 import './ChurchPages.css'
 import './HelpBank.css'
 
 const typeIcons: Record<OfferType, LucideIcon> = { ITEM: Package, SERVICE: Hammer, ROOM: BedDouble }
-const filters: { value: OfferType | 'ALL'; label: string }[] = [
-  { value: 'ALL', label: 'Everything' },
-  { value: 'ITEM', label: 'Items' },
-  { value: 'SERVICE', label: 'Services' },
-  { value: 'ROOM', label: 'Rooms' },
-]
 
 export function OfferCover({ offer }: { offer: Pick<Offer, 'type' | 'photos' | 'title'> }) {
   if (offer.photos.length) return <div className="help-offer-photos">
@@ -29,9 +24,12 @@ export function OfferCover({ offer }: { offer: Pick<Offer, 'type' | 'photos' | '
 }
 
 export function HelpBank() {
+  const hb = usePortalPath()
   const { user, loading: authLoading } = useAuth()
   const location = useLocation()
-  const [type, setType] = useState<OfferType | 'ALL'>('ALL')
+  // Filters come from the categories people have actually offered.
+  const [category, setCategory] = useState('')
+  const [categories, setCategories] = useState<OfferCategory[]>([])
   const [query, setQuery] = useState('')
   const [search, setSearch] = useState('')
   const [offers, setOffers] = useState<Offer[] | null>(null)
@@ -50,20 +48,26 @@ export function HelpBank() {
   useEffect(() => {
     if (authLoading) return
     let active = true
-    listOffers({ type: type === 'ALL' ? undefined : type, q: search }).then((page) => {
+    listOffers({ category: category || undefined, q: search }).then((page) => {
       if (!active) return
       setOffers(page.items); setNextOffset(page.nextOffset); setError(null)
     }).catch((failure: unknown) => {
       if (active) setError(failure instanceof Error ? failure.message : 'The Help Bank could not be loaded.')
     })
     return () => { active = false }
-  }, [type, search, attempt, authLoading, user?.id])
+  }, [category, search, attempt, authLoading, user?.id])
+
+  useEffect(() => {
+    let active = true
+    listOfferCategories().then((value) => { if (active) setCategories(value) }).catch(() => { /* filters are optional */ })
+    return () => { active = false }
+  }, [attempt])
 
   async function loadMore() {
     if (nextOffset === null || busy) return
     setBusy('more')
     try {
-      const page = await listOffers({ type: type === 'ALL' ? undefined : type, q: search, offset: nextOffset })
+      const page = await listOffers({ category: category || undefined, q: search, offset: nextOffset })
       setOffers((current) => [...(current ?? []), ...page.items.filter((item) => !current?.some((entry) => entry.id === item.id))])
       setNextOffset(page.nextOffset)
     } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'More offers could not be loaded.') } finally { setBusy(null) }
@@ -97,12 +101,12 @@ export function HelpBank() {
   return <div className="help-bank-page">
     <header className="church-page-hero help-bank-hero" data-eyebrow="Help Bank">
       <h1>Little things, shared with love.</h1>
-      <p>Pass on items, offer a skill or a room, or find a helping hand from the church family.</p>
+      <p>Pass on items, offer a skill or a place to stay, or find a helping hand from the church family.</p>
       <div className="help-bank-hero-actions">
         {user ? <>
-          <Link className="btn" to="/help-bank/offer"><Plus size={18} aria-hidden="true" />Share an offer</Link>
-          <Link className="btn btn-ghost" to="/help-bank/request"><HandHeart size={18} aria-hidden="true" />Ask for help</Link>
-          <Link className="help-bank-activity-link" to="/help-bank/activity"><ClipboardList size={17} aria-hidden="true" />My activity</Link>
+          <Link className="btn" to={hb('/help-bank/offer')}><Plus size={18} aria-hidden="true" />Share an offer</Link>
+          <Link className="btn btn-ghost" to={hb('/help-bank/request')}><HandHeart size={18} aria-hidden="true" />Ask for help</Link>
+          <Link className="help-bank-activity-link" to={hb('/help-bank/activity')}><ClipboardList size={17} aria-hidden="true" />My activity</Link>
         </> : <>
           <Link className="btn" to={signIn.pathname} state={signIn.state}>Sign in to share or ask</Link>
           <p className="help-bank-hero-note">Anyone can browse. Members sign in to share, show interest or ask for help.</p>
@@ -112,8 +116,10 @@ export function HelpBank() {
 
     <section className="section help-bank-body">
       <div className="help-bank-toolbar">
-        <div className="directory-filters" role="group" aria-label="Filter offers">
-          {filters.map((filter) => <button key={filter.value} type="button" aria-pressed={type === filter.value} onClick={() => { if (type !== filter.value) { setOffers(null); setType(filter.value) } }}>{filter.label}</button>)}
+        <div className="directory-filters" role="group" aria-label="Filter by category">
+          {[{ name: '', count: categories.reduce((sum, item) => sum + item.count, 0) }, ...categories].map((item) => <button key={item.name || 'all'} type="button" aria-pressed={category === item.name} onClick={() => { if (category !== item.name) { setOffers(null); setCategory(item.name) } }}>
+            {item.name || 'Everything'}{categories.length > 0 && <span className="help-filter-count">{item.count}</span>}
+          </button>)}
         </div>
         <label className="directory-search">
           <span className="sr-only">Search offers</span>
@@ -124,7 +130,7 @@ export function HelpBank() {
 
       {error ? <div className="directory-empty" role="alert"><h2>The Help Bank could not be loaded</h2><p>{error}</p><button className="btn btn-small" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></div>
         : !offers ? <p role="status">Loading offers…</p>
-          : offers.length === 0 ? <div className="directory-empty"><h2>{search || type !== 'ALL' ? 'Nothing matches yet' : 'No offers yet'}</h2><p>{user ? 'Be the first to share something with the church family.' : 'Check back soon, or sign in to share something.'}</p>{user && <Link className="btn btn-small" to="/help-bank/offer">Share an offer</Link>}</div>
+          : offers.length === 0 ? <div className="directory-empty"><h2>{search || category ? 'Nothing matches yet' : 'No offers yet'}</h2><p>{user ? 'Be the first to share something with the church family.' : 'Check back soon, or sign in to share something.'}</p>{user && <Link className="btn btn-small" to={hb('/help-bank/offer')}>Share an offer</Link>}</div>
             : <div className="help-offer-grid">
               {offers.map((offer) => <article className="help-offer" key={offer.id}>
                 <OfferCover offer={offer} />
@@ -142,7 +148,7 @@ export function HelpBank() {
                   </dl>}
                   <div className="help-offer-footer">
                     <span className="help-offer-by">{offer.sharedBy ? `Shared by ${offer.sharedBy}` : 'Shared by a member'}{offer.interestCount > 0 && ` · ${offer.interestCount} interested`}</span>
-                    {offer.isMine ? <Link className="help-offer-action" to="/help-bank/activity">Your offer</Link>
+                    {offer.isMine ? <Link className="help-offer-action" to={hb('/help-bank/activity')}>Your offer</Link>
                       : !user ? <Link className="help-offer-action" to={signIn.pathname} state={signIn.state}>Sign in to show interest</Link>
                         : offer.interested ? <button className="help-offer-action is-active" type="button" disabled={busy === offer.id} onClick={() => { void withdraw(offer) }} aria-label={`Withdraw interest in ${offer.title}`}><Check size={16} aria-hidden="true" />Interested</button>
                           : <button className="help-offer-action" type="button" disabled={busy === offer.id} onClick={() => { setNote(''); setInterestFor(offer) }}><Heart size={16} aria-hidden="true" />I’m interested</button>}

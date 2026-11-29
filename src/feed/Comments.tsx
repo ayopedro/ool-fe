@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Send, Trash2 } from 'lucide-react'
-import { addComment, COMMENT_MAX_LENGTH, deleteComment, getComments } from './api'
-import type { FeedComment, FeedItem } from './api'
+import { addComment, COMMENT_MAX_LENGTH, deleteComment, getComments, REACTIONS, setCommentReaction } from './api'
+import type { FeedComment, FeedItem, FeedReaction } from './api'
 import { useConfirmation } from '../components/Confirmation'
 import { MentionText, MentionTextarea } from './MentionField'
 import { encodeMentions } from './mentions'
@@ -17,6 +18,48 @@ function relative(value: string) {
   if (seconds < 86400) return `${Math.floor(seconds / 3600)}h`
   if (seconds < 604800) return `${Math.floor(seconds / 86400)}d`
   return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' }).format(new Date(value))
+}
+
+const emptyCounts = (): Record<FeedReaction, number> => ({ LIKE: 0, LOVE: 0, PRAY: 0, CELEBRATE: 0, LAUGH: 0 })
+
+/** A small "React" control under a comment, with the reactions it already has. */
+function CommentReactions({ comment, onChange }: { comment: FeedComment; onChange: (patch: Pick<FeedComment, 'reactionCounts' | 'myReaction'>) => void }) {
+  const [open, setOpen] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const counts = comment.reactionCounts ?? emptyCounts()
+  const mine = comment.myReaction ?? null
+  const used = REACTIONS.filter((reaction) => counts[reaction.type] > 0)
+  const total = used.reduce((sum, reaction) => sum + counts[reaction.type], 0)
+  const chosen = REACTIONS.find((reaction) => reaction.type === mine)
+
+  async function react(type: FeedReaction) {
+    if (busy) return
+    setOpen(false)
+    const next = mine === type ? null : type
+    const updated = { ...counts }
+    if (mine) updated[mine] = Math.max(0, updated[mine] - 1)
+    if (next) updated[next] += 1
+    const previous = { reactionCounts: counts, myReaction: mine }
+    onChange({ reactionCounts: updated, myReaction: next })
+    setBusy(true)
+    try { await setCommentReaction(comment.id, next) } catch (failure) {
+      onChange(previous)
+      toast.error(failure instanceof Error ? failure.message : 'Your reaction could not be saved.')
+    } finally { setBusy(false) }
+  }
+
+  return <div className="comment-reactions" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}
+    onKeyDown={(event) => { if (event.key === 'Escape') setOpen(false) }}>
+    <button className={`comment-react${chosen ? ' is-chosen' : ''}`} type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+      {chosen ? <><span aria-hidden="true">{chosen.emoji}</span>{chosen.label}</> : 'React'}
+    </button>
+    {total > 0 && <span className="comment-reaction-summary" aria-label={`${total} ${total === 1 ? 'reaction' : 'reactions'}`}>
+      <span aria-hidden="true">{used.slice(0, 3).map((reaction) => reaction.emoji).join('')}</span>{total}
+    </span>}
+    {open && <div className="comment-reaction-menu" role="group" aria-label="Reactions">
+      {REACTIONS.map(({ type, emoji, label }) => <button key={type} type="button" aria-label={label} title={label} aria-pressed={mine === type} disabled={busy} onClick={() => { void react(type) }}>{emoji}</button>)}
+    </div>}
+  </div>
 }
 
 /** Comments shown per page; older pages load on demand so long threads never flood the screen. */
@@ -98,8 +141,9 @@ export function CommentThread({ item, autoFocus, viewerInitial, total, onCountCh
             {comments.map((comment) => <li key={comment.id}>
               <span className="comment-avatar" aria-hidden="true">{comment.author.displayName.charAt(0).toUpperCase()}</span>
               <div className="comment-bubble">
-                <p className="comment-meta"><strong>{comment.author.displayName}</strong><time dateTime={comment.createdAt}>{relative(comment.createdAt)}</time></p>
+                <p className="comment-meta"><strong><Link to={`/portal/people/${encodeURIComponent(comment.author.id)}`}>{comment.author.displayName}</Link></strong><time dateTime={comment.createdAt}>{relative(comment.createdAt)}</time></p>
                 <p className="comment-body"><MentionText text={comment.body} /></p>
+                <CommentReactions comment={comment} onChange={(patch) => setComments((current) => current?.map((entry) => entry.id === comment.id ? { ...entry, ...patch } : entry) ?? null)} />
               </div>
               {comment.canDelete && <button className="comment-delete" type="button" aria-label={comment.isOwner ? 'Delete your comment' : `Remove ${comment.author.displayName}’s comment`} title="Delete comment" disabled={busy === comment.id} onClick={() => { void remove(comment) }}><Trash2 size={15} aria-hidden="true" /></button>}
             </li>)}

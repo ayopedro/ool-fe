@@ -8,8 +8,8 @@ import {
   markAllNotificationsRead,
   markNotificationRead,
 } from '../notifications/api'
-import type { Notification } from '../notifications/api'
-import { notificationsChanged } from '../notifications/useUnreadNotifications'
+import type { Notification, NotificationStatus } from '../notifications/api'
+import { notificationsChanged, useUnreadNotifications } from '../notifications/useUnreadNotifications'
 import { feedPostLink } from '../feed/api'
 import './Notifications.css'
 
@@ -22,22 +22,22 @@ function dateLabel(value: string) {
   return Number.isNaN(date.getTime()) ? 'Date unavailable' : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date)
 }
 
-export function NotificationTarget({ target, type }: { target: Notification['target']; type?: Notification['type'] }) {
+export function NotificationTarget({ target, type, onOpen }: { target: Notification['target']; type?: Notification['type']; onOpen?: () => void }) {
   // Comments and mentions open the post itself, with its comments, on the feed.
   if (target.id && (type === 'COMMENT' || type === 'MENTION') && (target.kind === 'ANNOUNCEMENT' || target.kind === 'RECOGNITION' || target.kind === 'MEMBER_POST')) {
-    return <Link to={feedPostLink(target.kind, target.id)}>View post →</Link>
+    return <Link onClick={onOpen} to={feedPostLink(target.kind, target.id)}>View post →</Link>
   }
   if (target.kind === 'FELLOWSHIP_POST' && target.fellowshipId) {
-    return <Link to={`/fellowships/${encodeURIComponent(target.fellowshipId)}`}>Visit fellowship wall →</Link>
+    return <Link onClick={onOpen} to={`/fellowships/${encodeURIComponent(target.fellowshipId)}`}>Visit fellowship wall →</Link>
   }
   if (!target.id) return null
-  if (target.kind === 'EVENT') return <Link to={`/events/${encodeURIComponent(target.id)}`}>View event →</Link>
-  if (target.kind === 'ANNOUNCEMENT') return <Link to={`/announcements/${encodeURIComponent(target.id)}`}>View announcement →</Link>
-  if (target.kind === 'GROUP') return <Link to={`/portal/groups/${encodeURIComponent(target.id)}`}>View group →</Link>
-  if (target.kind === 'FELLOWSHIP') return <Link to={`/portal/fellowships/${encodeURIComponent(target.id)}`}>View fellowship →</Link>
-  if (target.kind === 'DEPARTMENT' || target.kind === 'DEPARTMENT_POST') return <Link to={`/portal/departments/${encodeURIComponent(target.id)}`}>Open department wall →</Link>
-  if (target.kind === 'RECOGNITION') return <Link to={`/portal/recognitions/${encodeURIComponent(target.id)}`}>View recognition →</Link>
-  if (target.kind === 'MEMBER_POST') return <Link to={feedPostLink('MEMBER_POST', target.id)}>View post →</Link>
+  if (target.kind === 'EVENT') return <Link onClick={onOpen} to={`/events/${encodeURIComponent(target.id)}`}>View event →</Link>
+  if (target.kind === 'ANNOUNCEMENT') return <Link onClick={onOpen} to={`/announcements/${encodeURIComponent(target.id)}`}>View announcement →</Link>
+  if (target.kind === 'GROUP') return <Link onClick={onOpen} to={`/portal/groups/${encodeURIComponent(target.id)}`}>View group →</Link>
+  if (target.kind === 'FELLOWSHIP') return <Link onClick={onOpen} to={`/portal/fellowships/${encodeURIComponent(target.id)}`}>View fellowship →</Link>
+  if (target.kind === 'DEPARTMENT' || target.kind === 'DEPARTMENT_POST') return <Link onClick={onOpen} to={`/portal/departments/${encodeURIComponent(target.id)}`}>Open department wall →</Link>
+  if (target.kind === 'RECOGNITION') return <Link onClick={onOpen} to={`/portal/recognitions/${encodeURIComponent(target.id)}`}>View recognition →</Link>
+  if (target.kind === 'MEMBER_POST') return <Link onClick={onOpen} to={feedPostLink('MEMBER_POST', target.id)}>View post →</Link>
   return null
 }
 
@@ -50,7 +50,10 @@ export function Notifications() {
   const [moreError, setMoreError] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
+  const [tab, setTab] = useState<'all' | NotificationStatus>('all')
+  const hasUnread = useUnreadNotifications(user?.id)
   const version = useRef(0)
+  const status = tab === 'all' ? undefined : tab
 
   useEffect(() => {
     const current = ++version.current
@@ -64,7 +67,7 @@ export function Notifications() {
       return
     }
     setLoading(true)
-    getNotifications().then((page) => {
+    getNotifications(undefined, status).then((page) => {
       if (version.current === current) {
         setItems(page.items)
         setCursor(page.nextCursor)
@@ -75,7 +78,7 @@ export function Notifications() {
       if (version.current === current) setLoading(false)
     })
     return () => { version.current += 1 }
-  }, [user, attempt])
+  }, [user, attempt, status])
 
   async function loadMore() {
     if (!cursor || busy) return
@@ -83,7 +86,7 @@ export function Notifications() {
     setBusy('more')
     setMoreError(null)
     try {
-      const page = await getNotifications(cursor)
+      const page = await getNotifications(cursor, status)
       if (version.current === current) {
         setItems((previous) => [...previous, ...page.items])
         setCursor(page.nextCursor)
@@ -95,22 +98,22 @@ export function Notifications() {
     }
   }
 
-  async function markRead(id: string) {
-    if (busy) return
+  /** Marks one notification as read. Opening its link does this quietly, without blocking navigation. */
+  async function markRead(id: string, quiet = false) {
+    if (busy && !quiet) return
     const current = version.current
-    setBusy(id)
+    if (!quiet) setBusy(id)
     setMoreError(null)
     try {
       const updated = await markNotificationRead(id)
       if (version.current === current) {
-        setItems((previous) => previous.map((item) => item.id === id ? updated : item))
+        setItems((previous) => status === 'unread' ? previous.filter((item) => item.id !== id) : previous.map((item) => item.id === id ? updated : item))
         window.dispatchEvent(new Event(notificationsChanged))
-        toast.success('Notification marked as read.')
       }
     } catch (failure) {
-      if (version.current === current) toast.error(message(failure, 'Notification could not be marked as read.'))
+      if (version.current === current && !quiet) toast.error(message(failure, 'Notification could not be marked as read.'))
     } finally {
-      if (version.current === current) setBusy(null)
+      if (version.current === current && !quiet) setBusy(null)
     }
   }
 
@@ -123,7 +126,7 @@ export function Notifications() {
     try {
       await markAllNotificationsRead((updated) => {
         updatedCount += 1
-        setItems((previous) => previous.map((existing) => existing.id === updated.id ? updated : existing))
+        setItems((previous) => status === 'unread' ? previous.filter((existing) => existing.id !== updated.id) : previous.map((existing) => existing.id === updated.id ? updated : existing))
       }, () => version.current === current)
       if (version.current === current) toast.success(updatedCount ? 'All notifications marked as read.' : 'No unread notifications.')
     } catch (failure) {
@@ -152,12 +155,17 @@ export function Notifications() {
           <section aria-labelledby="notifications-recent">
             <div className="notifications-section-heading">
               <h2 id="notifications-recent">Recent activity</h2>
-              {!loading && !listError && items.length > 0 && <button className="notifications-mark-all" type="button" disabled={busy !== null} onClick={markAllRead}><CheckCheck size={17} aria-hidden="true" />{busy === 'all' ? 'Marking as read…' : 'Mark all as read'}</button>}
+              {!loading && !listError && <button className="notifications-mark-all" type="button" disabled={busy !== null || (!hasUnread && !items.some((item) => !item.readAt))} title={hasUnread || items.some((item) => !item.readAt) ? undefined : 'No unread notifications'} onClick={markAllRead}><CheckCheck size={17} aria-hidden="true" />{busy === 'all' ? 'Marking as read…' : 'Mark all as read'}</button>}
+            </div>
+            <div className="notifications-tabs" role="tablist" aria-label="Filter notifications">
+              {(['all', 'unread', 'read'] as const).map((value) => <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => setTab(value)}>
+                {value === 'all' ? 'All' : value === 'unread' ? 'Unread' : 'Read'}{value === 'unread' && hasUnread && <span className="notifications-tab-dot" aria-label="(new)" />}
+              </button>)}
             </div>
             {loading ? <p role="status">Loading notifications…</p> : listError ? (
               <div className="notifications-state" role="alert"><p>{listError}</p><button type="button" onClick={() => setAttempt((value) => value + 1)}>Try again</button></div>
             ) : items.length === 0 ? (
-              <div className="notifications-state"><h3>You’re all caught up</h3><p>New notifications will appear here.</p></div>
+              <div className="notifications-state">{tab === 'read' ? <><h3>Nothing read yet</h3><p>Notifications you have read will appear here.</p></> : <><h3>You’re all caught up</h3><p>New notifications will appear here.</p></>}</div>
             ) : (
               <div className="notifications-list">{items.map((item) => (
                 <article className={`notification-item${item.readAt ? '' : ' is-unread'}`} key={item.id}>
@@ -168,7 +176,7 @@ export function Notifications() {
                   <h3>{item.title}</h3>
                   <p>{item.body}</p>
                   <div className="notification-actions">
-                    <NotificationTarget target={item.target} type={item.type} />
+                    <NotificationTarget target={item.target} type={item.type} onOpen={item.readAt ? undefined : () => { void markRead(item.id, true) }} />
                   </div>
                 </article>
               ))}</div>

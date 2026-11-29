@@ -17,6 +17,7 @@ import { PrayerRequest } from './pages/Prayer'
 import { Editorial, EditorialDetail } from './pages/Editorial'
 import { WatchLive } from './pages/WatchLive'
 import { People } from './pages/People'
+import { MemberProfile } from './pages/MemberProfile'
 import { ProfileSetup } from './pages/ProfileSetup'
 import { AdminOverview, AdminMembers } from './pages/AdminDashboard'
 import { AdminAnnouncements, AdminEvents } from './pages/AdminDirectories'
@@ -34,12 +35,14 @@ import { FellowshipDetail, FellowshipDirectory } from './pages/Fellowships'
 import { AdminFellowshipManual, FellowshipManual, FellowshipManualLesson } from './pages/FellowshipManual'
 import { AdminNewsletter, Newsletter, NewsletterTokenAction } from './pages/Newsletter'
 import { AdminTestimonies, SubmitTestimony } from './pages/Testimonies'
-import { FeedbackStaff, RecognitionDetail, RecognitionFeedback } from './pages/RecognitionFeedback'
+import { FeedbackStaff, RecognitionDetail, RecognitionFeedback, PublicFeedback } from './pages/RecognitionFeedback'
 import { AdminEmailSettings } from './pages/AdminEmailSettings'
 import { AdminLivestream } from './pages/AdminLivestream'
 import { AdminHomepage } from './pages/AdminHomepage'
 import { BibleReader } from './pages/BibleReader'
 import { AdminDepartments } from './pages/AdminDepartments'
+import { AdminFellowships } from './pages/AdminFellowships'
+import { AdminChurchSettings } from './pages/AdminChurchSettings'
 import { AdminGroups } from './pages/AdminGroups'
 import { MemberFeed } from './pages/MemberFeed'
 import { AdminAccess } from './pages/AdminAccess'
@@ -47,7 +50,7 @@ import { AdminAudit } from './pages/AdminAudit'
 import { NotFound } from './pages/NotFound'
 import { PrayerWall } from './pages/PrayerWall'
 import { Celebrations } from './pages/Celebrations'
-import { DepartmentPage } from './pages/DepartmentWall'
+import { DepartmentPage, GroupPage } from './pages/DepartmentWall'
 import { HelpBank } from './pages/HelpBank'
 import { HelpBankOfferForm, HelpBankRequestForm } from './pages/HelpBankForms'
 import { HelpBankActivity } from './pages/HelpBankActivity'
@@ -105,6 +108,7 @@ function routeElements() {
             <Route path="gallery" element={<Gallery />} />
             <Route path="pastors" element={<Pastors />} />
             <Route path="prayer" element={<PrayerRequest />} />
+            <Route path="feedback" element={<PublicFeedback />} />
             <Route path="help-bank" element={<HelpBank />} />
             <Route path="help-bank/offer" element={<RequireAuth><HelpBankOfferForm /></RequireAuth>} />
             <Route path="help-bank/request" element={<RequireAuth><HelpBankRequestForm /></RequireAuth>} />
@@ -130,7 +134,6 @@ function routeElements() {
           <Route path="studio/*" element={<StudioRoute />} />
           <Route path="admin/login" element={<Navigate to="/login" replace />} />
           <Route path="recognition-feedback" element={<Navigate to="/portal/recognition-feedback" replace />} />
-          <Route path="portal/help-bank" element={<Navigate to="/help-bank" replace />} />
           <Route path="recognitions/:id" element={<RecognitionRedirect />} />
           {['events/*', 'announcements/*', 'newsletter', 'pastors-desk/*', 'fellowship-manual/*', 'sunday-school/manual/*', 'care/counselling'].map((path) =>
             <Route key={path} path={`portal/${path}`} element={<PublicPortalRedirect />} />
@@ -138,6 +141,11 @@ function routeElements() {
           <Route path="portal" element={<RequireAuth><PortalLayout /></RequireAuth>}>
             <Route index element={<MemberFeed />} />
             <Route path="people" element={<People />} />
+            <Route path="people/:id" element={<MemberProfile />} />
+            <Route path="help-bank" element={<HelpBank />} />
+            <Route path="help-bank/offer" element={<HelpBankOfferForm />} />
+            <Route path="help-bank/request" element={<HelpBankRequestForm />} />
+            <Route path="help-bank/activity" element={<HelpBankActivity />} />
             <Route path="community" element={<Navigate to="/portal/groups" replace />} />
             <Route path="departments" element={<Groups kind="departments" />} />
             <Route path="departments/:slug" element={<DepartmentPage />} />
@@ -151,7 +159,7 @@ function routeElements() {
             <Route path="recognitions/:id" element={<RecognitionDetail />} />
             <Route path="testimony" element={<SubmitTestimony />} />
             <Route path="groups" element={<Groups />} />
-            <Route path="groups/:slug" element={<GroupDetail />} />
+            <Route path="groups/:slug" element={<GroupPage />} />
             <Route path="fellowships" element={<FellowshipDirectory />} />
             <Route path="fellowships/:id" element={<FellowshipDetail />} />
             <Route path="bible" element={<BibleReader />} />
@@ -162,6 +170,8 @@ function routeElements() {
             <Route path="members" element={<AdminMembers />} />
             <Route path="events" element={<AdminEvents />} />
             <Route path="departments" element={<AdminDepartments />} />
+            <Route path="fellowships" element={<AdminFellowships />} />
+            <Route path="church-settings" element={<AdminChurchSettings />} />
             <Route path="groups" element={<AdminGroups />} />
             <Route path="access" element={<AdminAccess />} />
             <Route path="audit" element={<AdminAudit />} />

@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { useContent } from '../content/ContentContext'
-import { formatEventDate } from '../content/events'
+import { eventTiming, formatEventDate } from '../content/events'
 import { isStreamUrl } from '../content/livestream'
 import { NewTabIndicator } from '../components/NewTabIndicator'
 import './ChurchPages.css'
@@ -16,6 +16,7 @@ export function EventDetail() {
     <article className="section page-top event-detail">
       <Link className="link" to="/events">All events</Link>
       <h1>{event.title}</h1>
+      {eventTiming(event.date).today && <p className="event-today-label">Happening today</p>}
       <p className="event-detail-date"><time dateTime={event.date}>{formatEventDate(event.date)}</time> · {event.times}</p>
       {event.location && <p>{event.location}</p>}
       {isStreamUrl(event.image) && <img className="event-detail-image" src={event.image} alt={event.imageAlt || ''} />}

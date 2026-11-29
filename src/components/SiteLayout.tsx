@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react'
+import { RouteMeta } from '../seo/RouteMeta'
+import { SiteBanner } from './SiteBanner'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { ArrowRight, Play } from 'lucide-react'
 import { church } from '../data/site'
@@ -20,7 +22,9 @@ export function SiteLayout() {
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to main content</a>
+      <RouteMeta />
       <SiteNavigation />
+      <SiteBanner />
       {content.livestream.enabled && (
         <div className="live-banner" role="region" aria-label="Live service">
           <span className="live-shimmer" aria-hidden="true" />

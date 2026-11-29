@@ -1,4 +1,4 @@
-import { BookOpen, Building2, HandHeart, CalendarDays, ClipboardList, GraduationCap, House, LayoutDashboard, Mail, Megaphone, MessageSquareQuote, Newspaper, Radio, Settings, ShieldCheck, Users, UsersRound } from 'lucide-react'
+import { BookOpen, Building2, Church, HandHeart, CalendarDays, ClipboardList, GraduationCap, House, LayoutDashboard, Mail, Megaphone, MessageSquareQuote, Newspaper, Radio, Settings, ShieldCheck, Users, UsersRound } from 'lucide-react'
 import type { AuthUser } from '../auth/api'
 import { canSeeAdminLink } from '../auth/navigationAccess'
 
@@ -7,9 +7,11 @@ export const workspaceLinks = [
   { to: '/admin/members', label: 'Members', icon: Users, section: 'workspace' },
   { to: '/admin/groups', label: 'Groups', icon: UsersRound, section: 'workspace' },
   { to: '/admin/departments', label: 'Departments', icon: Building2, section: 'workspace' },
+  { to: '/admin/fellowships', label: 'House fellowships', icon: House, section: 'workspace' },
   { to: '/admin/help-bank', label: 'Help Bank', icon: HandHeart, section: 'workspace' },
   { to: '/admin/access', label: 'Access and roles', icon: ShieldCheck, section: 'administration' },
   { to: '/admin/audit', label: 'Audit log', icon: ClipboardList, section: 'administration' },
+  { to: '/admin/church-settings', label: 'Church settings', icon: Church, section: 'administration' },
   { to: '/admin/email-settings', label: 'Email settings', icon: Settings, section: 'administration' },
 ]
 

@@ -6,6 +6,19 @@ export function upcomingEvents(events: Entry[], now = new Date()): Entry[] {
     .slice().sort((a, b) => a.date.localeCompare(b.date))
 }
 
+function localDay(now: Date) {
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+}
+
+/** "Happening today", "Tomorrow" or "Upcoming event", so an event on today's date is never called upcoming. */
+export function eventTiming(date: string, now = new Date()): { label: string; today: boolean } {
+  const today = localDay(now)
+  if (date === today) return { label: 'Happening today', today: true }
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+  if (date === localDay(tomorrow)) return { label: 'Tomorrow', today: false }
+  return { label: 'Upcoming event', today: false }
+}
+
 export function formatEventDate(date: string): string {
   const [year, month, day] = date.split('-').map(Number)
   return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })

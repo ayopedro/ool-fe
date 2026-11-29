@@ -41,6 +41,6 @@ export const posts = [
     dateTime: '2019-10-21',
     url: 'https://rccgsouthampton.org/2019/10/21/the-fruit-of-the-spirit/',
     image: `${uploads}/2019/10/fruit_163436567.jpg`,
-    excerpt: 'Every tree considered productive produces a fruit. Orange trees produce oranges. Apple trees, apples. By the fruit of a tree, you recognize the tree.',
+    excerpt: 'Every tree considered productive produces a fruit. Orange trees produce oranges. Apple trees, apples. By the fruit of a tree, you recognise the tree.',
   },
 ]

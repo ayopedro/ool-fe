@@ -1,0 +1,46 @@
+export type RouteMetaInfo = { title: string; description: string; private?: boolean }
+
+const SITE = 'Oasis of Life'
+const DEFAULT_DESCRIPTION = 'RCCG Oasis of Life is a welcoming church family in Southampton. Join us on Sundays at 9am and 11am, Wednesday midweek service and Friday prayer hour, in person on Lodge Road or online.'
+
+const pages: Record<string, [string, string]> = {
+  '/': ['Oasis of Life · RCCG church in Southampton', DEFAULT_DESCRIPTION],
+  '/about': ['About us', 'Who we are: a parish of the Redeemed Christian Church of God in Southampton, our story, beliefs and pastors.'],
+  '/visit': ['Plan your visit', 'Service times, directions to 118–120 Lodge Road, parking and what to expect on your first Sunday at Oasis of Life.'],
+  '/live': ['Watch live', 'Join our services online. Livestream every Sunday, Wednesday midweek service and Friday prayer hour, or on Zoom (ID 612 910 0568).'],
+  '/events': ['Events', 'What’s coming up at Oasis of Life: special services, conferences, outreach and fellowship events in Southampton.'],
+  '/messages': ['Messages and media', 'Sermons, recordings and teaching from Oasis of Life.'],
+  '/pastors': ['Our pastors', 'Meet the pastors who lead Oasis of Life.'],
+  '/pastors-desk': ['From the pastor’s desk', 'Monthly messages and encouragement from our pastors.'],
+  '/devotionals': ['Devotionals', 'Daily devotionals to help you grow in faith.'],
+  '/gallery': ['Gallery', 'Photos from life at Oasis of Life.'],
+  '/groups': ['Groups', 'Find a group at Oasis of Life: children, youth, men, women and more.'],
+  '/departments': ['Departments', 'Serve at Oasis of Life: choir, media, ushering, children’s church and more.'],
+  '/fellowships': ['House fellowships', 'Find a house fellowship near you in Southampton to share faith, friendship and the week ahead.'],
+  '/sunday-school': ['Sunday school', 'Sunday school at Oasis of Life: lessons, the manual and weekly quizzes.'],
+  '/care': ['Care and support', 'Pastoral care, counselling, prayer and practical help from the Oasis of Life church family.'],
+  '/counselling': ['Counselling', 'Ask for confidential counselling from the Oasis of Life pastoral team.'],
+  '/prayer': ['Share a prayer request', 'Tell us how we can pray with you. Our Intercessors pray for every request.'],
+  '/help-bank': ['Help Bank', 'Share items, skills and accommodation with the church family, or ask for a helping hand.'],
+  '/testimony': ['Testimonies', 'Stories of what God has done in the lives of our church family.'],
+  '/give': ['Give', 'Support the life and work of Oasis of Life. Our bank details for tithes, offerings and special giving.'],
+  '/feedback': ['Feedback', 'Tell the Oasis of Life team what’s working and what we could do better.'],
+  '/resources': ['Hymns and declarations', 'Hymns and declarations for worship and reflection.'],
+  '/bulletins': ['Sunday bulletins', 'Read this week’s Sunday bulletin and past editions.'],
+  '/newsletter': ['Newsletter', 'Sign up for church news, events and encouragement by email.'],
+  '/login': ['Sign in', 'Sign in to the Oasis of Life member portal.'],
+  '/signup': ['Join the community', 'Create your Oasis of Life account to join the member portal.'],
+}
+
+/** Title and description for a path. The portal and admin are private and kept out of search results. */
+export function metaFor(pathname: string): RouteMetaInfo {
+  const path = pathname.replace(/\/+$/, '') || '/'
+  if (path.startsWith('/portal') || path.startsWith('/admin') || path.startsWith('/studio')) {
+    return { title: `${path.startsWith('/admin') ? 'Admin' : 'Member portal'} · ${SITE}`, description: DEFAULT_DESCRIPTION, private: true }
+  }
+  const exact = pages[path]
+  const section = exact ?? pages[`/${path.split('/')[1]}`]
+  if (!section) return { title: `${SITE} · RCCG church in Southampton`, description: DEFAULT_DESCRIPTION }
+  const [title, description] = section
+  return { title: path === '/' ? title : `${title} · ${SITE}`, description, private: path === '/login' || path === '/signup' }
+}

@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { Clock, MapPin, MonitorPlay, Video } from 'lucide-react'
 import { church } from '../data/site'
 import { useContent } from '../content/ContentContext'
-import { announcementPreview, formatEventDate, upcomingEvents } from '../content/events'
+import { announcementPreview, eventTiming, formatEventDate, upcomingEvents } from '../content/events'
 import { isStreamUrl } from '../content/livestream'
 import { VisitWelcome } from '../components/VisitWelcome'
 import { NewTabIndicator } from '../components/NewTabIndicator'
@@ -69,10 +69,10 @@ export function Events() {
     <>
       <div className="church-page-hero" data-eyebrow="Events"><h1>What’s coming up.</h1><p>Gather, worship and grow together at Oasis of Life.</p></div>
       <section className="section event-page">
-        <h2>Upcoming events</h2>
+        <h2>Coming up</h2>
         {eventsStatus === 'loading' ? <p role="status">Loading events…</p> : eventsStatus === 'unavailable' ? <p>Events are not currently available. Contact the church for details.</p> : eventsStatus === 'error' ?
           <p role="alert">Could not load events. <button className="btn btn-small" type="button" onClick={retryCommunity}>Try again</button></p> : upcoming.length ? upcoming.map((event) => <article className="event-row" key={event.id}>
-          <time dateTime={event.date}>{formatEventDate(event.date)}</time>
+          <time dateTime={event.date}>{formatEventDate(event.date)}{eventTiming(event.date).today && <span className="event-today-badge">Today</span>}</time>
           <div><h3><Link className="link" to={`/events/${event.id}`}>{event.title}</Link></h3><p>{event.times}</p>{event.location && <p>{event.location}</p>}{event.description && <p>{event.description}</p>}</div>
           {isStreamUrl(event.image) && <img className="event-row-image" src={event.image} alt={event.imageAlt || ''} loading="lazy" />}
         </article>) : <p>No upcoming events are listed yet. Please check back soon.</p>}

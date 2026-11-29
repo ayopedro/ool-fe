@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
+import { Bell, Cake, ChevronDown, KeyRound, UserRound } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -88,9 +91,8 @@ export function LiveProfile() {
     {loading ? <p role="status">Loading your profile…</p> : !user ? null : fetching ? <p role="status">Loading your profile…</p> : <>
       {error && <p className="profile-notice" role="alert">{error}{loadFailed && <> <button className="btn btn-small" type="button" onClick={() => { setError(null); setLoadFailed(false); setFetching(true); setAttempt((value) => value + 1) }}>Try again</button></>}</p>}
       {notice && <p className="profile-notice" role="status">{notice}</p>}
-      {!loadFailed && <form onSubmit={handleSubmit(save)} noValidate>
-        <section className="profile-panel">
-          <h2>Account details</h2>
+      {!loadFailed && <form className="profile-sections" onSubmit={handleSubmit(save)} noValidate>
+        <ProfileSection icon={UserRound} title="Personal details" summary="Your name, phone number and gender" defaultOpen>
           <p>Members can see your name, email, phone number and gender in the directory.</p>
           <div className="profile-fields">
             <label>First name<input {...register('firstName')} aria-invalid={Boolean(errors.firstName)} aria-describedby={errors.firstName ? 'profile-first-name-error' : undefined} maxLength={100} required autoComplete="given-name" /><FormError id="profile-first-name-error" message={errors.firstName?.message} /></label>
@@ -98,17 +100,21 @@ export function LiveProfile() {
             <label>Email address<input value={user.email} readOnly /></label>
             <label>Phone number <span>(optional)</span><input {...register('phone')} aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? 'profile-phone-hint profile-phone-error' : 'profile-phone-hint'} type="tel" inputMode="tel" maxLength={40} autoComplete="tel" /><span id="profile-phone-hint">Use a UK number or include the international country code.</span><FormError id="profile-phone-error" message={errors.phone?.message} /></label>
             <label>Gender<select {...register('gender')} aria-invalid={Boolean(errors.gender)} aria-describedby={errors.gender ? 'profile-gender-error' : undefined}><option value="UNSPECIFIED">Not specified</option><option value="FEMALE">Female</option><option value="MALE">Male</option></select><FormError id="profile-gender-error" message={errors.gender?.message} /></label>
+          </div>
+          <button className="btn btn-small" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save details'}</button>
+        </ProfileSection>
+        <ProfileSection icon={Cake} title="Special days & privacy" summary="Birthday, wedding anniversary and what you share">
+          <div className="profile-fields">
             <label>Date of birth <span>(optional)</span><input {...register('dateOfBirth')} aria-invalid={Boolean(errors.dateOfBirth)} aria-describedby={errors.dateOfBirth ? 'profile-birth-error' : undefined} type="date" /><FormError id="profile-birth-error" message={errors.dateOfBirth?.message} /></label>
             <label>Wedding date <span>(optional)</span><input {...register('weddingDate')} aria-invalid={Boolean(errors.weddingDate)} aria-describedby={errors.weddingDate ? 'profile-wedding-error' : undefined} type="date" /><FormError id="profile-wedding-error" message={errors.weddingDate?.message} /></label>
           </div>
           <label className="profile-option"><span><strong>Share my age band</strong><small>Your date of birth is private. Your age band is visible in the directory and insights only if enabled.</small><FormError id="profile-age-error" message={errors.ageVisible?.message} /></span><input {...register('ageVisible')} aria-invalid={Boolean(errors.ageVisible)} aria-describedby={errors.ageVisible ? 'profile-age-error' : undefined} type="checkbox" /></label>
           <label className="profile-option"><span><strong>Celebrate my special days with the community</strong><small>Members will see your birthday and wedding anniversary on the feed. Only the day and month are shown, never the year or your age.</small><FormError id="profile-celebrations-error" message={errors.celebrationsVisible?.message} /></span><input {...register('celebrationsVisible')} aria-invalid={Boolean(errors.celebrationsVisible)} aria-describedby={errors.celebrationsVisible ? 'profile-celebrations-error' : undefined} type="checkbox" /></label>
-          <button className="btn btn-small" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save profile'}</button>
-        </section>
+          <button className="btn btn-small" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
+        </ProfileSection>
       </form>}
-      <ChangePassword />
-      <NotificationPreferences />
-      <p className="profile-hint">Photo uploads are not yet available.</p>
+      <ProfileSection icon={KeyRound} title="Password & security" summary="Change your password"><ChangePassword /></ProfileSection>
+      <ProfileSection icon={Bell} title="Notifications" summary="Choose what you’re told about"><NotificationPreferences /></ProfileSection>
     </>}
   </div>
 }
@@ -140,8 +146,8 @@ function ChangePassword() {
       else toast.error(failure instanceof Error ? failure.message : 'Could not change your password.')
     } finally { setBusy(false) }
   }
-  return <section className="profile-panel">
-    <h2>Account security</h2><p>Changing your password signs you out.</p>
+  return <>
+    <p>Changing your password signs you out on every device.</p>
     <form className="profile-fields" onSubmit={(event) => { void submit(event) }}>
       <label>Current password<input type="password" autoComplete="current-password" required maxLength={1024} value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} /></label>
       <label>New password<input type="password" autoComplete="new-password" required maxLength={1024} aria-describedby="change-password-hint" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} /><span id="change-password-hint">{PASSWORD_HINT}</span></label>
@@ -150,5 +156,17 @@ function ChangePassword() {
       <button className="btn btn-small" type="submit" disabled={busy}>{busy ? 'Changing…' : 'Change password'}</button>
     </form>
     <Link className="link" to="/forgot-password">Forgot your password?</Link>
-  </section>
+  </>
+}
+
+/** One collapsible card on the profile page. Each section opens and closes on its own. */
+function ProfileSection({ icon: Icon, title, summary, defaultOpen = false, children }: { icon: LucideIcon; title: string; summary: string; defaultOpen?: boolean; children: ReactNode }) {
+  return <details className="profile-panel profile-accordion" open={defaultOpen}>
+    <summary>
+      <span className="profile-accordion-icon" aria-hidden="true"><Icon size={18} /></span>
+      <span className="profile-accordion-title"><strong>{title}</strong><small>{summary}</small></span>
+      <ChevronDown className="profile-accordion-chevron" size={18} aria-hidden="true" />
+    </summary>
+    <div className="profile-accordion-body">{children}</div>
+  </details>
 }

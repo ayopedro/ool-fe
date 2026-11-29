@@ -23,11 +23,12 @@ const grow = [
 const connect = [
   { to: '/fellowships', label: 'House fellowships', description: 'Find a local gathering' },
   { to: '/prayer', label: 'Prayer request', description: 'Let us pray with you' },
-  { to: '/help-bank', label: 'Help Bank', description: 'Share items, services and rooms' },
+  { to: '/help-bank', label: 'Help Bank', description: 'Share items, services and accommodation' },
   { to: '/care', label: 'Care & volunteering', description: 'Support and serving together' },
   { to: '/counselling', label: 'Talk to someone', description: 'Request counselling support' },
   { to: '/testimony', label: 'Share a testimony', description: 'Tell us your story' },
   { to: '/give', label: 'Give', description: 'Support the church' },
+  { to: '/feedback', label: 'Feedback', description: 'Tell us how we’re doing' },
 ]
 
 export function SiteNavigation() {

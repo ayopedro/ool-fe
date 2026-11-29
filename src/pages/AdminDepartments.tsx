@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { DepartmentRequests } from '../departments/DepartmentRequests'
 import { toast } from 'sonner'
 import { Link } from 'react-router-dom'
 import { Plus, UserMinus, UserPlus } from 'lucide-react'
@@ -156,6 +157,7 @@ function DepartmentMembers({ department }: { department: Department }) {
   }
   return <div className="admin-group-members">
     {error && <p className="roster-status" role="alert">{error}<button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Reload members</button></p>}
+    <DepartmentRequests departmentId={department.id} onResolved={() => setAttempt((n) => n + 1)} />
     <RosterSection title="Members" count={members?.length}>
       {!members && !error ? <p className="roster-status" role="status">Loading members…</p>
         : members && <RosterList label="Department members" empty="No members yet. Search below to add people." people={members.map((member) => ({ id: member.id, name: `${member.firstName} ${member.lastName}` }))}

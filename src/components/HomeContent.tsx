@@ -3,7 +3,7 @@ import { worshipPhoto } from '../data/homeContent'
 import { useContent } from '../content/ContentContext'
 import { EditorialStatus } from './EditorialStatus'
 import { RichArticle } from './RichArticle'
-import { formatEventDate, upcomingEvents } from '../content/events'
+import { eventTiming, formatEventDate, upcomingEvents } from '../content/events'
 import './HomeContent.css'
 
 export function HomeContent() {
@@ -34,7 +34,7 @@ export function HomeContent() {
             {upcoming.slice(0, 1).map((event) => (
               <article className="event-feature" data-reveal key={event.id}>
                 <div>
-                  <p className="muted">Upcoming event</p>
+                  <p className={eventTiming(event.date).today ? 'event-today-label' : 'muted'}>{eventTiming(event.date).label}</p>
                   <h3>{event.title}</h3>
                   <p><time dateTime={event.date}>{formatEventDate(event.date)}</time></p>
                   <p>{event.times}</p>

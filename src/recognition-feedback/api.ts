@@ -1,24 +1,29 @@
 import { z } from 'zod'
 import { apiRequest } from '../auth/api'
+import { optionalAuthRequest } from '../auth/session'
 
 const contentField = z.string().trim().min(1, 'Enter a message.').max(5000, 'Use 5,000 characters or fewer.')
 const authorNameField = z.string().trim().min(1, 'Enter the name to display.').max(120, 'Use 120 characters or fewer.')
 const recipientIdField = z.string().uuid('Choose a valid recipient.')
 
+export const RECIPIENT_TYPES = ['MEMBER', 'GROUP', 'DEPARTMENT', 'FELLOWSHIP'] as const
+export type RecipientType = (typeof RECIPIENT_TYPES)[number]
+
 const recognitionFields = {
   content: contentField,
-  recipientType: z.enum(['MEMBER', 'GROUP']),
+  recipientType: z.enum(RECIPIENT_TYPES),
   recipientId: recipientIdField,
 }
 
+// Signed-in members are named from their profile, so a named submission may leave authorName out.
 export const recognitionSubmissionSchema = z.discriminatedUnion('anonymous', [
   z.object({ ...recognitionFields, anonymous: z.literal(true) }),
-  z.object({ ...recognitionFields, anonymous: z.literal(false), authorName: authorNameField }),
+  z.object({ ...recognitionFields, anonymous: z.literal(false), authorName: authorNameField.optional() }),
 ])
 
 export const feedbackSubmissionSchema = z.discriminatedUnion('anonymous', [
   z.object({ content: contentField, anonymous: z.literal(true) }),
-  z.object({ content: contentField, anonymous: z.literal(false), authorName: authorNameField }),
+  z.object({ content: contentField, anonymous: z.literal(false), authorName: authorNameField.optional() }),
 ])
 
 const pageSchema = <T extends z.ZodType>(itemSchema: T) => z.object({
@@ -28,9 +33,10 @@ const pageSchema = <T extends z.ZodType>(itemSchema: T) => z.object({
 
 const recipientSchema = z.object({
   id: z.string().uuid(),
-  firstName: z.string(),
-  lastName: z.string(),
-})
+  name: z.string().optional(),
+  firstName: z.string().optional(),
+  lastName: z.string().optional(),
+}).transform((item) => ({ ...item, name: item.name ?? `${item.firstName ?? ''} ${item.lastName ?? ''}`.trim() }))
 export type RecognitionRecipient = z.infer<typeof recipientSchema>
 
 const groupSchema = z.object({ id: z.string().uuid(), name: z.string() })
@@ -41,7 +47,7 @@ const recognitionSchema = z.object({
   content: z.string(),
   authorName: z.string().nullable(),
   recipient: z.object({
-    type: z.enum(['MEMBER', 'GROUP']),
+    type: z.enum(RECIPIENT_TYPES),
     id: z.string().uuid(),
     name: z.string(),
   }),
@@ -59,11 +65,13 @@ const feedbackSchema = z.object({
 export type Feedback = z.infer<typeof feedbackSchema>
 export type FeedbackPage = z.infer<ReturnType<typeof pageSchema<typeof feedbackSchema>>>
 
-export async function searchRecognitionRecipients(query: string, offset = 0, signal?: AbortSignal) {
+/** Members (never yourself, when signed in), groups, departments or fellowships matching a name. */
+export async function searchRecognitionRecipients(query: string, offset = 0, type: RecipientType = 'MEMBER') {
   const search = query.trim()
   if (search.length < 2) throw new Error('Enter at least two characters to search.')
   const params = new URLSearchParams({ q: search, offset: String(offset), limit: '20' })
-  const result = await apiRequest<unknown>(`recognitions/recipients?${params}`, { signal })
+  if (type !== 'MEMBER') params.set('type', type)
+  const result = await optionalAuthRequest<unknown>(`recognitions/recipients?${params}`)
   return pageSchema(recipientSchema).parse(result)
 }
 
@@ -85,13 +93,13 @@ export async function getRecognition(id: string, signal?: AbortSignal): Promise<
 
 export async function submitRecognition(values: z.input<typeof recognitionSubmissionSchema>) {
   const submission = recognitionSubmissionSchema.parse(values)
-  const result = await apiRequest<unknown>('recognitions', { method: 'POST', body: submission })
+  const result = await optionalAuthRequest<unknown>('recognitions', 'POST', submission)
   return recognitionSchema.parse(result)
 }
 
 export async function submitFeedback(values: z.input<typeof feedbackSubmissionSchema>) {
   const submission = feedbackSubmissionSchema.parse(values)
-  const result = await apiRequest<unknown>('feedback', { method: 'POST', body: submission })
+  const result = await optionalAuthRequest<unknown>('feedback', 'POST', submission)
   return z.null().parse(result)
 }
 

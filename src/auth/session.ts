@@ -94,3 +94,19 @@ export async function authenticatedRequest<T>(path: string, method: 'GET' | 'POS
     return apiRequest<T>(path, { method, body, token: current.accessToken })
   }
 }
+
+/**
+ * For endpoints open to everyone that personalise for signed-in members: sends the session
+ * when there is one (refreshing it if needed) and falls back to an anonymous request.
+ */
+export async function optionalAuthRequest<T>(path: string, method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' = 'GET', body?: object): Promise<T> {
+  let signedIn = false
+  try { signedIn = Boolean(readTokens()) } catch { /* no session storage (e.g. private mode) */ }
+  if (!signedIn) return apiRequest<T>(path, { method, body })
+  try {
+    return await authenticatedRequest<T>(path, method, body)
+  } catch (failure) {
+    if (failure instanceof AuthError && failure.status === 401) return apiRequest<T>(path, { method, body })
+    throw failure
+  }
+}

@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
+import { Check, Copy, Landmark } from 'lucide-react'
+import { useChurchSettings } from '../settings/church'
 import { useContent } from '../content/ContentContext'
 import { NewTabIndicator } from '../components/NewTabIndicator'
 import { PublicTestimonies } from './Testimonies'
@@ -30,13 +32,47 @@ export function Testimony() {
   )
 }
 
+/** Copies one bank detail, with a short confirmation. */
+function CopyDetail({ label, value }: { label: string; value: string }) {
+  const [copied, setCopied] = useState(false)
+  return <div className="give-detail">
+    <dt>{label}</dt>
+    <dd><span>{value}</span>
+      <button type="button" aria-label={`Copy ${label.toLowerCase()}`} title="Copy" onClick={() => {
+        void navigator.clipboard?.writeText(value).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1600) }).catch(() => undefined)
+      }}>{copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}<span className="sr-only">{copied ? 'Copied' : ''}</span></button>
+    </dd>
+  </div>
+}
+
 export function Give() {
+  const settings = useChurchSettings()
+  const accounts = settings?.givingAccounts ?? []
   return (
     <>
       <div className="church-page-hero" data-eyebrow="Giving"><h1>Give with purpose.</h1><p>Support the life and work of the church.</p></div>
-      <section className="section connect-layout">
-        <div><h2>Giving to Oasis of Life</h2><p>Thank you for considering a gift. Please contact the church for current giving options and details.</p></div>
-        <div className="connect-panel"><h3>Talk to the church</h3><p>We’ll help you find a way to give.</p><a className="btn" href="tel:+442382549777">Call {churchPhone}</a><a className="link" href="mailto:info@rccgsouthampton.org?subject=Giving%20enquiry">Email about giving</a></div>
+      <section className="section give-page">
+        <div className="give-intro">
+          <h2>Giving to Oasis of Life</h2>
+          <p>Thank you for giving. Every gift helps us worship together, care for families in need and share the love of Jesus across Southampton.</p>
+          <blockquote className="give-verse">“Each of you should give what you have decided in your heart to give, not reluctantly or under compulsion, for God loves a cheerful giver.” <cite>2 Corinthians 9:7</cite></blockquote>
+        </div>
+        {settings === null ? <p role="status">Loading giving details…</p> : accounts.length === 0
+          ? <div className="connect-panel"><h3>Talk to the church</h3><p>We’ll help you find a way to give.</p><a className="btn" href="tel:+442382549777">Call {churchPhone}</a><a className="link" href="mailto:info@rccgsouthampton.org?subject=Giving%20enquiry">Email about giving</a></div>
+          : <div className="give-accounts">
+            {accounts.map((account, index) => <article className="give-account" key={`${account.label}-${index}`}>
+              <h3><Landmark size={18} aria-hidden="true" />{account.label}</h3>
+              <dl>
+                <CopyDetail label="Account name" value={account.accountName} />
+                {account.bank && <div className="give-detail"><dt>Bank</dt><dd><span>{account.bank}</span></dd></div>}
+                {account.sortCode && <CopyDetail label="Sort code" value={account.sortCode} />}
+                {account.accountNumber && <CopyDetail label="Account number" value={account.accountNumber} />}
+                {account.reference && <CopyDetail label="Reference" value={account.reference} />}
+              </dl>
+              {account.note && <p className="give-note">{account.note}</p>}
+            </article>)}
+            <p className="give-help">Questions about giving? Call <a className="link" href="tel:+442382549777">{churchPhone}</a> or <a className="link" href="mailto:info@rccgsouthampton.org?subject=Giving%20enquiry">email the church</a>.</p>
+          </div>}
       </section>
     </>
   )

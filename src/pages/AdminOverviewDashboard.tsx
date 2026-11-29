@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { eventTiming } from '../content/events'
 import { Link } from 'react-router-dom'
 import { AlertCircle, ArrowRight, Cake, CalendarDays, CheckCircle2, Heart, Megaphone, MessageSquareText, Sparkles, UserCheck, Users } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
@@ -128,7 +129,7 @@ export function AdminOverviewDashboard() {
           <section className="admin-panel overview-panel" aria-labelledby="coming-title">
             <div className="overview-panel-head"><div><h2 id="coming-title">Coming up</h2><p>The next two weeks</p></div>{canSeeAdminLink('/admin/events', user) && <Link to="/admin/events">Events</Link>}</div>
             {data.upcomingEvents.length === 0 && data.celebrations.length === 0 ? <p className="chart-empty">Nothing scheduled yet.</p> : <ul className="overview-feed">
-              {data.upcomingEvents.map((event) => <li key={event.id}><span className="overview-feed-icon is-event" aria-hidden="true"><CalendarDays size={16} /></span><div><strong>{event.title}</strong><span>{shortDate(event.date)}{event.location ? ` · ${event.location}` : ''}</span></div></li>)}
+              {data.upcomingEvents.map((event) => <li key={event.id}><span className="overview-feed-icon is-event" aria-hidden="true"><CalendarDays size={16} /></span><div><strong>{event.title}</strong><span>{eventTiming(event.date).today ? 'Today' : shortDate(event.date)}{event.location ? ` · ${event.location}` : ''}</span></div></li>)}
               {data.celebrations.map((item) => <li key={`${item.memberId}-${item.type}`}><span className={`overview-feed-icon ${item.type === 'BIRTHDAY' ? 'is-birthday' : 'is-wedding'}`} aria-hidden="true">{item.type === 'BIRTHDAY' ? <Cake size={16} /> : <Heart size={16} />}</span><div><strong>{item.name}</strong><span>{item.type === 'BIRTHDAY' ? 'Birthday' : 'Wedding anniversary'} · {item.daysAway === 0 ? 'Today' : item.daysAway === 1 ? 'Tomorrow' : shortDate(item.date)}</span></div></li>)}
             </ul>}
           </section>

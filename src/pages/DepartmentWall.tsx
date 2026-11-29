@@ -7,8 +7,11 @@ import { useAuth } from '../auth/useAuth'
 import { useConfirmation } from '../components/Confirmation'
 import { GroupCover } from '../components/GroupCard'
 import { GroupDetail } from './Groups'
+import { useContent } from '../content/ContentContext'
 import { createWallPost, deleteWallPost, getDepartmentDetail, getWallAccess, getWallPosts, getWallReplies, replyToWallPost } from '../departments/wall'
-import type { DepartmentDetail, WallAccess, WallPost, WallThread } from '../departments/wall'
+import type { DepartmentDetail, WallAccess, WallPost, WallTarget, WallThread } from '../departments/wall'
+import { PrayerWall } from './PrayerWall'
+import { DepartmentRequests } from '../departments/DepartmentRequests'
 import './DepartmentWall.css'
 
 function message(failure: unknown, fallback: string) {
@@ -36,17 +39,57 @@ export function DepartmentPage() {
   useEffect(() => {
     if (!user) return
     let active = true
-    getWallAccess(slug).then((value) => { if (active) setAccess({ key, value, failed: false }) })
+    getWallAccess({ kind: 'departments', ref: slug }).then((value) => { if (active) setAccess({ key, value, failed: false }) })
       .catch(() => { if (active) setAccess({ key, value: null, failed: true }) })
     return () => { active = false }
   }, [slug, user, key])
 
   if (access.key !== key) return <p role="status">Loading the department…</p>
   if (!access.value?.canView) return <GroupDetail kind="departments" />
-  return <DepartmentWall key={slug} department={slug} access={access.value} />
+  return <CommunityWall key={slug} target={{ kind: 'departments', ref: slug }} access={access.value} />
 }
 
-function DepartmentWall({ department, access }: { department: string; access: WallAccess }) {
+/** Fired when someone joins or leaves a group, so the page can switch between the wall and the join card. */
+export const groupMembershipChanged = 'group-membership-changed'
+
+/** Portal group page: the group wall for members, otherwise the group's details with join or request to join. */
+export function GroupPage() {
+  const { slug = '' } = useParams()
+  const { user } = useAuth()
+  const { content, directoryStatus } = useContent()
+  const entry = directoryStatus.groups === 'ready' ? content.groups.find((item) => item.id === slug || item.backendId === slug) : undefined
+  const ref = entry?.backendId
+  const [attempt, setAttempt] = useState(0)
+  const [access, setAccess] = useState<{ key: string; value: WallAccess | null }>({ key: '', value: null })
+  const key = `${ref ?? ''}:${user?.id ?? ''}:${attempt}`
+
+  useEffect(() => {
+    const refresh = () => setAttempt((n) => n + 1)
+    window.addEventListener(groupMembershipChanged, refresh)
+    return () => window.removeEventListener(groupMembershipChanged, refresh)
+  }, [])
+
+  useEffect(() => {
+    if (!user || !ref) return
+    let active = true
+    getWallAccess({ kind: 'groups', ref }).then((value) => { if (active) setAccess({ key, value }) })
+      .catch(() => { if (active) setAccess({ key, value: null }) })
+    return () => { active = false }
+  }, [user, ref, key])
+
+  if (!entry || !ref || !user) return <GroupDetail />
+  if (access.key !== key) return <p role="status">Loading the group…</p>
+  if (!access.value?.canView) return <GroupDetail />
+  return <CommunityWall key={ref} target={{ kind: 'groups', ref }} access={access.value}
+    info={{ id: entry.id, name: entry.name, tagline: entry.tagline ?? '', image: entry.image || null, hue: entry.hue || null, leaderName: entry.leader || null }} />
+}
+
+/** Header details for walls whose details come from elsewhere (groups). */
+export type WallInfo = { id: string; name: string; tagline: string; image: string | null; hue: string | null; leaderName: string | null; memberCount?: number }
+
+/** The private wall of a department or group. The Intercessors department also gets its prayer wall as a tab. */
+export function CommunityWall({ target, access, info, backTo }: { target: WallTarget; access: WallAccess; info?: WallInfo; backTo?: string }) {
+  const department = target
   const confirm = useConfirmation()
   const [detail, setDetail] = useState<DepartmentDetail | null>(null)
   const [threads, setThreads] = useState<WallThread[] | null>(null)
@@ -58,12 +101,12 @@ function DepartmentWall({ department, access }: { department: string; access: Wa
 
   useEffect(() => {
     let active = true
-    Promise.all([getDepartmentDetail(department).catch(() => null), getWallPosts(department)]).then(([info, page]) => {
+    Promise.all([target.kind === 'departments' ? getDepartmentDetail(target.ref).catch(() => null) : Promise.resolve(null), getWallPosts(department)]).then(([details, page]) => {
       if (!active) return
-      setDetail(info); setThreads(page.items); setNextCursor(page.nextCursor); setError(null)
+      setDetail(details); setThreads(page.items); setNextCursor(page.nextCursor); setError(null)
     }).catch((failure: unknown) => { if (active) setError(message(failure, 'The wall could not be loaded.')) })
     return () => { active = false }
-  }, [department, attempt])
+  }, [department, target.kind, target.ref, attempt])
 
   async function share(event: FormEvent) {
     event.preventDefault()
@@ -103,30 +146,44 @@ function DepartmentWall({ department, access }: { department: string; access: Wa
     setThreads((current) => current?.map((thread) => thread.id === id ? change(thread) : thread) ?? null)
   }
 
+  const isGroup = target.kind === 'groups'
+  const noun = isGroup ? 'group' : 'department'
   const members = detail?.members ?? []
+  const memberCount = detail ? members.length : info?.memberCount
+  const name = detail?.name ?? info?.name ?? (isGroup ? 'Group' : 'Department')
+  const tagline = detail?.tagline ?? info?.tagline ?? ''
+  const leaderName = detail?.leaderName ?? info?.leaderName ?? null
+  const isIntercessors = !isGroup && (detail?.slug ?? target.ref).toLowerCase() === 'intercessors'
+  const [tab, setTab] = useState<'wall' | 'prayer'>('wall')
   return <div className="dept-wall">
-    <Link className="directory-back" to="/portal/departments"><ArrowLeft size={15} aria-hidden="true" />All departments</Link>
+    <Link className="directory-back" to={backTo ?? `/portal/${target.kind}`}><ArrowLeft size={15} aria-hidden="true" />All {target.kind}</Link>
     <header className="dept-wall-hero">
-      <GroupCover group={{ id: detail?.id ?? department, name: detail?.name ?? department, tagline: detail?.tagline ?? '', image: detail?.image ?? '', hue: detail?.hue ?? '' }} className="dept-wall-cover" />
+      <GroupCover group={{ id: detail?.id ?? info?.id ?? target.ref, name, tagline, image: detail?.image ?? info?.image ?? '', hue: detail?.hue ?? info?.hue ?? '' }} className="dept-wall-cover" />
       <div className="dept-wall-intro">
-        <p className="dept-wall-eyebrow">Department</p>
-        <h1>{detail?.name ?? 'Department'}</h1>
-        {detail?.tagline && <p>{detail.tagline}</p>}
+        <p className="dept-wall-eyebrow">{isGroup ? 'Group' : 'Department'}</p>
+        <h1>{name}</h1>
+        {tagline && <p>{tagline}</p>}
         <div className="dept-wall-people">
           {members.length > 0 && <span className="dept-wall-avatars" aria-hidden="true">{members.slice(0, 5).map((member) => <span key={member.id}>{initials(`${member.firstName} ${member.lastName}`)}</span>)}</span>}
-          <span><Users size={15} aria-hidden="true" />{members.length} {members.length === 1 ? 'member' : 'members'}{detail?.leaderName ? ` · Led by ${detail.leaderName}` : ''}</span>
+          <span><Users size={15} aria-hidden="true" />{memberCount !== undefined ? `${memberCount} ${memberCount === 1 ? 'member' : 'members'}` : 'Members only'}{leaderName ? ` · Led by ${leaderName}` : ''}</span>
         </div>
       </div>
     </header>
 
-    <section className="dept-wall-feed" aria-labelledby="dept-wall-title">
-      <h2 id="dept-wall-title">Department wall</h2>
-      <p className="dept-wall-note">Only members of this department can see these posts.</p>
+    {isIntercessors && <div className="dept-wall-tabs" role="tablist" aria-label="Intercessors">
+      <button type="button" role="tab" aria-selected={tab === 'wall'} onClick={() => setTab('wall')}>Department wall</button>
+      <button type="button" role="tab" aria-selected={tab === 'prayer'} onClick={() => setTab('prayer')}>Prayer wall</button>
+    </div>}
+
+    {isIntercessors && tab === 'prayer' ? <section className="dept-wall-feed" aria-label="Prayer wall"><PrayerWall embedded /></section> : <section className="dept-wall-feed" aria-labelledby="dept-wall-title">
+      {!isGroup && access.canModerate && detail && <div className="dept-wall-requests"><DepartmentRequests departmentId={detail.id} /></div>}
+      <h2 id="dept-wall-title">{isGroup ? 'Group wall' : 'Department wall'}</h2>
+      <p className="dept-wall-note">Only members of this {noun} can see these posts.</p>
       {access.canPost ? <form className="dept-wall-composer" onSubmit={(event) => { void share(event) }}>
-        <label className="sr-only" htmlFor="dept-wall-post">Share with your department</label>
-        <textarea id="dept-wall-post" rows={draft ? 3 : 2} maxLength={5000} value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Share an update, rota change or encouragement with the team…" />
+        <label className="sr-only" htmlFor="dept-wall-post">Share with your {noun}</label>
+        <textarea id="dept-wall-post" rows={draft ? 3 : 2} maxLength={5000} value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={isGroup ? 'Share an update or encouragement with the group…' : 'Share an update, rota change or encouragement with the team…'} />
         <button className="btn btn-small" type="submit" disabled={!draft.trim() || busy === 'post'}><Send size={15} aria-hidden="true" />{busy === 'post' ? 'Posting…' : 'Post'}</button>
-      </form> : <p className="dept-wall-note">You can read this wall. Only department members can post.</p>}
+      </form> : <p className="dept-wall-note">You can read this wall. Only {noun} members can post.</p>}
 
       {error ? <div className="dept-wall-empty" role="alert"><p>{error}</p><button className="btn btn-small" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></div>
         : !threads ? <p role="status">Loading posts…</p>
@@ -135,7 +192,7 @@ function DepartmentWall({ department, access }: { department: string; access: Wa
               {threads.map((thread) => <WallThreadItem key={thread.id} department={department} thread={thread} canPost={access.canPost} busy={busy} onDelete={(post) => { void remove(post) }} onChange={(change) => updateThread(thread.id, change)} />)}
             </ol>}
       {threads && nextCursor && <button className="dept-wall-more" type="button" disabled={busy === 'more'} onClick={() => { void loadMore() }}>{busy === 'more' ? 'Loading…' : 'Load more posts'}</button>}
-    </section>
+    </section>}
   </div>
 }
 
@@ -151,7 +208,7 @@ function PostBody({ post, busy, onDelete }: { post: WallPost; busy: string | nul
 }
 
 function WallThreadItem({ department, thread, canPost, busy, onDelete, onChange }: {
-  department: string
+  department: WallTarget
   thread: WallThread
   canPost: boolean
   busy: string | null

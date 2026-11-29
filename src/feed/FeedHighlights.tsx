@@ -1,5 +1,5 @@
-import { useContext, useEffect, useState } from 'react'
-import { AuthContext } from '../auth/useAuth'
+import { useEffect, useState } from 'react'
+import type { OwnCelebration } from './ownCelebrations'
 import { Link } from 'react-router-dom'
 import { BookOpen, Cake, HandHeart, Heart, MessageSquareQuote, Moon, PartyPopper, Radio, Sun, Sunrise } from 'lucide-react'
 import { celebrationLabel, celebrationWhen, getCelebrations, greetingFor, wishesFor } from './celebrations'
@@ -27,19 +27,25 @@ export function FeedGreeting({ firstName }: { firstName?: string }) {
   </header>
 }
 
-/** Whether the signed-in member already shares their special days (null while unknown). */
-function useSharesCelebrations(enabled: boolean) {
-  const auth = useContext(AuthContext)
-  const userId = auth?.user?.id
-  const request = auth?.request
-  const [state, setState] = useState<{ userId?: string; value: boolean | null }>({ value: null })
-  useEffect(() => {
-    if (!enabled || !userId || !request) return
-    let active = true
-    request<{ celebrationsVisible?: boolean }>('members/me').then((member) => { if (active) setState({ userId, value: Boolean(member.celebrationsVisible) }) }).catch(() => { /* leave the prompt hidden */ })
-    return () => { active = false }
-  }, [enabled, userId, request])
-  return state.userId === userId ? state.value : null
+const ordinal = (n: number) => {
+  const tens = n % 100
+  const suffix = tens >= 11 && tens <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'
+  return `${n}${suffix}`
+}
+
+/** A warm banner for the member on their own birthday or wedding anniversary. */
+export function OwnCelebrationBanner({ celebration, firstName }: { celebration: OwnCelebration; firstName?: string }) {
+  const birthday = celebration.type === 'BIRTHDAY'
+  return <section className={`own-celebration ${birthday ? 'is-birthday' : 'is-wedding'}`} aria-label={birthday ? 'Happy birthday' : 'Happy anniversary'}>
+    <span className="own-celebration-confetti" aria-hidden="true" />
+    <span className="own-celebration-icon" aria-hidden="true">{birthday ? <Cake size={26} /> : <Heart size={26} />}</span>
+    <div>
+      <h2>{birthday ? `Happy birthday${firstName ? `, ${firstName}` : ''}! 🎉` : `Happy ${celebration.years ? `${ordinal(celebration.years)} ` : ''}anniversary${firstName ? `, ${firstName}` : ''}! 💍`}</h2>
+      <p>{birthday
+        ? 'The whole Oasis of Life family celebrates you today. May this new year be filled with God’s favour, joy and peace. “The Lord bless you and keep you.” Numbers 6:24'
+        : 'We thank God for your marriage and celebrate with you today. “Therefore what God has joined together, let no one separate.” Mark 10:9'}</p>
+    </div>
+  </section>
 }
 
 function CelebrationIcon({ type }: { type: Celebration['type'] }) {
@@ -48,8 +54,7 @@ function CelebrationIcon({ type }: { type: Celebration['type'] }) {
   </span>
 }
 
-export function FeedCelebrations({ enabled, onSendWishes }: { enabled: boolean; onSendWishes: (message: string, mention: Mention) => void }) {
-  const sharing = useSharesCelebrations(enabled)
+export function FeedCelebrations({ enabled, sharing, selfMemberId, onSendWishes }: { enabled: boolean; sharing: boolean | null; selfMemberId?: string; onSendWishes: (message: string, mention: Mention) => void }) {
   const [items, setItems] = useState<Celebration[] | null>(null)
   const [failed, setFailed] = useState(false)
 
@@ -74,10 +79,12 @@ export function FeedCelebrations({ enabled, onSendWishes }: { enabled: boolean; 
         {today.map((item) => <li key={`${item.memberId}-${item.type}`}>
           <CelebrationIcon type={item.type} />
           <div>
-            <strong>{item.name}</strong>
-            <span>{item.type === 'BIRTHDAY' ? 'Celebrating a birthday today' : 'Celebrating their wedding anniversary today'}</span>
+            <strong><Link to={`/portal/people/${encodeURIComponent(item.memberId)}`}>{item.memberId === selfMemberId ? 'You' : item.name}</Link></strong>
+            <span>{item.memberId === selfMemberId
+              ? (item.type === 'BIRTHDAY' ? 'It’s your birthday today 🎉' : 'It’s your anniversary today 💍')
+              : (item.type === 'BIRTHDAY' ? 'Celebrating a birthday today' : 'Celebrating their wedding anniversary today')}</span>
           </div>
-          <button type="button" onClick={() => onSendWishes(wishesFor(item), { id: item.memberId, name: item.name })} aria-label={`Send wishes to ${item.name}`}>Send wishes</button>
+          {item.memberId !== selfMemberId && <button type="button" onClick={() => onSendWishes(wishesFor(item), { id: item.memberId, name: item.name })} aria-label={`Send wishes to ${item.name}`}>Send wishes</button>}
         </li>)}
       </ul>}
       {upcoming.length > 0 && <>
@@ -85,7 +92,7 @@ export function FeedCelebrations({ enabled, onSendWishes }: { enabled: boolean; 
         <ul className="feed-celebration-list">
           {upcoming.map((item) => <li key={`${item.memberId}-${item.type}`}>
             <CelebrationIcon type={item.type} />
-            <div><strong>{item.name}</strong><span>{celebrationLabel(item.type)}</span></div>
+            <div><strong><Link to={`/portal/people/${encodeURIComponent(item.memberId)}`}>{item.memberId === selfMemberId ? 'You' : item.name}</Link></strong><span>{celebrationLabel(item.type)}</span></div>
             <time dateTime={item.date}>{celebrationWhen(item)}</time>
           </li>)}
         </ul>

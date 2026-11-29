@@ -24,3 +24,14 @@
 @media (prefers-reduced-motion: reduce) { .comment-delete, .comment-form button { transition: none; } }
 .comment-form .comment-input { flex: 1; min-width: 0; }
 .comment-form .comment-input textarea { display: block; }
+/* Reactions on comments */
+.comment-bubble { position: relative; }
+.comment-reactions { position: relative; display: flex; align-items: center; gap: .5rem; margin-top: .3rem; }
+.comment-react { display: inline-flex; align-items: center; gap: .25rem; padding: 0; border: 0; background: none; color: #64766d; font: 700 .78rem var(--sans); cursor: pointer; }
+.comment-react:hover, .comment-react.is-chosen { color: #176f5e; }
+.comment-reaction-summary { display: inline-flex; align-items: center; gap: .25rem; padding: .05rem .45rem .05rem .3rem; border-radius: 999px; background: #fff; box-shadow: 0 1px 4px rgb(15 35 28 / .12); color: #4f655a; font-size: .74rem; font-weight: 700; }
+.comment-reaction-menu { position: absolute; bottom: calc(100% + .3rem); left: -.4rem; z-index: 5; display: flex; gap: .1rem; padding: .25rem; border: 1px solid #dfe8e3; border-radius: 999px; background: #fff; box-shadow: 0 8px 22px rgb(15 35 28 / .16); }
+.comment-reaction-menu button { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border: 0; border-radius: 50%; background: transparent; font-size: 1.1rem; cursor: pointer; transition: transform .12s, background .12s; }
+.comment-reaction-menu button:hover { background: #eef5f1; transform: translateY(-2px) scale(1.12); }
+.comment-reaction-menu button[aria-pressed="true"] { background: #e4f2e9; }
+@media (prefers-reduced-motion: reduce) { .comment-reaction-menu button { transition: none; } }

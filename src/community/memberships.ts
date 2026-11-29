@@ -17,7 +17,7 @@ type Raw = { id: string; slug?: string | null; name: string; tagline?: string | 
 
 const paths: Record<MembershipKind, { mine: string; requests?: string }> = {
   groups: { mine: 'groups/mine', requests: 'groups/my-requests' },
-  departments: { mine: 'departments/mine' },
+  departments: { mine: 'departments/mine', requests: 'departments/my-requests' },
   fellowships: { mine: 'fellowships/mine', requests: 'fellowships/my-requests' },
 }
 
@@ -41,10 +41,10 @@ export function useMyMemberships(kind: MembershipKind, enabled = true) {
     const { mine, requests } = paths[kind]
     Promise.all([
       request<Raw[]>(mine),
-      requests ? request<{ group?: Raw; fellowship?: Raw }[]>(requests) : Promise.resolve([]),
+      requests ? request<{ group?: Raw; fellowship?: Raw; department?: Raw }[]>(requests) : Promise.resolve([]),
     ]).then(([joined, pending]) => {
       if (!active) return
-      const pendingItems = pending.map((entry) => entry.group ?? entry.fellowship).filter((entry): entry is Raw => Boolean(entry))
+      const pendingItems = pending.map((entry) => entry.group ?? entry.fellowship ?? entry.department).filter((entry): entry is Raw => Boolean(entry))
       setState({
         key,
         error: null,

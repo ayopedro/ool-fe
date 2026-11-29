@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import { Ban, Pencil, RotateCcw } from 'lucide-react'
+import { Ban, Eye, Pencil, RotateCcw } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
 import { firstNameField, lastNameField, optionalPhoneField } from '../auth/formSchemas'
@@ -58,7 +59,9 @@ function StatusBadge({ status }: { status: AdminMember['status'] }) {
   return <span className={`admin-status admin-status-${status.toLowerCase()}`}><span aria-hidden="true" className="admin-status-dot" />{statusLabels[status]}</span>
 }
 
-function MemberRows({ members, canEdit, onChanged }: { members: AdminMember[]; canEdit: boolean; onChanged: () => void }) {
+/** Everyone with access can view a member; editing and suspending need their own permissions. */
+function MemberRows({ members, canEdit, canSuspend, onChanged }: { members: AdminMember[]; canEdit: boolean; canSuspend: boolean; onChanged: () => void }) {
+  const [viewing, setViewing] = useState<AdminMember | null>(null)
   const { request } = useAuth()
   const confirm = useConfirmation()
   const [editing, setEditing] = useState<AdminMember | null>(null)
@@ -88,6 +91,19 @@ function MemberRows({ members, canEdit, onChanged }: { members: AdminMember[]; c
   }
   return <>
     {error && !editing && <p role="alert" className="error">{error}</p>}
+    {viewing && <Modal open title={viewing.name} description={viewing.email} onClose={() => setViewing(null)}
+      footer={<><Link className="admin-outline-button" to={`/portal/people/${encodeURIComponent(viewing.id)}`}>Open member profile</Link>{canEdit && <button className="btn btn-small" type="button" onClick={() => { const member = viewing; setViewing(null); setEditing(member); setFirstName(member.firstName); setLastName(member.lastName); setPhone(member.phone ?? ''); setGender(member.gender); setError(null) }}><Pencil size={15} aria-hidden="true" />Edit</button>}</>}>
+      <dl className="admin-member-view">
+        <div><dt>First name</dt><dd>{viewing.firstName}</dd></div>
+        <div><dt>Last name</dt><dd>{viewing.lastName}</dd></div>
+        <div><dt>Email</dt><dd>{viewing.email}</dd></div>
+        <div><dt>Phone</dt><dd>{viewing.phone ?? 'Not provided'}</dd></div>
+        <div><dt>Gender</dt><dd>{viewing.gender === 'UNSPECIFIED' ? 'Not specified' : viewing.gender === 'FEMALE' ? 'Female' : 'Male'}</dd></div>
+        {viewing.ageBand && <div><dt>Age band</dt><dd>{viewing.ageBand.replaceAll('_', ' ')}</dd></div>}
+        <div><dt>Status</dt><dd><StatusBadge status={viewing.status} /></dd></div>
+        <div><dt>Last signed in</dt><dd>{viewing.lastLogin ? new Date(viewing.lastLogin).toLocaleString('en-GB') : 'Never'}</dd></div>
+      </dl>
+    </Modal>}
     {editing && <Modal open title={`Edit ${editing.name}`} description={editing.email} onClose={() => { if (!busy) setEditing(null) }}
       footer={<><button className="btn btn-ghost btn-small" type="button" disabled={busy} onClick={() => setEditing(null)}>Cancel</button><button className="btn btn-small" type="submit" form="admin-member-form" disabled={busy}>{busy ? 'Saving…' : 'Save member'}</button></>}>
       <form id="admin-member-form" className="cms-editor admin-modal-form" onSubmit={(event) => { void save(event) }}>
@@ -101,11 +117,15 @@ function MemberRows({ members, canEdit, onChanged }: { members: AdminMember[]; c
     </Modal>}
     <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Member directory">
     <table className="admin-table admin-table-detailed">
-      <thead><tr><th>Member</th><th>Email</th><th>Phone</th><th>Status</th><th>Last login</th>{canEdit && <th>Actions</th>}</tr></thead>
+      <thead><tr><th>Member</th><th>Email</th><th>Phone</th><th>Status</th><th>Last login</th><th>Actions</th></tr></thead>
       <tbody>{members.map((member) => <tr key={member.id}>
         <th scope="row">{member.name}</th><td data-label="Email">{member.email}</td><td data-label="Phone">{member.phone ?? 'Not provided'}</td>
         <td data-label="Status"><StatusBadge status={member.status} /></td><td data-label="Last login">{member.lastLogin ? new Date(member.lastLogin).toLocaleString('en-GB') : 'Not available'}</td>
-        {canEdit && <td data-label="Actions"><div className="admin-group-actions"><button className="admin-group-icon" type="button" aria-label={`Edit ${member.name}`} title="Edit member" disabled={busy} onClick={() => { setEditing(member); setFirstName(member.firstName); setLastName(member.lastName); setPhone(member.phone ?? ''); setGender(member.gender); setError(null) }}><Pencil size={18} aria-hidden="true" /></button><button className="admin-group-icon" type="button" aria-label={`${member.status === 'SUSPENDED' ? 'Restore' : 'Suspend'} ${member.name}`} title={member.status === 'SUSPENDED' ? 'Restore account' : 'Suspend account'} disabled={busy} onClick={() => { void suspend(member) }}>{member.status === 'SUSPENDED' ? <RotateCcw size={18} aria-hidden="true" /> : <Ban size={18} aria-hidden="true" />}</button></div></td>}
+        <td data-label="Actions"><div className="admin-group-actions">
+          <button className="admin-group-icon" type="button" aria-label={`View ${member.name}`} title="View member" onClick={() => setViewing(member)}><Eye size={18} aria-hidden="true" /></button>
+          {canEdit && <button className="admin-group-icon" type="button" aria-label={`Edit ${member.name}`} title="Edit member" disabled={busy} onClick={() => { setEditing(member); setFirstName(member.firstName); setLastName(member.lastName); setPhone(member.phone ?? ''); setGender(member.gender); setError(null) }}><Pencil size={18} aria-hidden="true" /></button>}
+          {canSuspend && <button className="admin-group-icon" type="button" aria-label={`${member.status === 'SUSPENDED' ? 'Restore' : 'Suspend'} ${member.name}`} title={member.status === 'SUSPENDED' ? 'Restore account' : 'Suspend account'} disabled={busy} onClick={() => { void suspend(member) }}>{member.status === 'SUSPENDED' ? <RotateCcw size={18} aria-hidden="true" /> : <Ban size={18} aria-hidden="true" />}</button>}
+        </div></td>
       </tr>)}</tbody>
     </table>
     {!members.length && <p className="admin-empty">No members match these filters.</p>}
@@ -148,7 +168,7 @@ export function LiveAdminDirectory() {
         <button className="admin-outline-button" type="submit">Search</button>
       </form>
       <LoadState state={state} />
-      {state.data && <><p className="admin-members-count" role="status">{state.data.total} {state.data.total === 1 ? 'member' : 'members'} found</p><MemberRows members={state.data.data} canEdit={hasAdminScope(state.user, 'member:edit') || hasAdminScope(state.user, 'member:manage')} onChanged={state.retry} />
+      {state.data && <><p className="admin-members-count" role="status">{state.data.total} {state.data.total === 1 ? 'member' : 'members'} found</p><MemberRows members={state.data.data} canEdit={hasAdminScope(state.user, 'member:edit') || hasAdminScope(state.user, 'member:manage')} canSuspend={hasAdminScope(state.user, 'member:suspend') || hasAdminScope(state.user, 'member:manage')} onChanged={state.retry} />
         {state.data.totalPages > 1 && <div className="directory-pagination"><button className="admin-outline-button" type="button" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>Previous</button><span>Page {state.data.page} of {state.data.totalPages}</span><button className="admin-outline-button" type="button" disabled={page >= state.data.totalPages} onClick={() => setPage((value) => value + 1)}>Next</button></div>}
       </>}
     </section>

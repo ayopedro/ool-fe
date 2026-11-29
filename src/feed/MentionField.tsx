@@ -1,6 +1,8 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useContext, useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent, RefObject, TextareaHTMLAttributes } from 'react'
+import { Link } from 'react-router-dom'
 import { authenticatedRequest } from '../auth/session'
+import { AuthContext } from '../auth/useAuth'
 import { activeMentionQuery, parseMentions } from './mentions'
 import type { Mention } from './mentions'
 import './MentionField.css'
@@ -8,7 +10,7 @@ import './MentionField.css'
 /** Shows stored text with mentions highlighted as names. */
 export function MentionText({ text }: { text: string }) {
   return <>{parseMentions(text).map((segment, index) => segment.mention
-    ? <span className="mention" key={index}>{segment.text}</span>
+    ? <Link className="mention" key={index} to={`/portal/people/${encodeURIComponent(segment.mention.id)}`}>{segment.text}</Link>
     : segment.text)}</>
 }
 
@@ -29,6 +31,8 @@ export function MentionTextarea({ value, onValueChange, mentions, onMentionsChan
   wrapperClassName?: string
 }) {
   const own = useRef<HTMLTextAreaElement>(null)
+  // People can't mention themselves.
+  const selfId = useContext(AuthContext)?.user?.profile?.id
   const ref = textareaRef ?? own
   const listId = useId()
   const [trigger, setTrigger] = useState<{ start: number; query: string } | null>(null)
@@ -40,13 +44,13 @@ export function MentionTextarea({ value, onValueChange, mentions, onMentionsChan
     if (query === undefined) return
     let live = true
     const timer = setTimeout(() => {
-      const params = new URLSearchParams({ page: '1', pageSize: '6', search: query })
+      const params = new URLSearchParams({ page: '1', pageSize: '7', search: query })
       authenticatedRequest<MemberPage>(`members?${params}`).then((page) => {
-        if (live) { setResults({ query, items: page.data.map(({ id, name }) => ({ id, name })) }); setActive(0) }
+        if (live) { setResults({ query, items: page.data.filter(({ id }) => id !== selfId).slice(0, 6).map(({ id, name }) => ({ id, name })) }); setActive(0) }
       }).catch(() => { if (live) setResults({ query, items: [] }) })
     }, query ? 150 : 0)
     return () => { live = false; clearTimeout(timer) }
-  }, [query])
+  }, [query, selfId])
 
   const options = trigger && results?.query === trigger.query ? results.items : []
   const open = options.length > 0
