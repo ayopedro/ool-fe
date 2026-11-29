@@ -67,7 +67,7 @@ export function PortalLayout() {
         <header className="member-topbar">
           <p>Our community</p>
           <div className="member-topbar-actions">
-            <Link className="member-icon-link" to="/" aria-label="Website home" title="Website home" onClick={() => setMenuOpen(false)}><House size={20} aria-hidden="true" /></Link>
+            {!loading && user && <NavLink className="member-icon-link" to="/portal" end aria-label="Feed home" title="Feed home" onClick={() => setMenuOpen(false)}><House size={20} aria-hidden="true" /></NavLink>}
             {adminLanding && <Link className="member-icon-link" to={adminLanding} aria-label="Admin dashboard" title="Admin dashboard" onClick={() => setMenuOpen(false)}><LayoutDashboard size={20} aria-hidden="true" /></Link>}
             {!loading && user && <NavLink className="member-icon-link member-notifications-link" to="/portal/notifications" aria-label={hasUnread ? 'Notifications, unread notifications' : 'Notifications'} title={hasUnread ? 'Unread notifications' : 'Notifications'} onClick={() => setMenuOpen(false)}><Bell size={20} aria-hidden="true" />{hasUnread && <span className="member-notifications-badge" aria-hidden="true" />}</NavLink>}
             {!loading && user && <NavLink className="member-icon-link" to="/portal/profile" aria-label="Profile and settings" title="Profile and settings" onClick={() => setMenuOpen(false)}><CircleUserRound size={21} aria-hidden="true" /></NavLink>}
