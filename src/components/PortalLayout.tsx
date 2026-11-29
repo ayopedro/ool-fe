@@ -45,6 +45,7 @@ export function PortalLayout() {
           {!loading && user && <>
             <p>Community</p>
             <NavLink to="/portal" end onClick={() => setMenuOpen(false)}><House size={19} aria-hidden="true" />My feed</NavLink>
+            <NavLink to="/portal/community" onClick={() => setMenuOpen(false)}><UsersRound size={19} aria-hidden="true" />My groups and fellowships</NavLink>
             {(user.role === 'member' || user.role === 'admin') && <NavLink to="/portal/people" onClick={() => setMenuOpen(false)}><UsersRound size={19} aria-hidden="true" />People</NavLink>}
           </>}
           {!loading && hasAdminScope(user, 'counselling:read') && <NavLink to="/portal/counselling" onClick={() => setMenuOpen(false)}>Counselling requests</NavLink>}

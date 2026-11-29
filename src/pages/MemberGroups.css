@@ -13,3 +13,9 @@
 @media (max-width: 600px) {
   .member-groups-heading { align-items: flex-start; flex-direction: column; }
 }
+.my-community { max-width: 50rem; }
+.my-community > p { color: var(--muted); }
+.my-community section { margin-top: 2rem; }
+.my-community section h2 { margin-bottom: .5rem; }
+.my-community section ul { padding-left: 1.25rem; }
+.my-community section li { margin-bottom: .5rem; }

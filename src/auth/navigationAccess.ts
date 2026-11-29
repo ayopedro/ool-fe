@@ -17,7 +17,11 @@ export function canSeeAdminLink(path: string, user: AuthUser | null): boolean {
     case '/admin/events':
       return hasAdminScope(user, 'events:write')
     case '/admin/departments':
-      return hasAdminScope(user, 'departments:create')
+      return ['departments:create', 'departments:view', 'departments:edit', 'departments:archive', 'departments:manage-members'].some((scope) => hasAdminScope(user, scope))
+    case '/admin/access':
+      return hasAdminScope(user, 'access:read')
+    case '/admin/audit':
+      return hasAdminScope(user, 'audit:read')
     case '/admin/groups':
       return hasAdminScope(user, 'groups:write') || hasAdminScope(user, 'groups:members:read') || hasAdminScope(user, 'groups:members:write')
     case '/admin/announcements':
