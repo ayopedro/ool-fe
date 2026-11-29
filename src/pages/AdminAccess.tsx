@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
 import { useConfirmation } from '../components/Confirmation'
@@ -29,7 +30,6 @@ function AccessManager({ canManage }: { canManage: boolean }) {
   const [scopes, setScopes] = useState<Scope[]>([])
   const [attempt, setAttempt] = useState(0)
   const [error, setError] = useState<string | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [editing, setEditing] = useState<string | null>(null)
   const [name, setName] = useState('')
@@ -50,21 +50,21 @@ function AccessManager({ canManage }: { canManage: boolean }) {
   async function save(event: React.FormEvent) {
     event.preventDefault()
     if (busy) return
-    setBusy(true); setError(null); setNotice(null)
+    setBusy(true); setError(null)
     try {
       await request(editing ? `access/profiles/${encodeURIComponent(editing)}` : 'access/profiles', editing ? 'PATCH' : 'POST', { name: name.trim(), description: description.trim() || null, scopeIds: selected })
-      setName(''); setDescription(''); setSelected([]); setEditing(null); setNotice('Permission profile saved.'); setAttempt((n) => n + 1)
-    } catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not save the profile.') } finally { setBusy(false) }
+      setName(''); setDescription(''); setSelected([]); setEditing(null); toast.success('Permission profile saved.'); setAttempt((n) => n + 1)
+    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not save the profile.') } finally { setBusy(false) }
   }
   async function remove(profile: Profile) {
     if (busy || !await confirm({ message: `Delete permission profile “${profile.name}”?`, confirmLabel: 'Delete profile' })) return
-    setBusy(true); setError(null); setNotice(null)
-    try { await request(`access/profiles/${encodeURIComponent(profile.id)}`, 'DELETE'); setNotice('Permission profile deleted.'); setAttempt((n) => n + 1) }
-    catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not delete the profile.') } finally { setBusy(false) }
+    setBusy(true); setError(null)
+    try { await request(`access/profiles/${encodeURIComponent(profile.id)}`, 'DELETE'); toast.success('Permission profile deleted.'); setAttempt((n) => n + 1) }
+    catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not delete the profile.') } finally { setBusy(false) }
   }
   async function findUser(id: string, account: AccessAccount | null = null) {
     if (busy) return
-    setBusy(true); setError(null); setNotice(null); setTarget(null); setSelectedAccount(null)
+    setBusy(true); setError(null); setTarget(null); setSelectedAccount(null)
     try {
       const result = await request<UserAccess>(`access/users/${encodeURIComponent(id)}`)
       setSelectedAccount(account)
@@ -75,15 +75,14 @@ function AccessManager({ canManage }: { canManage: boolean }) {
     event.preventDefault()
     if (!target || busy || (role === 'admin' && !profileId)) return
     if (!await confirm({ message: `Change access for ${selectedAccount ? `${selectedAccount.name} (${selectedAccount.email})` : `user ${target.id}`}?`, confirmLabel: 'Change access' })) return
-    setBusy(true); setError(null); setNotice(null)
+    setBusy(true); setError(null)
     try {
       const result = await request<UserAccess>(`access/users/${encodeURIComponent(target.id)}/role`, 'PATCH', role === 'admin' ? { role, permissionProfileId: profileId } : { role })
-      setTarget(result); setNotice('User access updated.')
-    } catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not change user access.') } finally { setBusy(false) }
+      setTarget(result); toast.success('User access updated.')
+    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not change user access.') } finally { setBusy(false) }
   }
   return <>
     {error && <p className="error" role="alert">{error} {!profiles && <button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button>}</p>}
-    {notice && <p role="status">{notice}</p>}
     {!profiles && !error && <p role="status">Loading access settings…</p>}
     {profiles && <>
       <section><h2>Permission profiles</h2>{profiles.length ? <div className="cms-list">{profiles.map((profile) => <article className="cms-row" key={profile.id}><div><h3>{profile.name}</h3><p>{profile.description}</p><p>{profile.scopes.map((scope) => scope.name).join(', ') || 'No permissions'}</p></div>{canManage && <div className="cms-actions"><button className="admin-outline-button" type="button" disabled={busy} onClick={() => { setEditing(profile.id); setName(profile.name); setDescription(profile.description ?? ''); setSelected(profile.scopes.map((scope) => scope.id)); setError(null) }}>Edit</button><button className="admin-outline-button" type="button" disabled={busy} onClick={() => { void remove(profile) }}>Delete</button></div>}</article>)}</div> : <p>No permission profiles yet.</p>}</section>

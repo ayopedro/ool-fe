@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { toast } from 'sonner'
 import type { FormEvent } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -112,7 +113,6 @@ export function FellowshipDirectory() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [showCreate, setShowCreate] = useState(false)
-  const [createError, setCreateError] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [nextCursor, setNextCursor] = useState<string | null>(null)
@@ -187,14 +187,14 @@ export function FellowshipDirectory() {
         : {}),
     }
     setCreating(true)
-    setCreateError(null)
     try {
       const fellowship = await createFellowship(input)
+      toast.success('Fellowship created.')
       navigate(portalPath(`/fellowships/${encodeURIComponent(fellowship.id)}`))
     } catch (failure) {
       const fields: (keyof CreateValues)[] = ['name', 'description', 'area', 'meetingDayOfWeek', 'meetingStartTime', 'timezone', 'meetingMode', ...(mode !== 'IN_PERSON' ? ['onlineMeetingUrl' as const] : []), ...(mode !== 'ONLINE' ? ['address' as const, 'venueName' as const] : [])]
       applyServerErrors(failure, fields, setFieldError)
-      setCreateError(formErrorMessage(failure, 'The fellowship could not be created.', fields))
+      toast.error(formErrorMessage(failure, 'The fellowship could not be created.', fields))
     } finally {
       setCreating(false)
     }
@@ -234,7 +234,6 @@ export function FellowshipDirectory() {
             <label>Venue name <span className="fellowship-field-hint">Optional</span><input {...register('venueName')} aria-invalid={Boolean(errors.venueName)} aria-describedby={errors.venueName ? 'fellowship-venue-error' : undefined} maxLength={200} /><FormError id="fellowship-venue-error" message={errors.venueName?.message} /></label>
             <label>Meeting address <span className="fellowship-field-hint">Optional; only signed-in users can view it</span><textarea {...register('address')} aria-invalid={Boolean(errors.address)} aria-describedby={errors.address ? 'fellowship-address-error' : undefined} rows={2} maxLength={1000} /><FormError id="fellowship-address-error" message={errors.address?.message} /></label>
           </>}
-          {createError && <p className="fellowship-error" role="alert">{createError}</p>}
           <button className="btn" type="submit" disabled={creating}>{creating ? 'Creating…' : 'Create fellowship'}</button>
         </form>
       )}
@@ -293,19 +292,14 @@ export function FellowshipDetail() {
   const [error, setError] = useState<string | null>(null)
   const [wallError, setWallError] = useState<string | null>(null)
   const [locationError, setLocationError] = useState<string | null>(null)
-  const [membershipMessage, setMembershipMessage] = useState<string | null>(null)
-  const [membershipError, setMembershipError] = useState<string | null>(null)
   const [requests, setRequests] = useState<MembershipRequest[]>([])
   const [requestsError, setRequestsError] = useState<string | null>(null)
   const [requestsLoading, setRequestsLoading] = useState(false)
-  const [reviewError, setReviewError] = useState<string | null>(null)
-  const [reviewMessage, setReviewMessage] = useState<string | null>(null)
   const [requestBusy, setRequestBusy] = useState(false)
   const [postBusy, setPostBusy] = useState(false)
   const [postBody, setPostBody] = useState('')
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({})
   const [replyOpen, setReplyOpen] = useState<Record<string, boolean>>({})
-  const [actionMessage, setActionMessage] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [busyMemberId, setBusyMemberId] = useState<string | null>(null)
   const [detailAttempt, setDetailAttempt] = useState(0)
@@ -403,15 +397,13 @@ export function FellowshipDetail() {
   async function joinFellowship() {
     if (requestBusy) return
     setRequestBusy(true)
-    setMembershipError(null)
-    setMembershipMessage(null)
     try {
       if (!fellowshipId) return
       const result = await requestFellowshipMembership(fellowshipId)
       setFellowship((current) => current ? { ...current, currentUserMembershipState: result.status } : current)
-      setMembershipMessage(result.status === 'PENDING' ? 'Your request has been sent to the fellowship leader.' : 'You’re already a member of this fellowship.')
+      toast.success(result.status === 'PENDING' ? 'Your request has been sent to the fellowship leader.' : 'You’re already a member of this fellowship.')
     } catch (failure) {
-      setMembershipError(failure instanceof Error ? failure.message : 'Your membership request could not be sent.')
+      toast.error(failure instanceof Error ? failure.message : 'Your membership request could not be sent.')
     } finally {
       setRequestBusy(false)
     }
@@ -421,7 +413,6 @@ export function FellowshipDetail() {
     if (postBusy || !fellowshipId) return
     setPostBusy(true)
     setActionError(null)
-    setActionMessage(null)
     try {
       const post = await createFellowshipPost(fellowshipId, body, parentId)
       setPosts((current) => parentId
@@ -431,9 +422,9 @@ export function FellowshipDetail() {
         setReplyDrafts((current) => ({ ...current, [parentId]: '' }))
         setReplyOpen((current) => ({ ...current, [parentId]: false }))
       } else setPostBody('')
-      setActionMessage('Your post has been shared.')
+      toast.success('Your post has been shared.')
     } catch (failure) {
-      setActionError(formErrorMessage(failure, 'Your post could not be shared.', ['content']))
+      toast.error(formErrorMessage(failure, 'Your post could not be shared.', ['content']))
       throw failure
     } finally {
       setPostBusy(false)
@@ -442,17 +433,15 @@ export function FellowshipDetail() {
 
   async function reviewRequest(memberId: string, approve: boolean) {
     setBusyMemberId(memberId)
-    setReviewError(null)
-    setReviewMessage(null)
     try {
       if (!fellowshipId) return
       if (approve) await approveMembershipRequest(fellowshipId, memberId)
       else await rejectMembershipRequest(fellowshipId, memberId)
       setRequests((current) => current.filter((request) => request.member.id !== memberId))
       if (approve) setFellowship((current) => current ? { ...current, memberCount: current.memberCount + 1 } : current)
-      setReviewMessage(approve ? 'Membership approved.' : 'Membership request declined.')
+      toast.success(approve ? 'Membership approved.' : 'Membership request declined.')
     } catch (failure) {
-      setReviewError(failure instanceof Error ? failure.message : 'The membership request could not be updated.')
+      toast.error(failure instanceof Error ? failure.message : 'The membership request could not be updated.')
     } finally {
       setBusyMemberId(null)
     }
@@ -563,8 +552,6 @@ export function FellowshipDetail() {
         {user && membershipStatus === 'PENDING' && <p className="fellowship-pending" role="status">Your membership request is awaiting leader approval.</p>}
         {user && (membershipStatus === 'MEMBER' || membershipStatus === 'LEADER') && <p className="fellowship-approved">You’re {membershipStatus === 'LEADER' ? 'the leader' : 'a member'} of this fellowship.</p>}
         {user && membershipStatus === null && <p className="fellowship-error">Membership status is unavailable. Refresh the page to try again.</p>}
-        {membershipMessage && <p className="fellowship-success" role="status">{membershipMessage}</p>}
-        {membershipError && <p className="fellowship-error" role="alert">{membershipError}</p>}
       </section>
       <p className="fellowship-manual-link"><Link className="link" to="/fellowship-manual">Read the shared fellowship manual</Link></p>
 
@@ -572,8 +559,6 @@ export function FellowshipDetail() {
         <h2 id="fellowship-requests-title">Membership requests</h2>
         {requestsLoading && <p role="status">Loading membership requests…</p>}
         {requestsError && <p className="fellowship-error" role="alert">{requestsError}</p>}
-        {reviewError && <p className="fellowship-error" role="alert">{reviewError}</p>}
-        {reviewMessage && <p className="fellowship-success" role="status">{reviewMessage}</p>}
         {requests.length === 0 && !requestsError && !requestsLoading ? <p className="muted">No requests waiting for approval.</p> : requests.map((request) => <article className="fellowship-request" key={request.member.id}>
           <div><strong>{request.member.firstName} {request.member.lastName}</strong><time dateTime={request.createdAt}>Requested {new Date(request.createdAt).toLocaleDateString()}</time></div>
           <div className="fellowship-request-actions">
@@ -586,7 +571,6 @@ export function FellowshipDetail() {
       <section className="fellowship-wall" aria-labelledby="fellowship-wall-title">
         <div className="fellowship-wall-heading"><div><h2 id="fellowship-wall-title">Community wall</h2><p>Public updates and conversations from this fellowship.</p></div></div>
         {canPost ? <PostComposer id="fellowship-post" draft={postBody} onDraftChange={setPostBody} onShare={submitPost} busy={postBusy} /> : <p className="fellowship-posting-note">{user ? 'Only approved members can post or reply.' : 'Posts are public. Sign in and request membership to join the conversation.'}</p>}
-        {actionMessage && <p className="fellowship-success" role="status">{actionMessage}</p>}
         {actionError && <p className="fellowship-error" role="alert">{actionError}</p>}
         {wallLoading && <p role="status">Loading the wall…</p>}
         {wallError && <div className="fellowship-message fellowship-message-error" role="alert"><p>{wallError}</p><button className="btn btn-small" type="button" onClick={() => setWallAttempt((value) => value + 1)}>Try again</button></div>}

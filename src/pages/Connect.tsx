@@ -14,14 +14,14 @@ export function Testimony() {
       <section className="section connect-layout">
         <div>
           <h2>Tell us your story</h2>
-          <p>We’d love to hear what God has done in your life. Get in touch with the church to share your story.</p>
+          <p>We’d love to hear what God has done in your life. Share your story through the member portal.</p>
           <Link className="link" to="/portal/testimony">Share through the member portal</Link>
         </div>
         <div className="connect-panel">
           <h3>Share your testimony</h3>
-          <p>Send the church an email or speak to someone by phone.</p>
-          <a className="btn" href="mailto:info@rccgsouthampton.org?subject=My%20testimony">Email the church</a>
-          <a className="link" href="tel:+442382549777">Call {churchPhone}</a>
+          <p>Create an account, then sign in and choose “Share a testimony” in the member portal. The church reviews each story before it is published.</p>
+          <Link className="btn" to="/signup">Create an account</Link>
+          <Link className="link" to="/portal/testimony">Already have an account? Sign in to share</Link>
         </div>
       </section>
       <PublicTestimonies />

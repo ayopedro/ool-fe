@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from 'react-router-dom'
@@ -39,7 +40,6 @@ function GroupManager({ canWrite, canReadMembers, canWriteMembers }: { canWrite:
   const { retryDirectory } = useContent()
   const [groups, setGroups] = useState<Group[] | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
   const [busy, setBusy] = useState(false)
   const [editing, setEditing] = useState<Group | 'new' | null>(null)
@@ -61,20 +61,19 @@ function GroupManager({ canWrite, canReadMembers, canWriteMembers }: { canWrite:
       setGroups((previous) => previous?.filter((item) => item.id !== group.id) ?? null)
       if (selected?.id === group.id) setSelected(null)
       if (editing !== 'new' && editing?.id === group.id) setEditing(null)
-      setNotice('Group archived.')
+      toast.success('Group archived.')
       retryDirectory('groups')
-    } catch (failure) { setError(message(failure)) } finally { setBusy(false) }
+    } catch (failure) { toast.error(message(failure)) } finally { setBusy(false) }
   }
 
   return <div className="admin-groups">
-    {canWrite && <button className="btn btn-small" type="button" disabled={busy} onClick={() => { setEditing('new'); setNotice(null) }}>Create group</button>}
-    {notice && <p role="status">{notice}</p>}
+    {canWrite && <button className="btn btn-small" type="button" disabled={busy} onClick={() => setEditing('new')}>Create group</button>}
     {error && <div role="alert"><p className="error">{error}</p><button className="newsletter-text-button" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Reload groups</button></div>}
     {editing && <GroupEditor key={editing === 'new' ? 'new' : editing.id} group={editing === 'new' ? null : editing} onCancel={() => setEditing(null)} onSaved={(saved) => {
       setGroups((previous) => [...(previous ?? []).filter((item) => item.id !== saved.id), saved].sort((a, b) => a.name.localeCompare(b.name)))
       if (selected?.id === saved.id) setSelected(saved)
       setEditing(null)
-      setNotice('Group saved.')
+      toast.success('Group saved.')
       retryDirectory('groups')
     }} />}
     {!groups && !error && <p role="status">Loading groups…</p>}
@@ -84,7 +83,7 @@ function GroupManager({ canWrite, canReadMembers, canWriteMembers }: { canWrite:
         <div><h2>{group.name}</h2><p>{group.tagline}</p></div>
         <div className="cms-actions">
           {(canReadMembers || canWriteMembers) && <button className="admin-outline-button" type="button" disabled={busy} onClick={() => setSelected(group)}>Manage members</button>}
-          {canWrite && <><button className="admin-outline-button" type="button" disabled={busy} onClick={() => { setEditing(group); setNotice(null) }}>Edit</button><button className="admin-outline-button" type="button" disabled={busy} onClick={() => { void archive(group) }}>Archive</button></>}
+          {canWrite && <><button className="admin-outline-button" type="button" disabled={busy} onClick={() => setEditing(group)}>Edit</button><button className="admin-outline-button" type="button" disabled={busy} onClick={() => { void archive(group) }}>Archive</button></>}
         </div>
       </article>)}
     </div>}
@@ -97,14 +96,12 @@ function GroupEditor({ group, onCancel, onSaved }: { group: Group | null; onCanc
   const defaults: GroupValues = group ? { name: group.name, tagline: group.tagline, description: group.description, leader: group.leader, activities: group.activities, image: group.image ?? '', audience: group.audience ?? '', hue: group.hue ?? '', access: group.access } : empty
   const { register, handleSubmit, setError: setFieldError, formState: { errors } } = useForm<GroupValues>({ resolver: zodResolver(groupFormSchema(group)), defaultValues: defaults })
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
   async function submit(values: GroupValues) {
     if (busy) return
     setBusy(true)
-    setError(null)
     try { onSaved(await saveGroup(values, group ?? undefined)) } catch (failure) {
       applyServerErrors(failure, fields, setFieldError)
-      setError(formErrorMessage(failure, 'The group could not be saved.', fields))
+      toast.error(formErrorMessage(failure, 'The group could not be saved.', fields))
     } finally { setBusy(false) }
   }
   return <form className="cms-editor newsletter-form" onSubmit={handleSubmit(submit)} noValidate>
@@ -118,7 +115,6 @@ function GroupEditor({ group, onCancel, onSaved }: { group: Group | null; onCanc
     <label>Image URL (optional)<input {...register('image')} type="url" maxLength={2048} aria-invalid={Boolean(errors.image)} aria-describedby={errors.image ? 'group-image-error' : undefined} /><FormError id="group-image-error" message={errors.image?.message} /></label>
     <label>Hue (optional)<input {...register('hue')} maxLength={20} aria-invalid={Boolean(errors.hue)} aria-describedby={errors.hue ? 'group-hue-error' : undefined} /><FormError id="group-hue-error" message={errors.hue?.message} /></label>
     <label>Membership<select {...register('access')} aria-invalid={Boolean(errors.access)} aria-describedby={errors.access ? 'group-access-error' : undefined}>{group?.access === '' && <option value="">Contact the church</option>}<option value="open">Open to join</option><option value="closed">Requires approval</option><option value="information-only">Information only</option></select><FormError id="group-access-error" message={errors.access?.message} /></label>
-    {error && <p className="error" role="alert">{error}</p>}
     <div className="cms-actions"><button className="btn btn-small" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save group'}</button><button className="admin-outline-button" type="button" disabled={busy} onClick={onCancel}>Cancel</button></div>
   </form>
 }
@@ -128,7 +124,6 @@ function GroupMembers({ group, canRead, canWrite, onClose }: { group: Group; can
   const [members, setMembers] = useState<GroupPerson[] | null>(null)
   const [requests, setRequests] = useState<GroupPerson[] | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
-  const [actionError, setActionError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
   const [busy, setBusy] = useState(false)
   const [query, setQuery] = useState('')
@@ -156,8 +151,7 @@ function GroupMembers({ group, canRead, canWrite, onClose }: { group: Group; can
   async function change(action: () => Promise<null>, question?: string) {
     if (busy || (question && !await confirm({ message: question, confirmLabel: 'Continue' }))) return
     setBusy(true)
-    setActionError(null)
-    try { await action(); setAttempt((n) => n + 1) } catch (failure) { setActionError(message(failure)) } finally { setBusy(false) }
+    try { await action(); toast.success('Group membership updated.'); setAttempt((n) => n + 1) } catch (failure) { toast.error(message(failure)) } finally { setBusy(false) }
   }
   const name = (person: GroupPerson) => `${person.member.firstName} ${person.member.lastName}`
 
@@ -165,7 +159,6 @@ function GroupMembers({ group, canRead, canWrite, onClose }: { group: Group; can
     <h2 id="group-members-heading">Members of {group.name}</h2>
     <button className="newsletter-text-button" type="button" disabled={busy} onClick={onClose}>Close member management</button>
     {loadError && <p role="alert">{loadError} <button className="newsletter-text-button" type="button" onClick={() => { setLoadError(null); setAttempt((n) => n + 1) }}>Try again</button></p>}
-    {actionError && <p className="error" role="alert">{actionError}</p>}
     {canRead && <section><h3>Current members</h3>{!members && !loadError ? <p role="status">Loading members…</p> : members?.length === 0 ? <p>No members yet.</p> : members && <table className="admin-group-table" aria-label="Current members">
       <thead><tr><th scope="col">Member</th>{canWrite && <th scope="col">Actions</th>}</tr></thead>
       <tbody>{members.map((person) => <tr key={person.member.id}><th scope="row">{name(person)}</th>{canWrite && <td><button className="admin-group-icon" type="button" aria-label={`Remove ${name(person)}`} title="Remove member" disabled={busy} onClick={() => { void change(() => removeGroupMember(group.id, person.member.id), `Remove ${name(person)} from ${group.name}?`) }}><UserMinus size={18} aria-hidden="true" /></button></td>}</tr>)}</tbody>

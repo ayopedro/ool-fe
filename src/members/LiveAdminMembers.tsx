@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import { Link } from 'react-router-dom'
 import { Ban, Pencil, RotateCcw } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
@@ -69,15 +70,15 @@ function MemberRows({ members, canEdit, onChanged }: { members: AdminMember[]; c
     setBusy(true); setError(null)
     try {
       await request(`members/admin/${encodeURIComponent(editing.id)}`, 'PATCH', { firstName: firstName.trim(), lastName: lastName.trim(), phone: phone.trim() || null, gender })
-      setEditing(null); onChanged()
-    } catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not save this member.') } finally { setBusy(false) }
+      setEditing(null); toast.success('Member saved.'); onChanged()
+    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not save this member.') } finally { setBusy(false) }
   }
   async function suspend(member: AdminMember) {
     const isSuspended = member.status !== 'SUSPENDED'
     if (busy || !await confirm({ message: `${isSuspended ? 'Suspend' : 'Restore'} ${member.name}'s account?`, confirmLabel: isSuspended ? 'Suspend account' : 'Restore account' })) return
     setBusy(true); setError(null)
-    try { await request(`members/admin/${encodeURIComponent(member.id)}/suspension`, 'PATCH', { isSuspended }); onChanged() }
-    catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not change suspension.') } finally { setBusy(false) }
+    try { await request(`members/admin/${encodeURIComponent(member.id)}/suspension`, 'PATCH', { isSuspended }); toast.success(isSuspended ? 'Account suspended.' : 'Account restored.'); onChanged() }
+    catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not change suspension.') } finally { setBusy(false) }
   }
   return <>
     {error && <p role="alert" className="error">{error}</p>}

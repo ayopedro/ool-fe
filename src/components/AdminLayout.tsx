@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { toast } from 'sonner'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { ChevronDown, ChevronRight, CircleUserRound, ExternalLink, LogOut, Menu, PanelsTopLeft, X } from 'lucide-react'
 import { churchLogo } from '../data/homeContent'
@@ -15,7 +16,6 @@ export function AdminLayout() {
   const { user, loading, logout } = useAuth()
   const navigate = useNavigate()
   const [signingOut, setSigningOut] = useState(false)
-  const [signOutError, setSignOutError] = useState<string | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
   const [moduleOverride, setModuleOverride] = useState<{ path: string; open: boolean } | null>(null)
@@ -29,12 +29,12 @@ export function AdminLayout() {
     if (signingOut) return
     if (hasUnsavedChanges && !await confirm({ message: 'Discard your unsaved lesson changes?', confirmLabel: 'Discard' })) return
     setSigningOut(true)
-    setSignOutError(null)
     try {
       await logout()
+      toast.success('Signed out.')
       navigate('/login')
     } catch (failure) {
-      setSignOutError(failure instanceof Error ? failure.message : 'Could not sign out. Please try again.')
+      toast.error(failure instanceof Error ? failure.message : 'Could not sign out. Please try again.')
     } finally {
       setSigningOut(false)
     }
@@ -82,7 +82,6 @@ export function AdminLayout() {
           </div> : <Link className="admin-preview-badge" to="/login">Sign in</Link>}
         </header>
         <main id="main-content" className="portal-main admin-main" tabIndex={-1} inert={signingOut}>
-          {signOutError && <p className="admin-preview-notice" role="alert">{signOutError}</p>}
           {pathname === '/admin/newsletter' &&
             <p className="admin-preview-notice">Newsletters are sent to confirmed subscribers through the backend. Sending requires the newsletter permission.</p>}
           {(pathname === '/admin/fellowship-manual' || pathname === '/admin/sunday-school/manual') &&

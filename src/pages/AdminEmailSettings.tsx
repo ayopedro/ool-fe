@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ApiError } from '../auth/api'
@@ -66,7 +67,6 @@ function EmailSettingsForm({ id, title, description, load, save }: EmailSettings
   const [attempt, setAttempt] = useState(0)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState(false)
   const [cancelling, setCancelling] = useState<string | null>(null)
   const [cancelError, setCancelError] = useState<string | null>(null)
   const { register, handleSubmit, reset, control, setError: setFieldError, formState: { errors } } = useForm<EmailSettingsValues>({
@@ -101,16 +101,15 @@ function EmailSettingsForm({ id, title, description, load, save }: EmailSettings
     setBusy(true)
     setError(null)
     setCancelError(null)
-    setSuccess(false)
     try {
       const saved = await save(values)
       setSettings(saved)
       reset(formValues(saved))
-      setSuccess(true)
+      toast.success('Email settings saved.')
     } catch (failure) {
       const safeFailure = redactCredentialErrors(failure, values)
       applyServerErrors(safeFailure, fields, setFieldError)
-      setError(formErrorMessage(safeFailure, 'Could not save email settings.', fields))
+      toast.error(formErrorMessage(safeFailure, 'Could not save email settings.', fields))
       if (id === 'newsletter' && failure instanceof ApiError && failure.status === 409) {
         try {
           setSettings(await load())
@@ -130,6 +129,7 @@ function EmailSettingsForm({ id, title, description, load, save }: EmailSettings
     setCancelError(null)
     try {
       await cancelCampaign(campaignId)
+      toast.success('Cancellation requested.')
       setError(null)
       try {
         setSettings(await load())
@@ -138,6 +138,7 @@ function EmailSettingsForm({ id, title, description, load, save }: EmailSettings
       }
     } catch (failure) {
       setCancelError(failure instanceof Error ? failure.message : 'Could not cancel remaining deliveries. Please try again.')
+      toast.error('Cancellation could not be confirmed. Check the guidance below.')
     } finally {
       setCancelling(null)
     }
@@ -170,7 +171,7 @@ function EmailSettingsForm({ id, title, description, load, save }: EmailSettings
       </li>)}</ul>
     </div>}
     {cancelError && <p className="error newsletter-feedback" role="alert">{cancelError}</p>}
-    <form className="newsletter-form email-settings-form" onSubmit={handleSubmit(submit)} onChange={() => setSuccess(false)} noValidate>
+    <form className="newsletter-form email-settings-form" onSubmit={handleSubmit(submit)} noValidate>
       <label>Provider<select {...register('provider')} disabled={busy || Boolean(cancelling)} aria-invalid={Boolean(errors.provider)} aria-describedby={errors.provider ? `${id}-provider-error` : undefined}>{id === 'newsletter' && <option value="sendgrid">SendGrid</option>}<option value="resend">Resend</option><option value="smtp">SMTP</option></select><FormError id={`${id}-provider-error`} message={errors.provider?.message} /></label>
       <label>From email address<input {...register('from')} type="email" autoComplete="email" required disabled={busy || Boolean(cancelling)} aria-invalid={Boolean(errors.from)} aria-describedby={errors.from ? `${id}-from-error` : undefined} /><FormError id={`${id}-from-error`} message={errors.from?.message} /></label>
       {provider === 'smtp' ? <>
@@ -182,7 +183,6 @@ function EmailSettingsForm({ id, title, description, load, save }: EmailSettings
         <label>SMTP password<input {...register('password')} type="password" autoComplete="new-password" required={!passwordSaved} disabled={busy || Boolean(cancelling)} aria-invalid={Boolean(errors.password)} aria-describedby={`${id}-password-hint${errors.password ? ` ${id}-password-error` : ''}`} /><span id={`${id}-password-hint`} className="newsletter-hint">{settings.passwordConfigured ? 'Password configured for the current settings. ' : 'Password not configured. '}{passwordSaved ? 'Leave blank to keep it.' : 'Enter a new password.'}</span><FormError id={`${id}-password-error`} message={errors.password?.message} /></label>
       </> : <label>{provider === 'resend' ? 'Resend' : 'SendGrid'} API key<input {...register('apiKey')} type="password" autoComplete="new-password" required={!apiKeySaved} disabled={busy || Boolean(cancelling)} aria-invalid={Boolean(errors.apiKey)} aria-describedby={errors.apiKey ? `${id}-api-key-hint ${id}-api-key-error` : `${id}-api-key-hint`} /><span id={`${id}-api-key-hint`} className="newsletter-hint">{settings.apiKeyConfigured ? 'API key configured for the current settings. ' : 'API key not configured. '}{apiKeySaved ? 'Leave this blank to keep the saved key, or enter a new one to replace it.' : 'Enter an API key for the selected provider. Environment keys cannot be reused.'}</span><FormError id={`${id}-api-key-error`} message={errors.apiKey?.message} /></label>}
       {error && <p className="error" role="alert">{error}</p>}
-      {success && <p className="newsletter-success" role="status">Email settings saved.</p>}
       <button className="btn" type="submit" disabled={busy || Boolean(cancelling)}>{busy ? 'Saving…' : `Save ${title.toLowerCase()} settings`}</button>
     </form>
     </>}

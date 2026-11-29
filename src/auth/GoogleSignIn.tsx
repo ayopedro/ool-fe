@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { toast } from 'sonner'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from './useAuth'
 
@@ -55,9 +56,9 @@ export function GoogleSignIn({ returnTo }: { returnTo?: string }) {
           setBusy(true)
           setError(null)
           loginRef.current(response.credential).then((user) => {
-            if (active) navigate(returnTo ?? (user.role === 'admin' ? '/admin' : '/portal'))
+            if (active) { toast.success('Signed in successfully.'); navigate(returnTo ?? (user.role === 'admin' ? '/admin' : '/portal')) }
           }).catch((failure: unknown) => {
-            if (active) setError(failure instanceof Error ? failure.message : 'Google sign-in failed. Please try again.')
+            if (active) toast.error(failure instanceof Error ? failure.message : 'Google sign-in failed. Please try again.')
           }).finally(() => { if (active) setBusy(false) })
         },
       })

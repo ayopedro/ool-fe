@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { toast } from 'sonner'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowLeft, LockKeyhole, Mail, UsersRound } from 'lucide-react'
 import { gsap } from 'gsap'
@@ -32,19 +33,18 @@ export function Login() {
     resolver: zodResolver(schema), defaultValues: { email: '', password: '' },
   })
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
 
   async function submit({ email, password }: LoginValues) {
     if (busy) return
     setBusy(true)
-    setError(null)
     try {
       const signedIn = await login(email.trim(), password)
       resetField('password')
+      toast.success('Signed in successfully.')
       navigate(returnTo ?? (signedIn.role === 'admin' ? '/admin' : '/portal'))
     } catch (failure) {
       applyServerErrors(failure, ['email', 'password'], setFieldError)
-      setError(formErrorMessage(failure, 'Could not sign in. Please try again.', ['email', 'password']))
+      toast.error(formErrorMessage(failure, 'Could not sign in. Please try again.', ['email', 'password']))
     } finally {
       setBusy(false)
     }
@@ -52,11 +52,10 @@ export function Login() {
 
   async function signOut() {
     setBusy(true)
-    setError(null)
     try {
       await logout()
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Could not sign out. Please try again.')
+      toast.error(failure instanceof Error ? failure.message : 'Could not sign out. Please try again.')
     } finally {
       setBusy(false)
     }
@@ -90,7 +89,7 @@ export function Login() {
           <h1>Welcome back</h1>
           <p>Your church family is right here.</p>
         </div>
-        {(error || sessionError) && <p className="auth-notice" role="alert">{error || sessionError}</p>}
+        {sessionError && <p className="auth-notice" role="alert">{sessionError}</p>}
         {loading ? <p role="status">Checking your session…</p> : user ? <>
           <p>Signed in as {user.email}.</p>
           <Link className="btn" to={returnTo ?? (user.role === 'admin' ? '/admin' : '/portal')}>{returnTo ? 'Continue' : 'Continue to your workspace'}</Link>

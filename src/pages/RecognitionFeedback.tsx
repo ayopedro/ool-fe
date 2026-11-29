@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { toast } from 'sonner'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -136,8 +137,6 @@ function RecognitionForm({ groups, groupsError, onSubmitted, onRetryGroups }: {
   const [searchedQuery, setSearchedQuery] = useState('')
   const [searching, setSearching] = useState(false)
   const [searchError, setSearchError] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [submitted, setSubmitted] = useState(false)
   const searchVersion = useRef(0)
 
   async function search(offset = 0) {
@@ -159,8 +158,6 @@ function RecognitionForm({ groups, groupsError, onSubmitted, onRetryGroups }: {
   }
 
   async function submit(values: RecognitionForm) {
-    setError(null)
-    setSubmitted(false)
     try {
       const item = await submitRecognition(values.attribution === 'anonymous'
         ? { content: values.content, anonymous: true, recipientType: values.recipientType, recipientId: values.recipientId }
@@ -170,10 +167,10 @@ function RecognitionForm({ groups, groupsError, onSubmitted, onRetryGroups }: {
       setQuery('')
       setRecipients([])
       setRecipientOffset(null)
-      setSubmitted(true)
+      toast.success('Your recognition has been shared publicly.')
     } catch (failure) {
       applyServerErrors(failure, ['content', 'authorName', 'recipientId'], setFieldError)
-      setError(formErrorMessage(failure, 'Your recognition could not be submitted.', ['content', 'authorName', 'recipientId']))
+      toast.error(formErrorMessage(failure, 'Your recognition could not be submitted.', ['content', 'authorName', 'recipientId']))
     }
   }
 
@@ -182,7 +179,6 @@ function RecognitionForm({ groups, groupsError, onSubmitted, onRetryGroups }: {
       <h2>Recognize someone</h2>
       <p>Share a public message for a registered person or group.</p>
     </div>
-    {submitted && <p className="recognition-success" role="status">Your recognition has been shared publicly.</p>}
     <label htmlFor="recognition-recipient-type">Recognize a</label>
     <select id="recognition-recipient-type" {...register('recipientType', {
       onChange: () => {
@@ -252,7 +248,6 @@ function RecognitionForm({ groups, groupsError, onSubmitted, onRetryGroups }: {
       </>}
       {attribution === 'anonymous' && <p className="recognition-hint">Your name and account identity are not stored. Your message could still identify you or someone else.</p>}
     </fieldset>
-    {error && <p className="recognition-error" role="alert">{error}</p>}
     <button className="btn" type="submit" disabled={isSubmitting || (recipientType === 'GROUP' && !groups)}>{isSubmitting ? 'Sharing…' : 'Share recognition'}</button>
   </form>
 }
@@ -262,21 +257,16 @@ function FeedbackForm() {
     resolver: zodResolver(feedbackFormSchema), defaultValues: { content: '', attribution: 'anonymous', authorName: '' },
   })
   const attribution = useWatch({ control, name: 'attribution' })
-  const [error, setError] = useState<string | null>(null)
-  const [submitted, setSubmitted] = useState(false)
-
   async function submit(values: FeedbackForm) {
-    setError(null)
-    setSubmitted(false)
     try {
       await submitFeedback(values.attribution === 'anonymous'
         ? { content: values.content, anonymous: true }
         : { content: values.content, anonymous: false, authorName: values.authorName })
       reset()
-      setSubmitted(true)
+      toast.success('Your feedback was sent privately to the church team.')
     } catch (failure) {
       applyServerErrors(failure, ['content', 'authorName'], setFieldError)
-      setError(formErrorMessage(failure, 'Your feedback could not be submitted.', ['content', 'authorName']))
+      toast.error(formErrorMessage(failure, 'Your feedback could not be submitted.', ['content', 'authorName']))
     }
   }
 
@@ -285,7 +275,6 @@ function FeedbackForm() {
       <h2>Share private feedback</h2>
       <p>Send a message to the church team. Feedback is available only to authorized staff.</p>
     </div>
-    {submitted && <p className="recognition-success" role="status">Your feedback was sent privately to the church team.</p>}
     <label htmlFor="feedback-content">Your feedback</label>
     <textarea id="feedback-content" rows={5} maxLength={5000} {...register('content')} aria-invalid={Boolean(errors.content)} aria-describedby={`feedback-content-help${errors.content ? ' feedback-content-error' : ''}`} />
     <p className="recognition-hint" id="feedback-content-help">Up to 5,000 characters. This will not appear in the public recognition feed.</p>
@@ -302,7 +291,6 @@ function FeedbackForm() {
       </>}
       {attribution === 'anonymous' && <p className="recognition-hint">Your name and account identity are not stored. Your message could still identify you or someone else.</p>}
     </fieldset>
-    {error && <p className="recognition-error" role="alert">{error}</p>}
     <button className="btn" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Sending…' : 'Send private feedback'}</button>
   </form>
 }

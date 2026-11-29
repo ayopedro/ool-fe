@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { toast } from 'sonner'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, LockKeyhole, Mail, UserRound } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CheckCircle2, LockKeyhole, Mail, UserRound } from 'lucide-react'
 import { authRequest } from '../auth/api'
 import { GoogleSignIn, googleSignInEnabled } from '../auth/GoogleSignIn'
 import { useAuth } from '../auth/useAuth'
@@ -33,8 +34,7 @@ export function SignUp() {
   const email = useWatch({ control, name: 'email' })
   const [token, setToken] = useState('')
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
+  const [completion, setCompletion] = useState<'verified' | 'created'>('verified')
   const stepHeading = useRef<HTMLHeadingElement>(null)
   const firstRender = useRef(true)
 
@@ -46,8 +46,6 @@ export function SignUp() {
   async function submit({ firstName, lastName, email, code, password }: Values) {
     if (busy) return
     setBusy(true)
-    setError(null)
-    setNotice(null)
     try {
       if (step === 1) {
         if (verifyOnly) {
@@ -62,20 +60,22 @@ export function SignUp() {
           setToken(result.token)
           setStep(3)
         } else {
-          setNotice('Your email is verified. You can now sign in.')
+          setCompletion('verified')
+          toast.success('Your email is verified.')
           setStep(4)
         }
       } else if (step === 3) {
         await authRequest('signup/complete', { token, password })
         setValue('password', '')
         setToken('')
-        setNotice('Your account is ready. You can now sign in.')
+        setCompletion('created')
+        toast.success('Your account is ready.')
         setStep(4)
       }
     } catch (failure) {
       const fields: (keyof Values)[] = step === 1 ? (verifyOnly ? ['email'] : ['firstName', 'lastName', 'email']) : step === 2 ? ['code'] : ['password']
       applyServerErrors(failure, fields, setFieldError)
-      setError(formErrorMessage(failure, 'Something went wrong. Please try again.', fields))
+      toast.error(formErrorMessage(failure, 'Something went wrong. Please try again.', fields))
     } finally {
       setBusy(false)
     }
@@ -84,13 +84,11 @@ export function SignUp() {
   async function resend() {
     if (busy) return
     setBusy(true)
-    setError(null)
-    setNotice(null)
     try {
       await authRequest('email-verification/request', { email: email.trim() })
-      setNotice('If this email is eligible, a verification code will be sent.')
+      toast.success('If this email is eligible, a verification code will be sent.')
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Could not request a code. Please try again.')
+      toast.error(failure instanceof Error ? failure.message : 'Could not request a code. Please try again.')
     } finally {
       setBusy(false)
     }
@@ -105,10 +103,8 @@ export function SignUp() {
       </div>
       <main className="auth-card signup-card">
         <Link to="/login" className="auth-back"><ArrowLeft size={17} aria-hidden="true" /> Back to sign in</Link>
-        <div className="auth-heading"><span className="auth-heading-icon"><UserRound size={23} aria-hidden="true" /></span><h1>{verifyOnly ? 'Verify your email' : 'Create an account'}</h1><p>Join your church community.</p></div>
+        <div className="auth-heading"><span className="auth-heading-icon">{step === 4 ? <CheckCircle2 size={23} aria-hidden="true" /> : <UserRound size={23} aria-hidden="true" />}</span><h1>{step === 4 ? (completion === 'created' ? 'Your account is ready' : 'Email verified') : verifyOnly ? 'Verify your email' : 'Create an account'}</h1><p>{step === 4 ? 'Sign in to connect with your church community.' : 'Join your church community.'}</p></div>
         {step === 1 && !verifyOnly && !loading && !user && googleSignInEnabled && <><GoogleSignIn /><div className="auth-separator"><span>or use email</span></div></>}
-        {error && <p className="auth-notice" role="alert">{error}</p>}
-        {notice && <p className="signup-hint" role="status">{notice}</p>}
         <form className="signup-step" onSubmit={handleSubmit(submit)} noValidate>
           {step === 1 ? <>
             <div><h2 ref={stepHeading} tabIndex={-1}>{verifyOnly ? 'Your email' : 'Your details'}</h2><p>We’ll send a verification code if your email is eligible.</p></div>
@@ -121,12 +117,12 @@ export function SignUp() {
             <label>Verification code<span className="auth-input"><Mail size={18} aria-hidden="true" /><input {...register('code')} aria-invalid={Boolean(errors.code)} aria-describedby={errors.code ? 'signup-code-error' : undefined} inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required autoComplete="one-time-code" /></span><FormError id="signup-code-error" message={errors.code?.message} /></label>
             <button className="btn" disabled={busy}>{busy ? 'Verifying…' : 'Verify code'}</button>
             <button className="signup-back" type="button" disabled={busy} onClick={resend}>Resend code</button>
-            <button className="signup-back" type="button" disabled={busy} onClick={() => { setError(null); setNotice(null); setStep(1) }}><ArrowLeft size={16} aria-hidden="true" /> Back to details</button>
+            <button className="signup-back" type="button" disabled={busy} onClick={() => setStep(1)}><ArrowLeft size={16} aria-hidden="true" /> Back to details</button>
           </> : step === 3 ? <>
             <div><h2 ref={stepHeading} tabIndex={-1}>Create a password</h2><p>Use at least 12 characters.</p></div>
             <label>Password<span className="auth-input"><LockKeyhole size={18} aria-hidden="true" /><input {...register('password')} aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? 'signup-password-error' : undefined} type="password" required minLength={12} maxLength={1024} autoComplete="new-password" /></span><FormError id="signup-password-error" message={errors.password?.message} /></label>
             <button className="btn" disabled={busy}>{busy ? 'Creating account…' : 'Create account'}</button>
-          </> : <div><h2 ref={stepHeading} tabIndex={-1}>Email verified</h2><Link className="link" to="/login">Sign in</Link></div>}
+          </> : <div className="signup-complete"><h2 ref={stepHeading} tabIndex={-1}>Ready for the next step</h2><p>Use your email and password to sign in.</p><Link className="btn" to="/login">Sign in <ArrowRight size={17} aria-hidden="true" /></Link></div>}
         </form>
         {step !== 4 && <p className="auth-preview-link auth-follow-up">Already have an account? <Link to="/login">Sign in</Link></p>}
       </main>
