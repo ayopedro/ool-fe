@@ -36,6 +36,7 @@ import { AdminNewsletter, Newsletter, NewsletterTokenAction } from './pages/News
 import { AdminTestimonies, SubmitTestimony } from './pages/Testimonies'
 import { FeedbackStaff, RecognitionDetail, RecognitionFeedback } from './pages/RecognitionFeedback'
 import { AdminEmailSettings } from './pages/AdminEmailSettings'
+import { AdminLivestream } from './pages/AdminLivestream'
 import { AdminDepartments } from './pages/AdminDepartments'
 import { AdminGroups } from './pages/AdminGroups'
 import { MemberFeed } from './pages/MemberFeed'
@@ -113,6 +114,25 @@ function routeElements() {
             <Route path="counselling" element={<CounsellingStaff />} />
             <Route path="feedback" element={<FeedbackStaff />} />
             <Route path="testimony" element={<SubmitTestimony />} />
+            <Route path="groups" element={<Groups />} />
+            <Route path="groups/:slug" element={<GroupDetail />} />
+            <Route path="departments" element={<Groups kind="departments" />} />
+            <Route path="departments/:slug" element={<GroupDetail kind="departments" />} />
+            <Route path="fellowships" element={<FellowshipDirectory />} />
+            <Route path="fellowships/:id" element={<FellowshipDetail />} />
+            <Route path="events" element={<Events />} />
+            <Route path="events/:id" element={<EventDetail />} />
+            <Route path="announcements/:id" element={<AnnouncementDetail />} />
+            <Route path="newsletter" element={<Newsletter />} />
+            <Route path="pastors-desk" element={<Editorial kind="pastorDesk" />} />
+            <Route path="pastors-desk/:id" element={<EditorialDetail kind="pastorDesk" />} />
+            <Route path="fellowship-manual" element={<FellowshipManual key="fellowship" />} />
+            <Route path="fellowship-manual/:lessonId" element={<FellowshipManualLesson key="fellowship" />} />
+            <Route path="sunday-school/manual" element={<FellowshipManual key="school" kind="sunday-school" />} />
+            <Route path="sunday-school/manual/:lessonId" element={<FellowshipManualLesson key="school" kind="sunday-school" />} />
+            <Route path="care/counselling" element={<Counselling />} />
+            <Route path="recognition-feedback" element={<RecognitionFeedback />} />
+            <Route path="recognitions/:id" element={<RecognitionDetail />} />
           </Route>
           <Route path="admin" element={<RequireAuth admin><AdminLayout /></RequireAuth>}>
             <Route index element={<AdminOverview />} />
@@ -124,6 +144,7 @@ function routeElements() {
             <Route path="audit" element={<AdminAudit />} />
             <Route path="announcements" element={<AdminAnnouncements />} />
             <Route path="email-settings" element={<AdminEmailSettings />} />
+            <Route path="livestream" element={<AdminLivestream />} />
             <Route path="newsletter" element={<AdminNewsletter />} />
             <Route path="testimonies" element={<AdminTestimonies />} />
             <Route path="sunday-school/manual" element={<AdminFellowshipManual key="school" kind="sunday-school" />} />

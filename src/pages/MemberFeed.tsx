@@ -248,6 +248,7 @@ export function MemberFeed() {
       ) : <div className="member-feed-list">{items.map((item) => (
         <article className="member-feed-item" key={item.id}>
           <div className="member-feed-item-header">
+            <span className="member-feed-avatar" aria-hidden="true">{(item.author?.displayName ?? (item.type === 'ANNOUNCEMENT' ? 'Oasis of Life' : 'Anonymous')).trim().charAt(0).toUpperCase()}</span>
             <div className="member-feed-meta">
               <strong>{item.author?.displayName ?? (item.type === 'ANNOUNCEMENT' ? 'Oasis of Life' : 'Anonymous')}</strong>
               <span>{labels[item.type]}{item.fellowshipName ? ` · ${item.fellowshipName}` : ''}</span>
@@ -260,9 +261,9 @@ export function MemberFeed() {
           <p className="member-feed-text">{item.text}</p>
           <div className="member-feed-actions">
             <ReactionPicker item={item} busy={Boolean(busy)} onReact={(type) => { void react(item, type) }} />
-            {item.type === 'ANNOUNCEMENT' && <Link to={`/announcements/${encodeURIComponent(item.sourceId)}`}>View announcement</Link>}
-            {item.type === 'RECOGNITION' && <Link to={`/recognitions/${encodeURIComponent(item.sourceId)}`}>View recognition</Link>}
-            {item.type === 'FELLOWSHIP_POST' && item.fellowshipId && <Link to={`/fellowships/${encodeURIComponent(item.fellowshipId)}`}>Visit fellowship wall</Link>}
+            {item.type === 'ANNOUNCEMENT' && <Link to={`/portal/announcements/${encodeURIComponent(item.sourceId)}`}>View announcement</Link>}
+            {item.type === 'RECOGNITION' && <Link to={`/portal/recognitions/${encodeURIComponent(item.sourceId)}`}>View recognition</Link>}
+            {item.type === 'FELLOWSHIP_POST' && item.fellowshipId && <Link to={`/portal/fellowships/${encodeURIComponent(item.fellowshipId)}`}>Visit fellowship wall</Link>}
             {item.type === 'MEMBER_POST' && item.isOwner && confirmDelete === item.id && <>
               <span>Delete this post?</span>
               <button type="button" disabled={Boolean(busy)} onClick={() => remove(item)}>{busy === item.id ? 'Deleting…' : 'Yes, delete'}</button>

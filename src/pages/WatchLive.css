@@ -11,6 +11,7 @@
 .watch-external, .watch-help a { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
 .watch-external { margin-top: 1.5rem; }
 .watch-help { margin-top: 1.2rem; }
+.watch-retry { margin-top: 1.5rem; }
 .watch-next { display: flex; justify-content: space-between; align-items: center; gap: 3rem; }
 .watch-next h2 { margin-bottom: .75rem; }
 .watch-next p { color: var(--muted); }

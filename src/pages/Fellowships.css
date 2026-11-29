@@ -57,21 +57,21 @@
 .fellowship-request time { display: block; color: var(--muted); font-size: .9rem; }
 .fellowship-request-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .fellowship-wall-heading p, .fellowship-posting-note, .fellowship-empty-wall { color: var(--muted); }
-.fellowship-main-composer { margin-top: 1.5rem; }
+.fellowship-main-composer { margin-top: 1.5rem; padding: 1.4rem; border: 1px solid #d5e2da; border-radius: 1rem; background: #fff; }
 .fellowship-composer { display: grid; gap: .7rem; }
 .fellowship-posting-note { margin: 1.25rem 0; }
-.fellowship-post-list { margin-top: 1.5rem; border-top: 1px solid var(--line); }
-.fellowship-post { padding: 1.5rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.fellowship-post-list { display: grid; gap: .8rem; margin-top: 1.5rem; }
+.fellowship-post { padding: 1.4rem; border: 1px solid #d5e2da; border-radius: 1rem; background: #fff; overflow-wrap: anywhere; }
 .fellowship-post-byline { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: baseline; }
 .fellowship-post-byline time { color: var(--muted); font-size: .85rem; }
 .fellowship-post-body { margin: .75rem 0; white-space: pre-wrap; }
 .fellowship-reply-toggle { padding: 0; }
 .fellowship-reply-form { margin-top: 1rem; }
 .fellowship-replies { margin: 1.25rem 0 0 clamp(.5rem, 2vw, 1.5rem); padding-left: clamp(.75rem, 2vw, 1.5rem); border-left: 1px solid #b7cfc0; }
-.fellowship-replies .fellowship-post { padding-bottom: 0; border-bottom: 0; }
+.fellowship-replies .fellowship-post { padding: 1rem 0 0; border: 0; border-radius: 0; }
 .fellowship-reply-pagination { margin: 1rem 0 0 clamp(.5rem, 2vw, 1.5rem); }
 .fellowship-reply-pagination .fellowship-error { margin-bottom: .5rem; }
-.fellowship-empty-wall { padding: 2rem 0; }
+.fellowship-empty-wall { margin-top: 1.5rem; padding: 1.5rem; border: 1px solid #d5e2da; border-radius: 1rem; background: #fff; }
 .fellowship-message { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 1.25rem; border: 1px solid var(--line); border-radius: .6rem; }
 .fellowship-message-error { color: #a62232; }
 .fellowship-manual-link { margin: 1.5rem 0 0; font-size: 1rem; }
