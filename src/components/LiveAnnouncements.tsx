@@ -69,7 +69,7 @@ export function LiveAnnouncements() {
         imageUrl = result.url
       }
       const body = {
-        title: values.title, body: values.body, date: values.date || null, location: values.location || null,
+        title: values.title, body: values.body, date: values.date || null, time: values.time || null, location: values.location || null,
         imageUrl, imageAlt: imageUrl ? values.imageAlt || null : null,
       }
       if (editing === 'new') await request<Announcement>('announcements', 'POST', body)
@@ -79,7 +79,7 @@ export function LiveAnnouncements() {
       await loadDrafts()
     } catch (failure) {
       setSaveFailure(failure)
-      const message = formErrorMessage(failure, 'Could not save the draft.', ['title', 'body', 'date', 'location', 'imageAlt'])
+      const message = formErrorMessage(failure, 'Could not save the draft.', ['title', 'body', 'date', 'time', 'location', 'imageAlt'])
       setError(message)
       toast.error(message)
     } finally { setBusy(false) }

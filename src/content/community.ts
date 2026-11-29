@@ -18,6 +18,7 @@ export type Announcement = {
   title: string
   body: string
   date: string | null
+  time?: string | null
   location: string | null
   imageUrl: string | null
   imageAlt: string | null

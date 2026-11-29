@@ -9,6 +9,7 @@ export type AnnouncementEdit = {
   title: string
   body: string
   date: string
+  time: string
   location: string
   imageAlt: string
   image: File | null
@@ -17,12 +18,12 @@ export type AnnouncementEdit = {
 
 const schema = z.object({
   title: z.string().trim().min(1, 'Enter a title.').max(200),
-  body: z.string().max(5000), date: z.string(), location: z.string().max(500), imageAlt: z.string().max(500),
+  body: z.string().max(5000), date: z.string(), time: z.string().regex(/^$|^([01]\d|2[0-3]):[0-5]\d$/, 'Enter a valid time.'), location: z.string().max(500), imageAlt: z.string().max(500),
 })
 type Values = z.infer<typeof schema>
 
 export function AnnouncementEditor({ initial, saving, error, failure, onSave, onCancel }: {
-  initial: { title: string; body: string; date: string | null; location: string | null; imageUrl: string | null; imageAlt: string | null }
+  initial: { title: string; body: string; date: string | null; time?: string | null; location: string | null; imageUrl: string | null; imageAlt: string | null }
   saving: boolean
   error: string | null
   failure: unknown
@@ -31,20 +32,20 @@ export function AnnouncementEditor({ initial, saving, error, failure, onSave, on
 }) {
   const { register, handleSubmit, setError, formState: { errors } } = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { title: initial.title, body: initial.body, date: initial.date ?? '', location: initial.location ?? '', imageAlt: initial.imageAlt ?? '' },
+    defaultValues: { title: initial.title, body: initial.body, date: initial.date ?? '', time: initial.time ?? '', location: initial.location ?? '', imageAlt: initial.imageAlt ?? '' },
   })
   const [image, setImage] = useState<File | null>(null)
   const [removeImage, setRemoveImage] = useState(false)
   const [fileError, setFileError] = useState<string | null>(null)
 
   useEffect(() => {
-    applyServerErrors(failure, ['title', 'body', 'date', 'location', 'imageAlt'], setError)
+    applyServerErrors(failure, ['title', 'body', 'date', 'time', 'location', 'imageAlt'], setError)
   }, [failure, setError])
 
   return (
     <form className="cms-editor" onSubmit={handleSubmit((values) => {
       if (fileError) return
-      onSave({ title: values.title.trim(), body: values.body.trim(), date: values.date, location: values.location.trim(), imageAlt: values.imageAlt.trim(), image, removeImage })
+      onSave({ title: values.title.trim(), body: values.body.trim(), date: values.date, time: values.time, location: values.location.trim(), imageAlt: values.imageAlt.trim(), image, removeImage })
     })} noValidate>
       <h2>Announcement draft</h2>
       <label>Title
@@ -56,6 +57,7 @@ export function AnnouncementEditor({ initial, saving, error, failure, onSave, on
         <FormError id="announcement-body-error" message={errors.body?.message} />
       </label>
       <label>Date (optional)<input {...register('date')} aria-invalid={Boolean(errors.date)} aria-describedby={errors.date ? 'announcement-date-error' : undefined} type="date" /><FormError id="announcement-date-error" message={errors.date?.message} /></label>
+      <label>Time (optional)<input {...register('time')} aria-invalid={Boolean(errors.time)} aria-describedby={errors.time ? 'announcement-time-error' : undefined} type="time" /><FormError id="announcement-time-error" message={errors.time?.message} /></label>
       <label>Location (optional)<input {...register('location')} aria-invalid={Boolean(errors.location)} aria-describedby={errors.location ? 'announcement-location-error' : undefined} maxLength={500} /><FormError id="announcement-location-error" message={errors.location?.message} /></label>
       {initial.imageUrl && !removeImage && <img className="cms-event-image" src={initial.imageUrl} alt={initial.imageAlt ?? ''} />}
       <label>Image (optional)
