@@ -13,6 +13,8 @@ export type Member = {
 export type OwnMember = Member & {
   dateOfBirth: string | null
   ageVisible: boolean
+  weddingDate?: string | null
+  celebrationsVisible?: boolean
 }
 
 export type MemberPage = {

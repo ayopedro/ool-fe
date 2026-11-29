@@ -1,12 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { Bell, CircleUserRound, House, LayoutDashboard, LogOut, Menu, MessageSquareHeart, Newspaper, UsersRound, X } from 'lucide-react'
+import { Award, Bell, CircleUserRound, HandCoins, HandHeart, House, LayoutDashboard, LogOut, Menu, MessageSquareHeart, Newspaper, UsersRound, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { churchLogo } from '../data/homeContent'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
 import { adminLandingPath } from './adminNavigation'
 import { useUnreadNotifications } from '../notifications/useUnreadNotifications'
+import { getPrayerAccess } from '../prayer/api'
+import type { PrayerAccess } from '../prayer/api'
 import './MemberLayout.css'
 
 export function PortalLayout() {
@@ -15,6 +17,14 @@ export function PortalLayout() {
   const hasUnread = useUnreadNotifications(user?.id)
   const navigate = useNavigate()
   const [signingOut, setSigningOut] = useState(false)
+  const [prayerAccess, setPrayerAccess] = useState<{ userId: string; access: PrayerAccess } | null>(null)
+  const userId = loading ? undefined : user?.id
+  useEffect(() => {
+    if (!userId) return
+    let active = true
+    getPrayerAccess().then((access) => { if (active) setPrayerAccess({ userId, access }) }).catch(() => { /* hide the link when access cannot be checked */ })
+    return () => { active = false }
+  }, [userId])
   const adminLanding = loading ? undefined : adminLandingPath(user)
 
   async function signOut() {
@@ -53,6 +63,9 @@ export function PortalLayout() {
             <NavLink to="/portal/groups" onClick={() => setMenuOpen(false)}><UsersRound size={19} aria-hidden="true" />Groups</NavLink>
             <p>Care &amp; sharing</p>
             <NavLink to="/portal/testimony" onClick={() => setMenuOpen(false)}><MessageSquareHeart size={19} aria-hidden="true" />Share a testimony</NavLink>
+            <NavLink to="/portal/recognition-feedback" onClick={() => setMenuOpen(false)}><Award size={19} aria-hidden="true" />Recognition &amp; feedback</NavLink>
+            {prayerAccess?.userId === user?.id && prayerAccess?.access.canView && <NavLink to="/portal/prayer-wall" onClick={() => setMenuOpen(false)}><HandHeart size={19} aria-hidden="true" />Prayer wall</NavLink>}
+            <Link to="/help-bank" onClick={() => setMenuOpen(false)}><HandCoins size={19} aria-hidden="true" />Help Bank</Link>
             <Link to="/bulletins" onClick={() => setMenuOpen(false)}><Newspaper size={19} aria-hidden="true" />Sunday bulletins</Link>
             <p>Account</p>
             <NavLink to="/portal/notifications" onClick={() => setMenuOpen(false)}><Bell size={19} aria-hidden="true" />Notifications</NavLink>

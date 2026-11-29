@@ -1,6 +1,9 @@
+import rccgLogo from '../assets/rccg-logo.png'
+
 const uploads = 'https://rccgsouthampton.org/wp-content/uploads'
 
-export const churchLogo = `${uploads}/2026/06/cropped-RCCG-transpirent.png`
+export const churchLogo = rccgLogo
+export const churchLogoAlt = 'The Redeemed Christian Church of God logo'
 export const churchPhoto = `${uploads}/2019/10/2022IntlSunday-278.jpg`
 export const communityPhoto = `${uploads}/2022/12/2022IntlSunday-298.jpg`
 export const worshipPhoto = `${uploads}/2022/12/2022IntlSunday-390.jpg`

@@ -13,7 +13,7 @@ export function Media() {
   const videos = recordings.filter((video) => `${video.title} ${video.description}`.toLocaleLowerCase().includes(search))
   return (
     <>
-      <div className="church-page-hero"><h1>Messages for the journey.</h1><p>Explore messages from Oasis of Life, wherever you are.</p></div>
+      <div className="church-page-hero" data-eyebrow="Messages"><h1>Messages for the journey.</h1><p>Explore messages from Oasis of Life, wherever you are.</p></div>
       <section className="section media-library">
         <div className="media-intro">
           <div><h2>Listen, watch and read.</h2><p>Explore the church’s published articles and recordings.</p></div>

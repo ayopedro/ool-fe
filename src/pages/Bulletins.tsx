@@ -7,6 +7,7 @@ import { useConfirmation } from '../components/Confirmation'
 import { bulletinPdfUrl, formatSunday, getBulletins, isSunday, MAX_BULLETIN_SIZE, replaceBulletin, uploadBulletin } from '../bulletins/api'
 import type { Bulletin } from '../bulletins/api'
 import './Bulletins.css'
+import { AdminPageHeader } from '../components/AdminPageHeader'
 
 function messageFor(failure: unknown) {
   return failure instanceof Error ? failure.message : 'Something went wrong. Please try again.'
@@ -68,9 +69,8 @@ function BulletinEntry({ bulletin, latest = false }: { bulletin: Bulletin; lates
 export function AdminBulletins() {
   const { user, loading, error } = useAuth()
   const allowed = hasAdminScope(user, 'bulletins:write')
-  return <div className="bulletins-admin">
-    <h1>Sunday bulletins</h1>
-    <p className="bulletins-intro">Upload or replace a Sunday bulletin. Bulletins are visible to everyone on the website.</p>
+  return <div className="admin-page admin-page-narrow bulletins-admin">
+    <AdminPageHeader eyebrow="CONTENT" title="Sunday bulletins" description="Upload or replace a Sunday bulletin. Bulletins are visible to everyone on the website." />
     {loading && <p role="status">Checking your access…</p>}
     {error && <p className="error" role="alert">{error}</p>}
     {!loading && !error && user && !allowed && <p>An administrator account with the bulletins:write permission is required to upload bulletins.</p>}

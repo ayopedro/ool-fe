@@ -6,8 +6,8 @@ import { toast } from 'sonner'
 import { Link, useNavigate } from 'react-router-dom'
 import { ApiError } from '../auth/api'
 import { useAuth } from '../auth/useAuth'
-import { firstNameField, lastNameField, optionalPhoneField, newPasswordField } from '../auth/formSchemas'
-import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
+import { firstNameField, lastNameField, optionalPhoneField, newPasswordField, PASSWORD_CHANGED_NOTICE, PASSWORD_HINT } from '../auth/formSchemas'
+import { applyServerErrors, formErrorMessage, serverFieldMessage } from '../auth/formErrors'
 import { FormError } from '../components/FormError'
 import { NotificationPreferences } from '../notifications/NotificationPreferences'
 import type { OwnMember } from './types'
@@ -15,10 +15,19 @@ import type { OwnMember } from './types'
 const schema = z.object({
   firstName: firstNameField, lastName: lastNameField, phone: optionalPhoneField,
   gender: z.enum(['UNSPECIFIED', 'FEMALE', 'MALE']), dateOfBirth: z.string(), ageVisible: z.boolean(),
+  weddingDate: z.string(), celebrationsVisible: z.boolean(),
 })
 type Form = z.infer<typeof schema>
 
-const empty: Form = { firstName: '', lastName: '', phone: '', gender: 'UNSPECIFIED', dateOfBirth: '', ageVisible: false }
+const empty: Form = { firstName: '', lastName: '', phone: '', gender: 'UNSPECIFIED', dateOfBirth: '', ageVisible: false, weddingDate: '', celebrationsVisible: false }
+
+function toForm(member: OwnMember): Form {
+  return {
+    firstName: member.firstName, lastName: member.lastName, phone: member.phone ?? '', gender: member.gender,
+    dateOfBirth: member.dateOfBirth ?? '', ageVisible: member.ageVisible,
+    weddingDate: member.weddingDate ?? '', celebrationsVisible: member.celebrationsVisible ?? false,
+  }
+}
 
 export function LiveProfile() {
   const { user, loading, request } = useAuth()
@@ -38,7 +47,7 @@ export function LiveProfile() {
     if (!userId) return
     let active = true
     request<OwnMember>('members/me', 'GET').then((member) => {
-      if (active) reset({ firstName: member.firstName, lastName: member.lastName, phone: member.phone ?? '', gender: member.gender, dateOfBirth: member.dateOfBirth ?? '', ageVisible: member.ageVisible })
+      if (active) reset(toForm(member))
     }).catch((failure: unknown) => {
       if (!active) return
       if (failure instanceof ApiError && failure.status === 404) {
@@ -61,11 +70,12 @@ export function LiveProfile() {
       const saved = await request<OwnMember>('members/me', 'PATCH', {
         firstName: form.firstName.trim(), lastName: form.lastName.trim(), phone: form.phone.trim() || null,
         gender: form.gender, dateOfBirth: form.dateOfBirth || null, ageVisible: form.ageVisible,
+        weddingDate: form.weddingDate || null, celebrationsVisible: form.celebrationsVisible,
       })
-      reset({ firstName: saved.firstName, lastName: saved.lastName, phone: saved.phone ?? '', gender: saved.gender, dateOfBirth: saved.dateOfBirth ?? '', ageVisible: saved.ageVisible })
+      reset(toForm(saved))
       toast.success('Your profile was saved.')
     } catch (failure) {
-      const fields: (keyof Form)[] = ['firstName', 'lastName', 'phone', 'gender', 'dateOfBirth', 'ageVisible']
+      const fields: (keyof Form)[] = ['firstName', 'lastName', 'phone', 'gender', 'dateOfBirth', 'ageVisible', 'weddingDate', 'celebrationsVisible']
       applyServerErrors(failure, fields, setFieldError)
       toast.error(formErrorMessage(failure, 'Could not save your profile.', fields))
     } finally { setBusy(false) }
@@ -74,7 +84,7 @@ export function LiveProfile() {
   return <div className="profile-setup">
     <Link to="/portal" className="link">← Back to the community</Link>
     <h1>Profile & settings</h1>
-    <p>Manage your account details and age visibility.</p>
+    <p>Manage your account details, privacy and the special days you share.</p>
     {loading ? <p role="status">Loading your profile…</p> : !user ? null : fetching ? <p role="status">Loading your profile…</p> : <>
       {error && <p className="profile-notice" role="alert">{error}{loadFailed && <> <button className="btn btn-small" type="button" onClick={() => { setError(null); setLoadFailed(false); setFetching(true); setAttempt((value) => value + 1) }}>Try again</button></>}</p>}
       {notice && <p className="profile-notice" role="status">{notice}</p>}
@@ -89,8 +99,10 @@ export function LiveProfile() {
             <label>Phone number <span>(optional)</span><input {...register('phone')} aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? 'profile-phone-hint profile-phone-error' : 'profile-phone-hint'} type="tel" inputMode="tel" maxLength={40} autoComplete="tel" /><span id="profile-phone-hint">Use a UK number or include the international country code.</span><FormError id="profile-phone-error" message={errors.phone?.message} /></label>
             <label>Gender<select {...register('gender')} aria-invalid={Boolean(errors.gender)} aria-describedby={errors.gender ? 'profile-gender-error' : undefined}><option value="UNSPECIFIED">Not specified</option><option value="FEMALE">Female</option><option value="MALE">Male</option></select><FormError id="profile-gender-error" message={errors.gender?.message} /></label>
             <label>Date of birth <span>(optional)</span><input {...register('dateOfBirth')} aria-invalid={Boolean(errors.dateOfBirth)} aria-describedby={errors.dateOfBirth ? 'profile-birth-error' : undefined} type="date" /><FormError id="profile-birth-error" message={errors.dateOfBirth?.message} /></label>
+            <label>Wedding date <span>(optional)</span><input {...register('weddingDate')} aria-invalid={Boolean(errors.weddingDate)} aria-describedby={errors.weddingDate ? 'profile-wedding-error' : undefined} type="date" /><FormError id="profile-wedding-error" message={errors.weddingDate?.message} /></label>
           </div>
           <label className="profile-option"><span><strong>Share my age band</strong><small>Your date of birth is private. Your age band is visible in the directory and insights only if enabled.</small><FormError id="profile-age-error" message={errors.ageVisible?.message} /></span><input {...register('ageVisible')} aria-invalid={Boolean(errors.ageVisible)} aria-describedby={errors.ageVisible ? 'profile-age-error' : undefined} type="checkbox" /></label>
+          <label className="profile-option"><span><strong>Celebrate my special days with the community</strong><small>Members will see your birthday and wedding anniversary on the feed. Only the day and month are shown, never the year or your age.</small><FormError id="profile-celebrations-error" message={errors.celebrationsVisible?.message} /></span><input {...register('celebrationsVisible')} aria-invalid={Boolean(errors.celebrationsVisible)} aria-describedby={errors.celebrationsVisible ? 'profile-celebrations-error' : undefined} type="checkbox" /></label>
           <button className="btn btn-small" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save profile'}</button>
         </section>
       </form>}
@@ -119,16 +131,20 @@ function ChangePassword() {
     setError(null)
     try {
       await request('auth/password/change', 'POST', { currentPassword, newPassword })
+      // The API ends every session, including this one.
       clearSession()
-      toast.success('Password changed. Please sign in again.')
-      navigate('/login', { replace: true })
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not change your password.') } finally { setBusy(false) }
+      navigate('/login', { replace: true, state: { notice: PASSWORD_CHANGED_NOTICE } })
+    } catch (failure) {
+      const fieldMessage = serverFieldMessage(failure, 'newPassword') ?? serverFieldMessage(failure, 'currentPassword')
+      if (fieldMessage) setError(fieldMessage)
+      else toast.error(failure instanceof Error ? failure.message : 'Could not change your password.')
+    } finally { setBusy(false) }
   }
   return <section className="profile-panel">
     <h2>Account security</h2><p>Changing your password signs you out.</p>
     <form className="profile-fields" onSubmit={(event) => { void submit(event) }}>
       <label>Current password<input type="password" autoComplete="current-password" required maxLength={1024} value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} /></label>
-      <label>New password<input type="password" autoComplete="new-password" required minLength={12} maxLength={1024} aria-describedby="change-password-hint" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} /><span id="change-password-hint">Use at least 12 characters, including an uppercase letter, a lowercase letter, a number and a symbol.</span></label>
+      <label>New password<input type="password" autoComplete="new-password" required maxLength={1024} aria-describedby="change-password-hint" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} /><span id="change-password-hint">{PASSWORD_HINT}</span></label>
       <label>Confirm new password<input type="password" autoComplete="new-password" required maxLength={1024} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} /></label>
       {error && <p role="alert" className="error">{error}</p>}
       <button className="btn btn-small" type="submit" disabled={busy}>{busy ? 'Changing…' : 'Change password'}</button>

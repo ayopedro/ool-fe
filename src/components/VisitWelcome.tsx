@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom'
 import './VisitWelcome.css'
+import { Accessibility, Baby, Bus, Smile } from 'lucide-react'
 
 const questions = [
-  { icon: '👋', title: 'What should I expect?', text: 'Come as you are and join us for worship. For questions about the service, our church team is happy to help.' },
-  { icon: '🧸', title: 'Coming with children or teens?', text: 'Find out about Blessed Generation and contact us for details before your visit.', link: { to: '/groups/children', label: 'Explore Blessed Generation' } },
-  { icon: '🚌', title: 'Getting here', text: 'Use the map and directions below to plan your journey. Please ask us about parking and public transport.' },
-  { icon: '💚', title: 'Accessibility and support', text: 'Please contact the church about access needs or anything that would make your visit more comfortable.' },
+  { icon: Smile, title: 'What should I expect?', text: 'Come as you are and join us for worship. For questions about the service, our church team is happy to help.' },
+  { icon: Baby, title: 'Coming with children or teens?', text: 'Find out about Blessed Generation and contact us for details before your visit.', link: { to: '/groups/children', label: 'Explore Blessed Generation' } },
+  { icon: Bus, title: 'Getting here', text: 'Use the map and directions below to plan your journey. Please ask us about parking and public transport.' },
+  { icon: Accessibility, title: 'Accessibility and support', text: 'Please contact the church about access needs or anything that would make your visit more comfortable.' },
 ]
 
 export function VisitWelcome() {
@@ -19,7 +20,7 @@ export function VisitWelcome() {
       <div className="visit-questions">
         {questions.map((question) => (
           <article key={question.title}>
-            <span aria-hidden="true">{question.icon}</span>
+            <span aria-hidden="true"><question.icon size={24} /></span>
             <div><h3>{question.title}</h3><p>{question.text}</p>
               {question.link && <Link className="link" to={question.link.to}>{question.link.label}</Link>}
             </div>

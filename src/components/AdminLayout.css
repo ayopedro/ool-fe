@@ -2,7 +2,7 @@
 .admin-sidebar { position: sticky; top: 0; align-self: start; height: 100vh; display: flex; flex-direction: column; padding: 1.6rem 1rem 1rem; background: #123b32; color: #e5f1eb; }
 .admin-sidebar-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 .4rem 1.5rem; }
 .admin-brand { color: #fff; font-size: .9rem; }
-.admin-brand .brand-logo { width: 3rem; padding: .2rem; border-radius: .4rem; background: #fff; }
+.admin-brand .brand-logo { width: 2.75rem; height: 2.75rem; background: #fff; box-shadow: 0 0 0 3px #ffffff26; }
 .admin-brand small { color: #b7d1c5; }
 .admin-navigation { min-height: 0; overflow-y: auto; }
 .admin-nav-section { margin: 0 0 1.1rem; }
@@ -14,9 +14,11 @@
 .admin-module-toggle { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 2.45rem; padding: .5rem .75rem; border: 0; border-radius: .5rem; background: transparent; color: #d3e6dc; font: 600 .92rem var(--sans); text-align: left; cursor: pointer; }
 .admin-module-toggle:hover { background: #ffffff12; color: #fff; }
 .admin-module-chevron { margin-left: auto; flex-shrink: 0; }
-.admin-module-links { margin: .15rem 0 .4rem 1.35rem; padding-left: .65rem; border-left: 1px solid #ffffff3d; }
-.admin-module-links a { min-height: 2.2rem; font-size: .88rem; }
-.admin-website-link { border-top: 1px solid #ffffff24; border-radius: 0; padding-top: 1rem; }
+.admin-module-links { display: grid; }
+.admin-nav-section a { position: relative; transition: background .12s, color .12s; }
+.admin-nav-section a.active::before { content: ''; position: absolute; left: -.5rem; top: .55rem; bottom: .55rem; width: 3px; border-radius: 3px; background: #ffce75; }
+.admin-nav-footer { display: grid; gap: .1rem; margin-top: .5rem; padding-top: .75rem; border-top: 1px solid #ffffff24; }
+.admin-website-link { min-height: 2.25rem; color: #b7d1c5; font-size: .86rem; }
 .admin-menu-toggle { display: none; }
 .admin-workspace { min-width: 0; }
 .admin-topbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.5rem; padding: 1rem clamp(1.25rem, 3vw, 3rem); border-bottom: 1px solid #e1e9e4; background: #fff; color: #62756c; font-size: .9rem; }

@@ -6,13 +6,13 @@ import { useContent } from '../content/ContentContext'
 import { getLivestream, saveLivestream, validLivestream } from '../content/livestreamApi'
 import type { Livestream } from '../content/schema'
 import './AdminLivestream.css'
+import { AdminPageHeader } from '../components/AdminPageHeader'
 
 export function AdminLivestream() {
   const { user, loading, error } = useAuth()
   const allowed = hasAdminScope(user, 'livestream:manage')
-  return <div className="livestream-settings">
-    <h1>Livestream</h1>
-    <p className="livestream-intro">Choose the stream link and whether it appears on the public website.</p>
+  return <div className="admin-page admin-page-narrow livestream-settings">
+    <AdminPageHeader eyebrow="CONTENT" title="Livestream" description="Choose the stream link and whether it appears on the public website." />
     {loading && <p role="status">Checking your access…</p>}
     {error && <p className="error" role="alert">{error}</p>}
     {!loading && !error && user && !allowed && <p>An administrator account with the livestream:manage permission is required to manage livestream settings.</p>}

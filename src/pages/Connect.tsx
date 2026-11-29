@@ -8,7 +8,7 @@ import './ChurchPages.css'
 export function Testimony() {
   return (
     <>
-      <div className="church-page-hero">
+      <div className="church-page-hero" data-eyebrow="Testimonies">
         <h1>Share your testimony.</h1>
         <p>Share what God has done in your life with the church.</p>
       </div>
@@ -33,7 +33,7 @@ export function Testimony() {
 export function Give() {
   return (
     <>
-      <div className="church-page-hero"><h1>Give with purpose.</h1><p>Support the life and work of the church.</p></div>
+      <div className="church-page-hero" data-eyebrow="Giving"><h1>Give with purpose.</h1><p>Support the life and work of the church.</p></div>
       <section className="section connect-layout">
         <div><h2>Giving to Oasis of Life</h2><p>Thank you for considering a gift. Please contact the church for current giving options and details.</p></div>
         <div className="connect-panel"><h3>Talk to the church</h3><p>We’ll help you find a way to give.</p><a className="btn" href="tel:+442382549777">Call {churchPhone}</a><a className="link" href="mailto:info@rccgsouthampton.org?subject=Giving%20enquiry">Email about giving</a></div>
@@ -51,7 +51,7 @@ export function Resources() {
   const matchingDeclarations = declarations.filter((item) => `${item.title} ${item.body}`.toLocaleLowerCase().includes(search))
   return (
     <>
-      <div className="church-page-hero"><h1>Faith for every day.</h1><p>Make space for worship and reflection wherever you are.</p></div>
+      <div className="church-page-hero" data-eyebrow="Resources"><h1>Faith for every day.</h1><p>Make space for worship and reflection wherever you are.</p></div>
       <div className="section resource-search">
         <label>Search hymns and declarations<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by title or word" /></label>
         <p className="muted small" role="status">{matchingHymns.length} hymns and {matchingDeclarations.length} declarations found</p>

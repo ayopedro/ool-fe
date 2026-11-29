@@ -15,7 +15,7 @@ export function HomeContent() {
         <img src={worshipPhoto} alt="The Oasis of Life congregation worshipping together" loading="lazy" />
         <div data-reveal>
           <h2>There is a place for you here.</h2>
-          <p>RCCG Oasis of Life Southampton is a parish of The Redeemed Christian Church of God Worldwide. We are a well-established and vibrant church situated in Southampton since June 2006.</p>
+          <p>Oasis of Life Southampton is a parish of The Redeemed Christian Church of God Worldwide. We are a well-established and vibrant church situated in Southampton since June 2006.</p>
           <p>We really love the Lord and we love each other so much. Come and celebrate Jesus Christ with us.</p>
           <Link className="link" to="/about">Get to know us</Link>
         </div>

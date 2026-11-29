@@ -12,6 +12,7 @@ import { FormError } from '../components/FormError'
 import { getPublicTestimonies, testimonySchema } from '../testimonies/api'
 import type { PendingTestimony, PublicTestimony } from '../testimonies/api'
 import './Testimonies.css'
+import { AdminPageHeader } from '../components/AdminPageHeader'
 
 function message(failure: unknown) {
   return failure instanceof Error ? failure.message : 'Something went wrong. Please try again.'
@@ -101,9 +102,8 @@ export function SubmitTestimony() {
 export function AdminTestimonies() {
   const { user, loading, error } = useAuth()
   const allowed = hasAdminScope(user, 'testimonies:moderate')
-  return <div className="testimony-workspace">
-    <h1>Testimonies</h1>
-    <p>Review member stories before they are published. Rejected stories are not published.</p>
+  return <div className="admin-page testimony-workspace">
+    <AdminPageHeader eyebrow="COMMUNICATIONS" title="Testimonies" description="Review member stories before they are published. Rejected stories are not published." />
     {loading ? <p role="status">Checking your access…</p> : error ? <p className="testimony-error" role="alert">{error}</p>
       : !user || !allowed ? <p>Administrator access and the testimonies:moderate permission are required.</p>
         : <TestimonyReview key={user.id} />}

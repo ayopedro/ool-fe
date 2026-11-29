@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Toaster } from 'sonner'
-import { createBrowserRouter, createRoutesFromElements, Link, Navigate, Route, RouterProvider, Routes, useLocation } from 'react-router-dom'
+import { createBrowserRouter, createRoutesFromElements, Navigate, Route, RouterProvider, Routes, useLocation, useParams } from 'react-router-dom'
 import { SiteLayout } from './components/SiteLayout'
 import { PortalLayout } from './components/PortalLayout'
 import { AdminLayout } from './components/AdminLayout'
@@ -43,6 +43,12 @@ import { MemberFeed } from './pages/MemberFeed'
 import { MyCommunity } from './pages/MyCommunity'
 import { AdminAccess } from './pages/AdminAccess'
 import { AdminAudit } from './pages/AdminAudit'
+import { NotFound } from './pages/NotFound'
+import { PrayerWall } from './pages/PrayerWall'
+import { HelpBank } from './pages/HelpBank'
+import { HelpBankOfferForm, HelpBankRequestForm } from './pages/HelpBankForms'
+import { HelpBankActivity } from './pages/HelpBankActivity'
+import { AdminHelpBank } from './pages/AdminHelpBank'
 import { ConfirmationProvider } from './components/Confirmation'
 import { AdminBulletins, Bulletins } from './pages/Bulletins'
 
@@ -53,6 +59,11 @@ export default function App() {
       <RouterProvider router={router} /><Toaster position="bottom-right" />
     </ConfirmationProvider></ContentProvider></AuthProvider>
   )
+}
+
+function RecognitionRedirect() {
+  const { id = '' } = useParams()
+  return <Navigate to={`/portal/recognitions/${encodeURIComponent(id)}`} replace />
 }
 
 export function AppRoutes() {
@@ -91,9 +102,11 @@ function routeElements() {
             <Route path="gallery" element={<Gallery />} />
             <Route path="pastors" element={<Pastors />} />
             <Route path="prayer" element={<PrayerRequest />} />
+            <Route path="help-bank" element={<HelpBank />} />
+            <Route path="help-bank/offer" element={<RequireAuth><HelpBankOfferForm /></RequireAuth>} />
+            <Route path="help-bank/request" element={<RequireAuth><HelpBankRequestForm /></RequireAuth>} />
+            <Route path="help-bank/activity" element={<RequireAuth><HelpBankActivity /></RequireAuth>} />
             <Route path="testimony" element={<Testimony />} />
-            <Route path="recognition-feedback" element={<RecognitionFeedback />} />
-            <Route path="recognitions/:id" element={<RecognitionDetail />} />
             <Route path="give" element={<Give />} />
             <Route path="resources" element={<Resources />} />
             <Route path="newsletter" element={<Newsletter />} />
@@ -113,7 +126,10 @@ function routeElements() {
           <Route path="forgot-password" element={<PasswordRecovery />} />
           <Route path="studio/*" element={<StudioRoute />} />
           <Route path="admin/login" element={<Navigate to="/login" replace />} />
-          {['departments/*', 'events/*', 'announcements/*', 'newsletter', 'pastors-desk/*', 'fellowship-manual/*', 'sunday-school/manual/*', 'care/counselling', 'recognition-feedback', 'recognitions/*'].map((path) =>
+          <Route path="recognition-feedback" element={<Navigate to="/portal/recognition-feedback" replace />} />
+          <Route path="portal/help-bank" element={<Navigate to="/help-bank" replace />} />
+          <Route path="recognitions/:id" element={<RecognitionRedirect />} />
+          {['departments/*', 'events/*', 'announcements/*', 'newsletter', 'pastors-desk/*', 'fellowship-manual/*', 'sunday-school/manual/*', 'care/counselling'].map((path) =>
             <Route key={path} path={`portal/${path}`} element={<PublicPortalRedirect />} />
           )}
           <Route path="portal" element={<RequireAuth><PortalLayout /></RequireAuth>}>
@@ -124,6 +140,9 @@ function routeElements() {
             <Route path="notifications" element={<Notifications />} />
             <Route path="counselling" element={<CounsellingStaff />} />
             <Route path="feedback" element={<FeedbackStaff />} />
+            <Route path="recognition-feedback" element={<RecognitionFeedback />} />
+            <Route path="prayer-wall" element={<PrayerWall />} />
+            <Route path="recognitions/:id" element={<RecognitionDetail />} />
             <Route path="testimony" element={<SubmitTestimony />} />
             <Route path="groups" element={<Groups />} />
             <Route path="groups/:slug" element={<GroupDetail />} />
@@ -141,12 +160,13 @@ function routeElements() {
             <Route path="announcements" element={<AdminAnnouncements />} />
             <Route path="email-settings" element={<AdminEmailSettings />} />
             <Route path="livestream" element={<AdminLivestream />} />
+            <Route path="help-bank" element={<AdminHelpBank />} />
             <Route path="newsletter" element={<AdminNewsletter />} />
             <Route path="bulletins" element={<AdminBulletins />} />
             <Route path="testimonies" element={<AdminTestimonies />} />
             <Route path="sunday-school/manual" element={<AdminFellowshipManual key="school" kind="sunday-school" />} />
             <Route path="fellowship-manual" element={<AdminFellowshipManual key="fellowship" />} />
           </Route>
-          <Route path="*" element={<main className="section page-top"><h1>Page not found</h1><p>This page is not available.</p><Link className="link" to="/">Return to the website</Link></main>} />
+          <Route path="*" element={<NotFound />} />
         </>
 }

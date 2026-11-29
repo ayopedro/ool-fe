@@ -2,7 +2,7 @@
 .portal-header { background: #fff; border-bottom: 1px solid var(--line); }
 .portal-header-inner { max-width: 90rem; margin: auto; padding: .8rem clamp(1.25rem, 4vw, 4rem); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 2rem; }
 .portal-brand { min-width: max-content; }
-.portal-brand .brand-logo { width: 3.3rem; }
+.portal-brand .brand-logo { width: 2.9rem; height: 2.9rem; }
 .portal-nav { display: flex; align-items: center; justify-content: center; gap: .25rem; min-width: 0; }
 .portal-nav a { white-space: nowrap; padding: .65rem .85rem; border-radius: .6rem; color: #49605a; font-size: .95rem; font-weight: 700; }
 .portal-nav a:hover { background: #f0f7f3; color: #10584b; }

@@ -76,6 +76,7 @@ export const sections: Record<Section, { label: string; singular: string; fields
     label: 'Service times', singular: 'service',
     fields: [
       { key: 'name', label: 'Name' },
+      { key: 'day', label: 'Day', optional: true, hint: 'For example: Sundays, Wednesdays or Fridays.' },
       { key: 'times', label: 'Times', type: 'textarea', hint: 'One time per line.' },
       { key: 'exception', label: 'Attendance exception', optional: true, hint: 'Only add this when the service is not both in person and online.' },
     ],

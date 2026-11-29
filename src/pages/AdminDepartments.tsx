@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from 'react-router-dom'
-import { UserMinus, UserPlus } from 'lucide-react'
+import { Plus, UserMinus, UserPlus } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
 import { useConfirmation } from '../components/Confirmation'
@@ -15,6 +15,8 @@ import type { DepartmentValues } from '../departments/create'
 import './AdminContent.css'
 import './Newsletter.css'
 import './AdminGroups.css'
+import { AdminPageHeader } from '../components/AdminPageHeader'
+import { Modal } from '../components/Modal'
 
 const empty: DepartmentValues = {
   slug: '', name: '', tagline: '', description: '', leaderUserId: '', activities: '', image: '', hue: '', isPublic: false,
@@ -29,9 +31,8 @@ export function AdminDepartments() {
   const canArchive = hasAdminScope(user, 'departments:archive')
   const canManageMembers = hasAdminScope(user, 'departments:manage-members')
   const allowed = canCreate || canView || canEdit || canArchive || canManageMembers
-  return <div className="newsletter-admin">
-    <h1>Departments</h1>
-    <p className="newsletter-intro">Manage departments and their members.</p>
+  return <div className="admin-page">
+    <AdminPageHeader eyebrow="COMMUNITY" title="Departments" description="Manage departments, their leaders and their members." />
     {loading && <p role="status">Checking your access…</p>}
     {!loading && !allowed && <p className="newsletter-feedback">A department management permission is required.</p>}
     {!loading && allowed && user && <DepartmentManager key={user.id} canCreate={canCreate} canView={canView} canEdit={canEdit} canArchive={canArchive} canManageMembers={canManageMembers} />}
@@ -66,19 +67,22 @@ function DepartmentManager({ canCreate, canView, canEdit, canArchive, canManageM
     catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not update the department.') } finally { setBusy(false) }
   }
   return <div className="admin-groups">
-    {canCreate && <button className="btn btn-small" type="button" onClick={() => setCreating(!creating)}>{creating ? 'Close creation form' : 'Create department'}</button>}
-    {creating && <DepartmentForm onCreated={() => setAttempt((n) => n + 1)} />}
-    {canView && <label><input type="checkbox" checked={archived} onChange={(event) => { setArchived(event.target.checked); setDepartments(null); setSelected(null); setEditing(null) }} /> Show archived departments</label>}
+    <div className="admin-toolbar">
+      {canView ? <label className="admin-switch"><input type="checkbox" checked={archived} onChange={(event) => { setArchived(event.target.checked); setDepartments(null); setSelected(null); setEditing(null) }} /> Show archived departments</label> : <span />}
+      <Link className="admin-outline-button" to="/departments">View public directory</Link>
+      {canCreate && <button className="btn btn-small" type="button" onClick={() => setCreating(true)}><Plus size={16} aria-hidden="true" />Create department</button>}
+    </div>
+    {creating && <Modal open size="large" title="Create department" description="Departments can be shown in the public directory or kept internal." onClose={() => setCreating(false)}><DepartmentForm onCreated={() => { setCreating(false); setAttempt((n) => n + 1) }} /></Modal>}
     {error && <p role="alert">{error} <button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></p>}
     {!departments && !error && <p role="status">Loading departments…</p>}
-    {departments?.length === 0 && <p>No departments found.</p>}
-    {departments && <div className="cms-list">{departments.map((item) => <article className="cms-row" key={item.id}><div><h2>{item.name}</h2><p>{item.tagline}</p></div><div className="cms-actions">
+    {departments?.length === 0 && <div className="admin-empty-state"><h2>{archived ? 'No archived departments' : 'No departments yet'}</h2><p>{archived ? 'Archived departments will appear here.' : 'Create a department to organise teams and their members.'}</p></div>}
+    {departments && <div className="cms-list">{departments.map((item) => <article className="cms-row" key={item.id}><div className="cms-row-main"><h2>{item.name}{!item.isPublic && <span className="admin-status">Internal</span>}{item.archived && <span className="admin-status">Archived</span>}</h2><p>{item.tagline}</p></div><div className="cms-actions">
       {canManageMembers && !item.archived && <button className="admin-outline-button" type="button" onClick={() => setSelected(item)}>Manage members</button>}
       {canEdit && !item.archived && <button className="admin-outline-button" type="button" onClick={() => setEditing(item)}>Edit</button>}
       {canArchive && <button className="admin-outline-button" type="button" disabled={busy} onClick={() => { void toggleArchive(item) }}>{item.archived ? 'Restore' : 'Archive'}</button>}
     </div></article>)}</div>}
-    {editing && <DepartmentEditor key={editing.id} department={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); setAttempt((n) => n + 1); retryDirectory('departments') }} />}
-    {selected && <DepartmentMembers key={selected.id} department={selected} onClose={() => setSelected(null)} />}
+    {editing && <Modal open size="large" title={`Edit ${editing.name}`} onClose={() => setEditing(null)}><DepartmentEditor key={editing.id} department={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); setAttempt((n) => n + 1); retryDirectory('departments') }} /></Modal>}
+    {selected && <Modal open size="large" title={`Members of ${selected.name}`} description="Search for active members to add them, or remove existing members." onClose={() => setSelected(null)}><DepartmentMembers key={selected.id} department={selected} /></Modal>}
   </div>
 }
 
@@ -110,7 +114,7 @@ function DepartmentEditor({ department, onClose, onSaved }: { department: Depart
       onSaved()
     } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not save the department.') } finally { setBusy(false) }
   }
-  return <form className="cms-editor newsletter-form" onSubmit={(event) => { void save(event) }}><h2>Edit {department.name}</h2>
+  return <form className="cms-editor newsletter-form admin-modal-form" onSubmit={(event) => { void save(event) }}>
     {(['name', 'slug', 'tagline', 'leaderName', 'image', 'hue'] as const).map((field) => <label key={field}>{({ name: 'Name', slug: 'Slug', tagline: 'Tagline', leaderName: 'Leader name', image: 'Image URL', hue: 'Hue' })[field]}<input value={values[field]} required={['name', 'slug', 'tagline', 'leaderName'].includes(field)} onChange={(event) => setValues({ ...values, [field]: event.target.value })} /></label>)}
     <label>Linked leader<select value={leader} onChange={(event) => setLeader(event.target.value)}><option value="keep">Keep current leader</option><option value="unlink">Use leader name only</option>{members?.map((member) => <option key={member.id} value={member.id}>{member.firstName} {member.lastName}</option>)}</select></label>
     {!members && !membersError && <p role="status">Loading department members…</p>}
@@ -123,7 +127,7 @@ function DepartmentEditor({ department, onClose, onSaved }: { department: Depart
   </form>
 }
 
-function DepartmentMembers({ department, onClose }: { department: Department; onClose: () => void }) {
+function DepartmentMembers({ department }: { department: Department }) {
   const { request } = useAuth()
   const confirm = useConfirmation()
   const [members, setMembers] = useState<DepartmentMember[] | null>(null)
@@ -157,7 +161,7 @@ function DepartmentMembers({ department, onClose }: { department: Department; on
     try { await request(`departments/${encodeURIComponent(department.id)}/members/${encodeURIComponent(memberId)}`, adding ? 'PUT' : 'DELETE'); toast.success(adding ? 'Member added.' : 'Member removed.'); setAttempt((n) => n + 1) }
     catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not update membership.') } finally { setBusy(false) }
   }
-  return <section className="admin-group-members"><h2>Members of {department.name}</h2><button type="button" className="newsletter-text-button" onClick={onClose}>Close member management</button>
+  return <div className="admin-group-members">
     {error && <p role="alert">{error} <button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Reload members</button></p>}
     {!members && !error ? <p role="status">Loading members…</p> : members?.length === 0 ? <p>No members yet.</p> : members && <table className="admin-group-table" aria-label="Department members"><thead><tr><th scope="col">Member</th><th scope="col">Actions</th></tr></thead><tbody>{members.map((member) => <tr key={member.id}><th scope="row">{member.firstName} {member.lastName}</th><td><button className="admin-group-icon" disabled={busy} type="button" aria-label={`Remove ${member.firstName} ${member.lastName}`} title="Remove member" onClick={() => { void change(member.id, false, `${member.firstName} ${member.lastName}`) }}><UserMinus size={18} aria-hidden="true" /></button></td></tr>)}</tbody></table>}
     <form className="admin-group-search" onSubmit={(event) => { event.preventDefault(); setResults(null); setSearchError(null); setPage(1); setSearch(query.trim()); setSearchAttempt((n) => n + 1) }}><label>Search active members<input type="search" maxLength={100} value={query} onChange={(event) => setQuery(event.target.value)} /></label><button className="admin-outline-button">Search</button></form>
@@ -165,7 +169,7 @@ function DepartmentMembers({ department, onClose }: { department: Department; on
     {search !== null && !results && !searchError && <p role="status">Searching…</p>}
     {results && (results.length ? <table className="admin-group-table" aria-label="Member search results"><thead><tr><th scope="col">Member</th><th scope="col">Actions</th></tr></thead><tbody>{results.map((member) => { const isMember = Boolean(members?.some((item) => item.id === member.id)); return <tr key={member.id}><th scope="row">{member.name}</th><td><button className="admin-group-icon" type="button" aria-label={isMember ? `${member.name} is already a member` : `Add ${member.name}`} title={isMember ? 'Already a member' : 'Add member'} disabled={busy || isMember} onClick={() => { void change(member.id, true, member.name) }}><UserPlus size={18} aria-hidden="true" /></button></td></tr> })}</tbody></table> : <p>No members found.</p>)}
     {results && totalPages > 1 && <div className="cms-actions"><button className="admin-outline-button" type="button" disabled={page <= 1} onClick={() => { setResults(null); setPage((n) => n - 1) }}>Previous</button><span>Page {page} of {totalPages}</span><button className="admin-outline-button" type="button" disabled={page >= totalPages} onClick={() => { setResults(null); setPage((n) => n + 1) }}>Next</button></div>}
-  </section>
+  </div>
 }
 
 function DepartmentForm({ onCreated }: { onCreated: () => void }) {
@@ -210,7 +214,7 @@ function DepartmentForm({ onCreated }: { onCreated: () => void }) {
 
   return <>
       {showDirectoryLink && <p className="newsletter-feedback"><Link className="link" to="/departments">View public directory</Link></p>}
-      <form className="cms-editor newsletter-form" onSubmit={handleSubmit(submit)} noValidate>
+      <form className="cms-editor newsletter-form admin-modal-form" onSubmit={handleSubmit(submit)} noValidate>
         <label>Name<input {...register('name')} required maxLength={200} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'department-name-error' : undefined} /><FormError id="department-name-error" message={errors.name?.message} /></label>
         <label>Slug<input {...register('slug')} required maxLength={100} aria-invalid={Boolean(errors.slug)} aria-describedby={errors.slug ? 'department-slug-hint department-slug-error' : 'department-slug-hint'} /><span className="small" id="department-slug-hint">Used in the public URL; lowercase letters, numbers and hyphens only.</span><FormError id="department-slug-error" message={errors.slug?.message} /></label>
         <label>Tagline<input {...register('tagline')} required maxLength={500} aria-invalid={Boolean(errors.tagline)} aria-describedby={errors.tagline ? 'department-tagline-error' : undefined} /><FormError id="department-tagline-error" message={errors.tagline?.message} /></label>

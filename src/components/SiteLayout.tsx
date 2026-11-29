@@ -1,13 +1,17 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { church } from '../data/site'
-import { churchLogo } from '../data/homeContent'
+import { churchLogo, churchLogoAlt } from '../data/homeContent'
 import { useContent } from '../content/ContentContext'
 import { SiteNavigation } from './SiteNavigation'
+import { useSiteMotion } from '../hooks/useSiteMotion'
+import './SiteMotion.css'
 
 export function SiteLayout() {
   const { pathname } = useLocation()
+  const main = useRef<HTMLElement>(null)
+  useSiteMotion(main, pathname)
   const { content } = useContent()
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -23,7 +27,7 @@ export function SiteLayout() {
           <Link className="live-link" to="/live">Watch live</Link>
         </div>
       )}
-      <main id="main-content" tabIndex={-1}>
+      <main id="main-content" tabIndex={-1} ref={main}>
         <Outlet />
       </main>
       <footer className="footer">
@@ -46,6 +50,14 @@ export function SiteLayout() {
                 <address>{church.address}</address>
                 <a href="tel:+442382549777">{church.phone}</a>
               </div>
+            </div>
+          </div>
+          <div className="footer-affiliation">
+            <img src={churchLogo} alt={churchLogoAlt} width="88" height="88" />
+            <div>
+              <p className="footer-affiliation-eyebrow">Proudly a parish of</p>
+              <strong>The Redeemed Christian Church of God</strong>
+              <p>Part of a worldwide family of believers, holding to the same faith, doctrine and mission: to make heaven and take as many people as possible with us.</p>
             </div>
           </div>
           <div className="footer-bottom">

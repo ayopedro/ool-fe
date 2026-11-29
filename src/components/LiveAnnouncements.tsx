@@ -113,7 +113,7 @@ export function LiveAnnouncements() {
   }
 
   return <div className="admin-page">
-    <div className="admin-page-heading"><div><h1>Announcements</h1><p>Review drafts and share updates with your community.</p></div>
+    <div className="admin-page-heading"><div><p className="admin-overline">COMMUNICATIONS</p><h1>Announcements</h1><p>Review drafts and share updates with your community.</p></div>
       {canWrite && !editing && <button className="admin-outline-button admin-add-event" type="button" onClick={() => { setError(null); setSaveFailure(null); setEditing('new') }}>Add announcement</button>}
     </div>
     {!canWrite && <p className="admin-access-notice">You need announcement management access to create or publish announcements.</p>}

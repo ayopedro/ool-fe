@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from 'react-router-dom'
-import { Check, UserMinus, UserPlus, X } from 'lucide-react'
+import { Check, Plus, UserMinus, UserPlus, X } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
@@ -15,6 +15,8 @@ import type { Group, GroupPerson, GroupValues } from '../groups/api'
 import './AdminContent.css'
 import './Newsletter.css'
 import './AdminGroups.css'
+import { AdminPageHeader } from '../components/AdminPageHeader'
+import { Modal } from '../components/Modal'
 
 const empty: GroupValues = { name: '', tagline: '', description: '', leader: '', activities: '', image: '', audience: '', hue: '', access: 'open' }
 const fields = ['name', 'tagline', 'description', 'leader', 'activities', 'image', 'audience', 'hue', 'access'] as const
@@ -26,9 +28,8 @@ export function AdminGroups() {
   const canReadMembers = hasAdminScope(user, 'groups:members:read')
   const canWriteMembers = hasAdminScope(user, 'groups:members:write')
   const allowed = canWrite || canReadMembers || canWriteMembers
-  return <div className="newsletter-admin">
-    <h1>Groups</h1>
-    <p className="newsletter-intro">Manage the groups in the church directory and their members.</p>
+  return <div className="admin-page">
+    <AdminPageHeader eyebrow="COMMUNITY" title="Groups" description="Manage the groups in the church directory and their members." />
     {loading && <p role="status">Checking your access…</p>}
     {!loading && !allowed && <p className="newsletter-feedback">An administrator account with a group management permission is required.</p>}
     {!loading && allowed && user && <GroupManager key={user.id} canWrite={canWrite} canReadMembers={canReadMembers} canWriteMembers={canWriteMembers} />}
@@ -67,28 +68,31 @@ function GroupManager({ canWrite, canReadMembers, canWriteMembers }: { canWrite:
   }
 
   return <div className="admin-groups">
-    {canWrite && <button className="btn btn-small" type="button" disabled={busy} onClick={() => setEditing('new')}>Create group</button>}
+    <div className="admin-toolbar">
+      <p className="admin-toolbar-count">{groups ? `${groups.length} group${groups.length === 1 ? '' : 's'}` : ''}</p>
+      <Link className="admin-outline-button" to="/groups">View public directory</Link>
+      {canWrite && <button className="btn btn-small" type="button" disabled={busy} onClick={() => setEditing('new')}><Plus size={16} aria-hidden="true" />Create group</button>}
+    </div>
     {error && <div role="alert"><p className="error">{error}</p><button className="newsletter-text-button" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Reload groups</button></div>}
-    {editing && <GroupEditor key={editing === 'new' ? 'new' : editing.id} group={editing === 'new' ? null : editing} onCancel={() => setEditing(null)} onSaved={(saved) => {
+    {editing && <Modal open size="large" title={editing === 'new' ? 'Create group' : `Edit ${editing.name}`} description="These details appear in the church groups directory." onClose={() => setEditing(null)}><GroupEditor key={editing === 'new' ? 'new' : editing.id} group={editing === 'new' ? null : editing} onCancel={() => setEditing(null)} onSaved={(saved) => {
       setGroups((previous) => [...(previous ?? []).filter((item) => item.id !== saved.id), saved].sort((a, b) => a.name.localeCompare(b.name)))
       if (selected?.id === saved.id) setSelected(saved)
       setEditing(null)
       toast.success('Group saved.')
       retryDirectory('groups')
-    }} />}
+    }} /></Modal>}
     {!groups && !error && <p role="status">Loading groups…</p>}
-    {groups?.length === 0 && <p>No groups are listed yet.</p>}
+    {groups?.length === 0 && <div className="admin-empty-state"><h2>No groups yet</h2><p>Groups you create appear in the public church directory.</p></div>}
     {groups && groups.length > 0 && <div className="cms-list">
       {groups.map((group) => <article className="cms-row" key={group.id}>
-        <div><h2>{group.name}</h2><p>{group.tagline}</p></div>
+        <div className="cms-row-main"><h2>{group.name}</h2><p>{group.tagline}</p></div>
         <div className="cms-actions">
           {(canReadMembers || canWriteMembers) && <button className="admin-outline-button" type="button" disabled={busy} onClick={() => setSelected(group)}>Manage members</button>}
           {canWrite && <><button className="admin-outline-button" type="button" disabled={busy} onClick={() => setEditing(group)}>Edit</button><button className="admin-outline-button" type="button" disabled={busy} onClick={() => { void archive(group) }}>Archive</button></>}
         </div>
       </article>)}
     </div>}
-    {selected && <GroupMembers key={selected.id} group={selected} canRead={canReadMembers} canWrite={canWriteMembers} onClose={() => setSelected(null)} />}
-    <p><Link className="link" to="/groups">View public directory</Link></p>
+    {selected && <Modal open size="large" title={`Members of ${selected.name}`} description="Review join requests and add or remove members." onClose={() => setSelected(null)}><GroupMembers key={selected.id} group={selected} canRead={canReadMembers} canWrite={canWriteMembers} /></Modal>}
   </div>
 }
 
@@ -104,8 +108,7 @@ function GroupEditor({ group, onCancel, onSaved }: { group: Group | null; onCanc
       toast.error(formErrorMessage(failure, 'The group could not be saved.', fields))
     } finally { setBusy(false) }
   }
-  return <form className="cms-editor newsletter-form" onSubmit={handleSubmit(submit)} noValidate>
-    <h2>{group ? `Edit ${group.name}` : 'Create group'}</h2>
+  return <form className="cms-editor newsletter-form admin-modal-form" onSubmit={handleSubmit(submit)} noValidate>
     <label>Name<input {...register('name')} maxLength={200} required aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'group-name-error' : undefined} /><FormError id="group-name-error" message={errors.name?.message} /></label>
     <label>Tagline<input {...register('tagline')} maxLength={500} required aria-invalid={Boolean(errors.tagline)} aria-describedby={errors.tagline ? 'group-tagline-error' : undefined} /><FormError id="group-tagline-error" message={errors.tagline?.message} /></label>
     <label>Description<textarea {...register('description')} maxLength={10000} rows={4} required aria-invalid={Boolean(errors.description)} aria-describedby={errors.description ? 'group-description-error' : undefined} /><FormError id="group-description-error" message={errors.description?.message} /></label>
@@ -119,7 +122,7 @@ function GroupEditor({ group, onCancel, onSaved }: { group: Group | null; onCanc
   </form>
 }
 
-function GroupMembers({ group, canRead, canWrite, onClose }: { group: Group; canRead: boolean; canWrite: boolean; onClose: () => void }) {
+function GroupMembers({ group, canRead, canWrite }: { group: Group; canRead: boolean; canWrite: boolean }) {
   const confirm = useConfirmation()
   const [members, setMembers] = useState<GroupPerson[] | null>(null)
   const [requests, setRequests] = useState<GroupPerson[] | null>(null)
@@ -155,9 +158,7 @@ function GroupMembers({ group, canRead, canWrite, onClose }: { group: Group; can
   }
   const name = (person: GroupPerson) => `${person.member.firstName} ${person.member.lastName}`
 
-  return <section className="admin-group-members" aria-labelledby="group-members-heading">
-    <h2 id="group-members-heading">Members of {group.name}</h2>
-    <button className="newsletter-text-button" type="button" disabled={busy} onClick={onClose}>Close member management</button>
+  return <div className="admin-group-members">
     {loadError && <p role="alert">{loadError} <button className="newsletter-text-button" type="button" onClick={() => { setLoadError(null); setAttempt((n) => n + 1) }}>Try again</button></p>}
     {canRead && <section><h3>Current members</h3>{!members && !loadError ? <p role="status">Loading members…</p> : members?.length === 0 ? <p>No members yet.</p> : members && <table className="admin-group-table" aria-label="Current members">
       <thead><tr><th scope="col">Member</th>{canWrite && <th scope="col">Actions</th>}</tr></thead>
@@ -181,5 +182,5 @@ function GroupMembers({ group, canRead, canWrite, onClose }: { group: Group; can
         </>}
       </section>}
     </>}
-  </section>
+  </div>
 }

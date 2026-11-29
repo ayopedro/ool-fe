@@ -4,7 +4,7 @@
 .visit-welcome-intro p { max-width: 38ch; margin-bottom: 1.5rem; color: #48635b; font-size: 1.15rem; }
 .visit-questions { border-top: 1px solid var(--line); }
 .visit-questions article { display: grid; grid-template-columns: 3.4rem 1fr; gap: 1.2rem; padding: 1.5rem 0; border-bottom: 1px solid var(--line); }
-.visit-questions article > span { display: grid; place-items: center; width: 3.4rem; height: 3.4rem; border-radius: 1rem; background: #e4f2e9; font-size: 1.8rem; }
+.visit-questions article > span { display: grid; place-items: center; width: 3.4rem; height: 3.4rem; border-radius: 1rem; background: #e4f2e9; color: #176f5e; }
 .visit-questions h3 { margin: 0 0 .45rem; }
 .visit-questions p { max-width: 56ch; color: #48635b; }
 .visit-questions a { display: inline-block; margin-top: .6rem; }

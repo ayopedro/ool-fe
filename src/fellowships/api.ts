@@ -90,6 +90,11 @@ export function createFellowshipPost(id: string, content: string, parentId?: str
   return request<FellowshipPost>(path, 'POST', { content })
 }
 
+/** Allowed for the author, the fellowship leader, or an admin with fellowships:manage. Replies are deleted with their post. */
+export function deleteFellowshipPost(id: string, postId: string) {
+  return request<null>(`fellowships/${encodeURIComponent(id)}/posts/${encodeURIComponent(postId)}`, 'DELETE')
+}
+
 export function createFellowship(input: CreateFellowshipInput) {
   return request<Fellowship>('fellowships', 'POST', input)
 }

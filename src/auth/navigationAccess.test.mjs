@@ -206,7 +206,7 @@ test('member navigation hides authenticated destinations when signed out or load
 test('member navigation exposes existing destinations without staff-only links', () => {
   const destinations = [
     '/portal', '/portal/people', '/portal/fellowships', '/portal/groups',
-    '/portal/testimony', '/portal/notifications', '/portal/profile',
+    '/portal/testimony', '/portal/recognition-feedback', '/portal/notifications', '/portal/profile',
   ]
   const html = render(PortalLayout, user('member'))
   const navigation = html.match(/<nav id="member-navigation".*?<\/nav>/)?.[0]
@@ -214,7 +214,7 @@ test('member navigation exposes existing destinations without staff-only links',
   for (const heading of ['Community', 'Care &amp; sharing', 'Account']) {
     assert.ok(navigation.includes(`<p>${heading}</p>`), heading)
   }
-  for (const path of ['/portal/departments', '/portal/events', '/portal/newsletter', '/portal/pastors-desk', '/portal/fellowship-manual', '/portal/sunday-school/manual', '/portal/care/counselling', '/portal/recognition-feedback']) {
+  for (const path of ['/portal/departments', '/portal/events', '/portal/newsletter', '/portal/pastors-desk', '/portal/fellowship-manual', '/portal/sunday-school/manual', '/portal/care/counselling']) {
     assert.ok(!navigation.includes(`href="${path}"`), path)
   }
   assert.match(navigation, /href="\/"[^>]*>Visit the website/)
@@ -295,9 +295,14 @@ test('preview-only URLs no longer resolve while live destinations remain', () =>
   const renderPath = (path, currentUser = null) => renderToStaticMarkup(React.createElement(AuthContext.Provider, {
     value: { user: currentUser, loading: false, error: null },
   }, React.createElement(MemoryRouter, { initialEntries: [path] }, React.createElement(AppRoutes))))
-  for (const path of ['/admin/help-bank', '/portal/help-bank', '/portal/sunday-school', '/sunday-school/sample-lesson']) {
+  for (const path of ['/portal/sunday-school', '/sunday-school/sample-lesson']) {
     assert.match(renderPath(path), /Page not found/)
   }
+  assert.match(renderPath('/help-bank'), /Help Bank/)
+  assert.match(renderPath('/help-bank'), /Sign in to share or ask/)
+  assert.doesNotMatch(renderPath('/portal/help-bank'), /Page not found/)
+  assert.equal(canSeeAdminLink('/admin/help-bank', user('admin')), false)
+  assert.equal(canSeeAdminLink('/admin/help-bank', user('admin', ['helpbank:moderate'])), true)
   assert.match(renderPath('/portal/notifications', user('member')), /Notifications/)
   assert.match(renderPath('/portal/community', user('member')), /My groups and fellowships/)
   assert.match(renderPath('/admin/access', user('admin', ['access:read'])), /Access and roles/)

@@ -39,7 +39,7 @@ export function Counselling() {
   }
 
   return <>
-    <div className="church-page-hero">
+    <div className="church-page-hero" data-eyebrow="Counselling">
       <h1>Talk to someone</h1>
       <p>You can ask the church for counselling support, whether or not you are part of the church.</p>
     </div>
@@ -58,10 +58,10 @@ export function Counselling() {
         <p>Thank you for reaching out. The church can follow up using the email address you provided.</p>
         <Link className="link" to="/care">Return to care and support</Link>
       </div> : <form className="connect-form" onSubmit={handleSubmit(submit)} noValidate>
-        <div><h2>Request support</h2><p>Only your email address is required.</p></div>
+        <div><h2>Request support</h2><p>We need your email address and a short note so the team can follow up.</p></div>
         <label>Email address<input {...register('email')} type="email" autoComplete="email" required maxLength={320} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'counselling-email-error' : undefined} /><FormError id="counselling-email-error" message={errors.email?.message} /></label>
         <label>Name (optional)<input {...register('name')} autoComplete="name" maxLength={120} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'counselling-name-error' : undefined} /><FormError id="counselling-name-error" message={errors.name?.message} /></label>
-        <label>Anything you would like us to know? (optional)<textarea {...register('message')} rows={5} maxLength={2000} aria-invalid={Boolean(errors.message)} aria-describedby={`counselling-message-hint${errors.message ? ' counselling-message-error' : ''}`} /><span className="counselling-hint" id="counselling-message-hint">Please avoid sharing sensitive details in this form.</span><FormError id="counselling-message-error" message={errors.message?.message} /></label>
+        <label>Anything you would like us to know?<textarea {...register('message')} rows={5} maxLength={2000} required aria-invalid={Boolean(errors.message)} aria-describedby={`counselling-message-hint${errors.message ? ' counselling-message-error' : ''}`} /><span className="counselling-hint" id="counselling-message-hint">Please avoid sharing sensitive details in this form.</span><FormError id="counselling-message-error" message={errors.message?.message} /></label>
         <button className="btn" type="submit" disabled={busy}>{busy ? 'Sending…' : 'Send request'}</button>
       </form>}
     </section>

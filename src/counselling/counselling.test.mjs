@@ -31,9 +31,10 @@ function render(Component, user = null, path = '/') {
 
 const user = (role, scopes = []) => ({ id: '1', email: 'staff@example.com', role, scopes, profile: null })
 
-test('validation accepts only a valid email and optional bounded details', () => {
-  const valid = { email: ' person@example.com ', name: ' ', message: '' }
-  assert.deepEqual(counsellingSchema.parse(valid), { email: 'person@example.com', name: '', message: '' })
+test('validation requires a valid email and a message, with an optional bounded name', () => {
+  const valid = { email: ' person@example.com ', name: ' ', message: ' Please call me ' }
+  assert.deepEqual(counsellingSchema.parse(valid), { email: 'person@example.com', name: '', message: 'Please call me' })
+  assert.equal(counsellingSchema.safeParse({ ...valid, message: '  ' }).success, false)
   assert.equal(counsellingSchema.safeParse({ ...valid, email: 'not-an-email' }).success, false)
   assert.equal(counsellingSchema.safeParse({ ...valid, name: 'x'.repeat(121) }).success, false)
   assert.equal(counsellingSchema.safeParse({ ...valid, message: 'x'.repeat(2001) }).success, false)
@@ -45,20 +46,20 @@ test('public submission sends only supplied fields and surfaces backend errors',
     captured = { url, ...options }
     return new Response(JSON.stringify({ message: 'Success', data: null }), { status: 202 })
   }
-  await submitCounsellingRequest({ email: ' person@example.com ', name: ' ', message: '' })
+  await submitCounsellingRequest({ email: ' person@example.com ', name: ' ', message: ' Please call me ' })
   assert.equal(captured.url, 'http://localhost:3000/counselling/requests')
   assert.equal(captured.method, 'POST')
   assert.equal(captured.headers.Authorization, undefined)
-  assert.deepEqual(JSON.parse(captured.body), { email: 'person@example.com' })
+  assert.deepEqual(JSON.parse(captured.body), { email: 'person@example.com', message: 'Please call me' })
   globalThis.fetch = async () => new Response(JSON.stringify({ error: { message: 'Too many requests' } }), { status: 429 })
-  await assert.rejects(submitCounsellingRequest({ email: 'person@example.com', name: '', message: '' }), { status: 429 })
+  await assert.rejects(submitCounsellingRequest({ email: 'person@example.com', name: '', message: 'Hello' }), { status: 429 })
 })
 
-test('public form has associated labels, optional details and urgent guidance', () => {
+test('public form has associated labels, a required message and urgent guidance', () => {
   const html = render(Counselling)
   assert.match(html, /Email address<input[^>]*type="email"[^>]*required/)
   assert.match(html, /Name \(optional\)<input/)
-  assert.match(html, /<textarea[^>]*aria-describedby="counselling-message-hint"/)
+  assert.match(html, /<textarea[^>]*required[^>]*aria-describedby="counselling-message-hint"/)
   assert.match(html, /local emergency services/)
   assert.doesNotMatch(html, /immediate response|completely confidential/i)
   assert.match(render(AppRoutes, null, '/counselling'), /Request support/)

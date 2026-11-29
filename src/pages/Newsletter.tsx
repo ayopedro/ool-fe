@@ -18,6 +18,7 @@ import type { PublishedNewsletter } from '../newsletter/api'
 import { readCampaigns, removeCampaign, saveCampaign } from '../newsletter/campaigns'
 import type { CampaignRecord } from '../newsletter/campaigns'
 import './Newsletter.css'
+import { AdminPageHeader } from '../components/AdminPageHeader'
 
 function messageFor(failure: unknown) {
   return failure instanceof Error ? failure.message : 'Something went wrong. Please try again.'
@@ -113,9 +114,8 @@ export function AdminNewsletter() {
   const { user, loading, error: authError } = useAuth()
   const canSend = hasAdminScope(user, 'newsletter:send')
 
-  return <div className="newsletter-admin">
-    <h1>Newsletter</h1>
-    <p className="newsletter-intro">Write and publish a newsletter in the content editor, then review and send it to confirmed subscribers here. Publishing does not send an email.</p>
+  return <div className="admin-page admin-page-narrow newsletter-admin">
+    <AdminPageHeader eyebrow="COMMUNICATIONS" title="Newsletter" description="Write and publish a newsletter in the content editor, then review and send it to confirmed subscribers here. Publishing does not send an email." />
     {loading && <p role="status">Checking your access…</p>}
     {authError && <p className="error" role="alert">{authError}</p>}
     {!loading && !authError && user && !canSend && <p className="newsletter-feedback">An administrator account with the newsletter:send permission is required to send newsletters.</p>}

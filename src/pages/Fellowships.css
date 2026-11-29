@@ -64,6 +64,9 @@
 .fellowship-post { padding: 1.4rem; border: 1px solid #d5e2da; border-radius: 1rem; background: #fff; overflow-wrap: anywhere; }
 .fellowship-post-byline { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: baseline; }
 .fellowship-post-byline time { color: var(--muted); font-size: .85rem; }
+.fellowship-post-delete { display: inline-grid; place-items: center; align-self: center; width: 2rem; height: 2rem; margin-left: auto; padding: 0; border: 0; border-radius: .45rem; background: transparent; color: var(--muted); cursor: pointer; }
+.fellowship-post-delete:hover { background: #fbeef0; color: #a62232; }
+.fellowship-post-delete:disabled { opacity: .5; cursor: not-allowed; }
 .fellowship-post-body { margin: .75rem 0; white-space: pre-wrap; }
 .fellowship-reply-toggle { padding: 0; }
 .fellowship-reply-form { margin-top: 1rem; }

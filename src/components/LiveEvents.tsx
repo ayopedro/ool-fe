@@ -117,7 +117,7 @@ export function LiveEvents() {
   }
 
   return <div className="admin-page">
-    <div className="admin-page-heading"><div><h1>Events</h1><p>Gatherings for the church community.</p></div>
+    <div className="admin-page-heading"><div><p className="admin-overline">CONTENT</p><h1>Events</h1><p>Gatherings for the church community.</p></div>
       {canWrite && !editing && <button className="admin-outline-button admin-add-event" type="button" onClick={() => edit('new')}>Add event</button>}
     </div>
     {!canWrite && <p className="admin-access-notice">You need event management access to create or edit events.</p>}

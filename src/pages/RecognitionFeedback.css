@@ -1,4 +1,8 @@
-.recognition-feedback > .church-page-hero { margin: 0; }
+.portal-main > .recognition-feedback { max-width: 76rem; }
+.recognition-feedback-header h1 { margin: 1.5rem 0 .4rem; }
+.recognition-feedback-header p { color: #536b5f; }
+.portal-main .recognition-feedback .section, .portal-main .recognition-detail.section { padding: 1.75rem 0 0; }
+.portal-main .recognition-detail.section h1 { margin-top: 1rem; }
 .recognition-feedback-forms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.25rem, 3vw, 2.5rem); align-items: start; }
 .recognition-panel { display: grid; align-content: start; gap: .75rem; min-width: 0; padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid var(--line); border-radius: .8rem; background: #fff; }
 .recognition-panel h2 { margin: 0 0 .35rem; font-size: clamp(1.5rem, 2.5vw, 2rem); }

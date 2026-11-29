@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { ChevronDown, ChevronRight, CircleUserRound, ExternalLink, LogOut, Menu, PanelsTopLeft, X } from 'lucide-react'
+import { CircleUserRound, ExternalLink, LogOut, Menu, X } from 'lucide-react'
 import { churchLogo } from '../data/homeContent'
 import { useAuth } from '../auth/useAuth'
 import { canSeeAdminLink } from '../auth/navigationAccess'
@@ -9,6 +9,7 @@ import { moduleLinks, workspaceLinks } from './adminNavigation'
 import { UnsavedChangesContext } from './UnsavedChanges'
 import { useConfirmation } from './Confirmation'
 import './AdminLayout.css'
+import './AdminSurface.css'
 
 export function AdminLayout() {
   const confirm = useConfirmation()
@@ -18,11 +19,9 @@ export function AdminLayout() {
   const [signingOut, setSigningOut] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
-  const [moduleOverride, setModuleOverride] = useState<{ path: string; open: boolean } | null>(null)
   const navigationUser = loading ? null : user
   const visibleWorkspace = workspaceLinks.filter((link) => canSeeAdminLink(link.to, navigationUser))
   const visibleModules = moduleLinks.filter((link) => canSeeAdminLink(link.to, navigationUser))
-  const modulesOpen = moduleOverride?.path === pathname ? moduleOverride.open : visibleModules.some((link) => link.to === pathname)
   const current = [...workspaceLinks, ...moduleLinks].find((link) => link.to === pathname)
 
   async function signOut() {
@@ -54,23 +53,28 @@ export function AdminLayout() {
           </button>
         </div>
         <nav id="admin-navigation" className={`admin-navigation${menuOpen ? ' is-open' : ''}`} aria-label="Admin navigation">
-          <div className="admin-nav-section">
-            <p>Workspace</p>
-            {visibleWorkspace.map((link) => (
+          {([['workspace', 'Workspace'], ['administration', 'Administration']] as const).map(([section, label]) => {
+            const links = visibleWorkspace.filter((link) => link.section === section)
+            return links.length > 0 && <div className="admin-nav-section" key={section}>
+              <p>{label}</p>
+              {links.map((link) => (
                 <NavLink key={link.to} to={link.to} end={'end' in link && link.end} onClick={() => setMenuOpen(false)}>
                   <link.icon className="admin-nav-icon" size={18} aria-hidden="true" />{link.label}
                 </NavLink>
-            ))}
-            {visibleModules.length > 0 && <><button type="button" className="admin-module-toggle" aria-expanded={modulesOpen} aria-controls="admin-modules" onClick={() => setModuleOverride({ path: pathname, open: !modulesOpen })}>
-              <PanelsTopLeft className="admin-nav-icon" size={18} aria-hidden="true" />Content &amp; communications {modulesOpen ? <ChevronDown className="admin-module-chevron" size={16} aria-hidden="true" /> : <ChevronRight className="admin-module-chevron" size={16} aria-hidden="true" />}
-            </button>
-            <div id="admin-modules" className="admin-module-links" hidden={!modulesOpen}>
-              {visibleModules.map((link) => <NavLink key={link.to} to={link.to} onClick={() => setMenuOpen(false)}>{link.label}</NavLink>)}
-            </div></>}
-          </div>
+              ))}
+            </div>
+          })}
+          {visibleModules.length > 0 && <div className="admin-nav-section">
+            <p>Content &amp; communications</p>
+            <div id="admin-modules" className="admin-module-links">
+              {visibleModules.map((link) => <NavLink key={link.to} to={link.to} onClick={() => setMenuOpen(false)}><link.icon className="admin-nav-icon" size={18} aria-hidden="true" />{link.label}</NavLink>)}
+            </div>
+          </div>}
+          <div className="admin-nav-footer">
           {navigationUser?.role === 'admin' && <Link className="admin-website-link" to="/portal" onClick={() => setMenuOpen(false)}><CircleUserRound size={18} aria-hidden="true" /><span>Member portal</span></Link>}
           <Link className="admin-website-link" to="/studio"><ExternalLink size={18} aria-hidden="true" /><span>Content editor</span></Link>
           <Link className="admin-website-link" to="/"><ExternalLink size={18} aria-hidden="true" /><span>View website</span></Link>
+          </div>
         </nav>
       </aside>
       <div className="admin-workspace">

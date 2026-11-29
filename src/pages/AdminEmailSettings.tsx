@@ -13,6 +13,7 @@ import { useConfirmation } from '../components/Confirmation'
 import { cancelCampaign } from '../newsletter/api'
 import './Newsletter.css'
 import './AdminEmailSettings.css'
+import { AdminPageHeader } from '../components/AdminPageHeader'
 
 const fields = ['from', 'apiKey', 'provider', 'host', 'port', 'secure', 'username', 'password'] as const
 
@@ -27,9 +28,8 @@ function formValues(settings: EmailSettings): EmailSettingsValues {
 export function AdminEmailSettings() {
   const { user, loading, error } = useAuth()
   const allowed = hasAdminScope(user, 'email-settings:manage')
-  return <div className="newsletter-admin">
-    <h1>Email settings</h1>
-    <p className="newsletter-intro">Configure delivery separately for authentication emails and newsletters.</p>
+  return <div className="admin-page admin-page-narrow">
+    <AdminPageHeader eyebrow="ADMINISTRATION" title="Email settings" description="Configure delivery separately for authentication emails and newsletters." />
     {loading && <p role="status">Checking your access…</p>}
     {error && <p className="error" role="alert">{error}</p>}
     {!loading && !error && user && !allowed && <p className="newsletter-feedback">An administrator account with the email-settings:manage permission is required to manage email settings.</p>}

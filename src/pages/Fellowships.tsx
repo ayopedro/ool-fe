@@ -5,17 +5,19 @@ import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, MapPin, MonitorPlay, UsersRound } from 'lucide-react'
+import { ArrowLeft, MapPin, MonitorPlay, Trash2, UsersRound } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import { usePortalPath } from '../hooks/usePortalPath'
 import { hasAdminScope } from '../auth/permissions'
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
 import { FormError } from '../components/FormError'
 import { NewTabIndicator } from '../components/NewTabIndicator'
+import { useConfirmation } from '../components/Confirmation'
 import {
   approveMembershipRequest,
   createFellowship,
   createFellowshipPost,
+  deleteFellowshipPost,
   getFellowship,
   getFellowshipReplies,
   getFellowshipWall,
@@ -284,6 +286,7 @@ export function FellowshipDetail() {
   const portalPath = usePortalPath()
   const { id = '' } = useParams()
   const { user, loading: authLoading } = useAuth()
+  const confirm = useConfirmation()
   const [fellowship, setFellowship] = useState<Fellowship | null>(null)
   const [posts, setPosts] = useState<FellowshipPost[]>([])
   const [location, setLocation] = useState<string | null>(null)
@@ -298,6 +301,7 @@ export function FellowshipDetail() {
   const [requestsLoading, setRequestsLoading] = useState(false)
   const [requestBusy, setRequestBusy] = useState(false)
   const [postBusy, setPostBusy] = useState(false)
+  const [deletingPostId, setDeletingPostId] = useState<string | null>(null)
   const [postBody, setPostBody] = useState('')
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({})
   const [replyOpen, setReplyOpen] = useState<Record<string, boolean>>({})
@@ -375,9 +379,12 @@ export function FellowshipDetail() {
 
   const isLeader = Boolean(user && fellowship?.currentUserMembershipState === 'LEADER')
   const canPost = Boolean(user && fellowship && ['MEMBER', 'LEADER'].includes(fellowship.currentUserMembershipState ?? ''))
+  const isManager = hasAdminScope(user, 'fellowships:manage')
+  const canReviewRequests = isLeader || isManager
+  const canDeletePost = (post: FellowshipPost) => Boolean(user && (post.author.id === user.id || isLeader || isManager))
 
   useEffect(() => {
-    if (!isLeader || !fellowshipId) {
+    if (!canReviewRequests || !fellowshipId) {
       setRequests([])
       setRequestsError(null)
       return
@@ -393,7 +400,7 @@ export function FellowshipDetail() {
       if (active) setRequestsLoading(false)
     })
     return () => { active = false }
-  }, [fellowshipId, isLeader])
+  }, [fellowshipId, canReviewRequests])
 
   async function joinFellowship() {
     if (requestBusy) return
@@ -429,6 +436,26 @@ export function FellowshipDetail() {
       throw failure
     } finally {
       setPostBusy(false)
+    }
+  }
+
+  async function deletePost(post: FellowshipPost) {
+    if (deletingPostId || !fellowshipId || !user) return
+    const own = post.author.id === user.id
+    const kind = post.parentId ? 'reply' : 'post'
+    const whose = own ? `your ${kind}` : `this ${kind} by ${post.author.displayName || 'a fellowship member'}`
+    if (!await confirm({ message: `Delete ${whose}?${post.parentId ? '' : ' Its replies will be deleted too.'}`, confirmLabel: `Delete ${kind}` })) return
+    setDeletingPostId(post.id)
+    try {
+      await deleteFellowshipPost(fellowshipId, post.id)
+      setPosts((current) => post.parentId
+        ? current.map((item) => item.id === post.parentId ? { ...item, replies: (item.replies ?? []).filter((reply) => reply.id !== post.id) } : item)
+        : current.filter((item) => item.id !== post.id))
+      toast.success(post.parentId ? 'Reply deleted.' : 'Post deleted.')
+    } catch (failure) {
+      toast.error(failure instanceof Error ? failure.message : `The ${kind} could not be deleted.`)
+    } finally {
+      setDeletingPostId(null)
     }
   }
 
@@ -489,7 +516,11 @@ export function FellowshipDetail() {
     const authorName = post.author.displayName
     return (
       <article className="fellowship-post" key={post.id} style={{ '--thread-depth': Math.min(depth, 4) } as React.CSSProperties}>
-        <div className="fellowship-post-byline"><strong>{authorName || 'Fellowship member'}</strong><time dateTime={post.createdAt}>{new Date(post.createdAt).toLocaleString()}</time></div>
+        <div className="fellowship-post-byline"><strong>{authorName || 'Fellowship member'}</strong><time dateTime={post.createdAt}>{new Date(post.createdAt).toLocaleString()}</time>
+          {canDeletePost(post) && <button className="fellowship-post-delete" type="button" disabled={deletingPostId !== null} aria-label={`Delete ${post.parentId ? 'reply' : 'post'} by ${authorName || 'fellowship member'}`} title={post.parentId ? 'Delete reply' : 'Delete post'} onClick={() => { void deletePost(post) }}>
+            <Trash2 size={15} aria-hidden="true" />{deletingPostId === post.id && <span className="sr-only">Deleting…</span>}
+          </button>}
+        </div>
         <p className="fellowship-post-body">{post.content}</p>
         {canPost && depth === 0 && <button className="fellowship-reply-toggle" type="button" aria-expanded={Boolean(replyOpen[post.id])} onClick={() => setReplyOpen((current) => ({ ...current, [post.id]: !current[post.id] }))}>
           {replyOpen[post.id] ? 'Cancel reply' : 'Reply'}
@@ -556,8 +587,9 @@ export function FellowshipDetail() {
       </section>
       <p className="fellowship-manual-link"><Link className="link" to="/fellowship-manual">Read the shared fellowship manual</Link></p>
 
-      {isLeader && <section className="fellowship-requests" aria-labelledby="fellowship-requests-title">
+      {canReviewRequests && <section className="fellowship-requests" aria-labelledby="fellowship-requests-title">
         <h2 id="fellowship-requests-title">Membership requests</h2>
+        {!isLeader && <p className="muted">You can review these because you manage fellowships.</p>}
         {requestsLoading && <p role="status">Loading membership requests…</p>}
         {requestsError && <p className="fellowship-error" role="alert">{requestsError}</p>}
         {requests.length === 0 && !requestsError && !requestsLoading ? <p className="muted">No requests waiting for approval.</p> : requests.map((request) => <article className="fellowship-request" key={request.member.id}>
