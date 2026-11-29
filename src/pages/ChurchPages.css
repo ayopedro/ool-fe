@@ -31,6 +31,9 @@
 .event-detail { max-width: 900px; }
 .event-detail h1 { margin: 2rem 0 1rem; }
 .event-detail-date { color: #176f5e; font-weight: 700; }
+.announcement-detail-meta { display: grid; gap: .5rem; margin-bottom: 1.5rem; }
+.announcement-detail-meta p { display: flex; align-items: flex-start; gap: .6rem; min-width: 0; overflow-wrap: anywhere; }
+.announcement-detail-meta svg { flex: none; margin-top: .2em; color: #176f5e; }
 .event-detail-image { display: block; width: 100%; max-height: 34rem; margin: 1.5rem 0; object-fit: contain; object-position: left; }
 .event-detail-actions { margin-top: 3rem; padding: clamp(1.5rem, 4vw, 3rem); border-radius: 1rem; background: #e8f4ec; }
 .event-detail-actions h2 { font-size: 1.6rem; margin-bottom: .75rem; }
