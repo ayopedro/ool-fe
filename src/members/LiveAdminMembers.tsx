@@ -126,7 +126,7 @@ export function LiveAdminOverview() {
   const state = useMemberData<Overview>('members/admin/overview')
   const overview = state.data
   return <div className="admin-page">
-    <div className="admin-page-heading"><div><h1>Overview</h1><p>A view of your church community.</p></div>{canSeeAdminLink('/admin/members', state.loading ? null : state.user) && <Link to="/admin/members" className="admin-outline-button">Explore members</Link>}</div>
+    <div className="admin-page-heading"><div><p className="admin-overline">WORKSPACE</p><h1>Overview</h1><p>A view of your church community.</p></div>{canSeeAdminLink('/admin/members', state.loading ? null : state.user) && <Link to="/admin/members" className="admin-outline-button">Explore members</Link>}</div>
     <LoadState state={state} />
     {overview && <>
       <section className="admin-metrics" aria-label="Community summary">
@@ -147,7 +147,7 @@ export function LiveAdminDirectory() {
   if (status) params.set('status', status)
   const state = useMemberData<AdminPage>(`members/admin?${params}`)
   return <div className="admin-page">
-    <div className="admin-page-heading"><div><h1>Members</h1><p>Find your church community.</p></div></div>
+    <div className="admin-page-heading"><div><p className="admin-overline">COMMUNITY</p><h1>Members</h1><p>Find your church community.</p></div></div>
     <section className="admin-panel admin-members-panel">
       <form className="admin-table-tools" onSubmit={(event) => { event.preventDefault(); setPage(1); setSearch(query.trim()) }}>
         <label>Search members<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} maxLength={100} placeholder="Name or email" /></label>

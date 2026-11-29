@@ -103,3 +103,16 @@ test('shared manual reads publicly and sends scoped write requests', async () =>
   assert.equal(requests[5].url, 'http://localhost:3000/sunday-school-manual/lessons')
   assert.equal(requests[5].headers.Authorization, 'Bearer admin-access')
 })
+
+test('wall post deletion uses the authenticated endpoint', async () => {
+  const requests = []
+  globalThis.fetch = async (url, options) => {
+    requests.push({ url, ...options })
+    return new Response(JSON.stringify({ data: null }), { status: 200 })
+  }
+  token = 'access'
+  await api.deleteFellowshipPost('fellowship/1', 'post 2')
+  assert.equal(requests[0].url, 'http://localhost:3000/fellowships/fellowship%2F1/posts/post%202')
+  assert.equal(requests[0].method, 'DELETE')
+  assert.equal(requests[0].headers.Authorization, 'Bearer access')
+})

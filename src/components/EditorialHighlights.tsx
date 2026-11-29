@@ -4,6 +4,7 @@ import { EditorialStatus } from './EditorialStatus'
 import { newestFirst } from '../content/editorial'
 import { formatEventDate } from '../content/events'
 import './EditorialHighlights.css'
+import { Mail, Sprout } from 'lucide-react'
 
 export function EditorialHighlights() {
   const { content: { pastorDesk, devotionals }, editorialStatus } = useContent()
@@ -18,7 +19,7 @@ export function EditorialHighlights() {
       <EditorialStatus />
       <div className="editorial-features">
         <article className="editorial-feature editorial-feature-pastor">
-          <span className="editorial-illustration" aria-hidden="true">✉️</span>
+          <span className="editorial-illustration" aria-hidden="true"><Mail size={26} /></span>
           <p>From the pastor’s desk</p>
           <h3>{pastor?.title || 'A word from the pastor'}</h3>
           {pastor && <><time dateTime={pastor.date}>{formatEventDate(pastor.date)}</time><p>{pastor.excerpt}</p></>}
@@ -26,7 +27,7 @@ export function EditorialHighlights() {
           <Link to={pastor ? `/pastors-desk/${pastor.id}` : '/pastors-desk'}>Read the pastor’s desk</Link>
         </article>
         <article className="editorial-feature editorial-feature-devotional">
-          <span className="editorial-illustration" aria-hidden="true">🌱</span>
+          <span className="editorial-illustration" aria-hidden="true"><Sprout size={26} /></span>
           <p>Devotionals</p>
           <h3>{devotional?.title || 'Make time for the Word'}</h3>
           {devotional && <><time dateTime={devotional.date}>{formatEventDate(devotional.date)}</time><p>{devotional.excerpt}</p></>}

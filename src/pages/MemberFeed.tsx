@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { SmilePlus, Trash2 } from 'lucide-react'
+import { Award, Send, SmilePlus, Trash2, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useAuth } from '../auth/useAuth'
+import { hasAdminScope } from '../auth/permissions'
 import { createFeedPost, deleteFeedPost, getFeed, mergeFeedItems, setFeedReaction } from '../feed/api'
+import { deleteFellowshipPost } from '../fellowships/api'
 import type { FeedItem, FeedReaction } from '../feed/api'
+import { FeedCelebrations, FeedGreeting } from '../feed/FeedHighlights'
 import './MemberFeed.css'
 
 const labels: Record<FeedItem['type'], string> = {
@@ -32,6 +35,19 @@ export function FeedTimestamp({ item }: { item: Pick<FeedItem, 'type' | 'created
   return item.createdAt
     ? <time dateTime={item.createdAt}>{dateLabel(item.createdAt)}</time>
     : <span>Publication date unavailable</span>
+}
+
+const avatarHues = [158, 200, 32, 280, 340, 120, 12, 230]
+
+function initial(name: string) {
+  return name.trim().charAt(0).toUpperCase() || '?'
+}
+
+function avatarStyle(name: string) {
+  let hash = 0
+  for (const character of name) hash = (hash * 31 + character.charCodeAt(0)) | 0
+  const hue = avatarHues[Math.abs(hash) % avatarHues.length]
+  return { background: `hsl(${hue} 55% 92%)`, color: `hsl(${hue} 45% 28%)` }
 }
 
 function errorMessage(error: unknown, fallback: string) {
@@ -96,6 +112,14 @@ export function MemberFeed() {
   const itemCursors = useRef(new Map<string, string | undefined>())
   const reactionPending = useRef(false)
   const hasProfile = Boolean(user?.profile)
+  const canModerate = hasAdminScope(user, 'feed:moderate')
+  const canManageFellowships = hasAdminScope(user, 'fellowships:manage')
+  // Fellowship items always report isOwner: false, so compare the author's user ID.
+  // Leaders can delete fellowship posts too, but the feed can't tell who leads, so they use the wall.
+  const owned = (item: FeedItem) => item.isOwner || Boolean(user && item.author?.id === user.id)
+  const canDelete = (item: FeedItem) => item.type === 'MEMBER_POST' ? owned(item) || canModerate
+    : item.type === 'FELLOWSHIP_POST' && Boolean(item.fellowshipId) && (owned(item) || canManageFellowships)
+  const composer = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => { setDraft('') }, [user?.id])
 
@@ -156,14 +180,15 @@ export function MemberFeed() {
     setBusy(item.id)
     setActionError(null)
     try {
-      await deleteFeedPost(item.sourceId)
+      if (item.type === 'FELLOWSHIP_POST' && item.fellowshipId) await deleteFellowshipPost(item.fellowshipId, item.sourceId)
+      else await deleteFeedPost(item.sourceId)
       if (version.current === current) {
         setItems((previous) => previous.filter((entry) => entry.id !== item.id))
         setConfirmDelete(null)
-        toast.success('Your post has been deleted.')
+        toast.success(owned(item) ? 'Your post has been deleted.' : 'The post has been removed.')
       }
     } catch (failure) {
-      if (version.current === current) toast.error(errorMessage(failure, 'Your post could not be deleted.'))
+      if (version.current === current) toast.error(errorMessage(failure, owned(item) ? 'Your post could not be deleted.' : 'The post could not be removed.'))
     } finally {
       if (version.current === current) setBusy(null)
     }
@@ -235,56 +260,85 @@ export function MemberFeed() {
     }
   }
 
+  const firstName = user?.profile?.firstName
+  const composerDisabled = !user?.profile || loading || Boolean(error) || busy === 'share'
+
   return <div className="member-feed">
-    <header className="member-feed-header">
-      <h1>Your community feed</h1>
-      <p>Church news, fellowship updates and moments shared by our community.</p>
-    </header>
-    <form className="member-feed-composer" onSubmit={share}>
-      <label htmlFor="feed-post">Share with the community</label>
-      <p id="feed-post-help">Your post will be visible to signed-in members.</p>
-      <textarea id="feed-post" value={draft} onChange={(event) => setDraft(event.target.value)} rows={3} maxLength={5000} aria-describedby="feed-post-help" placeholder="Share an update or encouragement…" disabled={!user?.profile || loading || Boolean(error) || busy === 'share'} />
-      {!hasProfile && <p>Complete your <Link to="/portal/profile">profile</Link> to read and share updates.</p>}
-      <button className="btn btn-small" type="submit" disabled={!user?.profile || loading || Boolean(error) || !draft.trim() || Boolean(busy)}>{busy === 'share' ? 'Sharing…' : 'Share post'}</button>
-    </form>
-    <section className="member-feed-updates" aria-labelledby="feed-updates-heading">
-      <h2 id="feed-updates-heading">Latest updates</h2>
-      {actionError && <p className="member-feed-error" role="alert">{actionError}</p>}
-      {!hasProfile ? <div className="member-feed-state"><h3>Your profile is needed</h3><p>Complete your <Link to="/portal/profile">profile</Link> to see your community feed.</p></div> : loading ? <p role="status">Loading your feed…</p> : error ? (
-        <div className="member-feed-state" role="alert"><p>{error}</p><button type="button" onClick={() => setAttempt((value) => value + 1)}>Try again</button></div>
-      ) : items.length === 0 ? (
-        <div className="member-feed-state"><h3>Nothing here yet</h3><p>Church news and posts from your community will appear here.</p></div>
-      ) : <div className="member-feed-list">{items.map((item) => (
-        <article className="member-feed-item" key={item.id}>
-          <div className="member-feed-item-header">
-            <span className="member-feed-avatar" aria-hidden="true">{(item.author?.displayName ?? (item.type === 'ANNOUNCEMENT' ? 'Oasis of Life' : 'Anonymous')).trim().charAt(0).toUpperCase()}</span>
-            <div className="member-feed-meta">
-              <strong>{item.author?.displayName ?? (item.type === 'ANNOUNCEMENT' ? 'Oasis of Life' : 'Anonymous')}</strong>
-              <span>{labels[item.type]}{item.fellowshipName ? ` · ${item.fellowshipName}` : ''}</span>
-              <FeedTimestamp item={item} />
+    <FeedGreeting firstName={firstName} />
+    <div className="member-feed-layout">
+      <div className="member-feed-main">
+        <form className="member-feed-composer" onSubmit={share}>
+          <span className="member-feed-avatar" aria-hidden="true" style={avatarStyle(firstName ?? 'You')}>{initial(firstName ?? 'You')}</span>
+          <div className="member-feed-composer-body">
+            <label htmlFor="feed-post" className="sr-only">Share with the community</label>
+            <textarea ref={composer} id="feed-post" value={draft} onChange={(event) => setDraft(event.target.value)} rows={draft ? 3 : 2} maxLength={5000} aria-describedby="feed-post-help" placeholder={firstName ? `What’s on your heart, ${firstName}?` : 'Share an update or encouragement…'} disabled={composerDisabled} />
+            {!hasProfile && <p>Complete your <Link to="/portal/profile">profile</Link> to read and share updates.</p>}
+            <div className="member-feed-composer-footer">
+              <p id="feed-post-help"><Users size={14} aria-hidden="true" />Visible to signed-in members{draft.length > 4500 ? ` · ${5000 - draft.length} characters left` : ''}</p>
+              <button className="btn btn-small" type="submit" disabled={!user?.profile || loading || Boolean(error) || !draft.trim() || Boolean(busy)}><Send size={15} aria-hidden="true" />{busy === 'share' ? 'Sharing…' : 'Share post'}</button>
             </div>
-            {item.type === 'MEMBER_POST' && item.isOwner && <button className="member-feed-delete" type="button" aria-label="Delete post" title="Delete post" aria-expanded={confirmDelete === item.id} disabled={Boolean(busy)} onClick={() => setConfirmDelete(confirmDelete === item.id ? null : item.id)}><Trash2 size={19} aria-hidden="true" /></button>}
           </div>
-          {item.title && <h3>{item.title}</h3>}
-          {item.type === 'RECOGNITION' && item.recipientName && <p className="member-feed-recipient">Celebrating {item.recipientName}</p>}
-          <p className={`member-feed-text${item.type === 'ANNOUNCEMENT' ? ' member-feed-announcement-text' : ''}`}>{item.text}</p>
-          <div className="member-feed-actions">
-            <ReactionPicker item={item} busy={Boolean(busy)} onReact={(type) => { void react(item, type) }} />
-            {item.type === 'ANNOUNCEMENT' && <Link to={`/announcements/${encodeURIComponent(item.sourceId)}`}>See details</Link>}
-            {item.type === 'RECOGNITION' && <Link to={`/recognitions/${encodeURIComponent(item.sourceId)}`}>View recognition</Link>}
-            {item.type === 'FELLOWSHIP_POST' && item.fellowshipId && <Link to={`/portal/fellowships/${encodeURIComponent(item.fellowshipId)}`}>Visit fellowship wall</Link>}
-            {item.type === 'MEMBER_POST' && item.isOwner && confirmDelete === item.id && <>
-              <span>Delete this post?</span>
-              <button type="button" disabled={Boolean(busy)} onClick={() => remove(item)}>{busy === item.id ? 'Deleting…' : 'Yes, delete'}</button>
-              <button type="button" disabled={Boolean(busy)} onClick={(event) => {
-                event.currentTarget.closest('article')?.querySelector<HTMLButtonElement>('.member-feed-delete')?.focus()
-                setConfirmDelete(null)
-              }}>Cancel</button>
-            </>}
-          </div>
-        </article>
-      ))}</div>}
-      {cursor && !error && !loading && <button className="member-feed-more" type="button" disabled={Boolean(busy)} onClick={loadMore}>{busy === 'more' ? 'Loading…' : 'Load more'}</button>}
-    </section>
+        </form>
+        <section className="member-feed-updates" aria-labelledby="feed-updates-heading">
+          <h2 id="feed-updates-heading">Your community feed</h2>
+          {actionError && <p className="member-feed-error" role="alert">{actionError}</p>}
+          {!hasProfile ? <div className="member-feed-state"><h3>Your profile is needed</h3><p>Complete your <Link to="/portal/profile">profile</Link> to see your community feed.</p></div> : loading ? <FeedSkeleton /> : error ? (
+            <div className="member-feed-state" role="alert"><p>{error}</p><button type="button" onClick={() => setAttempt((value) => value + 1)}>Try again</button></div>
+          ) : items.length === 0 ? (
+            <div className="member-feed-state"><h3>Nothing here yet</h3><p>Church news and posts from your community will appear here. Why not share the first encouragement?</p></div>
+          ) : <div className="member-feed-list">{items.map((item) => {
+            const author = item.author?.displayName ?? (item.type === 'ANNOUNCEMENT' ? 'Oasis of Life' : 'Anonymous')
+            return <article className={`member-feed-item member-feed-item-${item.type.toLowerCase().replace('_', '-')}`} key={item.id}>
+              <div className="member-feed-item-header">
+                <span className="member-feed-avatar" aria-hidden="true" style={avatarStyle(author)}>{initial(author)}</span>
+                <div className="member-feed-meta">
+                  <strong>{author}</strong>
+                  <span className="member-feed-meta-line">
+                    <span className="member-feed-type">{labels[item.type]}{item.fellowshipName ? ` · ${item.fellowshipName}` : ''}</span>
+                    <FeedTimestamp item={item} />
+                  </span>
+                </div>
+                {canDelete(item) && <button className="member-feed-delete" type="button" aria-label={owned(item) ? 'Delete post' : `Remove post by ${author}`} title={owned(item) ? 'Delete post' : 'Remove post'} aria-expanded={confirmDelete === item.id} disabled={Boolean(busy)} onClick={() => setConfirmDelete(confirmDelete === item.id ? null : item.id)}><Trash2 size={18} aria-hidden="true" /></button>}
+              </div>
+              {item.title && <h3>{item.title}</h3>}
+              {item.type === 'RECOGNITION' && item.recipientName && <p className="member-feed-recipient"><Award size={16} aria-hidden="true" />Celebrating {item.recipientName}</p>}
+              <p className={`member-feed-text${item.type === 'ANNOUNCEMENT' ? ' member-feed-announcement-text' : ''}`}>{item.text}</p>
+              <div className="member-feed-actions">
+                <ReactionPicker item={item} busy={Boolean(busy)} onReact={(type) => { void react(item, type) }} />
+                {item.type === 'ANNOUNCEMENT' && <Link to={`/announcements/${encodeURIComponent(item.sourceId)}`}>See details</Link>}
+                {item.type === 'RECOGNITION' && <Link to={`/portal/recognitions/${encodeURIComponent(item.sourceId)}`}>View recognition</Link>}
+                {item.type === 'FELLOWSHIP_POST' && item.fellowshipId && <Link to={`/portal/fellowships/${encodeURIComponent(item.fellowshipId)}`}>Visit fellowship wall</Link>}
+                {canDelete(item) && confirmDelete === item.id && <span className="member-feed-confirm">
+                  <span>{owned(item) ? 'Delete this post?' : `Remove this post by ${author} for everyone?`}{item.type === 'FELLOWSHIP_POST' ? ' Its replies on the fellowship wall will be deleted too.' : ''}</span>
+                  <button type="button" disabled={Boolean(busy)} onClick={() => remove(item)}>{busy === item.id ? (owned(item) ? 'Deleting…' : 'Removing…') : (owned(item) ? 'Yes, delete' : 'Yes, remove')}</button>
+                  <button type="button" disabled={Boolean(busy)} onClick={(event) => {
+                    event.currentTarget.closest('article')?.querySelector<HTMLButtonElement>('.member-feed-delete')?.focus()
+                    setConfirmDelete(null)
+                  }}>Cancel</button>
+                </span>}
+              </div>
+            </article>
+          })}</div>}
+          {cursor && !error && !loading && <button className="member-feed-more" type="button" disabled={Boolean(busy)} onClick={loadMore}>{busy === 'more' ? 'Loading…' : 'Load more updates'}</button>}
+        </section>
+      </div>
+      <aside className="member-feed-aside" aria-label="Community highlights">
+        <FeedCelebrations enabled={hasProfile} onSendWishes={(message) => {
+          setDraft(message)
+          composer.current?.focus()
+          composer.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        }} />
+      </aside>
+    </div>
+  </div>
+}
+
+function FeedSkeleton() {
+  return <div className="member-feed-list" role="status" aria-label="Loading your feed">
+    {[0, 1, 2].map((index) => <div className="member-feed-item member-feed-skeleton" key={index} aria-hidden="true">
+      <div className="member-feed-item-header"><span className="member-feed-avatar" /><div className="member-feed-meta"><span className="skeleton-line short" /><span className="skeleton-line tiny" /></div></div>
+      <span className="skeleton-line" /><span className="skeleton-line medium" />
+    </div>)}
+    <span className="sr-only">Loading your feed…</span>
   </div>
 }

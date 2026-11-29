@@ -1,7 +1,7 @@
 .site-nav { position: relative; z-index: 20; background: #fff; border-bottom: 1px solid var(--line); }
 .site-nav-bar { display: flex; align-items: center; gap: 2rem; min-height: 5.5rem; max-width: 1440px; margin: auto; padding: .8rem clamp(1.25rem, 5vw, 5rem); }
 .site-brand { flex-shrink: 0; gap: .75rem; font-size: 1rem; letter-spacing: -.025em; }
-.site-brand .brand-logo { width: 3.8rem; height: 2.8rem; }
+.site-brand .brand-logo { width: 3.25rem; height: 3.25rem; }
 .site-brand small { letter-spacing: .09em; }
 .site-nav-primary { display: flex; align-items: center; gap: .25rem; margin-left: auto; padding: .3rem; background: #f7f9f8; border: 1px solid var(--line); border-radius: 2rem; }
 .site-nav-primary a { padding: .55rem 1.15rem; color: #435b57; font-weight: 700; font-size: .95rem; border-radius: 2rem; transition: background .2s, color .2s; }
@@ -47,7 +47,7 @@
 }
 @media (max-width: 520px) {
   .site-brand { font-size: .9rem; }
-  .site-brand .brand-logo { width: 3.2rem; }
+  .site-brand .brand-logo { width: 2.75rem; height: 2.75rem; }
   .site-explore-inner { grid-template-columns: 1fr; gap: 1.5rem; }
   .site-explore-welcome, .site-explore-mobile-links { grid-column: auto; }
   .site-explore-welcome { align-items: start; flex-direction: column; }

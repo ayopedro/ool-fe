@@ -1,25 +1,45 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
+import { Check, KeyRound, Lock, Pencil, Plus, Search, ShieldAlert, ShieldCheck, Trash2, User, UserCog } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
 import { useConfirmation } from '../components/Confirmation'
+import { Modal } from '../components/Modal'
 import { AccessAccountSearch } from '../components/AccessAccountSearch'
+import { initials } from '../access/initials'
 import type { AccessAccount } from '../components/AccessAccountSearch'
 import { searchAccessAccounts } from '../access/api'
-import './Newsletter.css'
-import './AdminContent.css'
+import { effectiveScopeIds, groupScopes, includedBy, matchesScope, scopeIdsToSave } from '../access/scopes'
+import type { Scope } from '../access/scopes'
 import './AdminDashboard.css'
+import './AdminAccess.css'
 
-type Scope = { id: string; name: string }
 type Profile = { id: string; name: string; description: string | null; scopes: Scope[] }
 type UserAccess = { id: string; role: string; isSuperAdmin: boolean; permissionProfile: { id: string; name: string } | null }
+
+function message(failure: unknown, fallback: string) {
+  return failure instanceof Error ? failure.message : fallback
+}
 
 export function AdminAccess() {
   const { user, loading } = useAuth()
   const canRead = hasAdminScope(user, 'access:read')
   const canManage = hasAdminScope(user, 'access:manage')
-  return <div className="newsletter-admin"><h1>Access and roles</h1><p className="newsletter-intro">Manage permission profiles and user access.</p>
-    {loading ? <p role="status">Checking your access…</p> : !canRead ? <p role="alert">The access:read permission is required to view profiles and assignments.</p> : <AccessManager canManage={canManage} />}
+  if (loading || !canRead) return <div className="admin-page access-page">
+    <AccessHeading />
+    {loading ? <p role="status">Checking your access…</p> : <p className="access-notice" role="alert">The access:read permission is required to view profiles and assignments.</p>}
+  </div>
+  return <AccessManager canManage={canManage} />
+}
+
+function AccessHeading({ children }: { children?: React.ReactNode }) {
+  return <div className="admin-page-heading">
+    <div>
+      <p className="admin-overline">ADMINISTRATION</p>
+      <h1>Access and roles</h1>
+      <p>Create roles that bundle permissions, then assign them to people who help run the portal.</p>
+    </div>
+    {children && <div className="access-heading-actions">{children}</div>}
   </div>
 }
 
@@ -31,75 +51,285 @@ function AccessManager({ canManage }: { canManage: boolean }) {
   const [attempt, setAttempt] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const [editing, setEditing] = useState<string | null>(null)
-  const [name, setName] = useState('')
-  const [description, setDescription] = useState('')
-  const [selected, setSelected] = useState<string[]>([])
-  const [userId, setUserId] = useState('')
-  const [target, setTarget] = useState<UserAccess | null>(null)
-  const [selectedAccount, setSelectedAccount] = useState<AccessAccount | null>(null)
-  const [role, setRole] = useState<'member' | 'admin'>('member')
-  const [profileId, setProfileId] = useState('')
+  const [editorProfile, setEditorProfile] = useState<Profile | 'new' | null>(null)
+  const [assignOpen, setAssignOpen] = useState(false)
+
   useEffect(() => {
     let active = true
     Promise.all([request<Profile[]>('access/profiles'), request<Scope[]>('access/scopes')])
       .then(([profiles, scopes]) => { if (active) { setProfiles(profiles); setScopes(scopes); setError(null) } })
-      .catch((failure: unknown) => { if (active) setError(failure instanceof Error ? failure.message : 'Could not load access settings.') })
+      .catch((failure: unknown) => { if (active) setError(message(failure, 'Could not load access settings.')) })
     return () => { active = false }
   }, [request, attempt])
+
+  async function remove(profile: Profile) {
+    if (busy || !await confirm({ message: `Delete the “${profile.name}” role? Anyone assigned to it will lose these permissions.`, confirmLabel: 'Delete role' })) return
+    setBusy(true)
+    try { await request(`access/profiles/${encodeURIComponent(profile.id)}`, 'DELETE'); toast.success('Role deleted.'); setAttempt((n) => n + 1) }
+    catch (failure) { toast.error(message(failure, 'Could not delete the role.')) } finally { setBusy(false) }
+  }
+
+  return <div className="admin-page access-page">
+    <AccessHeading>
+      {profiles && <>
+        {canManage && <button className="admin-outline-button" type="button" onClick={() => setEditorProfile('new')}><Plus size={16} aria-hidden="true" />New role</button>}
+        <button className="btn btn-small" type="button" onClick={() => setAssignOpen(true)}>
+          {canManage ? <><UserCog size={16} aria-hidden="true" />Assign access</> : <><Search size={16} aria-hidden="true" />Look up user</>}
+        </button>
+      </>}
+    </AccessHeading>
+
+    {error && <p className="access-notice error" role="alert">{error} {!profiles && <button className="access-link-button" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button>}</p>}
+    {!profiles && !error && <p role="status">Loading access settings…</p>}
+
+    {profiles && <section aria-labelledby="access-roles-title">
+      <div className="access-section-heading">
+        <h2 id="access-roles-title">Roles</h2>
+        <span className="access-count">{profiles.length}</span>
+      </div>
+      {profiles.length ? <ul className="access-role-grid">
+        {profiles.map((profile) => <RoleCard key={profile.id} profile={profile} allScopes={scopes} canManage={canManage} busy={busy} onEdit={() => setEditorProfile(profile)} onDelete={() => { void remove(profile) }} />)}
+      </ul> : <div className="access-empty">
+        <span className="access-empty-icon" aria-hidden="true"><ShieldCheck size={22} /></span>
+        <h3>No roles yet</h3>
+        <p>Roles group permissions together so you can give someone exactly the access they need.</p>
+        {canManage && <button className="btn btn-small" type="button" onClick={() => setEditorProfile('new')}><Plus size={16} aria-hidden="true" />Create your first role</button>}
+      </div>}
+    </section>}
+
+    {profiles && canManage && editorProfile && <RoleEditorModal key={editorProfile === 'new' ? 'new' : editorProfile.id} profile={editorProfile === 'new' ? null : editorProfile} scopes={scopes}
+      onClose={() => setEditorProfile(null)} onSaved={() => { setEditorProfile(null); setAttempt((n) => n + 1) }} />}
+    {profiles && assignOpen && <AssignAccessModal profiles={profiles} canManage={canManage} onClose={() => setAssignOpen(false)} />}
+  </div>
+}
+
+function RoleCard({ profile, allScopes, canManage, busy, onEdit, onDelete }: {
+  profile: Profile; allScopes: Scope[]; canManage: boolean; busy: boolean; onEdit: () => void; onDelete: () => void
+}) {
+  const groups = groupScopes(profile.scopes)
+  const count = Math.max(profile.scopes.length, effectiveScopeIds(allScopes, new Set(profile.scopes.map((scope) => scope.id))).size)
+  const totalScopes = allScopes.length
+  return <li className="access-role-card">
+    <div className="access-role-top">
+      <span className="access-role-icon" aria-hidden="true"><ShieldCheck size={18} /></span>
+      <div className="access-role-title">
+        <h3>{profile.name}</h3>
+        <span className="access-role-meta">{count === 0 ? 'No permissions' : `${count}${totalScopes ? ` of ${totalScopes}` : ''} permission${count === 1 ? '' : 's'}`}</span>
+      </div>
+      {canManage && <div className="access-role-actions">
+        <button className="access-icon-button" type="button" disabled={busy} aria-label={`Edit ${profile.name}`} title="Edit role" onClick={onEdit}><Pencil size={16} aria-hidden="true" /></button>
+        <button className="access-icon-button danger" type="button" disabled={busy} aria-label={`Delete ${profile.name}`} title="Delete role" onClick={onDelete}><Trash2 size={16} aria-hidden="true" /></button>
+      </div>}
+    </div>
+    {profile.description && <p className="access-role-description">{profile.description}</p>}
+    {groups.length > 0 && <ul className="access-module-list" aria-label={`${profile.name} permissions`}>
+      {groups.map((group) => <li key={group.category}>
+        <span className="access-module-name">{group.category}</span>
+        <span className="access-module-actions">{group.scopes.map((scope) => scope.label).join(' · ')}</span>
+      </li>)}
+    </ul>}
+  </li>
+}
+
+function RoleEditorModal({ profile, scopes, onClose, onSaved }: { profile: Profile | null; scopes: Scope[]; onClose: () => void; onSaved: () => void }) {
+  const { request } = useAuth()
+  const confirm = useConfirmation()
+  const [name, setName] = useState(profile?.name ?? '')
+  const [description, setDescription] = useState(profile?.description ?? '')
+  const [selected, setSelected] = useState<Set<string>>(() => new Set(profile?.scopes.map((scope) => scope.id) ?? []))
+  const [filter, setFilter] = useState('')
+  const [busy, setBusy] = useState(false)
+  const groups = useMemo(() => groupScopes(scopes.filter((scope) => matchesScope(scope, filter))), [scopes, filter])
+  const included = useMemo(() => includedBy(scopes, selected), [scopes, selected])
+  const effective = useMemo(() => effectiveScopeIds(scopes, selected), [scopes, selected])
+  const granted = useMemo(() => new Set(profile?.scopes.map((scope) => scope.id) ?? []), [profile])
+
+  async function toggle(targets: Scope[], on: boolean) {
+    if (on) {
+      const sensitive = targets.filter((scope) => scope.sensitive && !selected.has(scope.id) && !granted.has(scope.id))
+      if (sensitive.length && !await confirm({
+        message: `${sensitive.map((scope) => `“${scope.label}”`).join(' and ')} ${sensitive.length === 1 ? 'gives' : 'give'} access to private information. Only grant ${sensitive.length === 1 ? 'it' : 'them'} to people who need it, such as pastoral staff.`,
+        confirmLabel: sensitive.length === 1 ? 'Grant permission' : 'Grant permissions',
+      })) return
+    }
+    setSelected((previous) => {
+      const next = new Set(previous)
+      for (const scope of targets) { if (on) next.add(scope.id); else next.delete(scope.id) }
+      return next
+    })
+  }
+
   async function save(event: React.FormEvent) {
     event.preventDefault()
-    if (busy) return
-    setBusy(true); setError(null)
+    if (busy || !name.trim()) return
+    setBusy(true)
     try {
-      await request(editing ? `access/profiles/${encodeURIComponent(editing)}` : 'access/profiles', editing ? 'PATCH' : 'POST', { name: name.trim(), description: description.trim() || null, scopeIds: selected })
-      setName(''); setDescription(''); setSelected([]); setEditing(null); toast.success('Permission profile saved.'); setAttempt((n) => n + 1)
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not save the profile.') } finally { setBusy(false) }
+      await request(profile ? `access/profiles/${encodeURIComponent(profile.id)}` : 'access/profiles', profile ? 'PATCH' : 'POST', { name: name.trim(), description: description.trim() || null, scopeIds: scopeIdsToSave(scopes, selected) })
+      toast.success(profile ? 'Role updated.' : 'Role created.')
+      onSaved()
+    } catch (failure) { toast.error(message(failure, 'Could not save the role.')) } finally { setBusy(false) }
   }
-  async function remove(profile: Profile) {
-    if (busy || !await confirm({ message: `Delete permission profile “${profile.name}”?`, confirmLabel: 'Delete profile' })) return
-    setBusy(true); setError(null)
-    try { await request(`access/profiles/${encodeURIComponent(profile.id)}`, 'DELETE'); toast.success('Permission profile deleted.'); setAttempt((n) => n + 1) }
-    catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not delete the profile.') } finally { setBusy(false) }
-  }
-  async function findUser(id: string, account: AccessAccount | null = null) {
-    if (busy) return
-    setBusy(true); setError(null); setTarget(null); setSelectedAccount(null)
+
+  return <Modal open size="large" title={profile ? `Edit ${profile.name}` : 'New role'} description="Name the role and choose what people with it can do." onClose={onClose}
+    footer={<>
+      <span className="access-footer-note">{effective.size} permission{effective.size === 1 ? '' : 's'} selected</span>
+      <button className="btn btn-ghost btn-small" type="button" onClick={onClose}>Cancel</button>
+      <button className="btn btn-small" type="submit" form="access-role-form" disabled={busy || !name.trim()}>{busy ? 'Saving…' : profile ? 'Save changes' : 'Create role'}</button>
+    </>}>
+    <form id="access-role-form" className="access-form" onSubmit={(event) => { void save(event) }}>
+      <div className="access-form-row">
+        <label>Role name<input required maxLength={100} value={name} placeholder="e.g. Content editor" onChange={(event) => setName(event.target.value)} autoFocus /></label>
+        <label>Description <span className="access-optional">Optional</span><textarea maxLength={500} rows={2} value={description} placeholder="What is this role for?" onChange={(event) => setDescription(event.target.value)} /></label>
+      </div>
+      <fieldset className="access-permissions">
+        <legend>Permissions</legend>
+        {scopes.length > 8 && <label className="access-search-field access-filter">
+          <span className="sr-only">Filter permissions</span>
+          <Search size={16} aria-hidden="true" />
+          <input type="search" placeholder="Filter permissions" value={filter} onChange={(event) => setFilter(event.target.value)} />
+        </label>}
+        {scopes.length === 0 && <p className="access-muted">No permissions are available.</p>}
+        {scopes.length > 0 && groups.length === 0 && <p className="access-muted">No permissions match “{filter}”.</p>}
+        <div className="access-permission-groups">
+          {groups.map((group, index) => {
+            const selectable = group.scopes.filter((scope) => !included.has(scope.name))
+            const chosen = group.scopes.filter((scope) => effective.has(scope.id)).length
+            const all = selectable.every((scope) => selected.has(scope.id))
+            return <div className="access-permission-group" key={group.category} role="group" aria-labelledby={`access-group-${index}`}>
+              <div className="access-permission-group-heading">
+                <strong id={`access-group-${index}`}>{group.category}</strong>
+                <span className="access-muted">{chosen}/{group.scopes.length}</span>
+                {selectable.length > 0 && <button className="access-link-button" type="button" onClick={() => { void toggle(selectable, !all) }}>{all ? 'Clear' : 'Select all'}</button>}
+              </div>
+              <ul className="access-scope-list">
+                {group.scopes.map((scope) => {
+                  const grantedBy = included.get(scope.name)
+                  const describedBy = `access-scope-${scope.id}-description`
+                  return <li key={scope.id}>
+                    <label className={`access-scope${grantedBy ? ' included' : ''}`} title={scope.name}>
+                      <input type="checkbox" checked={effective.has(scope.id)} disabled={Boolean(grantedBy)} aria-describedby={describedBy} onChange={(event) => { void toggle([scope], event.target.checked) }} />
+                      <span className="access-scope-box" aria-hidden="true">{grantedBy ? <Lock size={11} /> : <Check size={13} />}</span>
+                      <span className="access-scope-text">
+                        <span className="access-scope-label">{scope.label}{scope.sensitive && <span className="access-sensitive"><ShieldAlert size={12} aria-hidden="true" />Private data</span>}</span>
+                        <span className="access-scope-description" id={describedBy}>
+                          {grantedBy ? `Included in “${grantedBy.map((item) => item.label).join('”, “')}”.` : scope.description}
+                        </span>
+                      </span>
+                    </label>
+                  </li>
+                })}
+              </ul>
+            </div>
+          })}
+        </div>
+      </fieldset>
+    </form>
+  </Modal>
+}
+
+function AssignAccessModal({ profiles, canManage, onClose }: { profiles: Profile[]; canManage: boolean; onClose: () => void }) {
+  const { request } = useAuth()
+  const confirm = useConfirmation()
+  const [busy, setBusy] = useState(false)
+  const [lookupError, setLookupError] = useState<string | null>(null)
+  const [userId, setUserId] = useState('')
+  const [account, setAccount] = useState<AccessAccount | null>(null)
+  const [target, setTarget] = useState<UserAccess | null>(null)
+  const [role, setRole] = useState<'member' | 'admin'>('member')
+  const [profileId, setProfileId] = useState('')
+
+  async function findUser(id: string, selected: AccessAccount | null = null) {
+    if (busy || !id) return
+    setBusy(true); setLookupError(null)
     try {
       const result = await request<UserAccess>(`access/users/${encodeURIComponent(id)}`)
-      setSelectedAccount(account)
-      setTarget(result); setRole(result.role === 'admin' ? 'admin' : 'member'); setProfileId(result.permissionProfile?.id ?? '')
-    } catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not find this user.') } finally { setBusy(false) }
+      setAccount(selected); setTarget(result)
+      setRole(result.role === 'admin' ? 'admin' : 'member'); setProfileId(result.permissionProfile?.id ?? '')
+    } catch (failure) { setLookupError(message(failure, 'Could not find this user.')) } finally { setBusy(false) }
   }
+
+  function reset() { setTarget(null); setAccount(null); setLookupError(null) }
+
+  const currentRole = target?.role === 'admin' ? 'admin' : 'member'
+  const unchanged = target !== null && role === currentRole && (role === 'member' || profileId === (target.permissionProfile?.id ?? ''))
+  const displayName = account?.name ?? (target ? `User ${target.id}` : '')
+
   async function assign(event: React.FormEvent) {
     event.preventDefault()
-    if (!target || busy || (role === 'admin' && !profileId)) return
-    if (!await confirm({ message: `Change access for ${selectedAccount ? `${selectedAccount.name} (${selectedAccount.email})` : `user ${target.id}`}?`, confirmLabel: 'Change access' })) return
-    setBusy(true); setError(null)
+    if (!target || busy || unchanged || (role === 'admin' && !profileId)) return
+    const profile = profiles.find((item) => item.id === profileId)
+    const summary = role === 'admin' ? `admin with the “${profile?.name ?? 'selected'}” role` : 'a member'
+    if (!await confirm({ message: `Make ${account ? `${account.name} (${account.email})` : `user ${target.id}`} ${summary}?`, confirmLabel: 'Change access' })) return
+    setBusy(true)
     try {
-      const result = await request<UserAccess>(`access/users/${encodeURIComponent(target.id)}/role`, 'PATCH', role === 'admin' ? { role, permissionProfileId: profileId } : { role })
-      setTarget(result); toast.success('User access updated.')
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not change user access.') } finally { setBusy(false) }
+      await request<UserAccess>(`access/users/${encodeURIComponent(target.id)}/role`, 'PATCH', role === 'admin' ? { role, permissionProfileId: profileId } : { role })
+      toast.success(`Access updated for ${displayName}.`)
+      onClose()
+    } catch (failure) { toast.error(message(failure, 'Could not change user access.')) } finally { setBusy(false) }
   }
-  return <>
-    {error && <p className="error" role="alert">{error} {!profiles && <button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button>}</p>}
-    {!profiles && !error && <p role="status">Loading access settings…</p>}
-    {profiles && <>
-      <section><h2>Permission profiles</h2>{profiles.length ? <div className="cms-list">{profiles.map((profile) => <article className="cms-row" key={profile.id}><div><h3>{profile.name}</h3><p>{profile.description}</p><p>{profile.scopes.map((scope) => scope.name).join(', ') || 'No permissions'}</p></div>{canManage && <div className="cms-actions"><button className="admin-outline-button" type="button" disabled={busy} onClick={() => { setEditing(profile.id); setName(profile.name); setDescription(profile.description ?? ''); setSelected(profile.scopes.map((scope) => scope.id)); setError(null) }}>Edit</button><button className="admin-outline-button" type="button" disabled={busy} onClick={() => { void remove(profile) }}>Delete</button></div>}</article>)}</div> : <p>No permission profiles yet.</p>}</section>
-      {canManage && <form className="cms-editor newsletter-form" onSubmit={(event) => { void save(event) }}>
-        <h2>{editing ? 'Edit permission profile' : 'Create permission profile'}</h2>
-        <label>Name<input required maxLength={100} value={name} onChange={(event) => setName(event.target.value)} /></label>
-        <label>Description<textarea maxLength={500} value={description} onChange={(event) => setDescription(event.target.value)} /></label>
-        <fieldset><legend>Permissions</legend>{scopes.map((scope) => <label className="cms-checkbox" key={scope.id}><input type="checkbox" checked={selected.includes(scope.id)} onChange={(event) => setSelected((previous) => event.target.checked ? [...previous, scope.id] : previous.filter((id) => id !== scope.id))} /> {scope.name}</label>)}</fieldset>
-        <div className="cms-actions"><button className="btn btn-small" disabled={busy || !name.trim()}>Save profile</button>{editing && <button className="admin-outline-button" type="button" onClick={() => { setEditing(null); setName(''); setDescription(''); setSelected([]) }}>Cancel</button>}</div>
-      </form>}
-      <section><h2>User access</h2>
-        {canManage ? <AccessAccountSearch searchAccounts={searchAccessAccounts} disabled={busy} onSelect={(account) => { void findUser(account.id, account) }} /> : <form className="newsletter-form" onSubmit={(event) => { event.preventDefault(); void findUser(userId.trim()) }}><label>User ID<input required value={userId} onChange={(event) => setUserId(event.target.value)} /></label><button className="btn btn-small" disabled={busy}>Find user</button></form>}
-        {target && <>{selectedAccount && <p><strong>{selectedAccount.name}</strong> — {selectedAccount.email}</p>}<p>Role: {target.role}; profile: {target.permissionProfile?.name ?? 'None'}{target.isSuperAdmin ? ' (super admin)' : ''}</p>
-          {canManage && <form className="newsletter-form" onSubmit={(event) => { void assign(event) }}><label>Role<select value={role} onChange={(event) => setRole(event.target.value === 'admin' ? 'admin' : 'member')}><option value="member">Member</option><option value="admin">Admin</option></select></label>
-            {role === 'admin' && <label>Permission profile<select required value={profileId} onChange={(event) => setProfileId(event.target.value)}><option value="">Select a profile</option>{profiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.name}</option>)}</select></label>}
-            <button className="btn btn-small" disabled={busy}>Change access</button></form>}</>}
-      </section>
+
+  const editing = target && canManage
+  return <Modal open title={canManage ? 'Assign access' : 'Look up user'} description={target ? undefined : canManage ? 'Find a person, then choose what they can access.' : 'Check the role and permissions someone has.'} onClose={onClose}
+    footer={editing ? <>
+      <button className="btn btn-ghost btn-small" type="button" onClick={onClose}>Cancel</button>
+      <button className="btn btn-small" type="submit" form="access-assign-form" disabled={busy || unchanged || (role === 'admin' && !profileId)}>{busy ? 'Saving…' : 'Save access'}</button>
+    </> : target ? <button className="btn btn-ghost btn-small" type="button" onClick={onClose}>Done</button> : undefined}>
+    {!target && <>
+      {canManage
+        ? <AccessAccountSearch searchAccounts={searchAccessAccounts} disabled={busy} onSelect={(selected) => { void findUser(selected.id, selected) }} />
+        : <form className="access-search-bar" onSubmit={(event) => { event.preventDefault(); void findUser(userId.trim()) }}>
+          <label className="access-search-field"><span className="sr-only">User ID</span><Search size={18} aria-hidden="true" /><input required placeholder="User ID" value={userId} onChange={(event) => setUserId(event.target.value)} autoFocus /></label>
+          <button className="btn btn-small" disabled={busy}>Find user</button>
+        </form>}
+      {busy && <p className="access-search-status" role="status">Loading access…</p>}
+      {lookupError && <p className="access-search-status error" role="alert">{lookupError}</p>}
     </>}
-  </>
+
+    {target && <div className="access-assign">
+      <div className="access-person">
+        <span className="access-avatar large" aria-hidden="true">{initials(account?.name ?? '', '#')}</span>
+        <div className="access-account-text">
+          <strong>{displayName}</strong>
+          {account && <span>{account.email}</span>}
+          <span className="access-badges">
+            <span className={`access-badge ${currentRole}`}>{currentRole === 'admin' ? 'Admin' : 'Member'}</span>
+            {target.permissionProfile && <span className="access-badge">{target.permissionProfile.name}</span>}
+            {target.isSuperAdmin && <span className="access-badge super">Super admin</span>}
+          </span>
+        </div>
+        <button className="access-link-button" type="button" onClick={reset}>Change person</button>
+      </div>
+
+      {editing && <form id="access-assign-form" className="access-form" onSubmit={(event) => { void assign(event) }}>
+        <fieldset className="access-option-group">
+          <legend>Account type</legend>
+          <div className="access-option-grid">
+            <label className="access-option">
+              <input type="radio" name="access-role" value="member" checked={role === 'member'} onChange={() => setRole('member')} />
+              <span className="access-option-icon" aria-hidden="true"><User size={18} /></span>
+              <span><strong>Member</strong><small>Uses the member portal only.</small></span>
+            </label>
+            <label className="access-option">
+              <input type="radio" name="access-role" value="admin" checked={role === 'admin'} onChange={() => setRole('admin')} />
+              <span className="access-option-icon" aria-hidden="true"><KeyRound size={18} /></span>
+              <span><strong>Admin</strong><small>Can use admin tools allowed by their role.</small></span>
+            </label>
+          </div>
+        </fieldset>
+
+        {role === 'admin' && <fieldset className="access-option-group">
+          <legend>Role</legend>
+          {profiles.length === 0
+            ? <p className="access-muted">Create a role first, then come back to assign it.</p>
+            : <div className="access-profile-list">
+              {profiles.map((profile) => <label className="access-option compact" key={profile.id}>
+                <input type="radio" name="access-profile" value={profile.id} required checked={profileId === profile.id} onChange={() => setProfileId(profile.id)} />
+                <span><strong>{profile.name}</strong><small>{profile.description || `${profile.scopes.length} permission${profile.scopes.length === 1 ? '' : 's'}`}</small></span>
+                <span className="access-option-count">{profile.scopes.length}</span>
+              </label>)}
+            </div>}
+        </fieldset>}
+      </form>}
+    </div>}
+  </Modal>
 }

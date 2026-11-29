@@ -28,7 +28,7 @@ export function Editorial({ kind }: { kind: EditorialKind }) {
   const entries = newestFirst(content[kind])
   return (
     <>
-      <div className="church-page-hero"><h1>{title}</h1><p>{description}</p></div>
+      <div className="church-page-hero" data-eyebrow="Oasis of Life"><h1>{title}</h1><p>{description}</p></div>
       <section className="section editorial-list">
         {kind === 'devotionals' && <div className="devotional-sources">
           <aside className="devotional-source">

@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
+import { ArrowRight, CalendarDays, Church, Clock, MapPin, MonitorPlay, PlayCircle, Video } from 'lucide-react'
 import { gsap } from 'gsap'
-import { communityPhoto } from '../data/homeContent'
+import { communityPhoto, churchLogo } from '../data/homeContent'
 import { useContent } from '../content/ContentContext'
 import { useReveal } from '../hooks/useReveal'
 import { HomeContent } from '../components/HomeContent'
@@ -15,14 +16,15 @@ export function Home() {
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
+      gsap.from('.hero-image', { scale: 1.08, duration: 2.4, ease: 'power2.out' })
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap
           .timeline({ defaults: { ease: 'power4.out' } })
-          .from('.hero-eyebrow', { y: 20, opacity: 0, duration: 0.6 })
+          .from('.hero-affiliation', { y: 20, opacity: 0, duration: 0.6 })
           .from('.hero-word', { yPercent: 110, duration: 1, stagger: 0.12 }, '-=0.3')
           .from('.hero-sub, .hero-cta', { y: 24, opacity: 0, duration: 0.8, stagger: 0.12 }, '-=0.5')
-          .from('.hero-image', { scale: 1.06, opacity: 0, duration: 1 }, '-=0.9')
+          .from('.hero-schedule', { x: 30, opacity: 0, duration: 0.9 }, '-=0.7')
       })
     }, hero)
     return () => ctx.revert()
@@ -31,27 +33,43 @@ export function Home() {
   return (
     <div ref={page}>
       <section className="hero" ref={hero}>
-        <div className="hero-content">
-          <p className="hero-eyebrow"><span aria-hidden="true">🌿</span> A church family in Southampton</p>
-          <h1>
-            {['A place to', 'belong, believe', '& become.'].map((w) => (
-              <span className="hero-line" key={w}>
-                <span className="hero-word">{w}</span>
-              </span>
-            ))}
-          </h1>
-          <p className="hero-sub">
-            An international, multicultural family where the undiluted word of God is preached.
-            Holiness is our watchword.
-          </p>
-          <div className="hero-cta">
-            <Link className="btn" to="/visit">Plan your visit</Link>
-            <Link className="btn btn-ghost" to="/groups">Find a group</Link>
+        <img className="hero-image" src={communityPhoto} alt="The Oasis of Life church family gathered together" />
+        <span className="hero-glow" aria-hidden="true" />
+        <div className="hero-inner">
+          <div className="hero-content">
+            <p className="hero-affiliation"><img src={churchLogo} alt="" width="40" height="40" /><span><strong>The Redeemed Christian Church of God</strong>Oasis of Life Parish · Southampton</span></p>
+            <h1>
+              {['A place to', 'belong, believe', '& become.'].map((w) => (
+                <span className="hero-line" key={w}>
+                  <span className="hero-word">{w}</span>
+                </span>
+              ))}
+            </h1>
+            <p className="hero-sub">
+              An international, multicultural family where the undiluted word of God is preached.
+              Holiness is our watchword.
+            </p>
+            <div className="hero-cta">
+              <Link className="btn hero-btn-primary" to="/visit">Plan your visit <ArrowRight size={18} aria-hidden="true" /></Link>
+              <Link className="btn hero-btn-ghost" to="/live"><PlayCircle size={18} aria-hidden="true" />Watch online</Link>
+            </div>
           </div>
-        </div>
-        <div className="hero-media">
-          <img className="hero-image" src={communityPhoto} alt="The Oasis of Life church family gathered together" />
-          <div className="hero-caption"><span>Everyone is welcome here</span><strong>Come as you are.</strong></div>
+          <aside className="hero-schedule" aria-labelledby="hero-schedule-title">
+            <p className="hero-schedule-eyebrow">Everyone is welcome</p>
+            <h2 id="hero-schedule-title">This week at Oasis</h2>
+            <ul>
+              {services.map((s) => (
+                <li key={s.id}>
+                  <span className="hero-schedule-day" aria-hidden="true">{s.day ? s.day.slice(0, 3) : <CalendarDays size={18} />}</span>
+                  <div>
+                    <strong>{s.name}</strong>
+                    <span>{s.day ? `${s.day} · ` : ''}{s.times.split('\n').filter(Boolean).join(' & ')}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <p className="hero-schedule-footnote"><MapPin size={15} aria-hidden="true" />118-120 Lodge Road · Livestream & Zoom (ID 612 910 0568)</p>
+          </aside>
         </div>
       </section>
 
@@ -60,17 +78,21 @@ export function Home() {
           <h2>Join us this week.</h2>
           <p className="muted">Join us in person or online for every service, unless stated otherwise.</p>
         </div>
-        <div className="cards" data-stagger>
-          {services.map((s) => (
-            <article className="card service-card" key={s.id}>
-              <span className="service-mark" aria-hidden="true">🕊️</span>
-              <h3>{s.name}</h3>
-              <div className="service-times">
-                {s.times.split('\n').filter(Boolean).map((t) => (
-                  <p className="time" key={t}>{t}</p>
-                ))}
+        <div className="service-grid" data-stagger>
+          {services.map((s, index) => (
+            <article className={`service-tile${index === 0 ? ' service-tile-featured' : ''}`} key={s.id}>
+              <div className="service-tile-top">
+                {s.day ? <span className="service-tile-day"><small aria-hidden="true">Every</small><span aria-hidden="true">{s.day.slice(0, 3)}</span><span className="sr-only">{s.day}</span></span> : <span className="service-tile-day" aria-hidden="true"><CalendarDays size={26} /></span>}
+                <span className="service-tile-badge"><Church size={14} aria-hidden="true" />{s.exception || 'In person & online'}</span>
               </div>
-              <p className="service-attendance">{s.exception || 'In person & online'}</p>
+              <h3>{s.name}</h3>
+              <ul className="service-tile-times">
+                {s.times.split('\n').filter(Boolean).map((t) => <li key={t}><Clock size={16} aria-hidden="true" />{t}</li>)}
+              </ul>
+              {(s.where || s.online) && <div className="service-tile-where">
+                {s.where && <p><MapPin size={16} aria-hidden="true" />{s.where}</p>}
+                {s.online?.split('\n').filter(Boolean).map((line) => <p key={line}>{/zoom/i.test(line) ? <Video size={16} aria-hidden="true" /> : <MonitorPlay size={16} aria-hidden="true" />}{line}</p>)}
+              </div>}
             </article>
           ))}
         </div>

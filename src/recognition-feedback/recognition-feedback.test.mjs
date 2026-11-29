@@ -163,9 +163,13 @@ test('private feedback access requires the admin feedback:read scope and uses th
   assert.deepEqual(result.items[0], { id: recognitionId, content: 'Private note', authorName: null, createdAt: '2026-11-28' })
 })
 
-test('routes expose public recognition while protecting the staff inbox and allow recognition mute preferences', async () => {
-  assert.match(renderPath('/recognition-feedback', null), /Recognize someone/)
-  assert.match(renderPath(`/recognitions/${recognitionId}`, null), /Loading recognition/)
+test('recognition lives in the member portal while protecting the staff inbox and allow recognition mute preferences', async () => {
+  assert.doesNotMatch(renderPath('/recognition-feedback', null), /Recognize someone/)
+  assert.doesNotMatch(renderPath(`/recognitions/${recognitionId}`, null), /Loading recognition/)
+  assert.equal(renderPath('/portal/recognition-feedback', null), '')
+  assert.match(renderPath('/portal/recognition-feedback', user('member')), /Recognize someone/)
+  assert.match(renderPath(`/portal/recognitions/${recognitionId}`, user('member')), /Loading recognition/)
+  assert.match(renderPath('/portal', user('member')), /href="\/portal\/recognition-feedback"/)
   assert.equal(renderPath('/portal/feedback', null), '')
   assert.match(renderPath('/portal/feedback', user('admin')), /do not have permission/)
   assert.match(renderPath('/portal/feedback', user('admin', ['feedback:read'])), /Feedback inbox/)
@@ -192,7 +196,7 @@ test('routes expose public recognition while protecting the staff inbox and allo
   assert.deepEqual(JSON.parse(request.options.body), { muted: true })
 })
 
-test('public page presents both submission paths and notification links open the recognition', () => {
+test('portal page presents both submission paths and notification links open the recognition', () => {
   const html = render(RecognitionFeedback, null)
   assert.match(html, /Recognition &amp; feedback/)
   assert.match(html, /Recognize someone/)
@@ -200,5 +204,5 @@ test('public page presents both submission paths and notification links open the
   assert.match(html, /self-declared and will not be verified/)
   const target = renderToStaticMarkup(React.createElement(MemoryRouter, null,
     React.createElement(NotificationTarget, { target: { kind: 'RECOGNITION', id: recognitionId } })))
-  assert.match(target, new RegExp(`href="/recognitions/${recognitionId}"`))
+  assert.match(target, new RegExp(`href="/portal/recognitions/${recognitionId}"`))
 })

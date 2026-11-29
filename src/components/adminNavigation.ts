@@ -1,26 +1,27 @@
-import { ClipboardList, LayoutDashboard, Settings, ShieldCheck, Users, UsersRound } from 'lucide-react'
+import { BookOpen, Building2, HandHeart, CalendarDays, ClipboardList, GraduationCap, LayoutDashboard, Mail, Megaphone, MessageSquareQuote, Newspaper, Radio, Settings, ShieldCheck, Users, UsersRound } from 'lucide-react'
 import type { AuthUser } from '../auth/api'
 import { canSeeAdminLink } from '../auth/navigationAccess'
 
 export const workspaceLinks = [
-  { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
-  { to: '/admin/members', label: 'Members', icon: Users },
-  { to: '/admin/groups', label: 'Groups', icon: UsersRound },
-  { to: '/admin/departments', label: 'Departments', icon: UsersRound },
-  { to: '/admin/access', label: 'Access and roles', icon: ShieldCheck },
-  { to: '/admin/audit', label: 'Audit log', icon: ClipboardList },
-  { to: '/admin/email-settings', label: 'Email settings', icon: Settings },
+  { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true, section: 'workspace' },
+  { to: '/admin/members', label: 'Members', icon: Users, section: 'workspace' },
+  { to: '/admin/groups', label: 'Groups', icon: UsersRound, section: 'workspace' },
+  { to: '/admin/departments', label: 'Departments', icon: Building2, section: 'workspace' },
+  { to: '/admin/help-bank', label: 'Help Bank', icon: HandHeart, section: 'workspace' },
+  { to: '/admin/access', label: 'Access and roles', icon: ShieldCheck, section: 'administration' },
+  { to: '/admin/audit', label: 'Audit log', icon: ClipboardList, section: 'administration' },
+  { to: '/admin/email-settings', label: 'Email settings', icon: Settings, section: 'administration' },
 ]
 
 export const moduleLinks = [
-  { to: '/admin/bulletins', label: 'Sunday bulletins' },
-  { to: '/admin/events', label: 'Events' },
-  { to: '/admin/livestream', label: 'Livestream' },
-  { to: '/admin/sunday-school/manual', label: 'Sunday school manual' },
-  { to: '/admin/fellowship-manual', label: 'Fellowship manual' },
-  { to: '/admin/announcements', label: 'Announcements' },
-  { to: '/admin/newsletter', label: 'Newsletter' },
-  { to: '/admin/testimonies', label: 'Testimonies' },
+  { to: '/admin/announcements', label: 'Announcements', icon: Megaphone },
+  { to: '/admin/events', label: 'Events', icon: CalendarDays },
+  { to: '/admin/bulletins', label: 'Sunday bulletins', icon: Newspaper },
+  { to: '/admin/livestream', label: 'Livestream', icon: Radio },
+  { to: '/admin/newsletter', label: 'Newsletter', icon: Mail },
+  { to: '/admin/testimonies', label: 'Testimonies', icon: MessageSquareQuote },
+  { to: '/admin/sunday-school/manual', label: 'Sunday school manual', icon: GraduationCap },
+  { to: '/admin/fellowship-manual', label: 'Fellowship manual', icon: BookOpen },
 ]
 
 export function adminLandingPath(user: AuthUser | null): string | undefined {

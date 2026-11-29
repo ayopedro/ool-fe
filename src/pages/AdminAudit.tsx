@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
 import './AdminDashboard.css'
+import { AdminPageHeader } from '../components/AdminPageHeader'
 
 type AuditEvent = { id: string; action: string; userId: string; createdAt: string }
 const limit = 50
@@ -19,7 +20,7 @@ export function AdminAudit() {
       .catch((failure: unknown) => { if (active) setError(failure instanceof Error ? failure.message : 'Could not load audit events.') })
     return () => { active = false }
   }, [allowed, request, offset, attempt])
-  return <div className="admin-page"><h1>Audit log</h1><p>Review administrative and account events.</p>
+  return <div className="admin-page"><AdminPageHeader eyebrow="ADMINISTRATION" title="Audit log" description="Review administrative and account events." />
     {loading ? <p role="status">Checking your access…</p> : !allowed ? <p role="alert">The audit:read permission is required.</p> : <>
       {error && <p role="alert">{error} <button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></p>}
       {!events && !error && <p role="status">Loading audit events…</p>}

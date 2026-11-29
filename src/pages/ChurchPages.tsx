@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import { Clock, MapPin } from 'lucide-react'
+import { Clock, MapPin, MonitorPlay, Video } from 'lucide-react'
 import { church } from '../data/site'
 import { useContent } from '../content/ContentContext'
 import { announcementPreview, formatEventDate, upcomingEvents } from '../content/events'
@@ -17,8 +17,8 @@ const albums = [
   ['16th Year Anniversary', 'OOL_16th-169.jpg', '6'],
 ]
 const leaders = [
-  ['Pastor Oloruntuyi Temitayo', 'Parish Pastor', 'WhatsApp-Image-2023-01-08-at-3.31.47-PM.jpeg'],
-  ['Pastor Mrs. Oloruntuyi Yemi', 'Pastor', 'WhatsApp-Image-2023-01-08-at-3.34.55-PM.jpeg'],
+  ['Pastor Temi Oloruntuyi', 'Parish Pastor', 'WhatsApp-Image-2023-01-08-at-3.31.47-PM.jpeg'],
+  ['Pastor Mrs. Yemi Oloruntuyi', 'Pastor', 'WhatsApp-Image-2023-01-08-at-3.34.55-PM.jpeg'],
   ['Minister Ife Abimbola', 'Minister', 'WhatsApp-Image-2023-01-08-at-3.46.35-PM.jpeg'],
   ['Deacon Morenikeji Bello', 'Deacon', 'WhatsApp-Image-2023-01-08-at-6.54.35-PM.jpeg'],
 ]
@@ -27,7 +27,7 @@ export function Visit() {
   const { content: { services, livestream }, livestreamStatus } = useContent()
   return (
     <>
-      <div className="church-page-hero">
+      <div className="church-page-hero" data-eyebrow="Plan your visit">
         <h1>Come as you are.</h1><p>We’d love to welcome you to Oasis of Life, whether you’re joining us in Southampton or online.</p>
         <div className="visit-quick-links"><a href="#service-times">Service times</a><a href="#directions">Directions</a><Link to="/live">Watch online</Link></div>
       </div>
@@ -46,9 +46,14 @@ export function Visit() {
         <p>Every service is in person and streamed online, unless stated otherwise.</p>
         <div className="cards">
           {services.map((service) => <article className="service-card" key={service.id}>
+            {service.day && <p className="service-day">{service.day}</p>}
             <h3>{service.name}</h3>
             {service.times.split('\n').filter(Boolean).map((time) => <p className="time" key={time}>{time}</p>)}
             {service.exception && <p className="muted">{service.exception}</p>}
+            {(service.where || service.online) && <div className="service-tile-where">
+              {service.where && <p><MapPin size={16} aria-hidden="true" />{service.where}</p>}
+              {service.online?.split('\n').filter(Boolean).map((line) => <p key={line}>{/zoom/i.test(line) ? <Video size={16} aria-hidden="true" /> : <MonitorPlay size={16} aria-hidden="true" />}{line}</p>)}
+            </div>}
           </article>)}
         </div>
         {livestreamStatus === 'ready' && livestream.enabled ? <Link className="btn" to="/live">Join us live</Link> : <Link className="link" to="/live">Watch online</Link>}
@@ -62,7 +67,7 @@ export function Events() {
   const upcoming = upcomingEvents(events)
   return (
     <>
-      <div className="church-page-hero"><h1>What’s coming up.</h1><p>Gather, worship and grow together at Oasis of Life.</p></div>
+      <div className="church-page-hero" data-eyebrow="Events"><h1>What’s coming up.</h1><p>Gather, worship and grow together at Oasis of Life.</p></div>
       <section className="section event-page">
         <h2>Upcoming events</h2>
         {eventsStatus === 'loading' ? <p role="status">Loading events…</p> : eventsStatus === 'unavailable' ? <p>Events are not currently available. Contact the church for details.</p> : eventsStatus === 'error' ?
@@ -111,7 +116,7 @@ export function AnnouncementDetail() {
 export function Gallery() {
   return (
     <>
-      <div className="church-page-hero"><h1>Life together.</h1><p>A glimpse of worship, celebration and community at Oasis of Life.</p></div>
+      <div className="church-page-hero" data-eyebrow="Gallery"><h1>Life together.</h1><p>A glimpse of worship, celebration and community at Oasis of Life.</p></div>
       <section className="section">
         <h2>From the gallery</h2>
         <div className="gallery-grid">
@@ -128,7 +133,7 @@ export function Gallery() {
 export function Pastors() {
   return (
     <>
-      <div className="church-page-hero"><h1>Meet our church leaders.</h1><p>Get to know the people serving the Oasis of Life family.</p></div>
+      <div className="church-page-hero" data-eyebrow="Our leaders"><h1>Meet our church leaders.</h1><p>Get to know the people serving the Oasis of Life family.</p></div>
       <section className="section">
         <div className="pastor-intro"><h2>A welcome from our parish pastor</h2><p>“Oasis of Life, RCCG Southampton is a place for you to feel at home.”</p><a className="link" href="https://rccgsouthampton.org/meet-our-pastor/" target="_blank" rel="noopener noreferrer">Read the pastor’s welcome <NewTabIndicator /></a></div>
         <div className="leader-grid">

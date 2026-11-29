@@ -23,10 +23,10 @@ const grow = [
 const connect = [
   { to: '/fellowships', label: 'House fellowships', description: 'Find a local gathering' },
   { to: '/prayer', label: 'Prayer request', description: 'Let us pray with you' },
+  { to: '/help-bank', label: 'Help Bank', description: 'Share items, services and rooms' },
   { to: '/care', label: 'Care & volunteering', description: 'Support and serving together' },
   { to: '/counselling', label: 'Talk to someone', description: 'Request counselling support' },
   { to: '/testimony', label: 'Share a testimony', description: 'Tell us your story' },
-  { to: '/recognition-feedback', label: 'Recognition & feedback', description: 'Celebrate people or share feedback' },
   { to: '/give', label: 'Give', description: 'Support the church' },
 ]
 
@@ -63,7 +63,7 @@ export function SiteNavigation() {
       <div className="site-nav-bar">
         <Link to="/" className="brand site-brand" onClick={close}>
           <img className="brand-logo" src={churchLogo} alt="" />
-          <span>Oasis of Life<small>Southampton</small></span>
+          <span>Oasis of Life<small>Southampton · A parish of RCCG</small></span>
         </Link>
         <nav className="site-nav-primary" aria-label="Main navigation">
           <NavLink to="/" end onClick={close}>Home</NavLink>

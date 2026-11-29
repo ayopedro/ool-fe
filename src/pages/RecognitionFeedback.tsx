@@ -90,7 +90,7 @@ export function RecognitionFeedback() {
   }
 
   return <div className="recognition-feedback">
-    <header className="church-page-hero">
+    <header className="recognition-feedback-header">
       <h1>Recognition &amp; feedback</h1>
       <p>Celebrate someone in our community or share feedback with the church team.</p>
     </header>
@@ -348,7 +348,7 @@ export function RecognitionDetail() {
   }, [id, attempt])
 
   return <div className="section recognition-detail">
-    <Link className="link" to="/recognition-feedback">All recognitions</Link>
+    <Link className="link" to="/portal/recognition-feedback">All recognitions</Link>
     <h1>Community recognition</h1>
     {error ? <p className="recognition-error" role="alert">This recognition could not be loaded. {error} <button className="recognition-text-button" type="button" onClick={() => { setError(null); setAttempt((value) => value + 1) }}>Try again</button></p>
       : !recognition ? <p role="status">Loading recognition…</p>

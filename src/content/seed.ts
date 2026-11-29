@@ -25,6 +25,6 @@ export const initialContent: Content = {
   groups: [],
   departments: [],
   services: services.map((service, index) => ({
-    id: `service-${index + 1}`, name: service.name, times: service.times.join('\n'), where: service.where,
+    id: `service-${index + 1}`, name: service.name, day: service.day, times: service.times.join('\n'), where: service.where, online: service.online.join('\n'),
   })),
 }
