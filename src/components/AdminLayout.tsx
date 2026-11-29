@@ -6,9 +6,11 @@ import { useAuth } from '../auth/useAuth'
 import { canSeeAdminLink } from '../auth/navigationAccess'
 import { moduleLinks, workspaceLinks } from './adminNavigation'
 import { UnsavedChangesContext } from './UnsavedChanges'
+import { useConfirmation } from './Confirmation'
 import './AdminLayout.css'
 
 export function AdminLayout() {
+  const confirm = useConfirmation()
   const { pathname } = useLocation()
   const { user, loading, logout } = useAuth()
   const navigate = useNavigate()
@@ -25,7 +27,7 @@ export function AdminLayout() {
 
   async function signOut() {
     if (signingOut) return
-    if (hasUnsavedChanges && !window.confirm('Discard your unsaved lesson changes?')) return
+    if (hasUnsavedChanges && !await confirm({ message: 'Discard your unsaved lesson changes?', confirmLabel: 'Discard' })) return
     setSigningOut(true)
     setSignOutError(null)
     try {

@@ -7,10 +7,12 @@ import { useContent } from '../content/ContentContext'
 import type { Announcement } from '../content/community'
 import { isStreamUrl } from '../content/livestream'
 import { AnnouncementEditor, type AnnouncementEdit } from './AnnouncementEditor'
+import { useConfirmation } from './Confirmation'
 
 const emptyDraft = { title: '', body: '', date: null, location: null, imageUrl: null, imageAlt: null }
 
 export function LiveAnnouncements() {
+  const confirm = useConfirmation()
   const { user, request } = useAuth()
   const { announcements, announcementsStatus, retryCommunity } = useContent()
   const [drafts, setDrafts] = useState<Announcement[]>([])
@@ -84,7 +86,7 @@ export function LiveAnnouncements() {
   }
 
   async function publish(draft: Announcement) {
-    if (busy || !window.confirm(`Publish "${draft.title}" for everyone to see?`)) return
+    if (busy || !await confirm({ message: `Publish "${draft.title}" for everyone to see?`, confirmLabel: 'Publish' })) return
     setBusy(true)
     setError(null)
     try {

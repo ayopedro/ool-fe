@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useConfirmation } from '../components/Confirmation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -107,6 +108,7 @@ export function AdminTestimonies() {
 }
 
 function TestimonyReview() {
+  const confirm = useConfirmation()
   const { request } = useAuth()
   const [items, setItems] = useState<PendingTestimony[] | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -125,7 +127,7 @@ function TestimonyReview() {
   }, [request, attempt])
 
   async function review(item: PendingTestimony, action: 'approve' | 'reject') {
-    if (busy || !window.confirm(action === 'approve' ? 'Approve and publish this testimony?' : 'Reject this testimony? It will not be published.')) return
+    if (busy || !await confirm({ message: action === 'approve' ? 'Approve and publish this testimony?' : 'Reject this testimony? It will not be published.', confirmLabel: action === 'approve' ? 'Approve and publish' : 'Reject' })) return
     setBusy(item.id)
     setError(null)
     setNotice(null)

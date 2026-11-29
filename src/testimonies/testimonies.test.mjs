@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { createServer } from 'vite'
 
-let server, api, AuthContext, SubmitTestimony, AdminTestimonies, canSeeAdminLink
+let server, api, AuthContext, SubmitTestimony, AdminTestimonies, canSeeAdminLink, ConfirmationProvider
 const originalFetch = globalThis.fetch
 
 before(async () => {
@@ -15,6 +15,7 @@ before(async () => {
   ;({ AuthContext } = await server.ssrLoadModule('/src/auth/useAuth.ts'))
   ;({ SubmitTestimony, AdminTestimonies } = await server.ssrLoadModule('/src/pages/Testimonies.tsx'))
   ;({ canSeeAdminLink } = await server.ssrLoadModule('/src/auth/navigationAccess.ts'))
+  ;({ ConfirmationProvider } = await server.ssrLoadModule('/src/components/Confirmation.tsx'))
 })
 
 after(async () => {
@@ -26,7 +27,7 @@ const user = (role, scopes = [], profile = { firstName: 'Test', lastName: 'Membe
 function render(Component, currentUser) {
   return renderToStaticMarkup(React.createElement(AuthContext.Provider, {
     value: { user: currentUser, loading: false, error: null },
-  }, React.createElement(MemoryRouter, null, React.createElement(Component))))
+  }, React.createElement(ConfirmationProvider, null, React.createElement(MemoryRouter, null, React.createElement(Component)))))
 }
 
 test('submission validation rejects blank and oversized stories and trims valid content', () => {

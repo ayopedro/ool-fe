@@ -17,6 +17,7 @@ let NotificationTarget
 let Login
 let AppRoutes
 let FellowshipDirectory
+let ConfirmationProvider
 
 before(async () => {
   server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' })
@@ -31,6 +32,7 @@ before(async () => {
   ;({ Login } = await server.ssrLoadModule('/src/pages/Login.tsx'))
   ;({ AppRoutes } = await server.ssrLoadModule('/src/App.tsx'))
   ;({ FellowshipDirectory } = await server.ssrLoadModule('/src/pages/Fellowships.tsx'))
+  ;({ ConfirmationProvider } = await server.ssrLoadModule('/src/components/Confirmation.tsx'))
 })
 
 after(async () => { await server?.close() })
@@ -40,7 +42,7 @@ const user = (role, scopes = []) => ({ id: '1', email: 'user@example.com', role,
 function render(Component, currentUser, loading = false) {
   return renderToStaticMarkup(React.createElement(AuthContext.Provider, {
     value: { user: currentUser, loading, error: null },
-  }, React.createElement(MemoryRouter, null, React.createElement(Component))))
+  }, React.createElement(ConfirmationProvider, null, React.createElement(MemoryRouter, null, React.createElement(Component)))))
 }
 
 test('admin links use effective scopes and the backend role and OR requirements', () => {
@@ -247,7 +249,7 @@ test('all main layouts provide a skip link to the main landmark', () => {
 test('admin breadcrumb identifies a route independently of its menu permission', () => {
   const html = renderToStaticMarkup(React.createElement(AuthContext.Provider, {
     value: { user: user('admin'), loading: false, error: null },
-  }, React.createElement(MemoryRouter, { initialEntries: ['/admin/newsletter'] }, React.createElement(AdminLayout))))
+  }, React.createElement(ConfirmationProvider, null, React.createElement(MemoryRouter, { initialEntries: ['/admin/newsletter'] }, React.createElement(AdminLayout)))))
   assert.match(html, /Church workspace.*<strong>Newsletter<\/strong>/)
   assert.doesNotMatch(html, /href="\/admin\/newsletter"/)
 })
