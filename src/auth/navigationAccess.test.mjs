@@ -174,6 +174,36 @@ test('member navigation hides authenticated destinations when signed out or load
   assert.match(html, /href="\/portal\/people"/)
 })
 
+test('member navigation exposes existing destinations without staff-only links', () => {
+  const destinations = [
+    '/portal', '/portal/people', '/fellowships', '/groups', '/departments',
+    '/events', '/newsletter', '/pastors-desk', '/fellowship-manual', '/sunday-school/manual',
+    '/counselling', '/recognition-feedback', '/portal/testimony', '/portal/notifications', '/portal/profile',
+  ]
+  const html = render(PortalLayout, user('member'))
+  const navigation = html.match(/<nav id="member-navigation".*?<\/nav>/)?.[0]
+  assert.ok(navigation)
+  for (const heading of ['Community', 'Church life', 'Care &amp; sharing', 'Account']) {
+    assert.ok(navigation.includes(`<p>${heading}</p>`), heading)
+  }
+  for (const path of destinations) {
+    assert.ok(navigation.includes(`href="${path}"`), path)
+    const page = renderToStaticMarkup(React.createElement(AuthContext.Provider, {
+      value: { user: user('member'), loading: false, error: null },
+    }, React.createElement(MemoryRouter, { initialEntries: [path] }, React.createElement(AppRoutes))))
+    assert.doesNotMatch(page, /Page not found/, path)
+    assert.doesNotMatch(render(PortalLayout, null), new RegExp(`href="${path}"`), path)
+    assert.doesNotMatch(render(PortalLayout, user('member'), true), new RegExp(`href="${path}"`), path)
+  }
+  for (const path of ['/portal/counselling', '/portal/feedback']) {
+    assert.ok(!navigation.includes(`href="${path}"`))
+  }
+  const staff = render(PortalLayout, user('admin', ['counselling:read', 'feedback:read']))
+  assert.match(staff, /href="\/portal\/counselling"/)
+  assert.match(staff, /href="\/portal\/feedback"/)
+  assert.doesNotMatch(render(PortalLayout, user('member', ['counselling:read', 'feedback:read'])), /href="\/portal\/(counselling|feedback)"/)
+})
+
 test('member toolbar links to the admin dashboard only when its permissions are available', () => {
   const cases = [
     [user('admin', ['member:read']), '/admin'],
