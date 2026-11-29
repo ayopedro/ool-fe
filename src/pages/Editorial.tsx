@@ -1,6 +1,5 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { useContent } from '../content/ContentContext'
-import { usePortalPath } from '../hooks/usePortalPath'
 import { EditorialStatus } from '../components/EditorialStatus'
 import { RichArticle } from '../components/RichArticle'
 import { newestFirst } from '../content/editorial'
@@ -23,7 +22,6 @@ function EntryLink({ entry, path }: { entry: Entry; path: string }) {
 }
 
 export function Editorial({ kind }: { kind: EditorialKind }) {
-  const portalPath = usePortalPath()
   const { content, editorialStatus } = useContent()
   const { title, description, path } = labels[kind]
   const entries = newestFirst(content[kind])
@@ -43,18 +41,16 @@ export function Editorial({ kind }: { kind: EditorialKind }) {
         </div>}
         <h2>{kind === 'pastorDesk' ? 'Latest messages' : 'From our church'}</h2>
         <EditorialStatus />
-        {entries.length ? entries.map((entry) => <EntryLink entry={entry} path={portalPath(path)} key={entry.id} />) : editorialStatus !== 'loading' && editorialStatus !== 'error' && <p>No {kind === 'pastorDesk' ? 'messages' : 'devotionals'} yet. Please check back soon.</p>}
+        {entries.length ? entries.map((entry) => <EntryLink entry={entry} path={path} key={entry.id} />) : editorialStatus !== 'loading' && editorialStatus !== 'error' && <p>No {kind === 'pastorDesk' ? 'messages' : 'devotionals'} yet. Please check back soon.</p>}
       </section>
     </>
   )
 }
 
 export function EditorialDetail({ kind }: { kind: EditorialKind }) {
-  const portalPath = usePortalPath()
   const { id } = useParams()
   const { content, richBodies, editorialStatus } = useContent()
-  const { title, path: publicPath } = labels[kind]
-  const path = portalPath(publicPath)
+  const { title, path } = labels[kind]
   const entry = content[kind].find((item) => item.id === id)
   if (editorialStatus === 'loading' || editorialStatus === 'error') return <div className="section page-top"><Link to={path} className="link">Back to {title}</Link><EditorialStatus /></div>
   if (!entry) return <Navigate to={path} replace />

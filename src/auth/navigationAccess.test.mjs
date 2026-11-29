@@ -192,16 +192,19 @@ test('member navigation hides authenticated destinations when signed out or load
 
 test('member navigation exposes existing destinations without staff-only links', () => {
   const destinations = [
-    '/portal', '/portal/people', '/portal/fellowships', '/portal/groups', '/portal/departments',
-    '/portal/events', '/portal/newsletter', '/portal/pastors-desk', '/portal/fellowship-manual', '/portal/sunday-school/manual',
-    '/portal/care/counselling', '/portal/recognition-feedback', '/portal/testimony', '/portal/notifications', '/portal/profile',
+    '/portal', '/portal/people', '/portal/fellowships', '/portal/groups',
+    '/portal/testimony', '/portal/notifications', '/portal/profile',
   ]
   const html = render(PortalLayout, user('member'))
   const navigation = html.match(/<nav id="member-navigation".*?<\/nav>/)?.[0]
   assert.ok(navigation)
-  for (const heading of ['Community', 'Church life', 'Care &amp; sharing', 'Account']) {
+  for (const heading of ['Community', 'Care &amp; sharing', 'Account']) {
     assert.ok(navigation.includes(`<p>${heading}</p>`), heading)
   }
+  for (const path of ['/portal/departments', '/portal/events', '/portal/newsletter', '/portal/pastors-desk', '/portal/fellowship-manual', '/portal/sunday-school/manual', '/portal/care/counselling', '/portal/recognition-feedback']) {
+    assert.ok(!navigation.includes(`href="${path}"`), path)
+  }
+  assert.match(navigation, /href="\/"[^>]*>Visit the website/)
   for (const path of destinations) {
     assert.ok(navigation.includes(`href="${path}"`), path)
     const page = renderToStaticMarkup(React.createElement(AuthContext.Provider, {

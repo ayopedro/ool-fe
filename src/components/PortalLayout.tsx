@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { Bell, BookOpen, CalendarDays, CircleUserRound, HandHeart, House, LayoutDashboard, LogOut, Mail, Menu, MessageSquareHeart, UsersRound, X } from 'lucide-react'
+import { Bell, CircleUserRound, House, LayoutDashboard, LogOut, Menu, MessageSquareHeart, UsersRound, X } from 'lucide-react'
 import { churchLogo } from '../data/homeContent'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
@@ -49,16 +49,7 @@ export function PortalLayout() {
             {(user.role === 'member' || user.role === 'admin') && <NavLink to="/portal/people" onClick={() => setMenuOpen(false)}><UsersRound size={19} aria-hidden="true" />People</NavLink>}
             <NavLink to="/portal/fellowships" onClick={() => setMenuOpen(false)}><UsersRound size={19} aria-hidden="true" />House fellowships</NavLink>
             <NavLink to="/portal/groups" onClick={() => setMenuOpen(false)}><UsersRound size={19} aria-hidden="true" />Groups</NavLink>
-            <NavLink to="/portal/departments" onClick={() => setMenuOpen(false)}><UsersRound size={19} aria-hidden="true" />Departments</NavLink>
-            <p>Church life</p>
-            <NavLink to="/portal/events" onClick={() => setMenuOpen(false)}><CalendarDays size={19} aria-hidden="true" />Events &amp; announcements</NavLink>
-            <NavLink to="/portal/newsletter" onClick={() => setMenuOpen(false)}><Mail size={19} aria-hidden="true" />Newsletter</NavLink>
-            <NavLink to="/portal/pastors-desk" onClick={() => setMenuOpen(false)}><BookOpen size={19} aria-hidden="true" />Pastor's desk</NavLink>
-            <NavLink to="/portal/fellowship-manual" onClick={() => setMenuOpen(false)}><BookOpen size={19} aria-hidden="true" />Fellowship manual</NavLink>
-            <NavLink to="/portal/sunday-school/manual" onClick={() => setMenuOpen(false)}><BookOpen size={19} aria-hidden="true" />Sunday school</NavLink>
             <p>Care &amp; sharing</p>
-            <NavLink to="/portal/care/counselling" onClick={() => setMenuOpen(false)}><HandHeart size={19} aria-hidden="true" />Request counselling</NavLink>
-            <NavLink to="/portal/recognition-feedback" onClick={() => setMenuOpen(false)}><HandHeart size={19} aria-hidden="true" />Recognition &amp; feedback</NavLink>
             <NavLink to="/portal/testimony" onClick={() => setMenuOpen(false)}><MessageSquareHeart size={19} aria-hidden="true" />Share a testimony</NavLink>
             <p>Account</p>
             <NavLink to="/portal/notifications" onClick={() => setMenuOpen(false)}><Bell size={19} aria-hidden="true" />Notifications</NavLink>

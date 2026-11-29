@@ -206,7 +206,7 @@ export function FellowshipDirectory() {
         <div>
           <h1>House fellowships</h1>
           <p>Find a nearby group to share faith, friendship and the week ahead.</p>
-          <p className="fellowship-manual-link"><Link className="link" to={portalPath('/fellowship-manual')}>Read the shared fellowship manual</Link></p>
+          <p className="fellowship-manual-link"><Link className="link" to="/fellowship-manual">Read the shared fellowship manual</Link></p>
         </div>
         {canCreate && <button className="btn btn-ghost" type="button" onClick={() => setShowCreate((shown) => !shown)}>
           {showCreate ? 'Close form' : 'Start a fellowship'}
@@ -566,7 +566,7 @@ export function FellowshipDetail() {
         {membershipMessage && <p className="fellowship-success" role="status">{membershipMessage}</p>}
         {membershipError && <p className="fellowship-error" role="alert">{membershipError}</p>}
       </section>
-      <p className="fellowship-manual-link"><Link className="link" to={portalPath('/fellowship-manual')}>Read the shared fellowship manual</Link></p>
+      <p className="fellowship-manual-link"><Link className="link" to="/fellowship-manual">Read the shared fellowship manual</Link></p>
 
       {isLeader && <section className="fellowship-requests" aria-labelledby="fellowship-requests-title">
         <h2 id="fellowship-requests-title">Membership requests</h2>
