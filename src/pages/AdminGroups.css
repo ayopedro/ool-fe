@@ -1,0 +1,21 @@
+.admin-groups { display: grid; gap: 1.25rem; margin-top: 2rem; }
+.admin-groups > .btn { justify-self: start; }
+.admin-groups .cms-row, .admin-groups .cms-actions { flex-wrap: wrap; }
+.admin-groups .cms-row h2 { margin: 0 0 .25rem; font-size: 1.1rem; overflow-wrap: anywhere; }
+.admin-groups .cms-row p { color: var(--muted); }
+.admin-group-members { padding: 1.25rem; border: 1px solid var(--line); border-radius: .6rem; }
+.admin-group-members h2 { font-size: 1.25rem; overflow-wrap: anywhere; }
+.admin-group-members section { margin-top: 1.5rem; }
+.admin-group-members h3 { margin-bottom: .5rem; font-size: 1.05rem; }
+.admin-group-search { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.admin-group-search label { display: grid; gap: .4rem; }
+.admin-group-table { width: 100%; margin-top: .75rem; border-collapse: collapse; table-layout: fixed; text-align: left; font-size: .9rem; }
+.admin-group-table th, .admin-group-table td { padding: .6rem .75rem; border-top: 1px solid #ebf0ec; vertical-align: middle; }
+.admin-group-table thead th { background: #f8faf8; color: #667a6f; font-size: .75rem; }
+.admin-group-table tbody th { color: #213e33; font-weight: 700; overflow-wrap: anywhere; }
+.admin-group-table th:last-child:not(:first-child), .admin-group-table td:last-child { width: 7rem; }
+.admin-group-actions { display: flex; gap: .35rem; }
+.admin-group-icon { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border: 1px solid #cddbd2; border-radius: .55rem; background: #fff; color: #285d4b; cursor: pointer; }
+.admin-group-icon:hover:not(:disabled) { background: #edf6f0; }
+.admin-group-icon:disabled { opacity: .55; cursor: not-allowed; }
+.admin-group-icon:focus-visible { outline: 2px solid #176f5e; outline-offset: 3px; }

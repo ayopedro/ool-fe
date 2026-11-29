@@ -238,6 +238,28 @@ test('admin navigation provides member portal access only for signed-in admins',
   assert.doesNotMatch(render(AdminLayout, user('member')), /href="\/portal"/)
 })
 
+test('admin profile icon links to profile rather than sign-in', () => {
+  const html = render(AdminLayout, user('admin'))
+  assert.match(html, /aria-label="Profile and settings"[^>]*href="\/portal\/profile"/)
+  assert.doesNotMatch(html, /href="\/login"[^>]*aria-label="Account"/)
+})
+
+test('group management is available only to admins with group scopes', () => {
+  const path = '/admin/groups'
+  for (const scope of ['groups:write', 'groups:members:read', 'groups:members:write']) {
+    assert.equal(canSeeAdminLink(path, user('admin', [scope])), true)
+    assert.equal(canSeeAdminLink(path, user('member', [scope])), false)
+    assert.match(render(AdminLayout, user('admin', [scope])), /href="\/admin\/groups"/)
+  }
+  assert.equal(canSeeAdminLink(path, user('admin')), false)
+  const renderPath = (account) => renderToStaticMarkup(React.createElement(AuthContext.Provider, {
+    value: { user: account, loading: false, error: null },
+  }, React.createElement(MemoryRouter, { initialEntries: [path] }, React.createElement(AppRoutes))))
+  assert.match(renderPath(user('admin')), /group management permission is required/)
+  assert.match(renderPath(user('admin', ['groups:write'])), /Create group/)
+  assert.doesNotMatch(renderPath(user('admin', ['groups:members:read'])), /Create group/)
+})
+
 test('all main layouts provide a skip link to the main landmark', () => {
   for (const Component of [SiteLayout, PortalLayout, AdminLayout]) {
     const html = render(Component, user('admin'))
