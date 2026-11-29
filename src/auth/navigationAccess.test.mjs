@@ -260,12 +260,14 @@ test('member toolbar links to the admin dashboard only when its permissions are 
   }
 })
 
-test('member toolbar provides a home link to the public website', () => {
-  for (const account of [null, user('member'), user('admin')]) {
-    const link = render(PortalLayout, account).match(/<a\b[^>]*aria-label="Website home"[^>]*>/)?.[0]
+test('member toolbar provides a home link to the feed', () => {
+  for (const account of [user('member'), user('admin')]) {
+    const link = render(PortalLayout, account).match(/<a\b[^>]*aria-label="Feed home"[^>]*>/)?.[0]
     assert.ok(link)
-    assert.ok(link.includes('href="/"'))
+    assert.ok(link.includes('href="/portal"'))
   }
+  assert.doesNotMatch(render(PortalLayout, null), /aria-label="Feed home"/)
+  assert.doesNotMatch(render(PortalLayout, user('member'), true), /aria-label="Feed home"/)
 })
 
 test('public navigation remains available without a session', () => {
