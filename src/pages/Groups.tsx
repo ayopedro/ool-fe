@@ -115,6 +115,8 @@ export function GroupDetail({ kind = 'groups' }: { kind?: DirectoryKind }) {
 
 function DirectoryDetail({ kind, group: g }: { kind: DirectoryKind; group: Entry }) {
   const portalPath = usePortalPath()
+  // Members in the portal join with the buttons here, so there's no need to call.
+  const isPortal = portalPath('/') !== '/'
   const ref = useReveal<HTMLDivElement>()
   const { user } = useAuth()
   const access = kind === 'groups' ? getGroupAccess(g.access) : undefined
@@ -143,10 +145,10 @@ function DirectoryDetail({ kind, group: g }: { kind: DirectoryKind; group: Entry
         <aside className="group-join-card" data-reveal>
           <h3>{access?.label ?? 'Get involved'}</h3>
           {g.leader && <p className="group-leader"><span aria-hidden="true">{g.leader.trim().charAt(0).toUpperCase()}</span><span><small>Led by</small>{g.leader}</span></p>}
-          <p>{access?.description ?? 'Contact the church to find out how to get involved.'}</p>
+          <p>{access?.description ?? (isPortal ? 'Ask to join and the department leader will be in touch.' : 'Contact the church to find out how to get involved.')}</p>
           {kind === 'groups' && g.backendId && (g.access === 'open' || g.access === 'closed') && <GroupMembership key={`${g.backendId}:${user?.id ?? 'anonymous'}`} id={g.backendId} access={g.access} returnTo={portalPath(`/groups/${encodeURIComponent(g.id)}`)} />}
           {kind === 'departments' && g.backendId && <DepartmentMembership key={`${g.backendId}:${user?.id ?? 'anonymous'}`} id={g.backendId} returnTo={portalPath(`/departments/${encodeURIComponent(g.id)}`)} />}
-          <a className="btn" href="tel:+442382549777"><Phone size={17} aria-hidden="true" />Call the church</a>
+          {!isPortal && <a className="btn" href="tel:+442382549777"><Phone size={17} aria-hidden="true" />Call the church</a>}
         </aside>
       </section>
     </div>
