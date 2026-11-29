@@ -136,7 +136,7 @@ function MemberRows({ members, canEdit, canSuspend, onChanged }: { members: Admi
 export function OverviewDemographics({ gender, ageBands }: Pick<Overview, 'gender' | 'ageBands'>) {
   return <section className="admin-panel admin-demographics-overview" aria-labelledby="community-demographics-heading">
     <div className="admin-panel-heading">
-      <div><h2 id="community-demographics-heading">Community demographics</h2><p>Age counts include only members who chose to share their age band.</p></div>
+      <div><h2 id="community-demographics-heading">Community demographics</h2><p>Age counts include every member who has added a date of birth.</p></div>
     </div>
     <div className="admin-demographics-overview-grid">
       <section>
@@ -145,7 +145,7 @@ export function OverviewDemographics({ gender, ageBands }: Pick<Overview, 'gende
       </section>
       <section>
         <h3>Age bands</h3>
-        {ageBands.length ? <ul>{ageBands.map((item) => <li key={item.ageBand}><span>{item.ageBand.replaceAll('_', ' ')}</span><strong>{item._count._all}</strong></li>)}</ul> : <p>No shared age bands.</p>}
+        {ageBands.length ? <ul>{ageBands.map((item) => <li key={item.ageBand}><span>{item.ageBand.replaceAll('_', ' ')}</span><strong>{item._count._all}</strong></li>)}</ul> : <p>No dates of birth added yet.</p>}
       </section>
     </div>
   </section>

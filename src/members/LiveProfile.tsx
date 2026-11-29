@@ -17,17 +17,17 @@ import type { OwnMember } from './types'
 
 const schema = z.object({
   firstName: firstNameField, lastName: lastNameField, phone: optionalPhoneField,
-  gender: z.enum(['UNSPECIFIED', 'FEMALE', 'MALE']), dateOfBirth: z.string(), ageVisible: z.boolean(),
+  gender: z.enum(['UNSPECIFIED', 'FEMALE', 'MALE']), dateOfBirth: z.string(),
   weddingDate: z.string(), celebrationsVisible: z.boolean(), emailVisible: z.boolean(), phoneVisible: z.boolean(),
 })
 type Form = z.infer<typeof schema>
 
-const empty: Form = { firstName: '', lastName: '', phone: '', gender: 'UNSPECIFIED', dateOfBirth: '', ageVisible: false, weddingDate: '', celebrationsVisible: false, emailVisible: true, phoneVisible: true }
+const empty: Form = { firstName: '', lastName: '', phone: '', gender: 'UNSPECIFIED', dateOfBirth: '', weddingDate: '', celebrationsVisible: false, emailVisible: true, phoneVisible: true }
 
 function toForm(member: OwnMember): Form {
   return {
     firstName: member.firstName, lastName: member.lastName, phone: member.phone ?? '', gender: member.gender,
-    dateOfBirth: member.dateOfBirth ?? '', ageVisible: member.ageVisible,
+    dateOfBirth: member.dateOfBirth ?? '',
     weddingDate: member.weddingDate ?? '', celebrationsVisible: member.celebrationsVisible ?? false,
     emailVisible: member.emailVisible ?? true, phoneVisible: member.phoneVisible ?? true,
   }
@@ -73,14 +73,14 @@ export function LiveProfile() {
     try {
       const saved = await request<OwnMember>('members/me', 'PATCH', {
         firstName: form.firstName.trim(), lastName: form.lastName.trim(), phone: form.phone.trim() || null,
-        gender: form.gender, dateOfBirth: form.dateOfBirth || null, ageVisible: form.ageVisible,
+        gender: form.gender, dateOfBirth: form.dateOfBirth || null,
         weddingDate: form.weddingDate || null, celebrationsVisible: form.celebrationsVisible,
         emailVisible: form.emailVisible, phoneVisible: form.phoneVisible,
       })
       reset(toForm(saved))
       toast.success('Your profile was saved.')
     } catch (failure) {
-      const fields: (keyof Form)[] = ['firstName', 'lastName', 'phone', 'gender', 'dateOfBirth', 'ageVisible', 'weddingDate', 'celebrationsVisible', 'emailVisible', 'phoneVisible']
+      const fields: (keyof Form)[] = ['firstName', 'lastName', 'phone', 'gender', 'dateOfBirth', 'weddingDate', 'celebrationsVisible', 'emailVisible', 'phoneVisible']
       applyServerErrors(failure, fields, setFieldError)
       toast.error(formErrorMessage(failure, 'Could not save your profile.', fields))
     } finally { setBusy(false) }
@@ -112,7 +112,7 @@ export function LiveProfile() {
             <label>Date of birth <span>(optional)</span><input {...register('dateOfBirth')} aria-invalid={Boolean(errors.dateOfBirth)} aria-describedby={errors.dateOfBirth ? 'profile-birth-error' : undefined} type="date" /><FormError id="profile-birth-error" message={errors.dateOfBirth?.message} /></label>
             <label>Wedding date <span>(optional)</span><input {...register('weddingDate')} aria-invalid={Boolean(errors.weddingDate)} aria-describedby={errors.weddingDate ? 'profile-wedding-error' : undefined} type="date" /><FormError id="profile-wedding-error" message={errors.weddingDate?.message} /></label>
           </div>
-          <label className="profile-option"><span><strong>Share my age band</strong><small>Your date of birth is private. Your age band is visible in the directory and insights only if enabled.</small><FormError id="profile-age-error" message={errors.ageVisible?.message} /></span><input {...register('ageVisible')} aria-invalid={Boolean(errors.ageVisible)} aria-describedby={errors.ageVisible ? 'profile-age-error' : undefined} type="checkbox" /></label>
+          <p className="profile-hint">Your date of birth is private. The church uses it for birthday celebrations (if you share them below) and anonymous age statistics, never to show your age to other members.</p>
           <label className="profile-option"><span><strong>Celebrate my special days with the community</strong><small>Members will see your birthday and wedding anniversary on the feed. Only the day and month are shown, never the year or your age.</small><FormError id="profile-celebrations-error" message={errors.celebrationsVisible?.message} /></span><input {...register('celebrationsVisible')} aria-invalid={Boolean(errors.celebrationsVisible)} aria-describedby={errors.celebrationsVisible ? 'profile-celebrations-error' : undefined} type="checkbox" /></label>
           <button className="btn btn-small" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
         </ProfileSection>
