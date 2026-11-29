@@ -1,9 +1,12 @@
 import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'vite'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 
 let server
 let api
+let FeedTimestamp
 const originalFetch = globalThis.fetch
 const originalStorage = globalThis.sessionStorage
 
@@ -12,6 +15,7 @@ before(async () => {
   globalThis.sessionStorage = { getItem: () => JSON.stringify({ accessToken: 'access', refreshToken: 'refresh' }) }
   server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' })
   api = await server.ssrLoadModule('/src/feed/api.ts')
+  ;({ FeedTimestamp } = await server.ssrLoadModule('/src/pages/MemberFeed.tsx'))
 })
 
 after(async () => {
@@ -52,4 +56,12 @@ test('feed errors propagate and paginated items are deduplicated', async () => {
   globalThis.fetch = async () => new Response(JSON.stringify({ error: { message: 'Post unavailable' } }), { status: 404 })
   await assert.rejects(api.deleteFeedPost('missing'), { status: 404, message: 'Post unavailable' })
   assert.deepEqual(api.mergeFeedItems([{ id: 'a' }], [{ id: 'a' }, { id: 'b' }, { id: 'b' }]), [{ id: 'a' }, { id: 'b' }])
+})
+
+test('feed shows the supplied publication time without inventing unknown dates', () => {
+  const known = renderToStaticMarkup(createElement(FeedTimestamp, { item: { type: 'ANNOUNCEMENT', createdAt: '2026-01-02T12:00:00Z' } }))
+  assert.match(known, /<time datetime="2026-01-02T12:00:00Z">/i)
+  const unknown = renderToStaticMarkup(createElement(FeedTimestamp, { item: { type: 'ANNOUNCEMENT', createdAt: null } }))
+  assert.match(unknown, /Publication date unavailable/)
+  assert.doesNotMatch(unknown, /<time/)
 })

@@ -9,6 +9,7 @@ let server
 let ContentProvider
 let initialContent
 let Events
+let Visit
 let Resources
 let Testimony
 let Editorial
@@ -20,7 +21,7 @@ before(async () => {
   server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' })
   ;({ ContentProvider } = await server.ssrLoadModule('/src/content/ContentContext.tsx'))
   ;({ initialContent } = await server.ssrLoadModule('/src/content/seed.ts'))
-  ;({ Events } = await server.ssrLoadModule('/src/pages/ChurchPages.tsx'))
+  ;({ Events, Visit } = await server.ssrLoadModule('/src/pages/ChurchPages.tsx'))
   ;({ Resources, Testimony } = await server.ssrLoadModule('/src/pages/Connect.tsx'))
   ;({ Editorial } = await server.ssrLoadModule('/src/pages/Editorial.tsx'))
   ;({ Groups } = await server.ssrLoadModule('/src/pages/Groups.tsx'))
@@ -64,6 +65,14 @@ test('testimony page directs visitors to sign up or share through the portal', (
   assert.match(html, /reviews each story before it is published/)
   assert.match(html, /href="\/portal\/testimony"/)
   assert.match(html, /Loading testimonies/)
+})
+
+test('new-tab links show an icon and retain a screen-reader announcement', () => {
+  const html = render(React.createElement(Visit))
+  const link = html.match(/<a[^>]*>Get directions[\s\S]*?<\/a>/)?.[0]
+  assert.ok(link)
+  assert.match(link, /<svg[^>]*aria-hidden="true"/)
+  assert.match(link, /<span class="sr-only"> \(opens in a new tab\)<\/span>/)
 })
 
 test('group directory prompts appear on the public site but not in the portal', () => {

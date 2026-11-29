@@ -94,8 +94,18 @@ test('admin navigation hides restricted and preview-only destinations', () => {
   assert.doesNotMatch(html, />Modules /)
   assert.match(html, /href="\/admin\/members"/)
   assert.match(html, /href="\/admin\/fellowship-manual"/)
+  assert.match(html, /Content &amp; communications/)
   assert.match(html, /href="\/admin\/access"/)
   assert.doesNotMatch(html, /href="\/admin\/newsletter"/)
+})
+
+test('events are grouped under content and communications for authorized admins', () => {
+  const html = render(AdminLayout, user('admin', ['events:write']))
+  const group = html.match(/<div id="admin-modules"[\s\S]*?<\/div>/)?.[0]
+  assert.ok(group)
+  assert.match(group, /href="\/admin\/events"/)
+  assert.equal((html.match(/href="\/admin\/events"/g) ?? []).length, 1)
+  assert.doesNotMatch(render(AdminLayout, user('admin')), /href="\/admin\/events"/)
 })
 
 test('live event and announcement management links require their own scope and admin role', () => {
@@ -247,6 +257,14 @@ test('member toolbar links to the admin dashboard only when its permissions are 
   }
   for (const account of [null, user('member', ['member:read', 'events:write']), user('admin'), user('admin', ['counselling:read'])]) {
     assert.doesNotMatch(render(PortalLayout, account), /aria-label="Admin dashboard"/)
+  }
+})
+
+test('member toolbar provides a home link to the public website', () => {
+  for (const account of [null, user('member'), user('admin')]) {
+    const link = render(PortalLayout, account).match(/<a\b[^>]*aria-label="Website home"[^>]*>/)?.[0]
+    assert.ok(link)
+    assert.ok(link.includes('href="/"'))
   }
 })
 

@@ -1,29 +1,31 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { Bell, CircleUserRound, House, LayoutDashboard, LogOut, Menu, MessageSquareHeart, UsersRound, X } from 'lucide-react'
+import { toast } from 'sonner'
 import { churchLogo } from '../data/homeContent'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
 import { adminLandingPath } from './adminNavigation'
+import { useUnreadNotifications } from '../notifications/useUnreadNotifications'
 import './MemberLayout.css'
 
 export function PortalLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
   const { user, loading, logout } = useAuth()
+  const hasUnread = useUnreadNotifications(user?.id)
   const navigate = useNavigate()
   const [signingOut, setSigningOut] = useState(false)
-  const [signOutError, setSignOutError] = useState<string | null>(null)
   const adminLanding = loading ? undefined : adminLandingPath(user)
 
   async function signOut() {
     if (signingOut) return
     setSigningOut(true)
-    setSignOutError(null)
     try {
       await logout()
+      toast.success('Signed out successfully.')
       navigate('/login')
     } catch (failure) {
-      setSignOutError(failure instanceof Error ? failure.message : 'Could not sign out. Please try again.')
+      toast.error(failure instanceof Error ? failure.message : 'Could not sign out. Please try again.')
     } finally {
       setSigningOut(false)
     }
@@ -65,8 +67,9 @@ export function PortalLayout() {
         <header className="member-topbar">
           <p>Our community</p>
           <div className="member-topbar-actions">
+            <Link className="member-icon-link" to="/" aria-label="Website home" title="Website home" onClick={() => setMenuOpen(false)}><House size={20} aria-hidden="true" /></Link>
             {adminLanding && <Link className="member-icon-link" to={adminLanding} aria-label="Admin dashboard" title="Admin dashboard" onClick={() => setMenuOpen(false)}><LayoutDashboard size={20} aria-hidden="true" /></Link>}
-            {!loading && user && <NavLink className="member-icon-link" to="/portal/notifications" aria-label="Notifications" title="Notifications" onClick={() => setMenuOpen(false)}><Bell size={20} aria-hidden="true" /></NavLink>}
+            {!loading && user && <NavLink className="member-icon-link member-notifications-link" to="/portal/notifications" aria-label={hasUnread ? 'Notifications, unread notifications' : 'Notifications'} title={hasUnread ? 'Unread notifications' : 'Notifications'} onClick={() => setMenuOpen(false)}><Bell size={20} aria-hidden="true" />{hasUnread && <span className="member-notifications-badge" aria-hidden="true" />}</NavLink>}
             {!loading && user && <NavLink className="member-icon-link" to="/portal/profile" aria-label="Profile and settings" title="Profile and settings" onClick={() => setMenuOpen(false)}><CircleUserRound size={21} aria-hidden="true" /></NavLink>}
             {user
               ? <button className="member-icon-link member-sign-out" type="button" aria-label={signingOut ? 'Signing out' : 'Sign out'} title="Sign out" disabled={signingOut} onClick={signOut}><LogOut size={20} aria-hidden="true" /></button>
@@ -74,7 +77,6 @@ export function PortalLayout() {
           </div>
         </header>
         <main id="main-content" className="portal-main" tabIndex={-1}>
-          {signOutError && <p className="portal-preview" role="alert">{signOutError}</p>}
           <Outlet />
         </main>
       </div>

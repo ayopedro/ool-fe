@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useContent } from '../content/ContentContext'
 import { youtubeEmbedUrl } from '../content/livestream'
+import { NewTabIndicator } from '../components/NewTabIndicator'
 import './WatchLive.css'
 
 export function WatchLive() {
@@ -28,10 +29,10 @@ export function WatchLive() {
             <div className="watch-offline">
               <h2>{livestream.enabled ? 'This stream can’t be played here.' : 'We’re not streaming right now.'}</h2>
               <p>{livestream.enabled ? 'The stream link is not a supported YouTube video link.' : 'Please check back when the next service begins.'}</p>
-              {livestream.enabled && <a className="watch-external" href={livestream.url} target="_blank" rel="noopener noreferrer">Open the saved stream <span className="external-note">(opens in a new tab)</span></a>}
+              {livestream.enabled && <a className="watch-external" href={livestream.url} target="_blank" rel="noopener noreferrer">Open the saved stream <NewTabIndicator /></a>}
             </div>
           )}
-          {embed && <p className="watch-help">Having trouble with the player? <a href={livestream.url} target="_blank" rel="noopener noreferrer">Watch on YouTube <span className="external-note">(opens in a new tab)</span></a></p>}
+          {embed && <p className="watch-help">Having trouble with the player? <a href={livestream.url} target="_blank" rel="noopener noreferrer">Watch on YouTube <NewTabIndicator /></a></p>}
         </div>
       </section>
       <section className="section watch-next">

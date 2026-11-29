@@ -65,7 +65,7 @@ export function Login() {
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.from('.auth-card > :not(:disabled)', { y: 24, opacity: 0, duration: 0.7, stagger: 0.07, ease: 'power3.out' })
+        gsap.from('.auth-card > :not(:disabled)', { opacity: 0, duration: 0.7, stagger: 0.07, ease: 'power3.out' })
       })
     }, card)
     return () => ctx.revert()

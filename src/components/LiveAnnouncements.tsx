@@ -99,6 +99,19 @@ export function LiveAnnouncements() {
     } finally { setBusy(false) }
   }
 
+  async function remove(announcement: Announcement) {
+    if (busy || !await confirm({ message: `Delete "${announcement.title}"? This permanently removes its reactions and notifications, but not any linked event.`, confirmLabel: 'Delete' })) return
+    setBusy(true)
+    try {
+      await request(`announcements/${encodeURIComponent(announcement.id)}`, 'DELETE')
+      if (announcement.status === 'DRAFT') setDrafts((previous) => previous.filter((item) => item.id !== announcement.id))
+      else retryCommunity()
+      toast.success('Announcement deleted.')
+    } catch (failure) {
+      toast.error(failure instanceof Error ? failure.message : 'Could not delete the announcement.')
+    } finally { setBusy(false) }
+  }
+
   return <div className="admin-page">
     <div className="admin-page-heading"><div><h1>Announcements</h1><p>Review drafts and share updates with your community.</p></div>
       {canWrite && !editing && <button className="admin-outline-button admin-add-event" type="button" onClick={() => { setError(null); setSaveFailure(null); setEditing('new') }}>Add announcement</button>}
@@ -115,6 +128,7 @@ export function LiveAnnouncements() {
             {drafts.map((draft) => <tr key={draft.id}><th scope="row">{draft.title}</th><td>{draft.body}</td><td><div className="cms-actions">
               <button className="admin-outline-button" type="button" disabled={busy} onClick={() => { setError(null); setSaveFailure(null); setEditing(draft) }}>Edit</button>
               <button className="admin-outline-button" type="button" disabled={busy} onClick={() => { void publish(draft) }}>Publish</button>
+              <button className="admin-outline-button" type="button" disabled={busy || Boolean(editing)} aria-label={`Delete ${draft.title}`} onClick={() => { void remove(draft) }}>Delete</button>
             </div></td></tr>)}
           </tbody></table>
         </div>}
@@ -125,7 +139,7 @@ export function LiveAnnouncements() {
         <p className="admin-empty" role="alert">Could not load published announcements. <button className="admin-outline-button" type="button" onClick={retryCommunity}>Try again</button></p> :
         announcements.length === 0 ? <p className="admin-empty">No published announcements.</p> :
           <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Published announcements"><table className="admin-table">
-            <thead><tr><th scope="col">Title</th><th scope="col">Message</th></tr></thead><tbody>{announcements.map((item) => <tr key={item.id}><th scope="row">{item.title}</th><td>{item.body}</td></tr>)}</tbody>
+            <thead><tr><th scope="col">Title</th><th scope="col">Message</th>{canWrite && <th scope="col">Actions</th>}</tr></thead><tbody>{announcements.map((item) => <tr key={item.id}><th scope="row">{item.title}</th><td>{item.body}</td>{canWrite && <td><button className="admin-outline-button" type="button" disabled={busy || Boolean(editing)} aria-label={`Delete ${item.title}`} onClick={() => { void remove(item) }}>Delete</button></td>}</tr>)}</tbody>
           </table></div>}
     </section>
     </div>

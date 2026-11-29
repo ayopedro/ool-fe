@@ -3,16 +3,20 @@
 .notifications-header p, .notifications-state p { color: #536b5f; }
 .notifications-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem); align-items: start; gap: clamp(2rem, 4vw, 4rem); margin-top: 2rem; }
 .portal-main .notifications h2 { margin: 0 0 .8rem; font-size: 1.3rem; }
-.notifications-section-heading { padding-bottom: .35rem; }
+.notifications-section-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; padding-bottom: .35rem; }
+.notifications-mark-all { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: .5rem .7rem; border: 0; border-radius: .5rem; background: transparent; color: #176f5e; font: 700 .88rem var(--sans); cursor: pointer; }
+.notifications-mark-all:hover { background: #e3f2e9; }
 .notifications-list { border-top: 1px solid #d5e2da; }
 .notification-item { padding: 1.2rem 0; border-bottom: 1px solid #d5e2da; overflow-wrap: anywhere; }
+.notification-item-top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.notification-read { display: grid; place-items: center; flex-shrink: 0; width: 2.75rem; height: 2.75rem; border: 1px solid #b7cfc0; border-radius: 50%; background: #fff; color: #176f5e; cursor: pointer; }
+.notification-read:hover { border-color: #176f5e; background: #e3f2e9; }
 .notification-meta { display: flex; flex-wrap: wrap; gap: .75rem; color: #536b5f; font-size: .8rem; }
 .notification-item.is-unread .notification-meta span { color: #12634f; font-weight: 700; }
 .notification-item h3 { margin: .45rem 0; font: 700 1rem var(--sans); }
 .notification-item p { margin: 0; color: #405b4f; }
 .notification-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; margin-top: .75rem; }
-.notification-actions a, .notification-actions button { color: #176f5e; font: 700 .88rem var(--sans); }
-.notification-actions button { min-height: 2.75rem; border: 0; padding: .5rem 0; background: none; text-decoration: underline; cursor: pointer; }
+.notification-actions a { color: #176f5e; font: 700 .88rem var(--sans); }
 .notifications button:disabled { opacity: .6; cursor: not-allowed; }
 .notifications-state { padding: 1.25rem; border: 1px solid #d5e2da; border-radius: .6rem; background: #fff; }
 .notifications-state h2, .notifications-state h3 { margin: 0 0 .4rem; }

@@ -1,11 +1,10 @@
-import { CalendarDays, ClipboardList, LayoutDashboard, Settings, ShieldCheck, Users, UsersRound } from 'lucide-react'
+import { ClipboardList, LayoutDashboard, Settings, ShieldCheck, Users, UsersRound } from 'lucide-react'
 import type { AuthUser } from '../auth/api'
 import { canSeeAdminLink } from '../auth/navigationAccess'
 
 export const workspaceLinks = [
   { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
   { to: '/admin/members', label: 'Members', icon: Users },
-  { to: '/admin/events', label: 'Events', icon: CalendarDays },
   { to: '/admin/groups', label: 'Groups', icon: UsersRound },
   { to: '/admin/departments', label: 'Departments', icon: UsersRound },
   { to: '/admin/access', label: 'Access and roles', icon: ShieldCheck },
@@ -14,6 +13,7 @@ export const workspaceLinks = [
 ]
 
 export const moduleLinks = [
+  { to: '/admin/events', label: 'Events' },
   { to: '/admin/livestream', label: 'Livestream' },
   { to: '/admin/sunday-school/manual', label: 'Sunday school manual' },
   { to: '/admin/fellowship-manual', label: 'Fellowship manual' },

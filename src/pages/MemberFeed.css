@@ -22,6 +22,7 @@
 .member-feed-item h3 { margin: .7rem 0 .4rem; font: 700 1.05rem var(--sans); }
 .member-feed-item .member-feed-recipient { margin: .7rem 0 0; font-weight: 700; }
 .member-feed-text { margin: .7rem 0 0; color: #405b4f; white-space: pre-wrap; }
+.member-feed-announcement-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .member-feed-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; margin-top: .5rem; font-size: .9rem; }
 .member-feed-actions:empty { display: none; }
 .member-feed-actions button { min-height: 2.75rem; padding: .5rem 0; border: 0; background: none; color: #176f5e; font: 700 .9rem var(--sans); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
