@@ -43,6 +43,24 @@ variables. Both settings are required; a blank client ID keeps Google hidden.
 This only controls the frontend, not the backend authentication endpoint.
 Existing email accounts are not automatically linked to Google accounts.
 
+### Browser telemetry
+
+Browser telemetry is off by default. To enable it for all visitors, set
+`VITE_TELEMETRY_ENABLED=true` and configure `VITE_API_URL` for a backend that
+supports `POST /telemetry/browser`. Never put collector URLs or authorization
+headers in Vite variables: the backend alone holds collector credentials.
+
+On each page load the browser sends its load duration, plus at most ten generic
+runtime-error or unhandled-rejection events. It sends no error messages, stack
+traces, form data, URLs, account identifiers, cookies, or authorization headers.
+The backend converts these events to independent page-load traces, duration
+metrics and error logs/counters; browser events are not correlated with API
+request traces. A failed export stops telemetry for that page and logs a generic
+warning in the browser console. Application requests are not instrumented.
+These limits do not prevent network infrastructure from seeing client IP
+addresses. Operators must assess applicable consent, privacy-notice, IP logging
+and retention requirements before enabling telemetry.
+
 Administrators with the `email-settings:manage` scope can configure separate
 delivery settings for authentication emails and newsletters at
 `/admin/email-settings`. Authentication supports Resend or SMTP; newsletters
