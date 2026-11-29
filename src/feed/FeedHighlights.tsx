@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
+import { AuthContext } from '../auth/useAuth'
 import { Link } from 'react-router-dom'
 import { BookOpen, Cake, HandHeart, Heart, MessageSquareQuote, Moon, PartyPopper, Radio, Sun, Sunrise } from 'lucide-react'
 import { celebrationLabel, celebrationWhen, getCelebrations, greetingFor, wishesFor } from './celebrations'
@@ -25,6 +26,21 @@ export function FeedGreeting({ firstName }: { firstName?: string }) {
   </header>
 }
 
+/** Whether the signed-in member already shares their special days (null while unknown). */
+function useSharesCelebrations(enabled: boolean) {
+  const auth = useContext(AuthContext)
+  const userId = auth?.user?.id
+  const request = auth?.request
+  const [state, setState] = useState<{ userId?: string; value: boolean | null }>({ value: null })
+  useEffect(() => {
+    if (!enabled || !userId || !request) return
+    let active = true
+    request<{ celebrationsVisible?: boolean }>('members/me').then((member) => { if (active) setState({ userId, value: Boolean(member.celebrationsVisible) }) }).catch(() => { /* leave the prompt hidden */ })
+    return () => { active = false }
+  }, [enabled, userId, request])
+  return state.userId === userId ? state.value : null
+}
+
 function CelebrationIcon({ type }: { type: Celebration['type'] }) {
   return <span className={`feed-celebration-icon ${type === 'BIRTHDAY' ? 'birthday' : 'wedding'}`} aria-hidden="true">
     {type === 'BIRTHDAY' ? <Cake size={18} /> : <Heart size={18} />}
@@ -32,26 +48,27 @@ function CelebrationIcon({ type }: { type: Celebration['type'] }) {
 }
 
 export function FeedCelebrations({ enabled, onSendWishes }: { enabled: boolean; onSendWishes: (message: string) => void }) {
+  const sharing = useSharesCelebrations(enabled)
   const [items, setItems] = useState<Celebration[] | null>(null)
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     if (!enabled) return
     let active = true
-    getCelebrations(14).then((value) => { if (active) setItems(value) }).catch(() => { if (active) setFailed(true) })
+    getCelebrations(7).then((value) => { if (active) setItems(value) }).catch(() => { if (active) setFailed(true) })
     return () => { active = false }
   }, [enabled])
 
   if (!enabled || failed) return null
   const today = items?.filter((item) => item.daysAway === 0) ?? []
-  const upcoming = items?.filter((item) => item.daysAway > 0).slice(0, 6) ?? []
+  const upcoming = items?.filter((item) => item.daysAway > 0) ?? []
 
   return <section className="feed-panel feed-celebrations" aria-labelledby="feed-celebrations-title">
     <div className="feed-panel-heading">
       <h2 id="feed-celebrations-title"><PartyPopper size={18} aria-hidden="true" />Celebrations</h2>
-      <span>Next 2 weeks</span>
+      <Link className="feed-panel-link" to="/portal/celebrations">See all</Link>
     </div>
-    {!items ? <p className="feed-panel-muted" role="status">Loading celebrations…</p> : items.length === 0 ? <p className="feed-panel-muted">No birthdays or anniversaries in the next two weeks.</p> : <>
+    {!items ? <p className="feed-panel-muted" role="status">Loading celebrations…</p> : items.length === 0 ? <p className="feed-panel-muted">No birthdays or anniversaries this week.</p> : <>
       {today.length > 0 && <ul className="feed-celebration-today">
         {today.map((item) => <li key={`${item.memberId}-${item.type}`}>
           <CelebrationIcon type={item.type} />
@@ -73,6 +90,6 @@ export function FeedCelebrations({ enabled, onSendWishes }: { enabled: boolean; 
         </ul>
       </>}
     </>}
-    <p className="feed-panel-footnote">Want your special days here? <Link to="/portal/profile">Turn on celebrations</Link> in your profile.</p>
+    {sharing === false && <p className="feed-panel-footnote">Want your special days here? <Link to="/portal/profile">Turn on celebrations</Link> in your profile.</p>}
   </section>
 }

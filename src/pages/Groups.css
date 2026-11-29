@@ -92,3 +92,10 @@
   .group-hero-image { height: auto; max-height: 22rem; aspect-ratio: 16 / 10; }
 }
 @media (max-width: 600px) { .group-grid { grid-template-columns: 1fr; } }
+
+/* Inside the member portal the directory header is compact. */
+.portal-main .directory-hero { padding: 1.75rem 2rem; border-radius: 1.25rem; }
+.portal-main .directory-hero::after { width: 12rem; right: -2rem; }
+.portal-main .directory-hero h1 { margin: 0; font-size: clamp(1.8rem, 3vw, 2.3rem); }
+.portal-main .directory-hero h1 + p { margin-top: .4rem; font-size: 1rem; }
+.portal-main .directory-page .directory-body { padding: 0; }

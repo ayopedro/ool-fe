@@ -12,6 +12,10 @@ import { UnsavedChangesContext } from '../components/UnsavedChanges'
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
 import { FormError } from '../components/FormError'
 import { useConfirmation } from '../components/Confirmation'
+import { LessonQuiz } from '../components/LessonQuiz'
+import { QuizEditorModal } from '../components/QuizEditorModal'
+import { useQuizSummary } from '../sunday-school/useQuizSummary'
+import type { QuizSummary } from '../sunday-school/quizApi'
 import './Fellowships.css'
 
 const manuals = {
@@ -76,9 +80,14 @@ function ManualLoadError({ error, retry }: { error: string; retry: () => void })
   return <div className="fellowship-message fellowship-message-error" role="alert"><p>{error}</p><button className="btn btn-small" type="button" onClick={retry}>Try again</button></div>
 }
 
+function QuizBadge({ summary }: { summary: QuizSummary }) {
+  return <span className={`manual-quiz-badge${summary.myBest ? ' is-done' : ''}`}>{summary.myBest ? `Quiz · best ${summary.myBest.score}/${summary.myBest.total}` : `Quiz · ${summary.questionCount} ${summary.questionCount === 1 ? 'question' : 'questions'}`}</span>
+}
+
 export function FellowshipManual({ kind = 'fellowship' }: { kind?: ManualKind }) {
   const { lessons, loading, error, retry } = useManualLessons(kind)
   const manual = manuals[kind]
+  const quizzes = useQuizSummary(kind === 'sunday-school')
   return <div className="fellowships manual-page page-top">
     <Link className="fellowship-back" to={manual.backPath}>← {manual.backLabel}</Link>
     <header className="manual-header"><h1>{manual.title}</h1><p>{manual.description}</p></header>
@@ -90,6 +99,7 @@ export function FellowshipManual({ kind = 'fellowship' }: { kind?: ManualKind })
       <div className="manual-lessons">
         {group.lessons.map((lesson) => <article className="manual-lesson-row" key={lesson.id}>
           <h3><Link to={`${manual.publicPath}/${encodeURIComponent(lesson.id)}`}>{lesson.title}</Link></h3>
+          {quizzes.get(lesson.id) && <QuizBadge summary={quizzes.get(lesson.id)!} />}
           <Link className="link" to={`${manual.publicPath}/${encodeURIComponent(lesson.id)}`}>Read lesson →</Link>
         </article>)}
       </div>
@@ -105,6 +115,8 @@ export function FellowshipManualLesson({ kind = 'fellowship' }: { kind?: ManualK
   const yearLessons = lessons.filter((item) => item.startYear === lesson?.startYear)
   const index = yearLessons.findIndex((item) => item.id === lessonId)
   const next = index >= 0 ? yearLessons[index + 1] : undefined
+  const quizzes = useQuizSummary(kind === 'sunday-school')
+  const quiz = lesson ? quizzes.get(lesson.id) : undefined
   return <article className="fellowships manual-page manual-reading page-top">
     <Link className="fellowship-back" to={manual.publicPath}>← All manual lessons</Link>
     {loading && <p role="status">Loading the lesson…</p>}
@@ -114,6 +126,7 @@ export function FellowshipManualLesson({ kind = 'fellowship' }: { kind?: ManualK
       <h1>{lesson.title}</h1>
       <p className="manual-reading-year">{ministryYear(lesson.startYear)} · September {lesson.startYear} – August {lesson.startYear + 1}</p>
       <div className="manual-content">{lesson.content}</div>
+      {quiz && <LessonQuiz lessonId={lesson.id} summary={quiz} />}
       {next && <div className="manual-next"><p>Continue learning</p><Link className="link" to={`${manual.publicPath}/${encodeURIComponent(next.id)}`}>{next.title} →</Link></div>}
     </>}
   </article>
@@ -145,6 +158,9 @@ export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKi
   const [initial, setInitial] = useState({ title: '', content: '', position: '0', startYear: String(currentMinistryYear()) })
   const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [quizLesson, setQuizLesson] = useState<ManualLesson | null>(null)
+  const [quizVersion, setQuizVersion] = useState(0)
+  const quizzes = useQuizSummary(kind === 'sunday-school', quizVersion)
   const canManage = hasAdminScope(user, manual.scope)
   const dirty = formOpen && (title !== initial.title || content !== initial.content || position !== initial.position || startYear !== initial.startYear)
   const setHasUnsavedChanges = useContext(UnsavedChangesContext)
@@ -224,6 +240,7 @@ export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKi
   }
 
   return <div className="manual-admin">
+    {quizLesson && <QuizEditorModal lessonId={quizLesson.id} lessonTitle={quizLesson.title} onClose={() => setQuizLesson(null)} onSaved={() => setQuizVersion((n) => n + 1)} />}
     <div className="manual-admin-heading"><div><h1>{manual.title}</h1><p>{manual.adminDescription}</p></div><Link className="link" to={manual.publicPath}>View public manual</Link></div>
     {authLoading && <p role="status">Checking your access…</p>}
     {authError && <p className="fellowship-error" role="alert">{authError}</p>}
@@ -250,7 +267,7 @@ export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKi
         <div className="manual-lessons">
           {group.lessons.map((lesson) => <article className="manual-lesson-row" key={lesson.id}>
             <div><h3>{lesson.title}</h3><p>Position {lesson.position}</p></div>
-            <div className="manual-admin-actions"><Link className="link" to={`${manual.publicPath}/${encodeURIComponent(lesson.id)}`}>View</Link><button className="btn btn-ghost btn-small" type="button" disabled={busy} onClick={() => startEditing(lesson)}>Edit</button><button className="btn btn-ghost btn-small" type="button" disabled={busy} onClick={() => remove(lesson)}>Delete</button></div>
+            <div className="manual-admin-actions"><Link className="link" to={`${manual.publicPath}/${encodeURIComponent(lesson.id)}`}>View</Link>{kind === 'sunday-school' && <button className="btn btn-ghost btn-small" type="button" disabled={busy} onClick={() => setQuizLesson(lesson)}>{quizzes.get(lesson.id) ? `Quiz · ${quizzes.get(lesson.id)!.questionCount}` : 'Add quiz'}</button>}<button className="btn btn-ghost btn-small" type="button" disabled={busy} onClick={() => startEditing(lesson)}>Edit</button><button className="btn btn-ghost btn-small" type="button" disabled={busy} onClick={() => remove(lesson)}>Delete</button></div>
           </article>)}
         </div>
       </section>)}

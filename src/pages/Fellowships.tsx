@@ -30,6 +30,8 @@ import {
 } from '../fellowships/api'
 import type { CreateFellowshipInput, Fellowship, FellowshipPost, MembershipRequest } from '../fellowships/api'
 import './Fellowships.css'
+import { ExploreHeading, YourMemberships } from '../components/YourMemberships'
+import { useMyMemberships } from '../community/memberships'
 
 const meetingDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const currentTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
@@ -107,6 +109,9 @@ function PostComposer({ id, draft, onDraftChange, onShare, busy, reply = false }
 
 export function FellowshipDirectory() {
   const portalPath = usePortalPath()
+  const isPortal = portalPath('/fellowships') !== '/fellowships'
+  const mine = useMyMemberships('fellowships', isPortal)
+  const mineIds = new Set((mine.items ?? []).filter((item) => !item.pending).map((item) => item.id))
   const { user, loading: authLoading } = useAuth()
   const canCreate = !authLoading && hasAdminScope(user, 'fellowships:create')
   const navigate = useNavigate()
@@ -241,6 +246,10 @@ export function FellowshipDirectory() {
         </form>
       )}
 
+      {isPortal && <>
+        <YourMemberships kind="fellowships" items={mine.items} error={mine.error} onRetry={mine.retry} hrefFor={(item) => portalPath(`/fellowships/${encodeURIComponent(item.id)}`)} />
+        <ExploreHeading kind="fellowships" />
+      </>}
       <form className="fellowship-search" onSubmit={submitSearch}>
         <label htmlFor="fellowship-area">Search by area</label>
         <div><input id="fellowship-area" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Enter a neighbourhood or town" />
@@ -259,8 +268,8 @@ export function FellowshipDirectory() {
       </div>}
       {!loading && !error && fellowships.length > 0 && (
         <div className="fellowship-results" aria-live="polite">
-          <p className="fellowship-result-count">{fellowships.length} {fellowships.length === 1 ? 'fellowship' : 'fellowships'} shown</p>
-          {fellowships.map((fellowship) => <article className="fellowship-result" key={fellowship.id}>
+          <p className="fellowship-result-count">{fellowships.length - fellowships.filter((item) => mineIds.has(item.id)).length} {isPortal ? 'more ' : ''}{fellowships.length - fellowships.filter((item) => mineIds.has(item.id)).length === 1 ? 'fellowship' : 'fellowships'} shown</p>
+          {fellowships.filter((fellowship) => !mineIds.has(fellowship.id)).map((fellowship) => <article className="fellowship-result" key={fellowship.id}>
             <div className="fellowship-result-main">
               <p className="fellowship-area"><MapPin size={16} aria-hidden="true" />{fellowship.area}</p>
               <h2><Link to={portalPath(`/fellowships/${encodeURIComponent(fellowship.id)}`)}>{fellowship.name}</Link></h2>

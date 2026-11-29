@@ -21,9 +21,13 @@ export type FeedItem = {
 
 export type FeedPage = { items: FeedItem[]; nextCursor: string | null }
 
+/** Posts loaded per page; "Load more" fetches the next page. */
+export const FEED_PAGE_SIZE = 8
+
 export function getFeed(cursor?: string) {
-  const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''
-  return authenticatedRequest<FeedPage>(`feed${query}`)
+  const query = new URLSearchParams({ limit: String(FEED_PAGE_SIZE) })
+  if (cursor) query.set('cursor', cursor)
+  return authenticatedRequest<FeedPage>(`feed?${query}`)
 }
 
 export function createFeedPost(content: string) {

@@ -113,3 +113,5 @@
   .member-feed-composer > .member-feed-avatar { display: none; }
   .member-feed-item { padding-inline: 1rem; }
 }
+.feed-panel-heading .feed-panel-link { color: var(--feed-accent, #176f5e); font-size: .8rem; font-weight: 800; text-decoration: none; }
+.feed-panel-heading .feed-panel-link:hover { text-decoration: underline; }
