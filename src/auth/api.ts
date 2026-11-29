@@ -30,7 +30,7 @@ type RequestOptions = {
   signal?: AbortSignal
 }
 
-async function request<T>(path: string, { method = 'GET', body, token, signal }: RequestOptions, ErrorType: typeof ApiError): Promise<T> {
+function resolveApiUrl(path: string, ErrorType: typeof ApiError): string {
   const configuredUrl = import.meta.env.VITE_API_URL?.trim()
   const unavailable = ErrorType === AuthError ? 'Sign-in is unavailable.' : 'This feature is unavailable.'
   if (!configuredUrl) throw new ErrorType(`${unavailable} The API has not been configured.`)
@@ -46,10 +46,18 @@ async function request<T>(path: string, { method = 'GET', body, token, signal }:
   if (base.protocol !== 'https:' && !(base.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(base.hostname))) {
     throw new ErrorType(`${unavailable} The API must use HTTPS.`)
   }
+  return `${base.href.replace(/\/$/, '')}/${path.replace(/^\//, '')}`
+}
 
+export function apiUrl(path: string): string {
+  return resolveApiUrl(path, ApiError)
+}
+
+async function request<T>(path: string, { method = 'GET', body, token, signal }: RequestOptions, ErrorType: typeof ApiError): Promise<T> {
+  const url = resolveApiUrl(path, ErrorType)
   let response: Response
   try {
-    response = await fetch(`${base.href.replace(/\/$/, '')}/${path.replace(/^\//, '')}`, {
+    response = await fetch(url, {
       method,
       headers: {
         ...(body !== undefined && !(body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),

@@ -12,6 +12,8 @@ export function canSeeAdminLink(path: string, user: AuthUser | null): boolean {
       return hasAdminScope(user, 'manuals:manage')
     case '/admin/newsletter':
       return hasAdminScope(user, 'newsletter:send')
+    case '/admin/bulletins':
+      return hasAdminScope(user, 'bulletins:write')
     case '/admin/testimonies':
       return hasAdminScope(user, 'testimonies:moderate')
     case '/admin/events':
