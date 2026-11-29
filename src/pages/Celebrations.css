@@ -1,0 +1,20 @@
+.portal-main > .celebrations-page { max-width: 52rem; }
+.celebrations-header { display: flex; align-items: center; gap: 1rem; margin: 1.25rem 0 1.75rem; }
+.celebrations-header > span { display: grid; place-items: center; flex-shrink: 0; width: 3.25rem; height: 3.25rem; border-radius: 1rem; background: #fff2d6; color: #8a5a00; }
+.portal-main .celebrations-header h1 { margin: 0 0 .25rem; }
+.celebrations-header p { color: #536b5f; }
+.celebrations-days { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.celebrations-days > li { padding: 1rem 1.15rem; border: 1px solid #e1eae4; border-radius: 1.1rem; background: #fff; }
+.celebrations-days > li.is-today { border-color: #f0d59b; background: linear-gradient(135deg, #fff8e8, #fff 70%); }
+.portal-main .celebrations-days h2 { margin: 0 0 .75rem; color: #536b5f; font: 800 .78rem var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+.celebrations-days > li.is-today h2 { color: #8a5a00; }
+.celebrations-days ul { display: grid; gap: .6rem; margin: 0; padding: 0; list-style: none; }
+.celebrations-days ul li { display: flex; align-items: center; gap: .75rem; }
+.celebrations-days ul li div { display: grid; }
+.celebrations-days ul li span:not(.celebrations-icon) { color: #64766d; font-size: .85rem; }
+.celebrations-icon { display: grid; place-items: center; flex-shrink: 0; width: 2.4rem; height: 2.4rem; border-radius: .75rem; }
+.celebrations-icon.is-birthday { background: #fde7ef; color: #b5376b; }
+.celebrations-icon.is-wedding { background: #ece8fd; color: #5a46b5; }
+.celebrations-empty { padding: 2.5rem 1.5rem; border: 1px dashed #cddbd2; border-radius: 1.1rem; background: #fff; text-align: center; color: #64766d; }
+.portal-main .celebrations-empty h2 { margin: 0 0 .35rem; font: 700 1.1rem var(--sans); letter-spacing: 0; }
+.celebrations-note { margin-top: 1.5rem; color: #64766d; font-size: .88rem; }

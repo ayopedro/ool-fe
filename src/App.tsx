@@ -41,11 +41,11 @@ import { AdminHomepage } from './pages/AdminHomepage'
 import { AdminDepartments } from './pages/AdminDepartments'
 import { AdminGroups } from './pages/AdminGroups'
 import { MemberFeed } from './pages/MemberFeed'
-import { MyCommunity } from './pages/MyCommunity'
 import { AdminAccess } from './pages/AdminAccess'
 import { AdminAudit } from './pages/AdminAudit'
 import { NotFound } from './pages/NotFound'
 import { PrayerWall } from './pages/PrayerWall'
+import { Celebrations } from './pages/Celebrations'
 import { HelpBank } from './pages/HelpBank'
 import { HelpBankOfferForm, HelpBankRequestForm } from './pages/HelpBankForms'
 import { HelpBankActivity } from './pages/HelpBankActivity'
@@ -130,19 +130,22 @@ function routeElements() {
           <Route path="recognition-feedback" element={<Navigate to="/portal/recognition-feedback" replace />} />
           <Route path="portal/help-bank" element={<Navigate to="/help-bank" replace />} />
           <Route path="recognitions/:id" element={<RecognitionRedirect />} />
-          {['departments/*', 'events/*', 'announcements/*', 'newsletter', 'pastors-desk/*', 'fellowship-manual/*', 'sunday-school/manual/*', 'care/counselling'].map((path) =>
+          {['events/*', 'announcements/*', 'newsletter', 'pastors-desk/*', 'fellowship-manual/*', 'sunday-school/manual/*', 'care/counselling'].map((path) =>
             <Route key={path} path={`portal/${path}`} element={<PublicPortalRedirect />} />
           )}
           <Route path="portal" element={<RequireAuth><PortalLayout /></RequireAuth>}>
             <Route index element={<MemberFeed />} />
             <Route path="people" element={<People />} />
-            <Route path="community" element={<MyCommunity />} />
+            <Route path="community" element={<Navigate to="/portal/groups" replace />} />
+            <Route path="departments" element={<Groups kind="departments" />} />
+            <Route path="departments/:slug" element={<GroupDetail kind="departments" />} />
             <Route path="profile" element={<ProfileSetup />} />
             <Route path="notifications" element={<Notifications />} />
             <Route path="counselling" element={<CounsellingStaff />} />
             <Route path="feedback" element={<FeedbackStaff />} />
             <Route path="recognition-feedback" element={<RecognitionFeedback />} />
             <Route path="prayer-wall" element={<PrayerWall />} />
+            <Route path="celebrations" element={<Celebrations />} />
             <Route path="recognitions/:id" element={<RecognitionDetail />} />
             <Route path="testimony" element={<SubmitTestimony />} />
             <Route path="groups" element={<Groups />} />

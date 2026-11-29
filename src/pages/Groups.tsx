@@ -7,6 +7,8 @@ import { useContent } from '../content/ContentContext'
 import { useReveal } from '../hooks/useReveal'
 import { usePortalPath } from '../hooks/usePortalPath'
 import { GroupCard, GroupCover } from '../components/GroupCard'
+import { ExploreHeading, YourMemberships } from '../components/YourMemberships'
+import { useMyMemberships } from '../community/memberships'
 import { ArrowLeft, ArrowRight, CheckCircle2, HandHelping, House, Phone, Search, Users } from 'lucide-react'
 import { getGroupAccess } from '../content/groupAccess'
 import type { DirectoryKind } from '../content/directory'
@@ -37,8 +39,10 @@ export function Groups({ kind = 'groups' }: { kind?: DirectoryKind }) {
   const items = content[kind]
   const departments = kind === 'departments'
   const isPublicSite = portalPath('/groups') === '/groups'
+  const mine = useMyMemberships(kind, !isPublicSite)
+  const mineIds = new Set((mine.items ?? []).filter((item) => !item.pending).flatMap((item) => [item.id, item.slug ?? '']))
   const term = query.trim().toLowerCase()
-  const visible = items.filter((item) => (!term || [item.name, item.tagline, item.audience, item.description].some((value) => value?.toLowerCase().includes(term)))
+  const visible = items.filter((item) => !mineIds.has(item.backendId ?? item.id) && !mineIds.has(item.id)).filter((item) => (!term || [item.name, item.tagline, item.audience, item.description].some((value) => value?.toLowerCase().includes(term)))
     && (departments || access === 'all' || item.access === access))
   const availableFilters = accessFilters.filter((filter) => filter.value === 'all' || items.some((item) => item.access === filter.value))
   const noun = departments ? 'department' : 'group'
@@ -54,6 +58,10 @@ export function Groups({ kind = 'groups' }: { kind?: DirectoryKind }) {
         </nav>}
       </header>
       <section className="section directory-body">
+        {!isPublicSite && <>
+          <YourMemberships kind={kind} items={mine.items} error={mine.error} onRetry={mine.retry} hrefFor={(item) => portalPath(`/${kind}/${encodeURIComponent(item.slug ?? item.id)}`)} />
+          <ExploreHeading kind={kind} />
+        </>}
         <DirectoryState kind={kind} />
         {directoryStatus[kind] === 'ready' && <>
           {items.length > 0 && <div className="directory-toolbar">
@@ -71,7 +79,9 @@ export function Groups({ kind = 'groups' }: { kind?: DirectoryKind }) {
             {visible.map((g) => <GroupCard key={g.id} group={g} to={portalPath(`/${kind}/${encodeURIComponent(g.id)}`)} label={departments ? 'View department' : 'View group'} />)}
           </div>}
           {items.length === 0 && <div className="directory-empty"><h2>No {kind} are listed yet.</h2><p>Please check back soon or contact the church to find out more.</p></div>}
-          {items.length > 0 && visible.length === 0 && <div className="directory-empty"><h2>No {kind} match your search.</h2><button className="link" type="button" onClick={() => { setQuery(''); setAccess('all') }}>Clear filters</button></div>}
+          {items.length > 0 && visible.length === 0 && (term || access !== 'all'
+            ? <div className="directory-empty"><h2>No {kind} match your search.</h2><button className="link" type="button" onClick={() => { setQuery(''); setAccess('all') }}>Clear filters</button></div>
+            : <div className="directory-empty"><h2>You’re part of every {noun} already.</h2><p>Thank you for being so involved.</p></div>)}
         </>}
         {(departments || isPublicSite) && <div className="directory-crosslinks">
           {departments
