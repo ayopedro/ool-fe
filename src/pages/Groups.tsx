@@ -29,7 +29,7 @@ export function Groups({ kind = 'groups' }: { kind?: DirectoryKind }) {
     <div ref={ref} className="section page-top">
       <h1 data-reveal>{departments ? 'Departments' : 'Our groups'}</h1>
       <p className="lead" data-reveal>{departments ? 'Find a place to serve alongside others in the life of the church.' : 'Find fellowship and a place to grow together.'}</p>
-      <p className="directory-switch" data-reveal>{departments ? <>Looking for fellowship? <Link className="link" to={portalPath('/groups')}>Explore groups</Link></> : <>Looking for a place to serve? <Link className="link" to={portalPath('/departments')}>Explore departments</Link></>}</p>
+      <p className="directory-switch" data-reveal>{departments ? <>Looking for fellowship? <Link className="link" to={portalPath('/groups')}>Explore groups</Link></> : <>Looking for a place to serve? <Link className="link" to="/departments">Explore departments</Link></>}</p>
       {!departments && <p className="directory-switch" data-reveal>Looking for a local gathering? <Link className="link" to={portalPath('/fellowships')}>Explore house fellowships</Link></p>}
       <DirectoryState kind={kind} />
       {directoryStatus[kind] === 'ready' && <>
@@ -50,7 +50,7 @@ export function GroupDetail({ kind = 'groups' }: { kind?: DirectoryKind }) {
   const g = content[kind].find((item) => item.id === slug)
   if (!g && kind === 'groups') {
     if (directoryStatus.departments !== 'ready') return <div className="section page-top"><DirectoryState kind="departments" /></div>
-    if (content.departments.some((item) => item.id === slug)) return <Navigate to={portalPath(`/departments/${encodeURIComponent(slug ?? '')}`)} replace />
+    if (content.departments.some((item) => item.id === slug)) return <Navigate to={`/departments/${encodeURIComponent(slug ?? '')}`} replace />
   }
   if (!g) return <Navigate to={portalPath(`/${kind}`)} replace />
   return <DirectoryDetail kind={kind} group={g} />

@@ -1,7 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { church } from '../data/site'
 import { useContent } from '../content/ContentContext'
-import { usePortalPath } from '../hooks/usePortalPath'
 import { formatEventDate, upcomingEvents } from '../content/events'
 import { isStreamUrl } from '../content/livestream'
 import { VisitWelcome } from '../components/VisitWelcome'
@@ -57,7 +56,6 @@ export function Visit() {
 }
 
 export function Events() {
-  const portalPath = usePortalPath()
   const { content: { events }, eventsStatus, announcementsStatus, announcements, retryCommunity } = useContent()
   const upcoming = upcomingEvents(events)
   return (
@@ -68,7 +66,7 @@ export function Events() {
         {eventsStatus === 'loading' ? <p role="status">Loading events…</p> : eventsStatus === 'unavailable' ? <p>Events are not currently available. Contact the church for details.</p> : eventsStatus === 'error' ?
           <p role="alert">Could not load events. <button className="btn btn-small" type="button" onClick={retryCommunity}>Try again</button></p> : upcoming.length ? upcoming.map((event) => <article className="event-row" key={event.id}>
           <time dateTime={event.date}>{formatEventDate(event.date)}</time>
-          <div><h3><Link className="link" to={portalPath(`/events/${event.id}`)}>{event.title}</Link></h3><p>{event.times}</p>{event.location && <p>{event.location}</p>}{event.description && <p>{event.description}</p>}</div>
+          <div><h3><Link className="link" to={`/events/${event.id}`}>{event.title}</Link></h3><p>{event.times}</p>{event.location && <p>{event.location}</p>}{event.description && <p>{event.description}</p>}</div>
           {isStreamUrl(event.image) && <img className="event-row-image" src={event.image} alt={event.imageAlt || ''} loading="lazy" />}
         </article>) : <p>No upcoming events are listed yet. Please check back soon.</p>}
         <Link className="link" to="/visit">See regular service times</Link>
@@ -85,12 +83,11 @@ export function Events() {
 }
 
 export function AnnouncementDetail() {
-  const portalPath = usePortalPath()
   const { id } = useParams()
   const { announcements, announcementsStatus, retryCommunity } = useContent()
   const announcement = announcements.find((item) => item.id === id)
   return <article className="section page-top event-detail">
-    <Link className="link" to={portalPath('/events')}>All announcements and events</Link>
+    <Link className="link" to="/events">All announcements and events</Link>
     {announcementsStatus === 'loading' ? <p role="status">Loading announcement…</p>
       : announcementsStatus === 'error' ? <p role="alert">Could not load this announcement. <button className="btn btn-small" type="button" onClick={retryCommunity}>Try again</button></p>
         : !announcement ? <><h1>Announcement unavailable</h1><p>{announcementsStatus === 'unavailable' ? 'Announcement details are not currently available.' : 'This announcement is no longer available.'}</p></>

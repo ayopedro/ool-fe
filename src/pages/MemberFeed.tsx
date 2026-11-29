@@ -261,8 +261,8 @@ export function MemberFeed() {
           <p className="member-feed-text">{item.text}</p>
           <div className="member-feed-actions">
             <ReactionPicker item={item} busy={Boolean(busy)} onReact={(type) => { void react(item, type) }} />
-            {item.type === 'ANNOUNCEMENT' && <Link to={`/portal/announcements/${encodeURIComponent(item.sourceId)}`}>View announcement</Link>}
-            {item.type === 'RECOGNITION' && <Link to={`/portal/recognitions/${encodeURIComponent(item.sourceId)}`}>View recognition</Link>}
+            {item.type === 'ANNOUNCEMENT' && <Link to={`/announcements/${encodeURIComponent(item.sourceId)}`}>View announcement</Link>}
+            {item.type === 'RECOGNITION' && <Link to={`/recognitions/${encodeURIComponent(item.sourceId)}`}>View recognition</Link>}
             {item.type === 'FELLOWSHIP_POST' && item.fellowshipId && <Link to={`/portal/fellowships/${encodeURIComponent(item.fellowshipId)}`}>Visit fellowship wall</Link>}
             {item.type === 'MEMBER_POST' && item.isOwner && confirmDelete === item.id && <>
               <span>Delete this post?</span>

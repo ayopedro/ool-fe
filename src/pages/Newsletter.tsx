@@ -3,7 +3,6 @@ import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Link } from 'react-router-dom'
-import { usePortalPath } from '../hooks/usePortalPath'
 import { ApiError } from '../auth/api'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
@@ -24,7 +23,6 @@ function messageFor(failure: unknown) {
 }
 
 export function Newsletter() {
-  const portalPath = usePortalPath()
   const schema = z.object({ email: emailField })
   type Values = z.infer<typeof schema>
   const { register, handleSubmit, reset, setError: setFieldError, formState: { errors } } = useForm<Values>({
@@ -50,7 +48,7 @@ export function Newsletter() {
   }
 
   return <div className="newsletter-page page-top">
-    <Link className="link" to={portalPath('/')}>← {portalPath('/') === '/portal/' ? 'My feed' : 'Home'}</Link>
+    <Link className="link" to="/">← Home</Link>
     <h1>Stay in touch</h1>
     <p className="newsletter-intro">Receive news and updates from Oasis of Life. You don’t need an account to subscribe.</p>
     {submitted ? <div className="newsletter-result" role="status">

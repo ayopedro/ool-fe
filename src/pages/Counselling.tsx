@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from 'react-router-dom'
-import { usePortalPath } from '../hooks/usePortalPath'
 import { ApiError } from '../auth/api'
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
 import { useAuth } from '../auth/useAuth'
@@ -14,7 +13,6 @@ import './ChurchPages.css'
 import './Counselling.css'
 
 export function Counselling() {
-  const portalPath = usePortalPath()
   const { register, handleSubmit, reset, setError: setFieldError, formState: { errors } } = useForm<CounsellingForm>({
     resolver: zodResolver(counsellingSchema), defaultValues: { email: '', name: '', message: '' },
   })
@@ -58,7 +56,7 @@ export function Counselling() {
       {submitted ? <div className="connect-panel" role="status">
         <h2>Request received</h2>
         <p>Thank you for reaching out. The church can follow up using the email address you provided.</p>
-        <Link className="link" to={portalPath('/') === '/portal/' ? '/portal' : '/care'}>{portalPath('/') === '/portal/' ? 'Return to your feed' : 'Return to care and support'}</Link>
+        <Link className="link" to="/care">Return to care and support</Link>
       </div> : <form className="connect-form" onSubmit={handleSubmit(submit)} noValidate>
         <div><h2>Request support</h2><p>Only your email address is required.</p></div>
         <label>Email address<input {...register('email')} type="email" autoComplete="email" required maxLength={320} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'counselling-email-error' : undefined} /><FormError id="counselling-email-error" message={errors.email?.message} /></label>
