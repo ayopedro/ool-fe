@@ -26,7 +26,7 @@ export function Login() {
   const returnTo = state && typeof state === 'object' && 'returnTo' in state &&
     typeof state.returnTo === 'string' && (/^\/(?:fellowships|groups)\/[^/?#]+$/.test(state.returnTo) ||
       ['/admin', '/admin/members', '/admin/events', '/admin/departments', '/admin/email-settings', '/admin/announcements', '/admin/newsletter',
-        '/admin/fellowship-manual', '/admin/sunday-school/manual', '/admin/access', '/admin/audit', '/admin/groups', '/portal', '/portal/notifications',
+        '/admin/fellowship-manual', '/admin/sunday-school/manual', '/admin/access', '/admin/audit', '/admin/homepage', '/admin/groups', '/portal', '/portal/notifications',
         '/portal/profile', '/portal/people', '/portal/community', '/portal/counselling', '/portal/testimony', '/admin/testimonies'].includes(state.returnTo))
     ? state.returnTo : undefined
   const notice = state && typeof state === 'object' && 'notice' in state && state.notice === PASSWORD_CHANGED_NOTICE ? state.notice : undefined

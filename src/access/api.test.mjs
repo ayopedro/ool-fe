@@ -40,6 +40,20 @@ test('account search sends the query and maps users with or without member profi
   ], page: 2, totalPages: 2 })
 })
 
+test('an empty search lists members and includes their current access', async () => {
+  let url
+  globalThis.fetch = async (target) => {
+    url = String(target)
+    return new Response(JSON.stringify({ data: {
+      data: [{ id: userId, email: 'alex@example.com', firstName: 'Alex', lastName: 'Member', role: 'admin', permissionProfile: 'Content editor' }],
+      total: 1, page: 1, pageSize: 20, totalPages: 1,
+    } }), { status: 200 })
+  }
+  const result = await searchAccessAccounts('  ', 1)
+  assert.equal(url, 'http://localhost:3000/access/users?page=1&pageSize=20')
+  assert.deepEqual(result.accounts, [{ id: userId, email: 'alex@example.com', name: 'Alex Member', role: 'admin', permissionProfile: 'Content editor' }])
+})
+
 test('account search rejects malformed results and surfaces permission errors', async () => {
   globalThis.fetch = async () => new Response(JSON.stringify({ data: { data: [], page: 1 } }), { status: 200 })
   await assert.rejects(searchAccessAccounts('alex', 1))

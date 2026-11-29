@@ -9,23 +9,10 @@
 .access-count { display: inline-grid; place-items: center; min-width: 1.6rem; height: 1.6rem; padding: 0 .45rem; border-radius: 999px; background: var(--access-soft); color: var(--access-accent); font-size: .8rem; font-weight: 700; }
 
 .access-role-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1rem; padding: 0; list-style: none; }
-.access-role-card { display: flex; flex-direction: column; gap: .85rem; min-width: 0; padding: 1.25rem; border: 1px solid var(--access-border); border-radius: .9rem; background: #fff; transition: border-color .15s, box-shadow .15s; }
-.access-role-card:hover { border-color: #c8d9cf; box-shadow: 0 .5rem 1.5rem rgb(20 50 38 / .06); }
-.access-role-top { display: flex; align-items: flex-start; gap: .8rem; }
-.access-role-icon, .access-option-icon, .access-empty-icon { display: inline-grid; place-items: center; flex-shrink: 0; width: 2.4rem; height: 2.4rem; border-radius: .65rem; background: var(--access-soft); color: var(--access-accent); }
-.access-role-title { flex: 1; min-width: 0; }
-.portal-main .access-role-title h3 { margin: 0; font: 700 1rem/1.35 var(--sans); letter-spacing: 0; overflow-wrap: anywhere; }
-.access-role-meta { color: #6a7e73; font-size: .82rem; }
-.access-role-actions { display: flex; gap: .25rem; margin: -.25rem -.35rem 0 0; }
 .access-icon-button { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 0; border-radius: .5rem; background: transparent; color: #55695f; cursor: pointer; }
 .access-icon-button:hover { background: var(--access-soft); color: var(--access-accent); }
 .access-icon-button.danger:hover { background: #fbeef0; color: #a62232; }
 .access-icon-button:disabled { opacity: .5; cursor: not-allowed; }
-.access-role-description { color: #536b5f; font-size: .9rem; line-height: 1.5; overflow-wrap: anywhere; }
-.access-module-list { display: grid; gap: .4rem; margin-top: auto; padding: .85rem 0 0; border-top: 1px solid #eef2ef; list-style: none; }
-.access-module-list li { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; font-size: .84rem; }
-.access-module-name { color: #213e33; font-weight: 700; }
-.access-module-actions { color: #6a7e73; text-align: right; }
 
 .access-empty { display: grid; justify-items: center; gap: .5rem; padding: 3rem 1.5rem; border: 1px dashed #cddbd2; border-radius: .9rem; background: #fff; text-align: center; }
 .portal-main .access-empty h3 { margin: .5rem 0 0; font: 700 1.05rem var(--sans); letter-spacing: 0; }
@@ -116,3 +103,32 @@
   .access-person { flex-wrap: wrap; }
   .access-footer-note { width: 100%; margin: 0; }
 }
+.access-search-caption { margin: .25rem 0 -.25rem; color: #6a7e73; font-size: .75rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+.access-account-list { max-height: min(22rem, 50vh); overflow-y: auto; }
+.access-account-list .access-badge { flex-shrink: 0; max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Role cards */
+.access-role-icon, .access-option-icon, .access-empty-icon { display: inline-grid; place-items: center; flex-shrink: 0; width: 2.4rem; height: 2.4rem; border-radius: .65rem; background: var(--access-soft, #eef6f2); color: var(--access-accent, #176f5e); }
+.access-role-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--access-border, #e0e8e2); border-radius: 1.1rem; background: #fff; transition: transform .2s, border-color .2s, box-shadow .2s; }
+.access-role-card:hover { transform: translateY(-2px); border-color: #c8d9cf; box-shadow: 0 18px 36px -26px #153c3573; }
+.access-role-banner { position: relative; display: flex; align-items: flex-start; justify-content: space-between; height: 4.5rem; padding: .85rem 1rem; background: radial-gradient(circle at 85% 0%, #ffffff33 0 22%, transparent 23%), radial-gradient(#ffffff1f 1px, transparent 1.5px) 0 0 / 12px 12px, linear-gradient(135deg, var(--role-from), var(--role-to)); }
+.access-role-banner .access-role-icon { position: absolute; bottom: -1.25rem; left: 1.25rem; width: 2.75rem; height: 2.75rem; border: 3px solid #fff; border-radius: .9rem; background: #fff; color: var(--role-to); box-shadow: 0 6px 14px -6px #153c3566; }
+.access-role-actions { display: flex; gap: .25rem; margin-left: auto; }
+.access-role-banner .access-icon-button { background: #ffffff26; color: #fff; }
+.access-role-banner .access-icon-button:hover { background: #ffffffe6; color: var(--role-to); }
+.access-role-banner .access-icon-button.danger:hover { color: #a62232; }
+.access-role-content { display: flex; flex: 1; flex-direction: column; gap: .7rem; padding: 1.75rem 1.25rem 1.25rem; }
+.access-role-title { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
+.portal-main .access-role-title h3 { margin: 0; font: 700 1.1rem/1.3 var(--sans); letter-spacing: 0; overflow-wrap: anywhere; }
+.access-role-flag { display: inline-flex; align-items: center; gap: .25rem; padding: .15rem .5rem; border-radius: 999px; background: #fbeef0; color: #a62232; font-size: .72rem; font-weight: 800; }
+.access-role-description { color: #536b5f; font-size: .9rem; line-height: 1.5; overflow-wrap: anywhere; }
+.access-role-meter { display: grid; gap: .35rem; }
+.access-role-meter-track { height: .45rem; border-radius: 999px; background: #e9f1ec; overflow: hidden; }
+.access-role-meter-track span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--role-to), var(--role-from)); }
+.access-role-meta { color: #6a7e73; font-size: .8rem; }
+.access-role-meta strong { color: #1f3b30; }
+.access-role-chips { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: auto; padding: .85rem 0 0; border-top: 1px solid #eef2ef; list-style: none; }
+.access-role-chips li { display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .35rem .25rem .65rem; border: 1px solid #e0e8e2; border-radius: 999px; background: #f8fbf9; color: #2d4a3d; font-size: .78rem; font-weight: 700; }
+.access-role-chips li span { display: grid; place-items: center; min-width: 1.3rem; height: 1.3rem; padding: 0 .3rem; border-radius: 999px; background: #fff; color: #536b5f; font-size: .7rem; }
+.access-role-empty { margin-top: auto; padding-top: .85rem; border-top: 1px solid #eef2ef; color: #6a7e73; font-size: .85rem; }
+@media (prefers-reduced-motion: reduce) { .access-role-card, .access-role-card:hover { transition: none; transform: none; } }

@@ -1,10 +1,11 @@
 import { useAuth } from '../auth/useAuth'
-import { LiveAdminDirectory, LiveAdminOverview } from '../members/LiveAdminMembers'
+import { LiveAdminDirectory } from '../members/LiveAdminMembers'
+import { AdminOverviewDashboard } from './AdminOverviewDashboard'
 import './AdminDashboard.css'
 
 export function AdminOverview() {
   const { user } = useAuth()
-  return <LiveAdminOverview key={user?.id ?? 'anonymous'} />
+  return <AdminOverviewDashboard key={user?.id ?? 'anonymous'} />
 }
 
 export function AdminMembers() {

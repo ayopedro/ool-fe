@@ -1,0 +1,42 @@
+/* Categorical: #0f8a6a, #e09a1e, #6a4ce2, validated for light surface (CVD ΔE ≥ 14.7). Gold is < 3:1, so legend, tooltip and table view always accompany it. */
+.chart { position: relative; margin: 0; }
+.chart-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: .75rem; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin: 0; padding: 0; list-style: none; color: #3c5a4c; font-size: .82rem; }
+.chart-legend li { display: inline-flex; align-items: center; gap: .4rem; }
+.chart-legend strong { color: #1f3b30; }
+.chart-swatch { width: .7rem; height: .7rem; border-radius: 3px; }
+.chart-toggle { min-height: 2rem; padding: .25rem .7rem; border: 1px solid #d3e2d9; border-radius: 999px; background: #fff; color: #3c5a4c; font: 700 .78rem var(--sans); cursor: pointer; }
+.chart-toggle:hover { border-color: #9dbdad; }
+.chart-plot { position: relative; }
+.chart-plot svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart-grid { stroke: #eaf0ec; stroke-width: 1; }
+.chart-axis { fill: #6a7e73; font: 500 11px var(--sans); font-variant-numeric: tabular-nums; }
+.chart-value { fill: #1f3b30; font: 700 12px var(--sans); }
+.chart-hit { fill: transparent; cursor: default; outline: none; }
+.chart-hit:focus-visible { stroke: #176f5e; stroke-width: 2; }
+.chart-plot g.is-active path { filter: brightness(1.08); }
+.chart-tooltip { position: absolute; top: 0; z-index: 2; min-width: 9rem; padding: .55rem .7rem; border: 1px solid #e0e8e2; border-radius: .6rem; background: #fff; box-shadow: 0 10px 24px -12px #153c3540; transform: translateX(-50%); pointer-events: none; }
+.chart-tooltip p { display: flex; align-items: center; gap: .4rem; margin: 0; color: #536b5f; font-size: .78rem; white-space: nowrap; }
+.chart-tooltip p strong { color: #10302a; font-size: .9rem; }
+.chart-tooltip .chart-tooltip-title { margin-bottom: .25rem; color: #10302a; font-weight: 700; }
+.chart-line-key { display: inline-block; width: .8rem; height: 2px; border-radius: 2px; }
+.chart-table-wrap { overflow-x: auto; }
+.chart-table { width: 100%; border-collapse: collapse; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.chart-table th, .chart-table td { padding: .45rem .6rem; border-top: 1px solid #eef2ef; text-align: right; }
+.chart-table th:first-child { text-align: left; }
+.chart-table thead th { border-top: 0; color: #6a7e73; font-size: .75rem; }
+.chart-empty { color: #6a7e73; font-size: .88rem; }
+
+.bar-list { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; }
+.bar-list li { display: grid; grid-template-columns: minmax(6rem, 8.5rem) minmax(0, 1fr) 2.5rem; align-items: center; gap: .75rem; font-size: .85rem; }
+.bar-list-label { overflow: hidden; color: #3c5a4c; text-overflow: ellipsis; white-space: nowrap; }
+.bar-list-track { height: .55rem; border-radius: 999px; background: #e3f0e9; overflow: hidden; }
+.bar-list-track span { display: block; height: 100%; min-width: 2px; border-radius: 999px; background: #0f8a6a; }
+.bar-list-value { color: #1f3b30; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+
+.segmented { display: grid; gap: .75rem; }
+.segmented-bar { display: flex; gap: 2px; height: 28px; }
+.segmented-part { display: flex; align-items: center; min-width: 4px; padding-left: .5rem; border-radius: 4px; font-size: .75rem; font-weight: 800; }
+.segmented-part.ink-light { color: #fff; }
+.segmented-part.ink-dark { color: #10302a; }
+@media (max-width: 520px) { .bar-list li { grid-template-columns: minmax(5rem, 6.5rem) minmax(0, 1fr) 2.25rem; } }

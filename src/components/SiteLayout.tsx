@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Play } from 'lucide-react'
 import { church } from '../data/site'
 import { churchLogo, churchLogoAlt } from '../data/homeContent'
 import { useContent } from '../content/ContentContext'
@@ -22,9 +22,13 @@ export function SiteLayout() {
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <SiteNavigation />
       {content.livestream.enabled && (
-        <div className="live-banner">
-          <div><span className="live-dot" aria-hidden="true" /><strong>Service is live</strong></div>
-          <Link className="live-link" to="/live">Watch live</Link>
+        <div className="live-banner" role="region" aria-label="Live service">
+          <span className="live-shimmer" aria-hidden="true" />
+          <div className="live-message">
+            <span className="live-pill"><span className="live-dot" aria-hidden="true" />Live</span>
+            <p><strong>We’re worshipping together right now.</strong> <span>Come as you are, wherever you are.</span></p>
+          </div>
+          <Link className="live-link" to="/live"><Play size={15} fill="currentColor" aria-hidden="true" />Join the service</Link>
         </div>
       )}
       <main id="main-content" tabIndex={-1} ref={main}>

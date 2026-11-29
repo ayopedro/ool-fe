@@ -2,54 +2,59 @@ import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react'
 import { initials } from '../access/initials'
 
-export type AccessAccount = { id: string; name: string; email: string }
+export type AccessAccount = { id: string; name: string; email: string; role?: string; permissionProfile?: string | null }
 export type AccessAccountPage = { accounts: AccessAccount[]; page: number; totalPages: number }
 
+/** Lists members straight away, then narrows the list as you type a name or email. */
 export function AccessAccountSearch({ searchAccounts, onSelect, disabled }: {
   searchAccounts: (query: string, page: number) => Promise<AccessAccountPage>
   onSelect: (account: AccessAccount) => void
   disabled: boolean
 }) {
   const [query, setQuery] = useState('')
-  const [search, setSearch] = useState<string | null>(null)
+  const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const [attempt, setAttempt] = useState(0)
   const [results, setResults] = useState<AccessAccountPage | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (search === null) return
+    const timer = setTimeout(() => {
+      const next = query.trim()
+      if (next !== search) { setResults(null); setPage(1); setSearch(next) }
+    }, 250)
+    return () => clearTimeout(timer)
+  }, [query, search])
+
+  useEffect(() => {
     let active = true
     searchAccounts(search, page).then((value) => {
       if (active) { setResults(value); setError(null) }
     }).catch((failure: unknown) => {
-      if (active) setError(failure instanceof Error ? failure.message : 'Could not search accounts.')
+      if (active) setError(failure instanceof Error ? failure.message : 'Could not load accounts.')
     })
     return () => { active = false }
   }, [search, page, attempt, searchAccounts])
 
   return <div className="access-search">
-    <form className="access-search-bar" role="search" onSubmit={(event) => {
-      event.preventDefault()
-      if (query.trim().length < 2) { setResults(null); setSearch(null); setError('Enter at least 2 characters.'); return }
-      setResults(null); setError(null); setPage(1); setSearch(query.trim()); setAttempt((n) => n + 1)
-    }}>
+    <form className="access-search-bar" role="search" onSubmit={(event) => { event.preventDefault(); setResults(null); setPage(1); setSearch(query.trim()); setAttempt((n) => n + 1) }}>
       <label className="access-search-field">
         <span className="sr-only">Search accounts by name or email</span>
         <Search size={18} aria-hidden="true" />
-        <input type="search" required maxLength={100} placeholder="Search by name or email" value={query} onChange={(event) => setQuery(event.target.value)} autoFocus />
+        <input type="search" maxLength={100} placeholder="Search by name or email" value={query} onChange={(event) => setQuery(event.target.value)} autoFocus />
       </label>
-      <button className="btn btn-small" type="submit" disabled={disabled}>Search</button>
     </form>
-    {search !== null && !results && !error && <p className="access-search-status" role="status">Searching accounts…</p>}
-    {error && <p className="access-search-status error" role="alert">{error} {search !== null && <button className="access-link-button" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button>}</p>}
+    <p className="access-search-caption">{search ? `Results for “${search}”` : 'Members, A to Z'}</p>
+    {!results && !error && <p className="access-search-status" role="status">Loading accounts…</p>}
+    {error && <p className="access-search-status error" role="alert">{error} <button className="access-link-button" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></p>}
     {results && (results.accounts.length === 0
-      ? <p className="access-search-status">No accounts match “{search}”.</p>
-      : <ul className="access-account-list" aria-label="Account search results">
+      ? <p className="access-search-status">{search ? `No accounts match “${search}”.` : 'No members yet.'}</p>
+      : <ul className="access-account-list" aria-label="Accounts">
         {results.accounts.map((account) => <li key={account.id}>
           <button type="button" disabled={disabled} aria-label={`Manage access for ${account.name}, ${account.email}`} onClick={() => onSelect(account)}>
             <span className="access-avatar" aria-hidden="true">{initials(account.name)}</span>
             <span className="access-account-text"><strong>{account.name}</strong><span>{account.email}</span></span>
+            {account.role && <span className={`access-badge ${account.role === 'admin' ? 'admin' : ''}`}>{account.role === 'admin' ? account.permissionProfile ?? 'Admin' : 'Member'}</span>}
             <ChevronRight size={18} aria-hidden="true" />
           </button>
         </li>)}

@@ -1,22 +1,51 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, CalendarDays, Church, Clock, MapPin, MonitorPlay, PlayCircle, Video } from 'lucide-react'
 import { gsap } from 'gsap'
 import { communityPhoto, churchLogo } from '../data/homeContent'
 import { useContent } from '../content/ContentContext'
+import { getHomepageSettings } from '../content/homepageApi'
 import { useReveal } from '../hooks/useReveal'
 import { HomeContent } from '../components/HomeContent'
 import { DailyLife } from '../components/DailyLife'
 import { EditorialHighlights } from '../components/EditorialHighlights'
 
+const defaultHero = { src: communityPhoto, alt: 'The Oasis of Life church family gathered together' }
+// Past this, show the bundled photo rather than leave the hero empty.
+const HERO_SETTINGS_TIMEOUT_MS = 2500
+
+/** The admin-chosen hero photo, or the bundled one. Null until known, so the default never flashes before a custom photo. */
+function useHeroImage() {
+  const [image, setImage] = useState<{ src: string; alt: string } | null>(null)
+  useEffect(() => {
+    let active = true
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), HERO_SETTINGS_TIMEOUT_MS)
+    getHomepageSettings(controller.signal).then((settings) => {
+      if (active) setImage(settings.heroImageUrl && settings.heroImageAlt ? { src: settings.heroImageUrl, alt: settings.heroImageAlt } : defaultHero)
+    }).catch(() => {
+      if (active) setImage(defaultHero)
+    }).finally(() => clearTimeout(timeout))
+    return () => { active = false; clearTimeout(timeout); controller.abort() }
+  }, [])
+  return { image, fallBack: () => setImage(defaultHero) }
+}
+
 export function Home() {
   const page = useReveal<HTMLDivElement>()
   const hero = useRef<HTMLElement>(null)
   const { content: { groups, services }, directoryStatus, retryDirectory } = useContent()
+  const { image: heroImage, fallBack } = useHeroImage()
+  const heroSrc = heroImage?.src
+
+  useLayoutEffect(() => {
+    if (!heroSrc) return
+    const ctx = gsap.context(() => { gsap.from('.hero-image', { scale: 1.08, duration: 2.4, ease: 'power2.out' }) }, hero)
+    return () => ctx.revert()
+  }, [heroSrc])
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.from('.hero-image', { scale: 1.08, duration: 2.4, ease: 'power2.out' })
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap
@@ -33,7 +62,7 @@ export function Home() {
   return (
     <div ref={page}>
       <section className="hero" ref={hero}>
-        <img className="hero-image" src={communityPhoto} alt="The Oasis of Life church family gathered together" />
+        {heroImage && <img className="hero-image" src={heroImage.src} alt={heroImage.alt} onError={heroImage.src === communityPhoto ? undefined : fallBack} />}
         <span className="hero-glow" aria-hidden="true" />
         <div className="hero-inner">
           <div className="hero-content">

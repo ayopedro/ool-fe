@@ -1,4 +1,4 @@
-import { BookOpen, Building2, HandHeart, CalendarDays, ClipboardList, GraduationCap, LayoutDashboard, Mail, Megaphone, MessageSquareQuote, Newspaper, Radio, Settings, ShieldCheck, Users, UsersRound } from 'lucide-react'
+import { BookOpen, Building2, HandHeart, CalendarDays, ClipboardList, GraduationCap, House, LayoutDashboard, Mail, Megaphone, MessageSquareQuote, Newspaper, Radio, Settings, ShieldCheck, Users, UsersRound } from 'lucide-react'
 import type { AuthUser } from '../auth/api'
 import { canSeeAdminLink } from '../auth/navigationAccess'
 
@@ -14,6 +14,7 @@ export const workspaceLinks = [
 ]
 
 export const moduleLinks = [
+  { to: '/admin/homepage', label: 'Homepage', icon: House },
   { to: '/admin/announcements', label: 'Announcements', icon: Megaphone },
   { to: '/admin/events', label: 'Events', icon: CalendarDays },
   { to: '/admin/bulletins', label: 'Sunday bulletins', icon: Newspaper },

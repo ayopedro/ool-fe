@@ -42,3 +42,6 @@
   .admin-navigation.is-open { display: block; }
   .admin-topbar { min-height: 3.75rem; }
 }
+/* Keep the sidebar scrollable without showing a scrollbar. */
+.admin-navigation, .admin-sidebar { scrollbar-width: none; -ms-overflow-style: none; }
+.admin-navigation::-webkit-scrollbar, .admin-sidebar::-webkit-scrollbar { display: none; }

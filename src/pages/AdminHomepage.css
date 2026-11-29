@@ -1,0 +1,31 @@
+.homepage-form { display: grid; gap: 1.75rem; margin-top: 2rem; }
+.homepage-preview { display: grid; gap: .9rem; }
+.homepage-preview-heading { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.homepage-preview-heading h2 { margin: 0; font-size: 1.1rem; }
+.homepage-status { padding: .15rem .6rem; border: 1px solid var(--line); border-radius: 999px; background: var(--bg-2); color: var(--muted); font-size: .78rem; font-weight: 700; }
+.homepage-status.pending { border-color: #e7c873; background: #fff6dc; color: #7a5a06; }
+.homepage-frames { display: grid; grid-template-columns: minmax(0, 1fr) 7.5rem; align-items: end; gap: 1rem; }
+.homepage-frame { position: relative; display: grid; gap: .4rem; margin: 0; }
+.homepage-frame img { display: block; width: 100%; border-radius: .6rem; background: #0f3029; object-fit: cover; object-position: center 35%; }
+.homepage-frame.wide img { aspect-ratio: 19 / 10; }
+.homepage-frame.tall img { aspect-ratio: 9 / 17; }
+/* Same tint as the homepage hero (public.css), so admins see the photo as visitors will. */
+.homepage-frame::before { content: ''; position: absolute; inset: 0 0 auto; border-radius: .6rem; pointer-events: none; }
+.homepage-frame.wide::before { aspect-ratio: 19 / 10; background: linear-gradient(100deg, #0b2620f2 0%, #0f3029d9 38%, #0f3029a6 62%, #1b2550b3 100%); }
+.homepage-frame.tall::before { aspect-ratio: 9 / 17; background: linear-gradient(180deg, #0b2620e6 0%, #0f3029cc 60%, #0b2620f2 100%); }
+.homepage-frame figcaption { color: var(--muted); font-size: .8rem; text-align: center; }
+.homepage-hint { color: var(--muted); font-size: .88rem; line-height: 1.5; }
+.homepage-fields { display: grid; gap: .6rem; }
+.homepage-fields label { display: grid; gap: .4rem; font-weight: 700; }
+.homepage-fields label input[type="text"] { font-weight: 400; }
+.homepage-upload { justify-self: start; cursor: pointer; }
+.homepage-upload .btn { gap: .45rem; pointer-events: none; }
+.homepage-upload:has(input:focus-visible) .btn { outline: 3px solid #309d85; outline-offset: 2px; }
+.homepage-upload:has(input:disabled) { opacity: .5; cursor: not-allowed; }
+.homepage-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.homepage-restore { gap: .45rem; margin-left: auto; }
+.homepage-actions button:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 560px) {
+  .homepage-frames { grid-template-columns: minmax(0, 1fr) 5.5rem; }
+  .homepage-restore { margin-left: 0; }
+}

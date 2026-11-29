@@ -330,6 +330,22 @@ test('livestream settings require an admin with the dedicated scope', () => {
   assert.match(page(admin), /Loading livestream settings/)
 })
 
+test('homepage settings require an admin with the dedicated scope', () => {
+  const path = '/admin/homepage'
+  for (const account of [null, user('member', ['homepage:manage']), user('admin')]) {
+    assert.equal(canSeeAdminLink(path, account), false)
+    assert.doesNotMatch(render(AdminLayout, account), /href="\/admin\/homepage"/)
+  }
+  const admin = user('admin', ['homepage:manage'])
+  assert.equal(canSeeAdminLink(path, admin), true)
+  assert.match(render(AdminLayout, admin), /href="\/admin\/homepage"/)
+  const page = (account) => renderToStaticMarkup(React.createElement(AuthContext.Provider, {
+    value: { user: account, loading: false, error: null },
+  }, React.createElement(ConfirmationProvider, null, React.createElement(MemoryRouter, { initialEntries: [path] }, React.createElement(AppRoutes)))))
+  assert.match(page(user('admin')), /homepage:manage permission is required/)
+  assert.match(page(admin), /Loading homepage settings/)
+})
+
 test('admin navigation provides member portal access only for signed-in admins', () => {
   assert.match(render(AdminLayout, user('admin')), /href="\/portal"/)
   assert.doesNotMatch(render(AdminLayout, null), /href="\/portal"/)
