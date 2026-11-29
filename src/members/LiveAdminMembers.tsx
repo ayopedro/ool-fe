@@ -9,6 +9,7 @@ import { useConfirmation } from '../components/Confirmation'
 import { canSeeAdminLink } from '../auth/navigationAccess'
 import type { Member, MemberPage } from './types'
 import '../pages/AdminGroups.css'
+import '../pages/AdminContent.css'
 
 type AdminMember = Member & { status: 'ACTIVE' | 'INACTIVE' | 'SUSPENDED'; lastLogin: string | null }
 type AdminPage = Omit<MemberPage, 'data'> & { data: AdminMember[] }
@@ -82,7 +83,7 @@ function MemberRows({ members, canEdit, onChanged }: { members: AdminMember[]; c
   }
   return <>
     {error && <p role="alert" className="error">{error}</p>}
-    {editing && <form className="newsletter-form" onSubmit={(event) => { void save(event) }}>
+    {editing && <form className="cms-editor newsletter-form admin-member-editor" onSubmit={(event) => { void save(event) }}>
       <h2>Edit {editing.name}</h2>
       <label>First name<input value={firstName} required maxLength={100} onChange={(event) => setFirstName(event.target.value)} /></label>
       <label>Last name<input value={lastName} required maxLength={100} onChange={(event) => setLastName(event.target.value)} /></label>
