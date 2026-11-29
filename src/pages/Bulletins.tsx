@@ -52,11 +52,15 @@ export function Bulletins() {
 
 function BulletinEntry({ bulletin, latest = false }: { bulletin: Bulletin; latest?: boolean }) {
   const date = formatSunday(bulletin.sundayDate)
+  const description = bulletin.title ? `${bulletin.title}, ${date}` : `bulletin for ${date}`
   return <div className={`bulletin-entry${latest ? ' bulletin-entry-latest' : ''}`}>
-    <time dateTime={bulletin.sundayDate}>{date}</time>
+    <div className="bulletin-details">
+      {bulletin.title && <span className="bulletin-title">{bulletin.title}</span>}
+      <time dateTime={bulletin.sundayDate}>{date}</time>
+    </div>
     <div className="bulletin-actions">
-      <a className={latest ? 'btn' : 'link'} href={bulletinPdfUrl(bulletin.id)} target="_blank" rel="noopener noreferrer" aria-label={`Read bulletin for ${date} (opens in a new tab)`}>Read PDF</a>
-      <a className="link" href={bulletinPdfUrl(bulletin.id, true)} aria-label={`Download bulletin for ${date}`}>Download PDF</a>
+      <a className={latest ? 'btn' : 'link'} href={bulletinPdfUrl(bulletin.id)} target="_blank" rel="noopener noreferrer" aria-label={`Read ${description} (opens in a new tab)`}>Read PDF</a>
+      <a className="link" href={bulletinPdfUrl(bulletin.id, true)} aria-label={`Download ${description}`}>Download PDF</a>
     </div>
   </div>
 }
@@ -83,6 +87,7 @@ function BulletinUpload() {
   const [mode, setMode] = useState<'upload' | 'replace'>('upload')
   const [selectedId, setSelectedId] = useState('')
   const [date, setDate] = useState('')
+  const [title, setTitle] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -116,6 +121,14 @@ function BulletinUpload() {
       setError('Choose a valid Sunday date.')
       return
     }
+    if (mode === 'upload' && !title.trim()) {
+      setError('Enter a bulletin title.')
+      return
+    }
+    if (mode === 'upload' && title.trim().length > 200) {
+      setError('The bulletin title must be 200 characters or fewer.')
+      return
+    }
     if (mode === 'replace' && (!selected || listLoading || listError)) {
       setError('Select a bulletin to replace.')
       return
@@ -134,9 +147,10 @@ function BulletinUpload() {
       if (mode === 'replace' && selected && !await confirm({ message: `Replace the PDF for ${formatSunday(selected.sundayDate)}? The existing PDF will no longer be available.`, confirmLabel: 'Replace PDF' })) return
       const saved = mode === 'replace' && selected
         ? await replaceBulletin(selected.id, file)
-        : await uploadBulletin(date, file)
+        : await uploadBulletin(date, title.trim(), file)
       setSuccess(`Bulletin for ${formatSunday(saved.sundayDate)} ${mode === 'replace' ? 'replaced' : 'uploaded'}.`)
       setDate('')
+      setTitle('')
       setSelectedId('')
       setFile(null)
       setFileKey((n) => n + 1)
@@ -162,6 +176,8 @@ function BulletinUpload() {
     {mode === 'upload' ? <>
       <label htmlFor="bulletin-date">Sunday date</label>
       <input id="bulletin-date" type="date" value={date} disabled={busy} onChange={(event) => setDate(event.target.value)} required />
+      <label htmlFor="bulletin-title">Bulletin title</label>
+      <input id="bulletin-title" type="text" value={title} maxLength={200} disabled={busy} onChange={(event) => setTitle(event.target.value)} required />
     </> : <>
       {listLoading ? <p role="status">Loading bulletins…</p>
         : listError ? <div role="alert"><p className="error">{listError}</p><button className="btn btn-ghost" type="button" onClick={refreshList}>Try again</button></div>
@@ -169,7 +185,7 @@ function BulletinUpload() {
             : <><label htmlFor="bulletin-existing">Sunday bulletin</label>
               <select id="bulletin-existing" value={selectedId} disabled={busy} onChange={(event) => setSelectedId(event.target.value)} required>
                 <option value="">Select a Sunday</option>
-                {bulletins.map((bulletin) => <option value={bulletin.id} key={bulletin.id}>{formatSunday(bulletin.sundayDate)}</option>)}
+                {bulletins.map((bulletin) => <option value={bulletin.id} key={bulletin.id}>{bulletin.title ? `${bulletin.title} — ` : ''}{formatSunday(bulletin.sundayDate)}</option>)}
               </select></>}
     </>}
     <label htmlFor="bulletin-file">Bulletin PDF</label>

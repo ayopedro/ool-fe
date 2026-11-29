@@ -6,8 +6,12 @@
 .bulletins-latest { margin-top: 3rem; padding: clamp(1.5rem, 4vw, 2.5rem); background: #e7f2eb; border-radius: .65rem; }
 .bulletins-latest h2, .bulletins-archive h2 { margin: 0 0 1.25rem; font-size: clamp(1.5rem, 3vw, 2rem); }
 .bulletin-entry { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
+.bulletin-details { display: grid; gap: .25rem; }
+.bulletin-title { font: 600 1.15rem var(--serif); }
+.bulletin-entry-latest .bulletin-title { font-size: clamp(1.4rem, 3vw, 2rem); }
 .bulletin-entry time { font: 600 1.15rem var(--serif); }
 .bulletin-entry-latest time { font-size: clamp(1.4rem, 3vw, 2rem); }
+.bulletin-title + time, .bulletin-entry-latest .bulletin-title + time { color: var(--muted); font: 1rem var(--sans); }
 .bulletin-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
 .bulletins-archive { margin-top: 3rem; }
 .bulletins-archive ul { padding: 0; list-style: none; border-top: 1px solid var(--line); }
