@@ -5,6 +5,7 @@ import { gsap } from 'gsap'
 import { communityPhoto, churchLogo } from '../data/homeContent'
 import { useContent } from '../content/ContentContext'
 import { getHomepageSettings } from '../content/homepageApi'
+import { VerseOfTheDay } from '../bible/VerseOfTheDay'
 import { useReveal } from '../hooks/useReveal'
 import { HomeContent } from '../components/HomeContent'
 import { DailyLife } from '../components/DailyLife'
@@ -128,6 +129,7 @@ export function Home() {
         <p className="center" data-reveal><Link className="link" to="/visit">Plan your visit</Link></p>
       </section>
 
+      <VerseOfTheDay variant="home" />
       <DailyLife />
       <EditorialHighlights />
       <HomeContent />

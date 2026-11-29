@@ -1,0 +1,47 @@
+/* Bible text is plain text from the API; keep its line breaks. */
+.bible-text { white-space: pre-line; overflow-wrap: anywhere; }
+.bible-copyright { color: var(--muted); font-size: .75rem; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+.bible-copyright abbr, .verse-card abbr { text-decoration: none; }
+
+/* Verse of the day card */
+.verse-card { display: grid; gap: .8rem; padding: 1.2rem; border: 1px solid #e6dcc2; border-radius: 1rem; background: linear-gradient(160deg, #fffaf0 0%, #fff 70%); }
+.verse-card-heading h2 { display: flex; align-items: center; gap: .45rem; margin: 0; font: 700 1rem/1.3 var(--sans); letter-spacing: 0; }
+.verse-card-heading h2 svg { color: #b8862b; }
+.verse-card-quote { margin: 0; padding: 0 0 0 .9rem; border-left: 3px solid #e2c47d; }
+.verse-card-quote p { margin: 0; color: var(--ink); font: 400 1.02rem/1.6 var(--serif); }
+.verse-card-quote footer { margin-top: .55rem; color: #6b542b; font-size: .85rem; font-weight: 700; }
+.verse-card-quote cite { font-style: normal; }
+.verse-card-quote abbr { color: var(--muted); font-weight: 600; }
+.verse-card-link { justify-self: start; color: var(--gold); font-size: .88rem; font-weight: 700; }
+
+.verse-card-home { width: min(100% - 2rem, 46rem); margin: clamp(2.5rem, 6vw, 4.5rem) auto; padding: clamp(1.5rem, 4vw, 2.5rem); text-align: center; }
+.verse-card-home .verse-card-heading h2 { justify-content: center; font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; color: #6b542b; }
+.verse-card-home .verse-card-quote { padding: 0; border: 0; }
+.verse-card-home .verse-card-quote p { font-size: clamp(1.15rem, 2.4vw, 1.45rem); line-height: 1.55; }
+.verse-card-home .verse-card-link { justify-self: center; }
+
+/* Reader */
+.bible-reader { display: grid; gap: 1.5rem; max-width: 46rem; }
+.bible-overline { display: flex; align-items: center; gap: .4rem; margin: 0 0 .35rem; color: #b8862b; font-size: .8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.bible-reader-heading h1 { margin: 0; }
+.bible-picker { display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(5rem, 8rem); align-items: center; gap: .5rem .75rem; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .85rem; background: #fff; }
+.bible-picker label { font-size: .85rem; font-weight: 700; }
+.bible-picker select { min-width: 0; }
+.bible-passage { padding: clamp(1.25rem, 4vw, 2.25rem); border: 1px solid var(--line); border-radius: 1rem; background: #fff; }
+.bible-chapter-text { color: var(--ink); font: 400 1.08rem/1.85 var(--serif); }
+.bible-passage .bible-copyright { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #eef2ef; }
+.bible-pager { display: flex; justify-content: space-between; gap: 1rem; }
+.bible-pager a { display: inline-flex; align-items: center; gap: .5rem; padding: .7rem .9rem; border: 1px solid var(--line); border-radius: .75rem; background: #fff; color: var(--ink); font-weight: 700; text-decoration: none; }
+.bible-pager a:hover { border-color: #9dbdad; }
+.bible-pager a span { display: grid; }
+.bible-pager small { color: var(--muted); font-size: .72rem; font-weight: 600; }
+.bible-pager-next { margin-left: auto; text-align: right; }
+.bible-state { display: grid; gap: .75rem; justify-items: start; }
+.bible-state h2 { margin: 0; font-size: 1.1rem; }
+.bible-state-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.bible-notice { color: var(--muted); font-size: .9rem; }
+.bible-link-button { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-weight: 700; cursor: pointer; }
+
+@media (max-width: 560px) {
+  .bible-picker { grid-template-columns: auto minmax(0, 1fr); }
+}

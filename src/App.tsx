@@ -38,6 +38,7 @@ import { FeedbackStaff, RecognitionDetail, RecognitionFeedback } from './pages/R
 import { AdminEmailSettings } from './pages/AdminEmailSettings'
 import { AdminLivestream } from './pages/AdminLivestream'
 import { AdminHomepage } from './pages/AdminHomepage'
+import { BibleReader } from './pages/BibleReader'
 import { AdminDepartments } from './pages/AdminDepartments'
 import { AdminGroups } from './pages/AdminGroups'
 import { MemberFeed } from './pages/MemberFeed'
@@ -152,6 +153,8 @@ function routeElements() {
             <Route path="groups/:slug" element={<GroupDetail />} />
             <Route path="fellowships" element={<FellowshipDirectory />} />
             <Route path="fellowships/:id" element={<FellowshipDetail />} />
+            <Route path="bible" element={<BibleReader />} />
+            <Route path="bible/:passageId" element={<BibleReader />} />
           </Route>
           <Route path="admin" element={<RequireAuth admin><AdminLayout /></RequireAuth>}>
             <Route index element={<AdminOverview />} />

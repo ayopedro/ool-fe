@@ -39,7 +39,7 @@ export function saveHomepageSettings(settings: HomepageSettings) {
 export async function uploadHeroImage(file: File) {
   const form = new FormData()
   form.append('file', file)
-  const result = await authenticatedRequest<{ url?: unknown }>('uploads/images', 'POST', form)
+  const result = await authenticatedRequest<{ url?: unknown }>('uploads/images?folder=homepage', 'POST', form)
   if (!result || typeof result.url !== 'string' || !isStreamUrl(result.url)) throw new Error('The image upload returned an invalid URL.')
   return result.url
 }

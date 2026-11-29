@@ -7,6 +7,7 @@ import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
 import { createFeedPost, deleteFeedPost, getFeed, mergeFeedItems, setFeedReaction } from '../feed/api'
 import { deleteFellowshipPost } from '../fellowships/api'
+import { VerseOfTheDay } from '../bible/VerseOfTheDay'
 import type { FeedItem, FeedReaction } from '../feed/api'
 import { FeedCelebrations, FeedGreeting } from '../feed/FeedHighlights'
 import './MemberFeed.css'
@@ -323,6 +324,7 @@ export function MemberFeed() {
         </section>
       </div>
       <aside className="member-feed-aside" aria-label="Community highlights">
+        <VerseOfTheDay />
         <FeedCelebrations enabled={hasProfile} onSendWishes={(message) => {
           setDraft(message)
           composer.current?.focus()

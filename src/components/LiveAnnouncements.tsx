@@ -64,7 +64,7 @@ export function LiveAnnouncements() {
       if (values.image) {
         const form = new FormData()
         form.append('file', values.image)
-        const result = await request<{ url: string }>('uploads/images', 'POST', form)
+        const result = await request<{ url: string }>('uploads/images?folder=announcements', 'POST', form)
         if (!result || !isStreamUrl(result.url)) throw new Error('The image upload returned an invalid URL.')
         imageUrl = result.url
       }

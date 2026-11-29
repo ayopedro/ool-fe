@@ -49,7 +49,7 @@ test('uploads send the file and reject unusable files first', async () => {
   globalThis.fetch = async (url, options) => { request = { url, ...options }; return respond({ url: 'https://cdn.example.com/new.jpg' }) }
   const file = new File(['x'], 'hero.jpg', { type: 'image/jpeg' })
   assert.equal(await api.uploadHeroImage(file), 'https://cdn.example.com/new.jpg')
-  assert.equal(request.url, 'http://localhost:3000/uploads/images')
+  assert.equal(request.url, 'http://localhost:3000/uploads/images?folder=homepage')
   assert.equal(request.body.get('file').name, 'hero.jpg')
   assert.equal(api.heroFileProblem(file), null)
   assert.match(api.heroFileProblem(new File(['x'], 'hero.gif', { type: 'image/gif' })), /JPEG, PNG or WebP/)

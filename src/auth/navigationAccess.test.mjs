@@ -348,6 +348,15 @@ test('homepage settings require an admin with the dedicated scope', () => {
   assert.match(page(admin), /Loading homepage settings/)
 })
 
+test('the Bible reader is in the portal for signed-in members', () => {
+  const renderPath = (path, currentUser) => renderToStaticMarkup(React.createElement(AuthContext.Provider, {
+    value: { user: currentUser, loading: false, error: null },
+  }, React.createElement(ConfirmationProvider, null, React.createElement(MemoryRouter, { initialEntries: [path] }, React.createElement(AppRoutes)))))
+  assert.match(render(PortalLayout, user('member')), /href="\/portal\/bible"/)
+  assert.match(renderPath('/portal/bible/JHN.3', user('member')), /Read the Bible/)
+  assert.doesNotMatch(renderPath('/portal/bible', null), /Read the Bible/)
+})
+
 test('admin navigation provides member portal access only for signed-in admins', () => {
   assert.match(render(AdminLayout, user('admin')), /href="\/portal"/)
   assert.doesNotMatch(render(AdminLayout, null), /href="\/portal"/)
