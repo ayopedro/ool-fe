@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, MapPin, MonitorPlay, Trash2, UsersRound } from 'lucide-react'
+import { ArrowLeft, Clock, MapPin, MonitorPlay, Trash2, UsersRound } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import { usePortalPath } from '../hooks/usePortalPath'
 import { hasAdminScope } from '../auth/permissions'
@@ -184,9 +184,10 @@ export function FellowshipDirectory() {
               <p className="fellowship-leader">Led by {leaderName(fellowship)}</p>
             </div>
             <div className="fellowship-result-meta">
-              <span>{meetingLabel(fellowship)}</span>
-              <span>{fellowship.meetingMode === 'ONLINE' ? 'Online' : fellowship.meetingMode === 'HYBRID' ? 'Online + in person' : 'In person'}</span>
-              <span><UsersRound size={16} aria-hidden="true" />{fellowship.memberCount} {fellowship.memberCount === 1 ? 'member' : 'members'}</span>
+              <span className="fellowship-fact"><Clock size={16} aria-hidden="true" /><span className="sr-only">Meets </span>{meetingLabel(fellowship)}</span>
+              {fellowship.meetingMode !== 'IN_PERSON' && <span className="fellowship-fact"><MonitorPlay size={16} aria-hidden="true" />{fellowship.meetingMode === 'HYBRID' ? 'Also online' : 'Online'}</span>}
+              {fellowship.meetingMode !== 'ONLINE' && <span className="fellowship-fact"><MapPin size={16} aria-hidden="true" />{fellowship.venueName ? `${fellowship.venueName}, ${fellowship.area}` : fellowship.area}</span>}
+              <span className="fellowship-fact"><UsersRound size={16} aria-hidden="true" />{fellowship.memberCount} {fellowship.memberCount === 1 ? 'member' : 'members'}</span>
               <Link className="fellowship-open-link" to={portalPath(`/fellowships/${encodeURIComponent(fellowship.id)}`)}>Visit fellowship <span aria-hidden="true">→</span></Link>
             </div>
           </article>)}

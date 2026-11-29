@@ -113,6 +113,8 @@ export function MemberFeed() {
   const [busy, setBusy] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
   const [draftMentions, setDraftMentions] = useState<Mention[]>([])
+  // People wished in this visit, so their "Send wishes" turns into "Wishes sent" straight away.
+  const [wishedIds, setWishedIds] = useState<ReadonlySet<string>>(() => new Set())
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
   const version = useRef(0)
@@ -227,6 +229,7 @@ export function MemberFeed() {
       const post = await createFeedPost(encodeMentions(content, draftMentions))
       if (version.current === current) {
         setItems((previous) => mergeFeedItems([post], previous))
+        if (draftMentions.length) setWishedIds((current) => new Set([...current, ...draftMentions.map((mention) => mention.id)]))
         setDraft('')
         setDraftMentions([])
         toast.success('Your post has been shared.')
@@ -406,7 +409,7 @@ export function MemberFeed() {
       </Modal>}
       <aside className="member-feed-aside" aria-label="Community highlights">
         <VerseOfTheDay />
-        <FeedCelebrations enabled={hasProfile} sharing={ownCelebrations.sharing} selfMemberId={user?.profile?.id} onSendWishes={(message, mention) => {
+        <FeedCelebrations enabled={hasProfile} sharing={ownCelebrations.sharing} selfMemberId={user?.profile?.id} wishedIds={wishedIds} onSendWishes={(message, mention) => {
           setDraft(message)
           setDraftMentions([mention])
           composer.current?.focus()

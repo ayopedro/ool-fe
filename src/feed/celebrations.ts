@@ -12,6 +12,8 @@ export type Celebration = {
   day: number
   date: string
   daysAway: number
+  /** Today's only: you've already shared a post mentioning them. */
+  wishedByMe?: boolean
 }
 
 export function localDate(now = new Date()) {

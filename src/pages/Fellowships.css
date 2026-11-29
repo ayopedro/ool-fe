@@ -135,3 +135,5 @@
 .fellowship-leader-chosen button:hover { background: #fbeef0; color: #a62232; }
 .admin-fellowship-facts { display: flex; flex-wrap: wrap; gap: .35rem 1rem; }
 .admin-fellowship-facts span { display: inline-flex; align-items: center; gap: .3rem; }
+.fellowship-result-meta .fellowship-fact { display: flex; align-items: center; gap: .45rem; }
+.fellowship-result-meta .fellowship-fact svg { flex-shrink: 0; color: #176f5e; }

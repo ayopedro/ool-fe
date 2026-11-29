@@ -19,6 +19,7 @@ const groupSchema = z.object({
 })
 
 const departmentSchema = z.object({
+  id: z.string().min(1).optional(),
   slug: z.string().min(1),
   name: z.string(),
   tagline: z.string(),
@@ -48,6 +49,8 @@ export async function fetchDirectory(kind: DirectoryKind, signal: AbortSignal): 
   }
   return z.array(departmentSchema).parse(result).map((department) => ({
     id: department.slug,
+    // Needed to ask to join from the portal.
+    ...(department.id ? { backendId: department.id } : {}),
     name: department.name,
     tagline: department.tagline,
     description: department.description,

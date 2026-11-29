@@ -158,3 +158,5 @@
 .feed-celebrations li strong a:hover { text-decoration: underline; }
 .member-feed-author, .comment-meta strong a { color: inherit; text-decoration: none; }
 .member-feed-author:hover, .comment-meta strong a:hover { text-decoration: underline; }
+.feed-celebration-today button.is-sent { display: inline-flex; align-items: center; gap: .3rem; border: 1px solid #e2c98f; background: #fff8e8; color: #8a5a00; cursor: default; }
+.feed-celebration-today button.is-sent:hover { background: #fff8e8; }
