@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
-import { Check, KeyRound, Lock, Pencil, Plus, Search, ShieldAlert, ShieldCheck, Trash2, User, UserCog } from 'lucide-react'
+import { Eye, Check, KeyRound, Lock, Pencil, Plus, Search, ShieldAlert, ShieldCheck, Trash2, User, UserCog } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
 import { useConfirmation } from '../components/Confirmation'
@@ -127,9 +127,22 @@ function RoleCard({ profile, allScopes, canManage, busy, onEdit, onDelete }: {
   const share = totalScopes ? Math.min(1, count / totalScopes) : 0
   const sensitive = allScopes.some((scope) => scope.sensitive && effective.has(scope.id))
   const [from, to] = roleAccent(profile.name)
+  const [viewing, setViewing] = useState(false)
+  const included = groupScopes(allScopes.filter((scope) => effective.has(scope.id)))
   return <li className="access-role-card" style={{ '--role-from': from, '--role-to': to } as React.CSSProperties}>
+    {viewing && <Modal open title={profile.name} description={profile.description || undefined} onClose={() => setViewing(false)}
+      footer={<><button className="btn btn-ghost btn-small" type="button" onClick={() => setViewing(false)}>Close</button>{canManage && <button className="btn btn-small" type="button" onClick={() => { setViewing(false); onEdit() }}><Pencil size={15} aria-hidden="true" />Edit role</button>}</>}>
+      {included.length === 0 ? <p className="access-role-empty">This role has no permissions yet.</p>
+        : <div className="access-role-view">{included.map((group) => <section key={group.category}>
+          <h3>{group.category}</h3>
+          <ul>{group.scopes.map((scope) => <li key={scope.id}><strong>{scope.label}</strong>{scope.sensitive && <span className="access-role-flag"><ShieldAlert size={12} aria-hidden="true" />Private data</span>}<span>{scope.description}</span></li>)}</ul>
+        </section>)}</div>}
+    </Modal>}
     <div className="access-role-banner">
       <span className="access-role-icon" aria-hidden="true"><ShieldCheck size={20} /></span>
+      <div className="access-role-actions">
+        <button className="access-icon-button" type="button" aria-label={`View ${profile.name} permissions`} title="View permissions" onClick={() => setViewing(true)}><Eye size={16} aria-hidden="true" /></button>
+      </div>
       {canManage && <div className="access-role-actions">
         <button className="access-icon-button" type="button" disabled={busy} aria-label={`Edit ${profile.name}`} title="Edit role" onClick={onEdit}><Pencil size={16} aria-hidden="true" /></button>
         <button className="access-icon-button danger" type="button" disabled={busy} aria-label={`Delete ${profile.name}`} title="Delete role" onClick={onDelete}><Trash2 size={16} aria-hidden="true" /></button>

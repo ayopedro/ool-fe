@@ -54,21 +54,19 @@ test('missing credentials and server errors do not look like success', async () 
   await assert.rejects(api.setNotificationTypeMuted('ANNOUNCEMENT', true), { status: 403, message: 'Not available' })
 })
 
-test('unread check follows pages and stops at the first unread notification', async () => {
+test('unread check asks the API for one unread notification', async () => {
   const urls = []
   globalThis.fetch = async (url) => {
     urls.push(url)
-    const page = urls.length === 1
-      ? { items: [{ readAt: '2026-01-01' }], nextCursor: 'older' }
-      : { items: [{ readAt: null }], nextCursor: 'unused' }
-    return new Response(JSON.stringify({ data: page }), { status: 200 })
+    return new Response(JSON.stringify({ data: { items: [{ readAt: null }], nextCursor: 'unused' } }), { status: 200 })
   }
   assert.equal(await api.hasUnreadNotifications(), true)
-  assert.equal(urls.length, 2)
-  assert.match(urls[1], /cursor=older/)
+  assert.equal(urls.length, 1)
+  assert.match(urls[0], /status=unread/)
+  assert.match(urls[0], /limit=1/)
 })
 
-test('unread check returns false only after all pages are read and propagates errors', async () => {
+test('unread check returns false when nothing is unread and propagates errors', async () => {
   globalThis.fetch = async () => new Response(JSON.stringify({ data: { items: [{ readAt: '2026-01-01' }], nextCursor: null } }), { status: 200 })
   assert.equal(await api.hasUnreadNotifications(), false)
   globalThis.fetch = async () => new Response(JSON.stringify({ error: { message: 'Not available' } }), { status: 503 })

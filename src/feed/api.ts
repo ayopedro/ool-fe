@@ -7,7 +7,8 @@ export type FeedItem = {
   sourceId: string
   text: string
   title: string | null
-  author: { id: string; displayName: string } | null
+  /** `id` is the author's user id; `memberId` (when present) opens their profile. */
+  author: { id: string; memberId?: string; displayName: string } | null
   fellowshipId?: string
   fellowshipName?: string
   recipientName?: string
@@ -63,6 +64,19 @@ export function setFeedReaction(item: FeedItem, reaction: FeedReaction | null) {
   return reaction ? authenticatedRequest<null>(path, 'PUT', { reaction }) : authenticatedRequest<null>(path, 'DELETE')
 }
 
+export function setCommentReaction(commentId: string, reaction: FeedReaction | null) {
+  const path = `feed/comments/${encodeURIComponent(commentId)}/reaction`
+  return reaction ? authenticatedRequest<null>(path, 'PUT', { reaction }) : authenticatedRequest<null>(path, 'DELETE')
+}
+
+export const REACTIONS: { type: FeedReaction; emoji: string; label: string }[] = [
+  { type: 'LIKE', emoji: '👍', label: 'Like' },
+  { type: 'LOVE', emoji: '❤️', label: 'Love' },
+  { type: 'PRAY', emoji: '🙏', label: 'Pray' },
+  { type: 'CELEBRATE', emoji: '🎉', label: 'Celebrate' },
+  { type: 'LAUGH', emoji: '😂', label: 'Laugh' },
+]
+
 export function mergeFeedItems(current: FeedItem[], incoming: FeedItem[]) {
   const seen = new Set(current.map((item) => item.id))
   return [...current, ...incoming.filter((item) => {
@@ -76,9 +90,12 @@ export type FeedComment = {
   id: string
   body: string
   createdAt: string
+  /** `id` is the commenter's member id. */
   author: { id: string; displayName: string }
   isOwner: boolean
   canDelete: boolean
+  reactionCounts?: Record<FeedReaction, number>
+  myReaction?: FeedReaction | null
 }
 export type CommentPage = { items: FeedComment[]; hasEarlier: boolean }
 

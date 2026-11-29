@@ -20,6 +20,7 @@ const types: { type: NotificationType; label: string; description: string }[] = 
   { type: 'MENTION', label: 'Mentions', description: 'When someone @mentions you in a post or comment.' },
   { type: 'MEMBERSHIP', label: 'Joining requests', description: 'When you’re added to or accepted into a group, fellowship or department, and requests to join a fellowship you lead.' },
   { type: 'DEPARTMENT_POST', label: 'Department walls', description: 'New posts and replies on walls of departments you’re in.' },
+  { type: 'GROUP_POST', label: 'Group walls', description: 'New posts and replies on your groups’ walls.' },
 ]
 
 function message(error: unknown, fallback: string) {
@@ -74,9 +75,8 @@ export function NotificationPreferences() {
   }
 
   return (
-    <section className="profile-panel notification-settings" aria-labelledby="notification-preferences">
-      <h2 id="notification-preferences">Notification preferences</h2>
-      <p>Mute future notifications by type or fellowship. Existing notifications stay here.</p>
+    <div className="notification-settings">
+      <p>Mute future notifications by type or fellowship. Notifications you already have stay put.</p>
       {preferencesError && <p className="notifications-error" role="alert">{preferencesError}</p>}
       {!preferences && !preferencesError && <p role="status">Loading preferences…</p>}
       {!preferences && preferencesError && <button type="button" onClick={retry}>Try again</button>}
@@ -97,6 +97,6 @@ export function NotificationPreferences() {
           </label>)}</div>
         )}
       </>}
-    </section>
+    </div>
   )
 }

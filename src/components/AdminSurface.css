@@ -82,3 +82,9 @@
 .admin-main .admin-status-inactive { background: #f1f3f2; color: #5e6f66; }
 .admin-main .admin-status-suspended { background: #fbeef0; color: #a62232; }
 .admin-member-modal-status { display: flex; align-items: center; gap: .6rem; color: #536b5f; font-size: .88rem; font-weight: 600; }
+
+/* Read-only member details */
+.admin-member-view { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .9rem 1.25rem; margin: 0; }
+.admin-member-view div { min-width: 0; }
+.admin-member-view dt { color: #64766d; font-size: .75rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+.admin-member-view dd { margin: .2rem 0 0; color: #1f3b30; font-weight: 600; overflow-wrap: anywhere; }

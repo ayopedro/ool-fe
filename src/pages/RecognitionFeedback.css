@@ -56,3 +56,18 @@
   .recognition-search-row { align-items: stretch; flex-direction: column; }
   .recognition-search-row .btn { align-self: flex-start; }
 }
+
+/* Who are you recognising? */
+.recognition-type-picker { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0; padding: 0; border: 0; }
+.recognition-type-picker legend { width: 100%; margin-bottom: .45rem; font-weight: 700; }
+.recognition-type-picker label { display: inline-flex; align-items: center; padding: .45rem .9rem; border: 1px solid #d4e3da; border-radius: 999px; background: #fff; color: #3c5a4c; font-size: .9rem; font-weight: 700; cursor: pointer; }
+.recognition-type-picker label.is-selected { border-color: #176f5e; background: #176f5e; color: #fff; }
+.recognition-type-picker input { position: absolute; opacity: 0; pointer-events: none; }
+.recognition-type-picker label:has(input:focus-visible) { outline: 3px solid rgb(23 111 94 / .3); outline-offset: 2px; }
+.recognition-chosen { margin: .4rem 0 0; padding: .5rem .75rem; border-radius: .6rem; background: #eef5f1; color: #176252; font-size: .92rem; }
+.recognition-attribution { display: grid; gap: .45rem; }
+.recognition-anonymous { display: flex; align-items: flex-start; gap: .65rem; cursor: pointer; }
+.recognition-anonymous input { width: 1.15rem; height: 1.15rem; margin-top: .15rem; accent-color: #176f5e; }
+.recognition-anonymous strong, .recognition-anonymous small { display: block; }
+.recognition-anonymous small { color: #64766d; font-size: .85rem; font-weight: 500; }
+.public-feedback { display: grid; max-width: 44rem; }

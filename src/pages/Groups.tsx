@@ -140,6 +140,7 @@ function DirectoryDetail({ kind, group: g }: { kind: DirectoryKind; group: Entry
           {g.leader && <p className="group-leader"><span aria-hidden="true">{g.leader.trim().charAt(0).toUpperCase()}</span><span><small>Led by</small>{g.leader}</span></p>}
           <p>{access?.description ?? 'Contact the church to find out how to get involved.'}</p>
           {kind === 'groups' && g.backendId && (g.access === 'open' || g.access === 'closed') && <GroupMembership key={`${g.backendId}:${user?.id ?? 'anonymous'}`} id={g.backendId} access={g.access} returnTo={portalPath(`/groups/${encodeURIComponent(g.id)}`)} />}
+          {kind === 'departments' && g.backendId && <DepartmentMembership key={`${g.backendId}:${user?.id ?? 'anonymous'}`} id={g.backendId} returnTo={portalPath(`/departments/${encodeURIComponent(g.id)}`)} />}
           <a className="btn" href="tel:+442382549777"><Phone size={17} aria-hidden="true" />Call the church</a>
         </aside>
       </section>
@@ -171,7 +172,8 @@ function GroupMembership({ id, access, returnTo }: { id: string; access: string;
       if (status === 'none') {
         const result = await request<{ status: 'member' | 'pending' }>(`groups/${encodeURIComponent(id)}/join`, 'POST')
         setStatus(result.status)
-        toast.success(result.status === 'member' ? 'You joined the group.' : 'Your request to join was sent.')
+        toast.success(result.status === 'member' ? 'You joined the group. Welcome!' : 'Your request to join was sent.')
+        if (result.status === 'member') window.dispatchEvent(new Event('group-membership-changed'))
       } else {
         await request(`groups/${encodeURIComponent(id)}/join`, 'DELETE')
         toast.success(status === 'member' ? 'You left the group.' : 'Your request was cancelled.')
@@ -185,5 +187,49 @@ function GroupMembership({ id, access, returnTo }: { id: string; access: string;
     {error && <p role="alert">{error} {!status && <button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button>}</p>}
     {!status && !error && <p role="status">Checking membership…</p>}
     {status && <><p>{status === 'member' ? 'You are a member.' : status === 'pending' ? 'Your request is pending.' : ''}</p><button className="btn" type="button" disabled={busy} onClick={() => { void change() }}>{status === 'member' ? 'Leave group' : status === 'pending' ? 'Cancel request' : access === 'closed' ? 'Request to join' : 'Join group'}</button></>}
+  </div>
+}
+
+/** Ask to join a department (the leader approves), see a pending request, or cancel it. */
+function DepartmentMembership({ id, returnTo }: { id: string; returnTo: string }) {
+  const { user, loading, request } = useAuth()
+  const confirm = useConfirmation()
+  const [status, setStatus] = useState<'member' | 'pending' | 'none' | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => {
+    if (!user || loading) return
+    let active = true
+    Promise.all([request<{ id: string }[]>('departments/mine'), request<{ department: { id: string } }[]>('departments/my-requests')])
+      .then(([departments, requests]) => { if (active) { setStatus(departments.some((item) => item.id === id) ? 'member' : requests.some((item) => item.department.id === id) ? 'pending' : 'none'); setError(null) } })
+      .catch((failure: unknown) => { if (active) setError(failure instanceof Error ? failure.message : 'Could not load membership.') })
+    return () => { active = false }
+  }, [user, loading, request, id, attempt])
+  async function change() {
+    if (!status || status === 'member' || busy) return
+    if (status === 'pending' && !await confirm({ message: 'Cancel your request to join?', confirmLabel: 'Cancel request' })) return
+    setBusy(true)
+    setError(null)
+    try {
+      if (status === 'none') {
+        await request(`departments/${encodeURIComponent(id)}/join`, 'POST')
+        setStatus('pending')
+        toast.success('Your request was sent to the department leader.')
+      } else {
+        await request(`departments/${encodeURIComponent(id)}/join`, 'DELETE')
+        setStatus('none')
+        toast.success('Your request was cancelled.')
+      }
+    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not update your request.') } finally { setBusy(false) }
+  }
+  if (loading) return <p role="status">Checking membership…</p>
+  if (!user) return <p><Link className="link" to="/login" state={{ returnTo }}>Sign in to ask to join</Link></p>
+  return <div>
+    {error && <p role="alert">{error} {!status && <button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button>}</p>}
+    {!status && !error && <p role="status">Checking membership…</p>}
+    {status === 'member' && <p>You serve in this department.</p>}
+    {status === 'pending' && <p>Your request is with the department leader.</p>}
+    {status && status !== 'member' && <button className="btn" type="button" disabled={busy} onClick={() => { void change() }}>{status === 'pending' ? 'Cancel request' : 'Ask to join'}</button>}
   </div>
 }

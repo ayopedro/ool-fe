@@ -8,7 +8,8 @@ import './Celebrations.css'
 function dayHeading(item: Celebration) {
   if (item.daysAway === 0) return 'Today'
   if (item.daysAway === 1) return 'Tomorrow'
-  return new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${item.date}T12:00:00`))
+  const date = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${item.date}T12:00:00`))
+  return `In ${item.daysAway} days · ${date}`
 }
 
 /** Every opted-in birthday and wedding anniversary in the next month, grouped by day. */
@@ -43,7 +44,7 @@ export function Celebrations() {
               <h2><time dateTime={date}>{dayHeading(list[0])}</time></h2>
               <ul>{list.map((item) => <li key={`${item.memberId}-${item.type}`}>
                 <span className={`celebrations-icon ${item.type === 'BIRTHDAY' ? 'is-birthday' : 'is-wedding'}`} aria-hidden="true">{item.type === 'BIRTHDAY' ? <Cake size={18} /> : <Heart size={18} />}</span>
-                <div><strong>{item.name}</strong><span>{celebrationLabel(item.type)}</span></div>
+                <div><strong><Link to={`/portal/people/${encodeURIComponent(item.memberId)}`}>{item.name}</Link></strong><span>{celebrationLabel(item.type)}</span></div>
               </li>)}</ul>
             </li>)}
           </ol>}

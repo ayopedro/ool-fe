@@ -1,51 +1,58 @@
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useForm, useWatch } from 'react-hook-form'
+import type { UseFormRegister } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError } from '../auth/api'
 import { hasAdminScope } from '../auth/permissions'
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
-import { useAuth } from '../auth/useAuth'
+import { AuthContext, useAuth } from '../auth/useAuth'
 import { FormError } from '../components/FormError'
 import {
   getFeedback,
   getRecognition,
-  getRecognitionGroups,
   getRecognitions,
+  RECIPIENT_TYPES,
   searchRecognitionRecipients,
   submitFeedback,
   submitRecognition,
 } from '../recognition-feedback/api'
-import type { FeedbackPage, Recognition, RecognitionGroup, RecognitionPage, RecognitionRecipient } from '../recognition-feedback/api'
+import type { FeedbackPage, RecipientType, Recognition, RecognitionPage, RecognitionRecipient } from '../recognition-feedback/api'
+import './ChurchPages.css'
 import './RecognitionFeedback.css'
 
 const message = (failure: unknown, fallback: string) => failure instanceof Error ? failure.message : fallback
 
 const recognitionFormSchema = z.object({
-  content: z.string().trim().min(1, 'Enter a recognition message.').max(5000, 'Use 5,000 characters or fewer.'),
-  attribution: z.enum(['anonymous', 'named']),
+  content: z.string().trim().min(1, 'Write your recognition message.').max(5000, 'Use 5,000 characters or fewer.'),
+  anonymous: z.boolean(),
   authorName: z.string().trim().max(120, 'Use 120 characters or fewer.'),
-  recipientType: z.enum(['MEMBER', 'GROUP']),
-  recipientId: z.string().min(1, 'Choose a person or group.'),
-}).superRefine((values, context) => {
-  if (values.attribution === 'named' && !values.authorName) {
-    context.addIssue({ code: 'custom', path: ['authorName'], message: 'Enter the name to display.' })
-  }
+  recipientType: z.enum(RECIPIENT_TYPES),
+  recipientId: z.string().min(1, 'Choose who you are recognising.'),
 })
 type RecognitionForm = z.infer<typeof recognitionFormSchema>
 
 const feedbackFormSchema = z.object({
-  content: z.string().trim().min(1, 'Enter your feedback.').max(5000, 'Use 5,000 characters or fewer.'),
-  attribution: z.enum(['anonymous', 'named']),
+  content: z.string().trim().min(1, 'Write your feedback.').max(5000, 'Use 5,000 characters or fewer.'),
+  anonymous: z.boolean(),
   authorName: z.string().trim().max(120, 'Use 120 characters or fewer.'),
-}).superRefine((values, context) => {
-  if (values.attribution === 'named' && !values.authorName) {
-    context.addIssue({ code: 'custom', path: ['authorName'], message: 'Enter the name to display.' })
-  }
 })
 type FeedbackForm = z.infer<typeof feedbackFormSchema>
+
+const recipientLabels: Record<RecipientType, { tab: string; search: string; noun: string }> = {
+  MEMBER: { tab: 'A person', search: 'Search by name', noun: 'a church member' },
+  GROUP: { tab: 'A group', search: 'Search groups', noun: 'the group' },
+  DEPARTMENT: { tab: 'A department', search: 'Search departments', noun: 'the department' },
+  FELLOWSHIP: { tab: 'A house fellowship', search: 'Search house fellowships', noun: 'the house fellowship' },
+}
+
+/** The signed-in member's display name, or null for visitors. */
+function useProfileName() {
+  const user = useContext(AuthContext)?.user
+  return user?.profile ? `${user.profile.firstName} ${user.profile.lastName}`.trim() : null
+}
 
 function dateLabel(value: string) {
   const date = new Date(value)
@@ -54,9 +61,7 @@ function dateLabel(value: string) {
 
 export function RecognitionFeedback() {
   const [recognitions, setRecognitions] = useState<RecognitionPage | null>(null)
-  const [groups, setGroups] = useState<RecognitionGroup[] | null>(null)
   const [feedError, setFeedError] = useState<string | null>(null)
-  const [groupsError, setGroupsError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
@@ -66,19 +71,12 @@ export function RecognitionFeedback() {
     }).catch((failure: unknown) => {
       if (!controller.signal.aborted) setFeedError(message(failure, 'Recognitions could not be loaded.'))
     })
-    getRecognitionGroups(controller.signal).then((result) => {
-      if (!controller.signal.aborted) setGroups(result)
-    }).catch((failure: unknown) => {
-      if (!controller.signal.aborted) setGroupsError(message(failure, 'Groups could not be loaded.'))
-    })
     return () => controller.abort()
   }, [attempt])
 
   function retry() {
     setRecognitions(null)
-    setGroups(null)
     setFeedError(null)
-    setGroupsError(null)
     setAttempt((value) => value + 1)
   }
 
@@ -95,12 +93,12 @@ export function RecognitionFeedback() {
       <p>Celebrate someone in our community or share feedback with the church team.</p>
     </header>
     <section className="section recognition-feedback-forms" aria-label="Recognition and feedback forms">
-      <RecognitionForm groups={groups} groupsError={groupsError} onSubmitted={addRecognition} onRetryGroups={retry} />
+      <RecognitionForm onSubmitted={addRecognition} />
       <FeedbackForm />
     </section>
     <section className="section recognition-feed" aria-labelledby="recognition-feed-heading">
       <h2 id="recognition-feed-heading">Community recognition</h2>
-      <p>Recognitions are public. Names are self-declared and are not verified.</p>
+      <p>Thank-yous from across the church family.</p>
       {feedError ? <div role="alert">
         <p>Recognitions could not be loaded. {feedError}</p>
         <button className="recognition-text-button" type="button" onClick={retry}>Try again</button>
@@ -118,18 +116,14 @@ export function RecognitionFeedback() {
   </div>
 }
 
-function RecognitionForm({ groups, groupsError, onSubmitted, onRetryGroups }: {
-  groups: RecognitionGroup[] | null
-  groupsError: string | null
-  onSubmitted: (item: Recognition) => void
-  onRetryGroups: () => void
-}) {
+function RecognitionForm({ onSubmitted }: { onSubmitted: (item: Recognition) => void }) {
+  const profileName = useProfileName()
   const { register, handleSubmit, reset, setValue, setError: setFieldError, control, formState: { errors, isSubmitting } } = useForm<RecognitionForm>({
     resolver: zodResolver(recognitionFormSchema),
-    defaultValues: { content: '', attribution: 'anonymous', authorName: '', recipientType: 'MEMBER', recipientId: '' },
+    defaultValues: { content: '', anonymous: false, authorName: '', recipientType: 'MEMBER', recipientId: '' },
   })
   const recipientType = useWatch({ control, name: 'recipientType' })
-  const attribution = useWatch({ control, name: 'attribution' })
+  const anonymous = useWatch({ control, name: 'anonymous' })
   const recipientId = useWatch({ control, name: 'recipientId' })
   const [query, setQuery] = useState('')
   const [recipients, setRecipients] = useState<RecognitionRecipient[]>([])
@@ -138,6 +132,17 @@ function RecognitionForm({ groups, groupsError, onSubmitted, onRetryGroups }: {
   const [searching, setSearching] = useState(false)
   const [searchError, setSearchError] = useState<string | null>(null)
   const searchVersion = useRef(0)
+  const chosen = recipients.find((item) => item.id === recipientId)
+
+  function clearSearch() {
+    searchVersion.current += 1
+    setSearching(false)
+    setRecipients([])
+    setRecipientOffset(null)
+    setSearchedQuery('')
+    setSearchError(null)
+    setValue('recipientId', '', { shouldValidate: false })
+  }
 
   async function search(offset = 0) {
     const version = ++searchVersion.current
@@ -145,163 +150,144 @@ function RecognitionForm({ groups, groupsError, onSubmitted, onRetryGroups }: {
     setSearching(true)
     setSearchError(null)
     try {
-      const page = await searchRecognitionRecipients(query, offset)
+      const page = await searchRecognitionRecipients(query, offset, recipientType)
       if (searchVersion.current === version) {
         setRecipients((current) => offset ? [...current, ...page.items] : page.items)
         setRecipientOffset(page.nextOffset)
       }
     } catch (failure) {
-      if (searchVersion.current === version) setSearchError(message(failure, 'People could not be searched.'))
+      if (searchVersion.current === version) setSearchError(message(failure, 'Search didn’t work. Please try again.'))
     } finally {
       if (searchVersion.current === version) setSearching(false)
     }
   }
 
   async function submit(values: RecognitionForm) {
+    if (!values.anonymous && !profileName && !values.authorName) {
+      setFieldError('authorName', { message: 'Add your name, or share anonymously.' })
+      return
+    }
     try {
-      const item = await submitRecognition(values.attribution === 'anonymous'
+      const item = await submitRecognition(values.anonymous
         ? { content: values.content, anonymous: true, recipientType: values.recipientType, recipientId: values.recipientId }
-        : { content: values.content, anonymous: false, authorName: values.authorName, recipientType: values.recipientType, recipientId: values.recipientId })
+        : { content: values.content, anonymous: false, ...(profileName ? {} : { authorName: values.authorName }), recipientType: values.recipientType, recipientId: values.recipientId })
       onSubmitted(item)
-      reset()
+      reset({ content: '', anonymous: false, authorName: '', recipientType: values.recipientType, recipientId: '' })
       setQuery('')
       setRecipients([])
       setRecipientOffset(null)
-      toast.success('Your recognition has been shared publicly.')
+      setSearchedQuery('')
+      toast.success('Your recognition has been shared.')
     } catch (failure) {
       applyServerErrors(failure, ['content', 'authorName', 'recipientId'], setFieldError)
-      toast.error(formErrorMessage(failure, 'Your recognition could not be submitted.', ['content', 'authorName', 'recipientId']))
+      toast.error(formErrorMessage(failure, 'Your recognition could not be shared.', ['content', 'authorName', 'recipientId']))
     }
   }
 
+  const labels = recipientLabels[recipientType]
   return <form className="recognition-form recognition-panel" onSubmit={handleSubmit(submit)} noValidate>
     <div>
-      <h2>Recognize someone</h2>
-      <p>Share a public message for a registered person or group.</p>
+      <h2>Recognise someone</h2>
+      <p>Celebrate a person, group, department or house fellowship for the difference they make.</p>
     </div>
-    <label htmlFor="recognition-recipient-type">Recognize a</label>
-    <select id="recognition-recipient-type" {...register('recipientType', {
-      onChange: () => {
-        setValue('recipientId', '', { shouldValidate: true })
-        setQuery('')
-        setRecipients([])
-        setRecipientOffset(null)
-        setSearchedQuery('')
-        setSearchError(null)
-      },
-    })}>
-      <option value="MEMBER">Person</option>
-      <option value="GROUP">Group</option>
-    </select>
-    {recipientType === 'MEMBER' ? <div className="recognition-recipient-search">
-      <label htmlFor="recognition-recipient-search">Find a registered person</label>
+    <fieldset className="recognition-type-picker">
+      <legend>Who are you recognising?</legend>
+      {RECIPIENT_TYPES.map((type) => <label key={type} className={recipientType === type ? 'is-selected' : undefined}>
+        <input type="radio" value={type} {...register('recipientType')} onInput={() => { setQuery(''); clearSearch() }} />{recipientLabels[type].tab}
+      </label>)}
+    </fieldset>
+    <div className="recognition-recipient-search">
+      <label htmlFor="recognition-recipient-search">{labels.search}</label>
       <div className="recognition-search-row">
-        <input id="recognition-recipient-search" type="search" value={query} maxLength={100} onChange={(event) => {
-          searchVersion.current += 1
-          setSearching(false)
-          setQuery(event.target.value)
-          setRecipients([])
-          setRecipientOffset(null)
-          setSearchedQuery('')
-          setSearchError(null)
-          setValue('recipientId', '', { shouldValidate: true })
-        }} placeholder="Search by name" />
+        <input id="recognition-recipient-search" type="search" value={query} maxLength={100} onChange={(event) => { setQuery(event.target.value); clearSearch() }}
+          onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); if (query.trim().length >= 2) void search() } }} placeholder="Type at least two letters" />
         <button className="btn btn-small" type="button" disabled={searching || query.trim().length < 2} onClick={() => search()}>{searching ? 'Searching…' : 'Search'}</button>
       </div>
-      <p className="recognition-hint">Enter at least two characters. Only active, verified registered members appear.</p>
       {searchError && <p role="alert" className="recognition-error">{searchError}</p>}
       {recipients.length > 0 && <fieldset className="recognition-recipient-selection" aria-invalid={Boolean(errors.recipientId)} aria-describedby={errors.recipientId ? 'recognition-recipient-error' : undefined}>
-        <legend className="sr-only">Choose a registered person</legend>
+        <legend className="sr-only">Choose who to recognise</legend>
         <ul className="recognition-recipient-results">
-        {recipients.map((recipient) => {
-          const name = `${recipient.firstName} ${recipient.lastName}`.trim()
-          return <li key={recipient.id}><label><input type="radio" name="recognition-recipient" value={recipient.id} checked={recipient.id === recipientId} onChange={() => setValue('recipientId', recipient.id, { shouldValidate: true })} />{name}</label></li>
-        })}
+          {recipients.map((recipient) => <li key={recipient.id}><label><input type="radio" name="recognition-recipient" value={recipient.id} checked={recipient.id === recipientId} onChange={() => setValue('recipientId', recipient.id, { shouldValidate: true })} />{recipient.name}</label></li>)}
         </ul>
       </fieldset>}
-      {recipients.length === 0 && !searching && searchedQuery === query.trim() && searchedQuery.length >= 2 && !searchError && <p>No registered people found. Try another name.</p>}
-      {recipientOffset !== null && <button className="recognition-text-button" type="button" disabled={searching} onClick={() => search(recipientOffset)}>{searching ? 'Loading…' : 'More people'}</button>}
-    </div> : <div>
-      <label htmlFor="recognition-group">Choose a group</label>
-      {groupsError ? <p role="alert" className="recognition-error">{groupsError} <button className="recognition-text-button" type="button" onClick={onRetryGroups}>Try again</button></p>
-        : !groups ? <p role="status">Loading groups…</p>
-          : groups.length === 0 ? <p>No groups are available to recognize yet.</p>
-            : <select id="recognition-group" value={recipientId} aria-invalid={Boolean(errors.recipientId)} aria-describedby={errors.recipientId ? 'recognition-recipient-error' : undefined} onChange={(event) => setValue('recipientId', event.target.value, { shouldValidate: true })}>
-              <option value="">Select a group</option>
-              {groups.map((group) => <option value={group.id} key={group.id}>{group.name}</option>)}
-            </select>}
-    </div>}
+      {recipients.length === 0 && !searching && searchedQuery === query.trim() && searchedQuery.length >= 2 && !searchError && <p>Nothing matches “{searchedQuery}”. Try another name.</p>}
+      {recipientOffset !== null && <button className="recognition-text-button" type="button" disabled={searching} onClick={() => search(recipientOffset)}>{searching ? 'Loading…' : 'Show more'}</button>}
+      {chosen && <p className="recognition-chosen">Recognising <strong>{chosen.name}</strong></p>}
+    </div>
     <FormError id="recognition-recipient-error" message={errors.recipientId?.message} />
-    <label htmlFor="recognition-content">Recognition message</label>
-    <textarea id="recognition-content" rows={5} maxLength={5000} {...register('content')} aria-invalid={Boolean(errors.content)} aria-describedby={`recognition-content-help${errors.content ? ' recognition-content-error' : ''}`} />
-    <p className="recognition-hint" id="recognition-content-help">Up to 5,000 characters. Your message will be public.</p>
+    <label htmlFor="recognition-content">Your message</label>
+    <textarea id="recognition-content" rows={5} maxLength={5000} {...register('content')} aria-invalid={Boolean(errors.content)} aria-describedby={`recognition-content-help${errors.content ? ' recognition-content-error' : ''}`} placeholder="Thank you for…" />
+    <p className="recognition-hint" id="recognition-content-help">Recognitions are shared with the church family.</p>
     <FormError id="recognition-content-error" message={errors.content?.message} />
-    <fieldset className="recognition-attribution">
-      <legend>How should your name appear?</legend>
-      <p className="recognition-hint" id="recognition-author-name-help">A named display is self-declared and will not be verified against an account.</p>
-      <label><input type="radio" value="anonymous" {...register('attribution')} /> Share anonymously</label>
-      <label><input type="radio" value="named" {...register('attribution')} /> Use a name</label>
-      {attribution === 'named' && <>
-        <label htmlFor="recognition-author-name">Name to display</label>
-        <input id="recognition-author-name" maxLength={120} {...register('authorName')} aria-invalid={Boolean(errors.authorName)} aria-describedby={errors.authorName ? 'recognition-author-name-error' : 'recognition-author-name-help'} />
-        <FormError id="recognition-author-name-error" message={errors.authorName?.message} />
-      </>}
-      {attribution === 'anonymous' && <p className="recognition-hint">Your name and account identity are not stored. Your message could still identify you or someone else.</p>}
-    </fieldset>
-    <button className="btn" type="submit" disabled={isSubmitting || (recipientType === 'GROUP' && !groups)}>{isSubmitting ? 'Sharing…' : 'Share recognition'}</button>
+    <AuthorFields prefix="recognition" profileName={profileName} anonymous={anonymous} register={register} error={errors.authorName?.message} />
+    <button className="btn" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Sharing…' : 'Share recognition'}</button>
   </form>
 }
 
-function FeedbackForm() {
+/** "Share anonymously" as one checkbox. Signed-in members are named from their profile; visitors type a name. */
+function AuthorFields({ prefix, profileName, anonymous, register, error }: {
+  prefix: string
+  profileName: string | null
+  anonymous: boolean
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  register: UseFormRegister<any>
+  error?: string
+}) {
+  return <div className="recognition-attribution">
+    <label className="recognition-anonymous"><input type="checkbox" {...register('anonymous')} /><span><strong>Share anonymously</strong><small>{anonymous ? 'Your name won’t be shown or stored.' : profileName ? `Shared as ${profileName}.` : 'Leave unticked to add your name.'}</small></span></label>
+    {!anonymous && !profileName && <>
+      <label htmlFor={`${prefix}-author-name`}>Your name</label>
+      <input id={`${prefix}-author-name`} maxLength={120} {...register('authorName')} autoComplete="name" placeholder="Thomas Didymus" aria-invalid={Boolean(error)} aria-describedby={error ? `${prefix}-author-name-error` : undefined} />
+      <FormError id={`${prefix}-author-name-error`} message={error} />
+    </>}
+  </div>
+}
+
+/** Private feedback for the church team. Open to everyone; signed-in members don't need to give their name. */
+export function FeedbackForm() {
+  const profileName = useProfileName()
   const { register, handleSubmit, reset, setError: setFieldError, control, formState: { errors, isSubmitting } } = useForm<FeedbackForm>({
-    resolver: zodResolver(feedbackFormSchema), defaultValues: { content: '', attribution: 'anonymous', authorName: '' },
+    resolver: zodResolver(feedbackFormSchema), defaultValues: { content: '', anonymous: false, authorName: '' },
   })
-  const attribution = useWatch({ control, name: 'attribution' })
+  const anonymous = useWatch({ control, name: 'anonymous' })
   async function submit(values: FeedbackForm) {
+    if (!values.anonymous && !profileName && !values.authorName) {
+      setFieldError('authorName', { message: 'Add your name, or send it anonymously.' })
+      return
+    }
     try {
-      await submitFeedback(values.attribution === 'anonymous'
+      await submitFeedback(values.anonymous
         ? { content: values.content, anonymous: true }
-        : { content: values.content, anonymous: false, authorName: values.authorName })
+        : { content: values.content, anonymous: false, ...(profileName ? {} : { authorName: values.authorName }) })
       reset()
-      toast.success('Your feedback was sent privately to the church team.')
+      toast.success('Thank you. Your feedback went privately to the church team.')
     } catch (failure) {
       applyServerErrors(failure, ['content', 'authorName'], setFieldError)
-      toast.error(formErrorMessage(failure, 'Your feedback could not be submitted.', ['content', 'authorName']))
+      toast.error(formErrorMessage(failure, 'Your feedback could not be sent.', ['content', 'authorName']))
     }
   }
 
   return <form className="feedback-form recognition-panel" onSubmit={handleSubmit(submit)} noValidate>
     <div>
       <h2>Share private feedback</h2>
-      <p>Send a message to the church team. Feedback is available only to authorized staff.</p>
+      <p>Tell the church team what’s working and what we could do better. Only authorised staff read it.</p>
     </div>
     <label htmlFor="feedback-content">Your feedback</label>
     <textarea id="feedback-content" rows={5} maxLength={5000} {...register('content')} aria-invalid={Boolean(errors.content)} aria-describedby={`feedback-content-help${errors.content ? ' feedback-content-error' : ''}`} />
-    <p className="recognition-hint" id="feedback-content-help">Up to 5,000 characters. This will not appear in the public recognition feed.</p>
+    <p className="recognition-hint" id="feedback-content-help">This is never shown publicly.</p>
     <FormError id="feedback-content-error" message={errors.content?.message} />
-    <fieldset className="recognition-attribution">
-      <legend>How should your name appear?</legend>
-      <p className="recognition-hint" id="feedback-author-name-help">A named display is self-declared and will not be verified against an account.</p>
-      <label><input type="radio" value="anonymous" {...register('attribution')} /> Share anonymously</label>
-      <label><input type="radio" value="named" {...register('attribution')} /> Use a name</label>
-      {attribution === 'named' && <>
-        <label htmlFor="feedback-author-name">Name to display</label>
-        <input id="feedback-author-name" maxLength={120} {...register('authorName')} aria-invalid={Boolean(errors.authorName)} aria-describedby={errors.authorName ? 'feedback-author-name-error' : 'feedback-author-name-help'} />
-        <FormError id="feedback-author-name-error" message={errors.authorName?.message} />
-      </>}
-      {attribution === 'anonymous' && <p className="recognition-hint">Your name and account identity are not stored. Your message could still identify you or someone else.</p>}
-    </fieldset>
-    <button className="btn" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Sending…' : 'Send private feedback'}</button>
+    <AuthorFields prefix="feedback" profileName={profileName} anonymous={anonymous} register={register} error={errors.authorName?.message} />
+    <button className="btn" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Sending…' : 'Send feedback'}</button>
   </form>
 }
 
 function RecognitionItem({ item }: { item: Recognition }) {
-  const recipientLabel = item.recipient.type === 'GROUP' ? 'the group' : 'a community member'
+  const recipientLabel = recipientLabels[item.recipient.type]?.noun ?? 'a church member'
   return <li id={`recognition-${item.id}`}>
     <p className="recognition-recipient">For {item.recipient.name} <span>· {recipientLabel}</span></p>
     <p className="recognition-content">{item.content}</p>
     <div className="recognition-meta">
-      <span>{item.authorName ? `Shared by ${item.authorName} (self-declared)` : 'Shared anonymously'}</span>
+      <span>{item.authorName ? `Shared by ${item.authorName}` : 'Shared anonymously'}</span>
       <time dateTime={item.createdAt}>{dateLabel(item.createdAt)}</time>
     </div>
   </li>
@@ -361,7 +347,7 @@ export function FeedbackStaff() {
   const canRead = hasAdminScope(user, 'feedback:read')
   return <div className="feedback-staff">
     <h1>Private feedback</h1>
-    <p>These messages are visible only to authorized staff. A name is shown only when the submitter chose to provide one.</p>
+    <p>These messages are visible only to authorised staff. A name is shown only when the submitter chose to provide one.</p>
     {authLoading ? <p role="status">Checking your access…</p>
       : authError ? <p className="recognition-error" role="alert">{authError}</p>
         : !canRead ? <p role="alert" className="recognition-error">You do not have permission to view private feedback.</p>
@@ -412,4 +398,12 @@ function FeedbackList() {
       {page.nextOffset !== null && <button className="btn btn-ghost btn-small" type="button" onClick={() => navigate(page.nextOffset!, [...history, offset])}>Next</button>}
     </div>}
   </section>
+}
+
+/** Public page: anyone can send private feedback. */
+export function PublicFeedback() {
+  return <>
+    <div className="church-page-hero" data-eyebrow="Feedback"><h1>We’d love to hear from you.</h1><p>Tell us what’s working and what we could do better.</p></div>
+    <section className="section public-feedback"><FeedbackForm /></section>
+  </>
 }

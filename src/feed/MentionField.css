@@ -7,3 +7,5 @@
 .mention-list li { display: flex; align-items: center; gap: .55rem; padding: .45rem .55rem; border-radius: .5rem; color: #1f3b30; font-size: .92rem; font-weight: 600; cursor: pointer; }
 .mention-list li[aria-selected="true"] { background: #eef5f1; }
 .mention-avatar { display: grid; place-items: center; flex-shrink: 0; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: #e4f2e9; color: #176252; font-size: .75rem; font-weight: 800; }
+.mention { text-decoration: none; }
+.mention:hover { background: #d3ecdd; }

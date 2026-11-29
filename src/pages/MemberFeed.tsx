@@ -5,11 +5,12 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
-import { createFeedPost, deleteFeedPost, getFeed, getFeedItem, isFeedType, mergeFeedItems, setFeedReaction } from '../feed/api'
+import { createFeedPost, deleteFeedPost, getFeed, getFeedItem, isFeedType, mergeFeedItems, REACTIONS, setFeedReaction } from '../feed/api'
 import { deleteFellowshipPost } from '../fellowships/api'
 import { VerseOfTheDay } from '../bible/VerseOfTheDay'
 import type { FeedItem, FeedReaction } from '../feed/api'
-import { FeedCelebrations, FeedGreeting } from '../feed/FeedHighlights'
+import { FeedCelebrations, FeedGreeting, OwnCelebrationBanner } from '../feed/FeedHighlights'
+import { useOwnCelebrations } from '../feed/ownCelebrations'
 import { CommentThread } from '../feed/Comments'
 import { Modal } from '../components/Modal'
 import { MentionText, MentionTextarea } from '../feed/MentionField'
@@ -24,13 +25,7 @@ const labels: Record<FeedItem['type'], string> = {
   MEMBER_POST: 'Member post',
 }
 
-const reactions: { type: FeedReaction; emoji: string; label: string }[] = [
-  { type: 'LIKE', emoji: '👍', label: 'Like' },
-  { type: 'LOVE', emoji: '❤️', label: 'Love' },
-  { type: 'PRAY', emoji: '🙏', label: 'Pray' },
-  { type: 'CELEBRATE', emoji: '🎉', label: 'Celebrate' },
-  { type: 'LAUGH', emoji: '😂', label: 'Laugh' },
-]
+const reactions = REACTIONS
 
 function dateLabel(value: string) {
   const date = new Date(value)
@@ -288,10 +283,9 @@ export function MemberFeed() {
       const refreshed = await getFeedItem(item.type, item.sourceId)
       if (version.current === current) {
         patchItem(item.id, () => ({ reactionCounts: refreshed.reactionCounts, myReaction: refreshed.myReaction }))
-        toast.success(reaction ? 'Reaction saved.' : 'Reaction removed.')
       }
     } catch {
-      if (version.current === current) toast.error('Reaction saved, but the count could not be refreshed. Reload the feed to update it.')
+      // The reaction is saved; keep the optimistic count rather than interrupting with a message.
     } finally {
       if (version.current === current) {
         setBusy(null)
@@ -319,6 +313,7 @@ export function MemberFeed() {
   }
 
   const firstName = user?.profile?.firstName
+  const ownCelebrations = useOwnCelebrations(hasProfile)
 
   function renderPost(item: FeedItem, inModal: boolean) {
     const author = authorOf(item)
@@ -329,7 +324,7 @@ export function MemberFeed() {
       <div className="member-feed-item-header">
         <span className="member-feed-avatar" aria-hidden="true" style={avatarStyle(author)}>{initial(author)}</span>
         <div className="member-feed-meta">
-          <strong>{author}</strong>
+          <strong>{item.author?.memberId ? <Link className="member-feed-author" to={`/portal/people/${encodeURIComponent(item.author.memberId)}`}>{author}</Link> : author}</strong>
           <span className="member-feed-meta-line">
             <span className="member-feed-type">{labels[item.type]}{item.fellowshipName ? ` · ${item.fellowshipName}` : ''}</span>
             <FeedTimestamp item={item} />
@@ -370,6 +365,7 @@ export function MemberFeed() {
 
   return <div className="member-feed">
     <FeedGreeting firstName={firstName} />
+    {ownCelebrations.today && <OwnCelebrationBanner celebration={ownCelebrations.today} firstName={firstName} />}
     <div className="member-feed-layout">
       <div className="member-feed-main">
         <form className="member-feed-composer" onSubmit={share}>
@@ -410,7 +406,7 @@ export function MemberFeed() {
       </Modal>}
       <aside className="member-feed-aside" aria-label="Community highlights">
         <VerseOfTheDay />
-        <FeedCelebrations enabled={hasProfile} onSendWishes={(message, mention) => {
+        <FeedCelebrations enabled={hasProfile} sharing={ownCelebrations.sharing} selfMemberId={user?.profile?.id} onSendWishes={(message, mention) => {
           setDraft(message)
           setDraftMentions([mention])
           composer.current?.focus()

@@ -60,8 +60,12 @@ test('submission schemas validate content and self-declared named attribution', 
   assert.equal(api.recognitionSubmissionSchema.safeParse({
     content: '   ', anonymous: true, recipientType: 'MEMBER', recipientId: memberId,
   }).success, false)
+  // Signed-in members are named from their profile, so authorName may be left out.
   assert.equal(api.recognitionSubmissionSchema.safeParse({
     content: 'Well done', anonymous: false, recipientType: 'GROUP', recipientId: groupId,
+  }).success, true)
+  assert.equal(api.recognitionSubmissionSchema.safeParse({
+    content: 'Well done', anonymous: false, recipientType: 'DEPARTMENT', recipientId: groupId, authorName: '  ',
   }).success, false)
   assert.deepEqual(api.recognitionSubmissionSchema.parse({
     content: ' Great work ', anonymous: true, recipientType: 'MEMBER', recipientId: memberId, authorName: 'not sent',
@@ -164,10 +168,10 @@ test('private feedback access requires the admin feedback:read scope and uses th
 })
 
 test('recognition lives in the member portal while protecting the staff inbox and allow recognition mute preferences', async () => {
-  assert.doesNotMatch(renderPath('/recognition-feedback', null), /Recognize someone/)
+  assert.doesNotMatch(renderPath('/recognition-feedback', null), /Recognise someone/)
   assert.doesNotMatch(renderPath(`/recognitions/${recognitionId}`, null), /Loading recognition/)
   assert.equal(renderPath('/portal/recognition-feedback', null), '')
-  assert.match(renderPath('/portal/recognition-feedback', user('member')), /Recognize someone/)
+  assert.match(renderPath('/portal/recognition-feedback', user('member')), /Recognise someone/)
   assert.match(renderPath(`/portal/recognitions/${recognitionId}`, user('member')), /Loading recognition/)
   assert.match(renderPath('/portal', user('member')), /href="\/portal\/recognition-feedback"/)
   assert.equal(renderPath('/portal/feedback', null), '')
@@ -199,9 +203,9 @@ test('recognition lives in the member portal while protecting the staff inbox an
 test('portal page presents both submission paths and notification links open the recognition', () => {
   const html = render(RecognitionFeedback, null)
   assert.match(html, /Recognition &amp; feedback/)
-  assert.match(html, /Recognize someone/)
+  assert.match(html, /Recognise someone/)
   assert.match(html, /Share private feedback/)
-  assert.match(html, /self-declared and will not be verified/)
+  assert.match(html, /Share anonymously/)
   const target = renderToStaticMarkup(React.createElement(MemoryRouter, null,
     React.createElement(NotificationTarget, { target: { kind: 'RECOGNITION', id: recognitionId } })))
   assert.match(target, new RegExp(`href="/portal/recognitions/${recognitionId}"`))

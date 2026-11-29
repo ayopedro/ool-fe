@@ -31,11 +31,11 @@ export function greetingFor(now = new Date()) {
   return 'Good evening'
 }
 
-export function celebrationWhen(item: Pick<Celebration, 'date' | 'daysAway'>) {
+/** "Today", "Tomorrow", then "In 2 days", "In 3 days"… */
+export function celebrationWhen(item: Pick<Celebration, 'daysAway'>) {
   if (item.daysAway === 0) return 'Today'
   if (item.daysAway === 1) return 'Tomorrow'
-  const date = new Date(`${item.date}T12:00:00`)
-  return new Intl.DateTimeFormat(undefined, item.daysAway < 7 ? { weekday: 'long' } : { weekday: 'short', day: 'numeric', month: 'short' }).format(date)
+  return `In ${item.daysAway} days`
 }
 
 export function celebrationLabel(type: CelebrationType) {

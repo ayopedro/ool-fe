@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { usePortalPath } from '../hooks/usePortalPath'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { ArrowLeft, Mail, Pencil, Plus, XCircle } from 'lucide-react'
@@ -11,6 +12,7 @@ import './HelpBank.css'
 const date = (value: string) => new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(value))
 
 export function HelpBankActivity() {
+  const hb = usePortalPath()
   const confirm = useConfirmation()
   const [activity, setActivity] = useState<MyActivity | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -35,13 +37,13 @@ export function HelpBankActivity() {
   }
 
   return <div className="section help-form-page help-activity">
-    <Link className="directory-back" to="/help-bank"><ArrowLeft size={15} aria-hidden="true" />Help Bank</Link>
+    <Link className="directory-back" to={hb('/help-bank')}><ArrowLeft size={15} aria-hidden="true" />Help Bank</Link>
     <h1>My Help Bank activity</h1>
     <p className="help-form-intro">Your offers, the things you’re interested in and your requests for help.</p>
     {error ? <div className="directory-empty" role="alert"><p>{error}</p><button className="btn btn-small" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></div>
       : !activity ? <p role="status">Loading your activity…</p> : <>
         <section aria-labelledby="my-offers">
-          <div className="help-activity-heading"><h2 id="my-offers">My offers</h2><Link className="btn btn-small" to="/help-bank/offer"><Plus size={16} aria-hidden="true" />Share an offer</Link></div>
+          <div className="help-activity-heading"><h2 id="my-offers">My offers</h2><Link className="btn btn-small" to={hb('/help-bank/offer')}><Plus size={16} aria-hidden="true" />Share an offer</Link></div>
           {activity.offers.length === 0 ? <p className="help-activity-empty">You haven’t shared anything yet.</p> : <ul className="help-activity-list">
             {activity.offers.map((offer) => <li key={offer.id} className="help-activity-offer">
               <OfferCover offer={offer} />
@@ -59,7 +61,7 @@ export function HelpBankActivity() {
                   </li>)}</ul>
                 </div>}
                 {offer.status !== 'CLOSED' && offer.status !== 'DECLINED' && <div className="help-activity-actions">
-                  <Link className="admin-outline-button" to={`/help-bank/offer?edit=${encodeURIComponent(offer.id)}`}><Pencil size={15} aria-hidden="true" />Edit</Link>
+                  <Link className="admin-outline-button" to={hb(`/help-bank/offer?edit=${encodeURIComponent(offer.id)}`)}><Pencil size={15} aria-hidden="true" />Edit</Link>
                   <button className="admin-outline-button" type="button" disabled={busy === offer.id} onClick={() => { void close(offer.id, offer.title) }}><XCircle size={15} aria-hidden="true" />Close offer</button>
                 </div>}
               </div>
@@ -73,7 +75,7 @@ export function HelpBankActivity() {
           </ul>}
         </section>
         <section aria-labelledby="my-requests">
-          <div className="help-activity-heading"><h2 id="my-requests">My requests for help</h2><Link className="admin-outline-button" to="/help-bank/request">Ask for help</Link></div>
+          <div className="help-activity-heading"><h2 id="my-requests">My requests for help</h2><Link className="admin-outline-button" to={hb('/help-bank/request')}>Ask for help</Link></div>
           {activity.requests.length === 0 ? <p className="help-activity-empty">Requests are private to the Help Bank team and the pastor.</p> : <ul className="help-activity-simple">
             {activity.requests.map((request) => <li key={request.id}><strong>{request.title}</strong><span><span className={`help-status help-status-${request.status.toLowerCase()}`}>{requestStatusLabels[request.status]}</span> · {date(request.createdAt)}</span></li>)}
           </ul>}

@@ -132,3 +132,12 @@
 .access-role-chips li span { display: grid; place-items: center; min-width: 1.3rem; height: 1.3rem; padding: 0 .3rem; border-radius: 999px; background: #fff; color: #536b5f; font-size: .7rem; }
 .access-role-empty { margin-top: auto; padding-top: .85rem; border-top: 1px solid #eef2ef; color: #6a7e73; font-size: .85rem; }
 @media (prefers-reduced-motion: reduce) { .access-role-card, .access-role-card:hover { transition: none; transform: none; } }
+.access-role-actions + .access-role-actions { margin-left: 0; }
+/* Read-only list of a role's permissions */
+.access-role-view { display: grid; gap: 1.1rem; }
+.app-modal .access-role-view h3 { margin: 0 0 .45rem; color: #64766d; font: 800 .72rem var(--sans); letter-spacing: .07em; text-transform: uppercase; }
+.access-role-view ul { display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+.access-role-view li { display: grid; gap: .1rem; padding: .6rem .75rem; border: 1px solid #e6eee9; border-radius: .6rem; background: #fafcfb; }
+.access-role-view li strong { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .4rem; color: #1f3b30; font-size: .92rem; }
+.access-role-view li > span:last-child { color: #64766d; font-size: .85rem; }
+.access-role-view li .access-role-flag { width: fit-content; }

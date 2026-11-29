@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { RouteMeta } from '../seo/RouteMeta'
+import { SiteBanner } from './SiteBanner'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { Award, Bell, BookOpenText, Building2, CircleUserRound, Contact, HandCoins, HandHeart, Home, House, LayoutDashboard, LogOut, Menu, MessageSquareHeart, Newspaper, PartyPopper, UsersRound, X } from 'lucide-react'
 import { toast } from 'sonner'
@@ -8,7 +10,6 @@ import { hasAdminScope } from '../auth/permissions'
 import { adminLandingPath } from './adminNavigation'
 import { useUnreadNotifications } from '../notifications/useUnreadNotifications'
 import { getPrayerAccess } from '../prayer/api'
-import { useMyMemberships } from '../community/memberships'
 import type { PrayerAccess } from '../prayer/api'
 import './MemberLayout.css'
 
@@ -18,7 +19,6 @@ export function PortalLayout() {
   const hasUnread = useUnreadNotifications(user?.id)
   const navigate = useNavigate()
   const [signingOut, setSigningOut] = useState(false)
-  const myDepartments = useMyMemberships('departments', Boolean(user) && !loading)
   const [prayerAccess, setPrayerAccess] = useState<{ userId: string; access: PrayerAccess } | null>(null)
   const userId = loading ? undefined : user?.id
   useEffect(() => {
@@ -61,7 +61,7 @@ export function PortalLayout() {
             <NavLink to="/portal" end onClick={() => setMenuOpen(false)}><House size={19} aria-hidden="true" />My feed</NavLink>
             {(user.role === 'member' || user.role === 'admin') && <NavLink to="/portal/people" onClick={() => setMenuOpen(false)}><Contact size={19} aria-hidden="true" />People</NavLink>}
             <NavLink to="/portal/groups" onClick={() => setMenuOpen(false)}><UsersRound size={19} aria-hidden="true" />Groups</NavLink>
-            {myDepartments.items && myDepartments.items.length > 0 && <NavLink to="/portal/departments" onClick={() => setMenuOpen(false)}><Building2 size={19} aria-hidden="true" />Departments</NavLink>}
+            <NavLink to="/portal/departments" onClick={() => setMenuOpen(false)}><Building2 size={19} aria-hidden="true" />Departments</NavLink>
             <NavLink to="/portal/fellowships" onClick={() => setMenuOpen(false)}><Home size={19} aria-hidden="true" />House fellowships</NavLink>
             <NavLink to="/portal/celebrations" onClick={() => setMenuOpen(false)}><PartyPopper size={19} aria-hidden="true" />Celebrations</NavLink>
             <NavLink to="/portal/bible" onClick={() => setMenuOpen(false)}><BookOpenText size={19} aria-hidden="true" />Bible</NavLink>
@@ -69,7 +69,7 @@ export function PortalLayout() {
             <NavLink to="/portal/testimony" onClick={() => setMenuOpen(false)}><MessageSquareHeart size={19} aria-hidden="true" />Share a testimony</NavLink>
             <NavLink to="/portal/recognition-feedback" onClick={() => setMenuOpen(false)}><Award size={19} aria-hidden="true" />Recognition &amp; feedback</NavLink>
             {prayerAccess?.userId === user?.id && prayerAccess?.access.canView && <NavLink to="/portal/prayer-wall" onClick={() => setMenuOpen(false)}><HandHeart size={19} aria-hidden="true" />Prayer wall</NavLink>}
-            <Link to="/help-bank" onClick={() => setMenuOpen(false)}><HandCoins size={19} aria-hidden="true" />Help Bank</Link>
+            <NavLink to="/portal/help-bank" onClick={() => setMenuOpen(false)}><HandCoins size={19} aria-hidden="true" />Help Bank</NavLink>
             <Link to="/bulletins" onClick={() => setMenuOpen(false)}><Newspaper size={19} aria-hidden="true" />Sunday bulletins</Link>
             <p>Account</p>
             <NavLink to="/portal/notifications" onClick={() => setMenuOpen(false)}><Bell size={19} aria-hidden="true" />Notifications</NavLink>
@@ -94,6 +94,8 @@ export function PortalLayout() {
               : <Link className="portal-sign-in" to="/login">Sign in</Link>}
           </div>
         </header>
+        <RouteMeta />
+        <SiteBanner />
         <main id="main-content" className="portal-main" tabIndex={-1}>
           <Outlet />
         </main>

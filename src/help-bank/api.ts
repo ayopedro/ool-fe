@@ -39,7 +39,8 @@ export type MyActivity = {
 export type ReviewOffer = OfferFields & { id: string; status: OfferStatus; reviewNote: string | null; createdAt: string; ownerName: string | null; ownerEmail: string; interestCount: number }
 export type ReviewRequest = { id: string; title: string; details: string; status: RequestStatus; createdAt: string; requesterName: string | null; requesterEmail: string; requesterPhone: string | null }
 
-export const offerTypeLabels: Record<OfferType, string> = { ITEM: 'Item', SERVICE: 'Service', ROOM: 'Room' }
+/** ROOM is shown as "Accommodation": rooms, a spare bed or a short-term stay. */
+export const offerTypeLabels: Record<OfferType, string> = { ITEM: 'Item', SERVICE: 'Service', ROOM: 'Accommodation' }
 export const offerStatusLabels: Record<OfferStatus, string> = {
   PENDING: 'Waiting for review',
   APPROVED: 'Live',
@@ -51,9 +52,17 @@ export const requestStatusLabels: Record<RequestStatus, string> = { OPEN: 'Recei
 export const offerCategories = ['Home', 'Furniture', 'Clothing', 'Baby & children', 'Food', 'Books & study', 'Electronics', 'Practical help', 'Transport', 'Skills & advice', 'Housing', 'Other']
 
 /** Public, but sends the session when there is one so the response can mark the viewer's interests. */
-export async function listOffers(params: { type?: OfferType; q?: string; offset?: number }) {
+export type OfferCategory = { name: string; count: number }
+
+/** Categories with something on offer right now, most offers first. */
+export function listOfferCategories() {
+  return apiRequest<OfferCategory[]>('help-bank/categories')
+}
+
+export async function listOffers(params: { type?: OfferType; category?: string; q?: string; offset?: number }) {
   const query = new URLSearchParams({ offset: String(params.offset ?? 0), limit: '24' })
   if (params.type) query.set('type', params.type)
+  if (params.category) query.set('category', params.category)
   if (params.q?.trim()) query.set('q', params.q.trim())
   const path = `help-bank/offers?${query}`
   const token = getAccessToken() ?? undefined

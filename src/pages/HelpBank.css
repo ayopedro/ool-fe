@@ -133,3 +133,5 @@
   .help-activity-offer > :first-child, .help-review-card > :first-child { aspect-ratio: 16 / 9; min-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .help-offer, .help-offer:hover { transition: none; transform: none; } }
+.help-filter-count { margin-left: .4rem; padding: 0 .4rem; border-radius: 999px; background: rgb(0 0 0 / .07); font-size: .75rem; }
+[aria-pressed="true"] > .help-filter-count { background: rgb(255 255 255 / .25); }

@@ -136,9 +136,25 @@
 }
 
 /* Everyone / My posts */
-.member-feed-updates-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; }
-.member-feed-updates-header h2 { margin: 0; }
+.member-feed-updates-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; margin-bottom: 1rem; }
+.portal-main .member-feed-updates .member-feed-updates-header h2 { margin: 0; }
 .member-feed-tabs { display: inline-flex; gap: .2rem; padding: .2rem; border: 1px solid var(--feed-border, #e0e8e2); border-radius: 999px; background: #fff; }
 .member-feed-tabs button { padding: .35rem .85rem; border: 0; border-radius: 999px; background: transparent; color: var(--feed-muted, #5e7469); font: 700 .85rem var(--sans); cursor: pointer; }
 .member-feed-tabs button[aria-pressed="true"] { background: var(--feed-accent, #176f5e); color: #fff; }
 .member-feed-tabs button:not([aria-pressed="true"]):hover { background: #eef5f1; color: var(--feed-accent, #176f5e); }
+
+/* The member's own birthday or anniversary */
+.own-celebration { position: relative; display: flex; align-items: center; gap: 1rem; margin-top: 1rem; padding: 1.25rem 1.4rem; border: 1px solid #f1d9a7; border-radius: 1.1rem; background: linear-gradient(120deg, #fff6e2 0%, #ffeccc 55%, #fde3ea 100%); color: #5b3b07; overflow: hidden; isolation: isolate; }
+.own-celebration.is-wedding { border-color: #e9cfe0; background: linear-gradient(120deg, #fdf0f6 0%, #f6e6ff 60%, #fff3e3 100%); color: #5a2448; }
+.own-celebration h2 { margin: 0 0 .3rem; font: 800 1.2rem/1.3 var(--sans); }
+.own-celebration p { margin: 0; font-size: .93rem; line-height: 1.55; }
+.own-celebration-icon { display: grid; place-items: center; flex-shrink: 0; width: 3.25rem; height: 3.25rem; border-radius: 50%; background: #fff; box-shadow: 0 6px 18px rgb(150 100 20 / .18); color: #c27a00; }
+.own-celebration.is-wedding .own-celebration-icon { color: #b0337a; }
+.own-celebration-confetti { position: absolute; inset: 0; z-index: -1; background-image: radial-gradient(circle, #f4b63f 2px, transparent 2.5px), radial-gradient(circle, #e0563f 1.5px, transparent 2px), radial-gradient(circle, #2f8f74 1.5px, transparent 2px), radial-gradient(circle, #8a5cf6 2px, transparent 2.5px); background-size: 90px 70px, 70px 90px, 110px 60px, 130px 110px; background-position: 10px 12px, 40px 50px, 70px 20px, 20px 60px; opacity: .45; animation: own-celebration-fall 9s linear infinite; }
+@keyframes own-celebration-fall { to { background-position: 10px 82px, 40px 140px, 70px 80px, 20px 170px; } }
+@media (prefers-reduced-motion: reduce) { .own-celebration-confetti { animation: none; } }
+@media (max-width: 560px) { .own-celebration { align-items: flex-start; } }
+.feed-celebrations li strong a { color: inherit; text-decoration: none; }
+.feed-celebrations li strong a:hover { text-decoration: underline; }
+.member-feed-author, .comment-meta strong a { color: inherit; text-decoration: none; }
+.member-feed-author:hover, .comment-meta strong a:hover { text-decoration: underline; }
