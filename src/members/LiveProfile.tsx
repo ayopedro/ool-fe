@@ -3,10 +3,10 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ApiError } from '../auth/api'
 import { useAuth } from '../auth/useAuth'
-import { firstNameField, lastNameField, optionalPhoneField } from '../auth/formSchemas'
+import { firstNameField, lastNameField, optionalPhoneField, newPasswordField } from '../auth/formSchemas'
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
 import { FormError } from '../components/FormError'
 import { NotificationPreferences } from '../notifications/NotificationPreferences'
@@ -94,9 +94,45 @@ export function LiveProfile() {
           <button className="btn btn-small" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save profile'}</button>
         </section>
       </form>}
-      <section className="profile-panel"><h2>Account security</h2><Link className="link" to="/forgot-password">Reset password →</Link></section>
+      <ChangePassword />
       <NotificationPreferences />
       <p className="profile-hint">Photo uploads are not yet available.</p>
     </>}
   </div>
+}
+
+function ChangePassword() {
+  const { request, clearSession } = useAuth()
+  const navigate = useNavigate()
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  async function submit(event: React.FormEvent) {
+    event.preventDefault()
+    if (busy) return
+    const parsed = newPasswordField.safeParse(newPassword)
+    if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? 'Enter a valid password.'); return }
+    if (newPassword !== confirmPassword) { setError('The new passwords do not match.'); return }
+    setBusy(true)
+    setError(null)
+    try {
+      await request('auth/password/change', 'POST', { currentPassword, newPassword })
+      clearSession()
+      toast.success('Password changed. Please sign in again.')
+      navigate('/login', { replace: true })
+    } catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not change your password.') } finally { setBusy(false) }
+  }
+  return <section className="profile-panel">
+    <h2>Account security</h2><p>Changing your password signs you out.</p>
+    <form className="profile-fields" onSubmit={(event) => { void submit(event) }}>
+      <label>Current password<input type="password" autoComplete="current-password" required maxLength={1024} value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} /></label>
+      <label>New password<input type="password" autoComplete="new-password" required minLength={12} maxLength={1024} aria-describedby="change-password-hint" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} /><span id="change-password-hint">Use at least 12 characters, including an uppercase letter, a lowercase letter, a number and a symbol.</span></label>
+      <label>Confirm new password<input type="password" autoComplete="new-password" required maxLength={1024} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} /></label>
+      {error && <p role="alert" className="error">{error}</p>}
+      <button className="btn btn-small" type="submit" disabled={busy}>{busy ? 'Changing…' : 'Change password'}</button>
+    </form>
+    <Link className="link" to="/forgot-password">Forgot your password?</Link>
+  </section>
 }

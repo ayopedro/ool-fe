@@ -66,7 +66,8 @@ test('only an explicitly identified super admin receives all scopes', () => {
   const html = render(AdminLayout, superAdmin)
   assert.match(html, /href="\/admin\/members"/)
   assert.match(html, /href="\/admin\/events"/)
-  assert.doesNotMatch(html, /href="\/admin\/access"/)
+  assert.match(html, /href="\/admin\/access"/)
+  assert.match(html, /href="\/admin\/audit"/)
   assert.equal(hasAdminScope(superAdmin, 'future:scope'), true)
   assert.equal(hasAdminScope(superAdmin, 'counselling:read'), true)
   assert.equal(hasAdminScope({ ...superAdmin, scopes: ['counselling:read'] }, 'counselling:read'), true)
@@ -91,7 +92,7 @@ test('admin navigation hides restricted and preview-only destinations', () => {
   const html = render(AdminLayout, user('admin', ['member:manage', 'manuals:manage', 'access:read']))
   assert.match(html, /href="\/admin\/members"/)
   assert.match(html, /href="\/admin\/fellowship-manual"/)
-  assert.doesNotMatch(html, /href="\/admin\/access"/)
+  assert.match(html, /href="\/admin\/access"/)
   assert.doesNotMatch(html, /href="\/admin\/newsletter"/)
 })
 
@@ -131,18 +132,31 @@ test('email settings require the dedicated scope and an admin role', () => {
   assert.match(direct(user('member', ['email-settings:manage'])), /administrator account is required/)
 })
 
+test('access and audit links require their respective read permissions', () => {
+  for (const [path, scope] of [['/admin/access', 'access:read'], ['/admin/audit', 'audit:read']]) {
+    assert.equal(canSeeAdminLink(path, user('admin', [scope])), true)
+    assert.equal(canSeeAdminLink(path, user('member', [scope])), false)
+    assert.equal(canSeeAdminLink(path, user('admin')), false)
+    assert.equal(canSeeAdminLink(path, null), false)
+  }
+})
+
 test('department creation is available only to admins with the create scope', () => {
   const path = '/admin/departments'
   const renderPath = (account) => renderToStaticMarkup(React.createElement(AuthContext.Provider, {
     value: { user: account, loading: false, error: null },
   }, React.createElement(MemoryRouter, { initialEntries: [path] }, React.createElement(AppRoutes))))
-  for (const account of [null, user('member', ['departments:create']), user('admin'), user('admin', ['departments:view'])]) {
+  for (const account of [null, user('member', ['departments:create']), user('admin')]) {
     assert.equal(canSeeAdminLink(path, account), false)
     assert.doesNotMatch(render(AdminLayout, account), /href="\/admin\/departments"/)
   }
-  assert.match(renderPath(user('admin')), /departments:create permission is required/)
+  assert.match(renderPath(user('admin')), /department management permission is required/)
   assert.doesNotMatch(renderPath(user('admin')), /Create department<\/button>/)
   assert.match(renderPath(user('admin', ['departments:create'])), /Create department<\/button>/)
+  for (const scope of ['departments:view', 'departments:edit', 'departments:archive', 'departments:manage-members']) {
+    assert.equal(canSeeAdminLink(path, user('admin', [scope])), true)
+    assert.doesNotMatch(renderPath(user('admin', [scope])), /Create department<\/button>/)
+  }
   assert.match(renderPath({ ...user('admin'), isSuperAdmin: true }), /Create department<\/button>/)
   assert.match(render(AdminLayout, user('admin', ['departments:create'])), /href="\/admin\/departments"/)
   assert.equal(canSeeAdminLink(path, { ...user('admin'), isSuperAdmin: true }), true)
@@ -251,10 +265,13 @@ test('preview-only URLs no longer resolve while live destinations remain', () =>
   const renderPath = (path, currentUser = null) => renderToStaticMarkup(React.createElement(AuthContext.Provider, {
     value: { user: currentUser, loading: false, error: null },
   }, React.createElement(MemoryRouter, { initialEntries: [path] }, React.createElement(AppRoutes))))
-  for (const path of ['/admin/help-bank', '/admin/access', '/admin/livestream', '/portal/help-bank', '/portal/groups', '/portal/sunday-school', '/sunday-school/sample-lesson']) {
+  for (const path of ['/admin/help-bank', '/admin/livestream', '/portal/help-bank', '/portal/groups', '/portal/sunday-school', '/sunday-school/sample-lesson']) {
     assert.match(renderPath(path), /Page not found/)
   }
   assert.match(renderPath('/portal/notifications', user('member')), /Notifications/)
+  assert.match(renderPath('/portal/community', user('member')), /My groups and fellowships/)
+  assert.match(renderPath('/admin/access', user('admin', ['access:read'])), /Access and roles/)
+  assert.match(renderPath('/admin/audit', user('admin', ['audit:read'])), /Audit log/)
   assert.match(renderPath('/portal', user('member')), /Your community feed/)
   assert.match(renderPath('/portal', user('member')), /Your profile is needed/)
   assert.doesNotMatch(renderPath('/portal', null), /Your community feed/)
@@ -312,7 +329,7 @@ test('sign-in preserves allowed portal and newsletter destinations without allow
       value: { user: user('admin'), loading: false, error: null },
     }, React.createElement(MemoryRouter, { initialEntries: [{ pathname: '/login', state: { returnTo } }] }, React.createElement(Login))))
   }
-  for (const path of ['/admin/newsletter', '/admin/email-settings', '/admin/departments', '/portal/profile', '/portal/people']) {
+  for (const path of ['/admin/newsletter', '/admin/email-settings', '/admin/departments', '/admin/access', '/admin/audit', '/admin/groups', '/portal/profile', '/portal/people', '/portal/community', '/groups/music']) {
     assert.ok(renderLogin(path).includes(`href="${path}"`))
   }
   assert.match(renderLogin('//example.com'), /href="\/admin"/)

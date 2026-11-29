@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Ban, Pencil, RotateCcw } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
+import { hasAdminScope } from '../auth/permissions'
+import { firstNameField, lastNameField, optionalPhoneField } from '../auth/formSchemas'
+import { useConfirmation } from '../components/Confirmation'
 import { canSeeAdminLink } from '../auth/navigationAccess'
 import type { Member, MemberPage } from './types'
+import '../pages/AdminGroups.css'
 
 type AdminMember = Member & { status: 'ACTIVE' | 'INACTIVE' | 'SUSPENDED'; lastLogin: string | null }
 type AdminPage = Omit<MemberPage, 'data'> & { data: AdminMember[] }
@@ -46,17 +51,55 @@ function LoadState({ state }: { state: ReturnType<typeof useMemberData<unknown>>
   return null
 }
 
-function MemberRows({ members }: { members: AdminMember[] }) {
-  return <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Member directory">
+function MemberRows({ members, canEdit, onChanged }: { members: AdminMember[]; canEdit: boolean; onChanged: () => void }) {
+  const { request } = useAuth()
+  const confirm = useConfirmation()
+  const [editing, setEditing] = useState<AdminMember | null>(null)
+  const [firstName, setFirstName] = useState('')
+  const [lastName, setLastName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [gender, setGender] = useState<Member['gender']>('UNSPECIFIED')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  async function save(event: React.FormEvent) {
+    event.preventDefault()
+    if (!editing || busy) return
+    const invalid = [firstNameField.safeParse(firstName), lastNameField.safeParse(lastName), optionalPhoneField.safeParse(phone)].find((result) => !result.success)
+    if (invalid && !invalid.success) { setError(invalid.error.issues[0]?.message ?? 'Check the member details.'); return }
+    setBusy(true); setError(null)
+    try {
+      await request(`members/admin/${encodeURIComponent(editing.id)}`, 'PATCH', { firstName: firstName.trim(), lastName: lastName.trim(), phone: phone.trim() || null, gender })
+      setEditing(null); onChanged()
+    } catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not save this member.') } finally { setBusy(false) }
+  }
+  async function suspend(member: AdminMember) {
+    const isSuspended = member.status !== 'SUSPENDED'
+    if (busy || !await confirm({ message: `${isSuspended ? 'Suspend' : 'Restore'} ${member.name}'s account?`, confirmLabel: isSuspended ? 'Suspend account' : 'Restore account' })) return
+    setBusy(true); setError(null)
+    try { await request(`members/admin/${encodeURIComponent(member.id)}/suspension`, 'PATCH', { isSuspended }); onChanged() }
+    catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not change suspension.') } finally { setBusy(false) }
+  }
+  return <>
+    {error && <p role="alert" className="error">{error}</p>}
+    {editing && <form className="newsletter-form" onSubmit={(event) => { void save(event) }}>
+      <h2>Edit {editing.name}</h2>
+      <label>First name<input value={firstName} required maxLength={100} onChange={(event) => setFirstName(event.target.value)} /></label>
+      <label>Last name<input value={lastName} required maxLength={100} onChange={(event) => setLastName(event.target.value)} /></label>
+      <label>Phone<input value={phone} type="tel" maxLength={40} onChange={(event) => setPhone(event.target.value)} /></label>
+      <label>Gender<select value={gender} onChange={(event) => setGender(event.target.value as Member['gender'])}><option value="UNSPECIFIED">Not specified</option><option value="FEMALE">Female</option><option value="MALE">Male</option></select></label>
+      <div className="cms-actions"><button className="btn btn-small" disabled={busy}>Save member</button><button className="admin-outline-button" type="button" disabled={busy} onClick={() => setEditing(null)}>Cancel</button></div>
+    </form>}
+    <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Member directory">
     <table className="admin-table admin-table-detailed">
-      <thead><tr><th>Member</th><th>Email</th><th>Phone</th><th>Status</th><th>Last login</th></tr></thead>
+      <thead><tr><th>Member</th><th>Email</th><th>Phone</th><th>Status</th><th>Last login</th>{canEdit && <th>Actions</th>}</tr></thead>
       <tbody>{members.map((member) => <tr key={member.id}>
         <th scope="row">{member.name}</th><td>{member.email}</td><td>{member.phone ?? 'Not provided'}</td>
         <td>{member.status.toLowerCase()}</td><td>{member.lastLogin ? new Date(member.lastLogin).toLocaleString('en-GB') : 'Not available'}</td>
+        {canEdit && <td><div className="admin-group-actions"><button className="admin-group-icon" type="button" aria-label={`Edit ${member.name}`} title="Edit member" disabled={busy} onClick={() => { setEditing(member); setFirstName(member.firstName); setLastName(member.lastName); setPhone(member.phone ?? ''); setGender(member.gender); setError(null) }}><Pencil size={18} aria-hidden="true" /></button><button className="admin-group-icon" type="button" aria-label={`${member.status === 'SUSPENDED' ? 'Restore' : 'Suspend'} ${member.name}`} title={member.status === 'SUSPENDED' ? 'Restore account' : 'Suspend account'} disabled={busy} onClick={() => { void suspend(member) }}>{member.status === 'SUSPENDED' ? <RotateCcw size={18} aria-hidden="true" /> : <Ban size={18} aria-hidden="true" />}</button></div></td>}
       </tr>)}</tbody>
     </table>
     {!members.length && <p className="admin-empty">No members match these filters.</p>}
-  </div>
+  </div></>
 }
 
 export function OverviewDemographics({ gender, ageBands }: Pick<Overview, 'gender' | 'ageBands'>) {
@@ -110,7 +153,7 @@ export function LiveAdminDirectory() {
         <button className="admin-outline-button" type="submit">Search</button>
       </form>
       <LoadState state={state} />
-      {state.data && <><p className="admin-members-count" role="status">{state.data.total} {state.data.total === 1 ? 'member' : 'members'} found</p><MemberRows members={state.data.data} />
+      {state.data && <><p className="admin-members-count" role="status">{state.data.total} {state.data.total === 1 ? 'member' : 'members'} found</p><MemberRows members={state.data.data} canEdit={hasAdminScope(state.user, 'member:edit') || hasAdminScope(state.user, 'member:manage')} onChanged={state.retry} />
         {state.data.totalPages > 1 && <div className="directory-pagination"><button className="admin-outline-button" type="button" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>Previous</button><span>Page {state.data.page} of {state.data.totalPages}</span><button className="admin-outline-button" type="button" disabled={page >= state.data.totalPages} onClick={() => setPage((value) => value + 1)}>Next</button></div>}
       </>}
     </section>

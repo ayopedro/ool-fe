@@ -34,6 +34,7 @@ export async function fetchDirectory(kind: DirectoryKind, signal: AbortSignal): 
   if (kind === 'groups') {
     return z.array(groupSchema).parse(result).map((group) => ({
       id: group.slug ?? group.id,
+      backendId: group.id,
       name: group.name,
       tagline: group.tagline,
       description: group.description,

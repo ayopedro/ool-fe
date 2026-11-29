@@ -1,4 +1,7 @@
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
+import { useAuth } from '../auth/useAuth'
+import { useConfirmation } from '../components/Confirmation'
 import { useContent } from '../content/ContentContext'
 import { useReveal } from '../hooks/useReveal'
 import { communityPhoto } from '../data/homeContent'
@@ -52,6 +55,7 @@ export function GroupDetail({ kind = 'groups' }: { kind?: DirectoryKind }) {
 
 function DirectoryDetail({ kind, group: g }: { kind: DirectoryKind; group: Entry }) {
   const ref = useReveal<HTMLDivElement>()
+  const { user } = useAuth()
   const access = kind === 'groups' ? getGroupAccess(g.access) : undefined
   return (
     <div ref={ref} style={{ '--hue': g.hue || '40' } as React.CSSProperties}>
@@ -76,9 +80,49 @@ function DirectoryDetail({ kind, group: g }: { kind: DirectoryKind; group: Entry
           <h3>{access?.label ?? 'Get involved'}</h3>
           {g.leader && <p><strong>Led by:</strong> {g.leader}</p>}
           <p>{access?.description ?? 'Contact the church to find out how to get involved.'}</p>
+          {kind === 'groups' && g.backendId && (g.access === 'open' || g.access === 'closed') && <GroupMembership key={`${g.backendId}:${user?.id ?? 'anonymous'}`} id={g.backendId} access={g.access} returnTo={`/groups/${encodeURIComponent(g.id)}`} />}
           <a className="btn" href="tel:+442382549777">Call the church</a>
         </aside>
       </section>
     </div>
   )
+}
+
+function GroupMembership({ id, access, returnTo }: { id: string; access: string; returnTo: string }) {
+  const { user, loading, request } = useAuth()
+  const confirm = useConfirmation()
+  const [status, setStatus] = useState<'member' | 'pending' | 'none' | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => {
+    if (!user || loading) return
+    let active = true
+    Promise.all([request<{ id: string }[]>('groups/mine'), request<{ group: { id: string } }[]>('groups/my-requests')])
+      .then(([groups, requests]) => { if (active) { setStatus(groups.some((group) => group.id === id) ? 'member' : requests.some((item) => item.group.id === id) ? 'pending' : 'none'); setError(null) } })
+      .catch((failure: unknown) => { if (active) setError(failure instanceof Error ? failure.message : 'Could not load membership.') })
+    return () => { active = false }
+  }, [user, loading, request, id, attempt])
+  async function change() {
+    if (!status || busy) return
+    if (status !== 'none' && !await confirm({ message: status === 'member' ? 'Leave this group?' : 'Cancel your join request?', confirmLabel: status === 'member' ? 'Leave group' : 'Cancel request' })) return
+    setBusy(true)
+    setError(null)
+    try {
+      if (status === 'none') {
+        const result = await request<{ status: 'member' | 'pending' }>(`groups/${encodeURIComponent(id)}/join`, 'POST')
+        setStatus(result.status)
+      } else {
+        await request(`groups/${encodeURIComponent(id)}/join`, 'DELETE')
+        setStatus('none')
+      }
+    } catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not update membership.') } finally { setBusy(false) }
+  }
+  if (loading) return <p role="status">Checking membership…</p>
+  if (!user) return <p><Link className="link" to="/login" state={{ returnTo }}>Sign in to join</Link></p>
+  return <div>
+    {error && <p role="alert">{error} {!status && <button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button>}</p>}
+    {!status && !error && <p role="status">Checking membership…</p>}
+    {status && <><p>{status === 'member' ? 'You are a member.' : status === 'pending' ? 'Your request is pending.' : ''}</p><button className="btn" type="button" disabled={busy} onClick={() => { void change() }}>{status === 'member' ? 'Leave group' : status === 'pending' ? 'Cancel request' : access === 'closed' ? 'Request to join' : 'Join group'}</button></>}
+  </div>
 }

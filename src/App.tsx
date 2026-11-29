@@ -39,6 +39,9 @@ import { AdminEmailSettings } from './pages/AdminEmailSettings'
 import { AdminDepartments } from './pages/AdminDepartments'
 import { AdminGroups } from './pages/AdminGroups'
 import { MemberFeed } from './pages/MemberFeed'
+import { MyCommunity } from './pages/MyCommunity'
+import { AdminAccess } from './pages/AdminAccess'
+import { AdminAudit } from './pages/AdminAudit'
 import { ConfirmationProvider } from './components/Confirmation'
 
 export default function App() {
@@ -104,6 +107,7 @@ function routeElements() {
           <Route path="portal" element={<RequireAuth><PortalLayout /></RequireAuth>}>
             <Route index element={<MemberFeed />} />
             <Route path="people" element={<People />} />
+            <Route path="community" element={<MyCommunity />} />
             <Route path="profile" element={<ProfileSetup />} />
             <Route path="notifications" element={<Notifications />} />
             <Route path="counselling" element={<CounsellingStaff />} />
@@ -116,6 +120,8 @@ function routeElements() {
             <Route path="events" element={<AdminEvents />} />
             <Route path="departments" element={<AdminDepartments />} />
             <Route path="groups" element={<AdminGroups />} />
+            <Route path="access" element={<AdminAccess />} />
+            <Route path="audit" element={<AdminAudit />} />
             <Route path="announcements" element={<AdminAnnouncements />} />
             <Route path="email-settings" element={<AdminEmailSettings />} />
             <Route path="newsletter" element={<AdminNewsletter />} />

@@ -79,6 +79,19 @@ archiving groups requires `groups:write`; viewing members requires
 `groups:members:read`, and adding members or handling requests requires
 `groups:members:write`.
 
+The member portal lists group and fellowship memberships and pending requests
+at `/portal/community`. Open and approval-required groups can be joined from
+their public detail pages. Password changes are available in profile settings
+and require signing in again.
+
+Administrators can use `/admin/access` to manage permission profiles and user
+roles (`access:read` to view and `access:manage` to search accounts and change
+them), and `/admin/audit` to view audit events (`audit:read`). Access managers can
+search accounts by name or email.
+Department management actions require their respective `departments:*` scopes;
+viewing all departments and archived departments requires `departments:view`.
+Member editing and suspension require `member:edit` or `member:manage`.
+
 Public counselling requests are available at `/counselling` when the backend
 counselling API is deployed.
 Requests are available at `/portal/counselling` only to administrators explicitly
