@@ -3,6 +3,7 @@ import { ApiError } from '../auth/api'
 import { cancelCampaign, getCampaign, retryCampaign, sendNewsletter } from '../newsletter/api'
 import type { Campaign } from '../newsletter/api'
 import type { CampaignRecord } from '../newsletter/campaigns'
+import { useConfirmation } from './Confirmation'
 
 type Props = {
   record: CampaignRecord
@@ -16,6 +17,7 @@ function messageFor(failure: unknown) {
 }
 
 export function NewsletterCampaign({ record, update, remove, starting }: Props) {
+  const confirm = useConfirmation()
   const [campaign, setCampaign] = useState<Campaign | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [cancelError, setCancelError] = useState<string | null>(null)
@@ -71,7 +73,7 @@ export function NewsletterCampaign({ record, update, remove, starting }: Props) 
 
   async function cancel() {
     if (busy || !record.campaignId) return
-    if (!window.confirm('Cancel remaining deliveries? This cannot be undone. Already accepted messages cannot be recalled, and unknown outcomes may already have been delivered and cannot be retried after cancellation.')) return
+    if (!await confirm({ message: 'Cancel remaining deliveries? This cannot be undone. Already accepted messages cannot be recalled, and unknown outcomes may already have been delivered and cannot be retried after cancellation.', confirmLabel: 'Cancel deliveries' })) return
     setBusy(true)
     setCancelError(null)
     try {
@@ -86,7 +88,7 @@ export function NewsletterCampaign({ record, update, remove, starting }: Props) 
 
   async function retryUnknown() {
     if (busy || !record.campaignId) return
-    if (!record.retryRequestId && !window.confirm('Some messages may already have been accepted by the provider. Retrying them may send duplicates. Continue?')) return
+    if (!record.retryRequestId && !await confirm({ message: 'Some messages may already have been accepted by the provider. Retrying them may send duplicates. Continue?', confirmLabel: 'Retry' })) return
     setBusy(true)
     setError(null)
     try {
@@ -104,11 +106,11 @@ export function NewsletterCampaign({ record, update, remove, starting }: Props) 
     }
   }
 
-  function dismiss() {
+  async function dismiss() {
     const warning = campaign?.status === 'completed' && !record.retryRequestId
       ? 'Remove this campaign from this browser?'
       : 'Removing this campaign loses local tracking. Messages may already have been accepted and sending again could create duplicates. Continue?'
-    if (!window.confirm(warning)) return
+    if (!await confirm({ message: warning, confirmLabel: 'Remove tracking' })) return
     try {
       remove(record.requestId)
     } catch (failure) {

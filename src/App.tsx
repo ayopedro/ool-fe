@@ -38,18 +38,19 @@ import { FeedbackStaff, RecognitionDetail, RecognitionFeedback } from './pages/R
 import { AdminEmailSettings } from './pages/AdminEmailSettings'
 import { AdminDepartments } from './pages/AdminDepartments'
 import { MemberFeed } from './pages/MemberFeed'
+import { ConfirmationProvider } from './components/Confirmation'
 
 export default function App() {
   const [router] = useState(() => createBrowserRouter(createRoutesFromElements(routeElements())))
   return (
-    <AuthProvider><ContentProvider>
+    <AuthProvider><ContentProvider><ConfirmationProvider>
       <RouterProvider router={router} /><Toaster position="bottom-right" />
-    </ContentProvider></AuthProvider>
+    </ConfirmationProvider></ContentProvider></AuthProvider>
   )
 }
 
 export function AppRoutes() {
-  return <Routes>{routeElements()}</Routes>
+  return <ConfirmationProvider><Routes>{routeElements()}</Routes></ConfirmationProvider>
 }
 
 function routeElements() {

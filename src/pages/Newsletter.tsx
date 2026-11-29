@@ -11,6 +11,7 @@ import { applyServerErrors, formErrorMessage, serverFieldMessage } from '../auth
 import { FormError } from '../components/FormError'
 import { RichArticle } from '../components/RichArticle'
 import { NewsletterCampaign } from '../components/NewsletterCampaign'
+import { useConfirmation } from '../components/Confirmation'
 import { getPublishedNewsletters, sendNewsletter, subscribe, updateSubscription } from '../newsletter/api'
 import type { PublishedNewsletter } from '../newsletter/api'
 import { readCampaigns, removeCampaign, saveCampaign } from '../newsletter/campaigns'
@@ -122,6 +123,7 @@ export function AdminNewsletter() {
 }
 
 function NewsletterEditor({ userId }: { userId: string }) {
+  const confirm = useConfirmation()
   const [newsletters, setNewsletters] = useState<PublishedNewsletter[]>([])
   const { register, handleSubmit, control, setValue, setError: setFieldError, formState: { errors } } = useForm<{ selectedId: string }>({
     resolver: zodResolver(z.object({ selectedId: z.string().min(1, 'Select a published newsletter.') })),
@@ -187,7 +189,7 @@ function NewsletterEditor({ userId }: { userId: string }) {
       setError('Select a published newsletter before sending.')
       return
     }
-    if (!window.confirm(`Send “${selected.subject}” to all confirmed subscribers?`)) return
+    if (!await confirm({ message: `Send “${selected.subject}” to all confirmed subscribers?`, confirmLabel: 'Send newsletter' })) return
     setBusy(true)
     setError(null)
     try {

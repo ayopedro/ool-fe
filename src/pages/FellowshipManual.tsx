@@ -2,7 +2,7 @@ import { useContext, useEffect, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Link, unstable_usePrompt, useBeforeUnload, useParams } from 'react-router-dom'
+import { Link, useBlocker, useBeforeUnload, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
 import { deleteManualLesson, getManualLessons, saveManualLesson } from '../fellowships/api'
@@ -10,6 +10,7 @@ import type { ManualKind, ManualLesson, ManualLessonInput } from '../fellowships
 import { UnsavedChangesContext } from '../components/UnsavedChanges'
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
 import { FormError } from '../components/FormError'
+import { useConfirmation } from '../components/Confirmation'
 import './Fellowships.css'
 
 const manuals = {
@@ -130,6 +131,7 @@ const manualSchema = z.object({
 type ManualForm = z.infer<typeof manualSchema>
 
 export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKind }) {
+  const confirm = useConfirmation()
   const { user, loading: authLoading, error: authError } = useAuth()
   const { lessons, setLessons, loading, error, retry } = useManualLessons(kind)
   const manual = manuals[kind]
@@ -151,7 +153,17 @@ export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKi
     setHasUnsavedChanges(dirty)
     return () => setHasUnsavedChanges(false)
   }, [dirty, setHasUnsavedChanges])
-  unstable_usePrompt({ when: dirty, message: discardMessage })
+  const blocker = useBlocker(dirty)
+  useEffect(() => {
+    if (blocker.state !== 'blocked') return
+    let active = true
+    void confirm({ message: discardMessage, confirmLabel: 'Discard' }).then((confirmed) => {
+      if (!active) return
+      if (confirmed) blocker.proceed()
+      else blocker.reset()
+    })
+    return () => { active = false }
+  }, [blocker, confirm])
   useBeforeUnload((event) => {
     if (dirty) {
       event.preventDefault()
@@ -159,8 +171,8 @@ export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKi
     }
   })
 
-  function startEditing(lesson?: ManualLesson) {
-    if (dirty && !window.confirm(discardMessage)) return
+  async function startEditing(lesson?: ManualLesson) {
+    if (dirty && !await confirm({ message: discardMessage, confirmLabel: 'Discard' })) return
     const values = {
       title: lesson?.title ?? '',
       content: lesson?.content ?? '',
@@ -196,8 +208,9 @@ export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKi
   }
 
   async function remove(lesson: ManualLesson) {
-    if (editing === lesson.id && dirty && !window.confirm(discardMessage)) return
-    if (busy || !window.confirm(`Delete “${lesson.title}” from the shared manual? Everyone will lose access to this lesson.`)) return
+    if (busy) return
+    if (editing === lesson.id && dirty && !await confirm({ message: discardMessage, confirmLabel: 'Discard' })) return
+    if (!await confirm({ message: `Delete “${lesson.title}” from the shared manual? Everyone will lose access to this lesson.`, confirmLabel: 'Delete lesson' })) return
     setBusy(true)
     setActionError(null)
     setMessage(null)
@@ -219,9 +232,9 @@ export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKi
     {authError && <p className="fellowship-error" role="alert">{authError}</p>}
     {!authLoading && !authError && user && !canManage && <p className="manual-access">An administrator account with the {manual.scope} permission is required to manage lessons.</p>}
     {canManage && <>
-      <button className="btn btn-small" type="button" disabled={busy} onClick={() => {
-        if (!formOpen) startEditing()
-        else if (!dirty || window.confirm(discardMessage)) setFormOpen(false)
+      <button className="btn btn-small" type="button" disabled={busy} onClick={async () => {
+        if (!formOpen) await startEditing()
+        else if (!dirty || await confirm({ message: discardMessage, confirmLabel: 'Discard' })) setFormOpen(false)
       }}>{formOpen ? 'Close editor' : 'Add lesson'}</button>
       {formOpen && <form className="fellowship-form manual-editor" onSubmit={handleSubmit(submit)} noValidate>
         <h2>{editing ? 'Edit lesson' : 'Add lesson'}</h2>

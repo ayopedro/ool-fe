@@ -8,6 +8,7 @@ import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
 import { canKeepCredential, emailSettingsSchema, getEmailSettings, getNewsletterEmailSettings, redactCredentialErrors, saveEmailSettings, saveNewsletterEmailSettings } from '../auth/emailSettings'
 import type { EmailSettings, EmailSettingsValues, NewsletterEmailSettings } from '../auth/emailSettings'
 import { FormError } from '../components/FormError'
+import { useConfirmation } from '../components/Confirmation'
 import { cancelCampaign } from '../newsletter/api'
 import './Newsletter.css'
 import './AdminEmailSettings.css'
@@ -59,6 +60,7 @@ type EmailSettingsFormProps = {
 }
 
 function EmailSettingsForm({ id, title, description, load, save }: EmailSettingsFormProps) {
+  const confirm = useConfirmation()
   const [settings, setSettings] = useState<EmailSettings | NewsletterEmailSettings | null>(null)
   const [loading, setLoading] = useState(true)
   const [attempt, setAttempt] = useState(0)
@@ -123,7 +125,7 @@ function EmailSettingsForm({ id, title, description, load, save }: EmailSettings
 
   async function cancelBlockingCampaign(campaignId: string) {
     if (busy || cancelling) return
-    if (!window.confirm('Cancel remaining deliveries for this campaign? This cannot be undone. Already accepted messages cannot be recalled, and unknown outcomes may already have been delivered and cannot be retried after cancellation.')) return
+    if (!await confirm({ message: 'Cancel remaining deliveries for this campaign? This cannot be undone. Already accepted messages cannot be recalled, and unknown outcomes may already have been delivered and cannot be retried after cancellation.', confirmLabel: 'Cancel deliveries' })) return
     setCancelling(campaignId)
     setCancelError(null)
     try {
