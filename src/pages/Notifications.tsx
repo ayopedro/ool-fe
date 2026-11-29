@@ -28,6 +28,9 @@ export function NotificationTarget({ target }: { target: Notification['target'] 
   if (!target.id) return null
   if (target.kind === 'EVENT') return <Link to={`/events/${encodeURIComponent(target.id)}`}>View event →</Link>
   if (target.kind === 'ANNOUNCEMENT') return <Link to={`/announcements/${encodeURIComponent(target.id)}`}>View announcement →</Link>
+  if (target.kind === 'GROUP') return <Link to={`/portal/groups/${encodeURIComponent(target.id)}`}>View group →</Link>
+  if (target.kind === 'FELLOWSHIP') return <Link to={`/portal/fellowships/${encodeURIComponent(target.id)}`}>View fellowship →</Link>
+  if (target.kind === 'DEPARTMENT' || target.kind === 'DEPARTMENT_POST') return <Link to={`/portal/departments/${encodeURIComponent(target.id)}`}>Open department wall →</Link>
   if (target.kind === 'RECOGNITION') return <Link to={`/portal/recognitions/${encodeURIComponent(target.id)}`}>View recognition →</Link>
   if (target.kind === 'MEMBER_POST') return <Link to={`/portal?post=${encodeURIComponent(target.id)}`}>View post →</Link>
   return null

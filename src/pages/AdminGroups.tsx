@@ -17,6 +17,7 @@ import './Newsletter.css'
 import './AdminGroups.css'
 import { AdminPageHeader } from '../components/AdminPageHeader'
 import { Modal } from '../components/Modal'
+import { RosterButton, RosterList, RosterPager, RosterSearch, RosterSection } from '../components/MemberRoster'
 
 const empty: GroupValues = { name: '', tagline: '', description: '', leader: '', activities: '', image: '', audience: '', hue: '', access: 'open' }
 const fields = ['name', 'tagline', 'description', 'leader', 'activities', 'image', 'audience', 'hue', 'access'] as const
@@ -159,28 +160,28 @@ function GroupMembers({ group, canRead, canWrite }: { group: Group; canRead: boo
   const name = (person: GroupPerson) => `${person.member.firstName} ${person.member.lastName}`
 
   return <div className="admin-group-members">
-    {loadError && <p role="alert">{loadError} <button className="newsletter-text-button" type="button" onClick={() => { setLoadError(null); setAttempt((n) => n + 1) }}>Try again</button></p>}
-    {canRead && <section><h3>Current members</h3>{!members && !loadError ? <p role="status">Loading members…</p> : members?.length === 0 ? <p>No members yet.</p> : members && <table className="admin-group-table" aria-label="Current members">
-      <thead><tr><th scope="col">Member</th>{canWrite && <th scope="col">Actions</th>}</tr></thead>
-      <tbody>{members.map((person) => <tr key={person.member.id}><th scope="row">{name(person)}</th>{canWrite && <td><button className="admin-group-icon" type="button" aria-label={`Remove ${name(person)}`} title="Remove member" disabled={busy} onClick={() => { void change(() => removeGroupMember(group.id, person.member.id), `Remove ${name(person)} from ${group.name}?`) }}><UserMinus size={18} aria-hidden="true" /></button></td>}</tr>)}</tbody>
-    </table>}</section>}
-    {canWrite && <><section><h3>Join requests</h3>{!requests && !loadError ? <p role="status">Loading requests…</p> : requests?.length === 0 ? <p>No pending requests.</p> : requests && <table className="admin-group-table" aria-label="Join requests">
-      <thead><tr><th scope="col">Member</th><th scope="col">Actions</th></tr></thead>
-      <tbody>{requests.map((person) => <tr key={person.member.id}><th scope="row">{name(person)}</th><td><div className="admin-group-actions"><button className="admin-group-icon" type="button" aria-label={`Approve ${name(person)}`} title="Approve request" disabled={busy} onClick={() => { void change(() => resolveGroupRequest(group.id, person.member.id, true)) }}><Check size={18} aria-hidden="true" /></button><button className="admin-group-icon" type="button" aria-label={`Reject ${name(person)}`} title="Reject request" disabled={busy} onClick={() => { void change(() => resolveGroupRequest(group.id, person.member.id, false), `Reject ${name(person)}’s request?`) }}><X size={18} aria-hidden="true" /></button></div></td></tr>)}</tbody>
-    </table>}</section>
-      {group.access !== 'information-only' && <section><h3>Add a member</h3>
-        <form className="admin-group-search" onSubmit={(event) => { event.preventDefault(); setResults(null); setSearchError(null); setPage(1); setSearch(query.trim()); setSearchAttempt((n) => n + 1) }}>
-          <label>Search active members<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} maxLength={100} /></label><button className="admin-outline-button" type="submit">Search</button>
-        </form>
-        {search !== null && !results && !searchError && <p role="status">Searching members…</p>}
-        {searchError && <p role="alert">{searchError} <button className="newsletter-text-button" type="button" onClick={() => { setSearchError(null); setSearchAttempt((n) => n + 1) }}>Try again</button></p>}
-        {results && <>{results.data.length === 0 ? <p>No members found.</p> : <table className="admin-group-table" aria-label="Member search results">
-          <thead><tr><th scope="col">Member</th><th scope="col">Actions</th></tr></thead>
-          <tbody>{results.data.map((person) => { const isMember = Boolean(members?.some((entry) => entry.member.id === person.id)); return <tr key={person.id}><th scope="row">{person.name}</th><td><button className="admin-group-icon" type="button" aria-label={isMember ? `${person.name} is already a member` : `Add ${person.name}`} title={isMember ? 'Already a member' : 'Add member'} disabled={busy || isMember} onClick={() => { void change(() => addGroupMember(group.id, person.id)) }}><UserPlus size={18} aria-hidden="true" /></button></td></tr> })}</tbody>
-        </table>}
-          {results.totalPages > 1 && <div className="cms-actions"><button className="admin-outline-button" type="button" disabled={page <= 1} onClick={() => { setResults(null); setPage((n) => n - 1) }}>Previous</button><span>Page {results.page} of {results.totalPages}</span><button className="admin-outline-button" type="button" disabled={page >= results.totalPages} onClick={() => { setResults(null); setPage((n) => n + 1) }}>Next</button></div>}
-        </>}
-      </section>}
-    </>}
+    {loadError && <p className="roster-status" role="alert">{loadError}<button type="button" onClick={() => { setLoadError(null); setAttempt((n) => n + 1) }}>Try again</button></p>}
+    {canWrite && requests && requests.length > 0 && <RosterSection title="Join requests" count={requests.length}>
+      <RosterList label="Join requests" empty="No pending requests." people={requests.map((person) => ({ id: person.member.id, name: name(person), note: 'Wants to join' }))}
+        actions={(person) => <>
+          <RosterButton label={`Approve ${person.name}`} tone="add" disabled={busy} onClick={() => { void change(() => resolveGroupRequest(group.id, person.id, true)) }}><Check size={17} aria-hidden="true" /></RosterButton>
+          <RosterButton label={`Reject ${person.name}`} tone="danger" disabled={busy} onClick={() => { void change(() => resolveGroupRequest(group.id, person.id, false), `Reject ${person.name}’s request?`) }}><X size={17} aria-hidden="true" /></RosterButton>
+        </>} />
+    </RosterSection>}
+    {canRead && <RosterSection title="Members" count={members?.length}>
+      {!members && !loadError ? <p className="roster-status" role="status">Loading members…</p>
+        : members && <RosterList label="Current members" empty="No members yet." people={members.map((person) => ({ id: person.member.id, name: name(person) }))}
+          actions={canWrite ? (person) => <RosterButton label={`Remove ${person.name}`} tone="danger" disabled={busy} onClick={() => { void change(() => removeGroupMember(group.id, person.id), `Remove ${person.name} from ${group.name}?`) }}><UserMinus size={17} aria-hidden="true" /></RosterButton> : undefined} />}
+    </RosterSection>}
+    {canWrite && group.access !== 'information-only' && <RosterSection title="Add a member">
+      <RosterSearch label="Search active members" value={query} onChange={setQuery} onSubmit={() => { setResults(null); setSearchError(null); setPage(1); setSearch(query.trim()); setSearchAttempt((n) => n + 1) }} />
+      {search !== null && !results && !searchError && <p className="roster-status" role="status">Searching members…</p>}
+      {searchError && <p className="roster-status" role="alert">{searchError}<button type="button" onClick={() => { setSearchError(null); setSearchAttempt((n) => n + 1) }}>Try again</button></p>}
+      {results && <>
+        <RosterList label="Member search results" empty="No members found." people={results.data.map((person) => ({ id: person.id, name: person.name, note: members?.some((entry) => entry.member.id === person.id) ? 'Already a member' : undefined }))}
+          actions={(person) => { const isMember = Boolean(members?.some((entry) => entry.member.id === person.id)); return <RosterButton label={isMember ? `${person.name} is already a member` : `Add ${person.name}`} tone="add" disabled={busy || isMember} onClick={() => { void change(() => addGroupMember(group.id, person.id)) }}><UserPlus size={17} aria-hidden="true" /></RosterButton> }} />
+        <RosterPager page={results.page} totalPages={results.totalPages} onPage={(next) => { setResults(null); setPage(next) }} />
+      </>}
+    </RosterSection>}
   </div>
 }

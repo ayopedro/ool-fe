@@ -1,8 +1,9 @@
 import { useEffect, useId, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { BookOpenText, ChevronLeft, ChevronRight } from 'lucide-react'
-import { adjacentChapters, bibleErrorMessage, bibleReaderPath, bibleUnavailable, chapterOf, getBooks, getPassage, groupByCanon } from '../bible/api'
-import type { BibleBook, Passage } from '../bible/api'
+import { adjacentChapters, bibleErrorMessage, bibleReaderPath, bibleUnavailable, chapterOf, getBooks, getPassage, getVersions, groupByCanon, savedVersion, saveVersion } from '../bible/api'
+import type { BibleBook, Passage, VersionList } from '../bible/api'
+import { PassageText } from '../bible/PassageText'
 import '../bible/Bible.css'
 
 const DEFAULT_PASSAGE = 'JHN.1'
@@ -18,26 +19,42 @@ export function BibleReader() {
   const [passage, setPassage] = useState<{ id: string; value: Passage } | null>(null)
   const [passageError, setPassageError] = useState<{ id: string; failure: unknown } | null>(null)
   const [passageAttempt, setPassageAttempt] = useState(0)
+  const [versions, setVersions] = useState<VersionList | null>(null)
+  const [version, setVersion] = useState<number | undefined>(() => savedVersion())
 
   useEffect(() => {
     let active = true
-    getBooks().then((value) => { if (active) { setBooks(value); setBooksError(null) } })
+    getVersions().then((value) => {
+      if (!active) return
+      setVersions(value)
+      // A remembered version that is no longer licensed falls back to the church's default.
+      if (version && !value.versions.some((item) => item.id === version)) { saveVersion(undefined); setVersion(undefined) }
+    }).catch(() => { /* the picker is optional; the default version still works */ })
+    return () => { active = false }
+  }, [version])
+
+  useEffect(() => {
+    let active = true
+    getBooks(version).then((value) => { if (active) { setBooks(value); setBooksError(null) } })
       .catch((failure: unknown) => { if (active) setBooksError(failure) })
     return () => { active = false }
-  }, [booksAttempt])
+  }, [booksAttempt, version])
 
   // The portal keeps scroll position between routes; a new chapter should start at the top.
   useEffect(() => { window.scrollTo(0, 0) }, [chapterId])
 
   useEffect(() => {
     let active = true
-    getPassage(passageId).then((value) => { if (active) { setPassage({ id: passageId, value }); setPassageError(null) } })
-      .catch((failure: unknown) => { if (active) setPassageError({ id: passageId, failure }) })
+    const key = `${passageId}@${version ?? 'default'}`
+    getPassage(passageId, version).then((value) => { if (active) { setPassage({ id: key, value }); setPassageError(null) } })
+      .catch((failure: unknown) => { if (active) setPassageError({ id: key, failure }) })
     return () => { active = false }
-  }, [passageId, passageAttempt])
+  }, [passageId, passageAttempt, version])
 
-  const current = passage?.id === passageId ? passage.value : null
-  const failure = passageError?.id === passageId ? passageError.failure : null
+  const passageKey = `${passageId}@${version ?? 'default'}`
+  const current = passage?.id === passageKey ? passage.value : null
+  const failure = passageError?.id === passageKey ? passageError.failure : null
+  const activeVersion = version ?? versions?.defaultId
   const { current: chapter, previous, next } = books ? adjacentChapters(books, chapterId) : { current: null, previous: null, next: null }
   const book = chapter?.book ?? null
   // Both requests failing with 503/502 means the Bible isn't set up or reachable; show one notice instead of two errors.
@@ -70,6 +87,17 @@ export function BibleReader() {
           {!chapter && <option value="">–</option>}
           {book?.chapters.map((item) => <option key={item.passageId} value={item.passageId}>{item.number}</option>)}
         </select>
+        {versions && versions.versions.length > 1 && <>
+          <label htmlFor={`${id}-version`}>Version</label>
+          <select id={`${id}-version`} className="bible-version-select" value={activeVersion ?? ''} onChange={(event) => {
+            const chosen = Number(event.target.value)
+            const next = chosen === versions.defaultId ? undefined : chosen
+            saveVersion(next)
+            setVersion(next)
+          }}>
+            {versions.versions.map((item) => <option key={item.id} value={item.id}>{item.abbreviation} · {item.title}{item.id === versions.defaultId ? ' (church default)' : ''}</option>)}
+          </select>
+        </>}
       </nav>}
       {booksError !== null && !books && <p className="bible-notice" role="alert">
         {bibleErrorMessage(booksError, 'The list of books couldn’t be loaded.')} <button className="bible-link-button" type="button" onClick={() => setBooksAttempt((n) => n + 1)}>Try again</button>
@@ -78,7 +106,7 @@ export function BibleReader() {
       <article className="bible-passage" aria-busy={!current && !failure} aria-labelledby={current ? `${id}-reference` : undefined}>
         {current ? <>
           <h2 id={`${id}-reference`} className="sr-only">{current.reference}</h2>
-          <div className="bible-text bible-chapter-text">{current.text}</div>
+          <PassageText blocks={current.blocks} reference={current.reference} />
           <p className="bible-copyright"><abbr title={current.version.title}>{current.version.abbreviation}</abbr> · {current.version.copyright}</p>
         </> : failure ? <div className="bible-state" role="alert">
           <p>{bibleErrorMessage(failure, 'This chapter couldn’t be loaded.')}</p>

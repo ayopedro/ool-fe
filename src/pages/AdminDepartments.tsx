@@ -12,6 +12,7 @@ import './Newsletter.css'
 import './AdminGroups.css'
 import { AdminPageHeader } from '../components/AdminPageHeader'
 import { Modal } from '../components/Modal'
+import { RosterButton, RosterList, RosterPager, RosterSearch, RosterSection } from '../components/MemberRoster'
 import { DepartmentCreateModal } from '../components/DepartmentCreateModal'
 
 
@@ -154,12 +155,21 @@ function DepartmentMembers({ department }: { department: Department }) {
     catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not update membership.') } finally { setBusy(false) }
   }
   return <div className="admin-group-members">
-    {error && <p role="alert">{error} <button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Reload members</button></p>}
-    {!members && !error ? <p role="status">Loading members…</p> : members?.length === 0 ? <p>No members yet.</p> : members && <table className="admin-group-table" aria-label="Department members"><thead><tr><th scope="col">Member</th><th scope="col">Actions</th></tr></thead><tbody>{members.map((member) => <tr key={member.id}><th scope="row">{member.firstName} {member.lastName}</th><td><button className="admin-group-icon" disabled={busy} type="button" aria-label={`Remove ${member.firstName} ${member.lastName}`} title="Remove member" onClick={() => { void change(member.id, false, `${member.firstName} ${member.lastName}`) }}><UserMinus size={18} aria-hidden="true" /></button></td></tr>)}</tbody></table>}
-    <form className="admin-group-search" onSubmit={(event) => { event.preventDefault(); setResults(null); setSearchError(null); setPage(1); setSearch(query.trim()); setSearchAttempt((n) => n + 1) }}><label>Search active members<input type="search" maxLength={100} value={query} onChange={(event) => setQuery(event.target.value)} /></label><button className="admin-outline-button">Search</button></form>
-    {searchError && <p role="alert">{searchError} <button type="button" onClick={() => { setSearchError(null); setSearchAttempt((n) => n + 1) }}>Try again</button></p>}
-    {search !== null && !results && !searchError && <p role="status">Searching…</p>}
-    {results && (results.length ? <table className="admin-group-table" aria-label="Member search results"><thead><tr><th scope="col">Member</th><th scope="col">Actions</th></tr></thead><tbody>{results.map((member) => { const isMember = Boolean(members?.some((item) => item.id === member.id)); return <tr key={member.id}><th scope="row">{member.name}</th><td><button className="admin-group-icon" type="button" aria-label={isMember ? `${member.name} is already a member` : `Add ${member.name}`} title={isMember ? 'Already a member' : 'Add member'} disabled={busy || isMember} onClick={() => { void change(member.id, true, member.name) }}><UserPlus size={18} aria-hidden="true" /></button></td></tr> })}</tbody></table> : <p>No members found.</p>)}
-    {results && totalPages > 1 && <div className="cms-actions"><button className="admin-outline-button" type="button" disabled={page <= 1} onClick={() => { setResults(null); setPage((n) => n - 1) }}>Previous</button><span>Page {page} of {totalPages}</span><button className="admin-outline-button" type="button" disabled={page >= totalPages} onClick={() => { setResults(null); setPage((n) => n + 1) }}>Next</button></div>}
+    {error && <p className="roster-status" role="alert">{error}<button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Reload members</button></p>}
+    <RosterSection title="Members" count={members?.length}>
+      {!members && !error ? <p className="roster-status" role="status">Loading members…</p>
+        : members && <RosterList label="Department members" empty="No members yet. Search below to add people." people={members.map((member) => ({ id: member.id, name: `${member.firstName} ${member.lastName}` }))}
+          actions={(person) => <RosterButton label={`Remove ${person.name}`} tone="danger" disabled={busy} onClick={() => { void change(person.id, false, person.name) }}><UserMinus size={17} aria-hidden="true" /></RosterButton>} />}
+    </RosterSection>
+    <RosterSection title="Add a member">
+      <RosterSearch label="Search active members" value={query} onChange={setQuery} onSubmit={() => { setResults(null); setSearchError(null); setPage(1); setSearch(query.trim()); setSearchAttempt((n) => n + 1) }} />
+      {searchError && <p className="roster-status" role="alert">{searchError}<button type="button" onClick={() => { setSearchError(null); setSearchAttempt((n) => n + 1) }}>Try again</button></p>}
+      {search !== null && !results && !searchError && <p className="roster-status" role="status">Searching…</p>}
+      {results && <>
+        <RosterList label="Member search results" empty="No members found." people={results.map((member) => ({ id: member.id, name: member.name, note: members?.some((item) => item.id === member.id) ? 'Already a member' : undefined }))}
+          actions={(person) => { const isMember = Boolean(members?.some((item) => item.id === person.id)); return <RosterButton label={isMember ? `${person.name} is already a member` : `Add ${person.name}`} tone="add" disabled={busy || isMember} onClick={() => { void change(person.id, true, person.name) }}><UserPlus size={17} aria-hidden="true" /></RosterButton> }} />
+        <RosterPager page={page} totalPages={totalPages} onPage={(next) => { setResults(null); setPage(next) }} />
+      </>}
+    </RosterSection>
   </div>
 }

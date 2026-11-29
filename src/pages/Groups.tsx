@@ -99,7 +99,7 @@ export function GroupDetail({ kind = 'groups' }: { kind?: DirectoryKind }) {
   const { slug } = useParams()
   const { content, directoryStatus } = useContent()
   if (directoryStatus[kind] !== 'ready') return <div className="section page-top"><DirectoryState kind={kind} /></div>
-  const g = content[kind].find((item) => item.id === slug)
+  const g = content[kind].find((item) => item.id === slug || item.backendId === slug)
   if (!g && kind === 'groups') {
     if (directoryStatus.departments !== 'ready') return <div className="section page-top"><DirectoryState kind="departments" /></div>
     if (content.departments.some((item) => item.id === slug)) return <Navigate to={`/departments/${encodeURIComponent(slug ?? '')}`} replace />
