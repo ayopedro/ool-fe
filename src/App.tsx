@@ -37,6 +37,7 @@ import { AdminTestimonies, SubmitTestimony } from './pages/Testimonies'
 import { FeedbackStaff, RecognitionDetail, RecognitionFeedback } from './pages/RecognitionFeedback'
 import { AdminEmailSettings } from './pages/AdminEmailSettings'
 import { AdminLivestream } from './pages/AdminLivestream'
+import { AdminHomepage } from './pages/AdminHomepage'
 import { AdminDepartments } from './pages/AdminDepartments'
 import { AdminGroups } from './pages/AdminGroups'
 import { MemberFeed } from './pages/MemberFeed'
@@ -160,6 +161,7 @@ function routeElements() {
             <Route path="announcements" element={<AdminAnnouncements />} />
             <Route path="email-settings" element={<AdminEmailSettings />} />
             <Route path="livestream" element={<AdminLivestream />} />
+            <Route path="homepage" element={<AdminHomepage />} />
             <Route path="help-bank" element={<AdminHelpBank />} />
             <Route path="newsletter" element={<AdminNewsletter />} />
             <Route path="bulletins" element={<AdminBulletins />} />

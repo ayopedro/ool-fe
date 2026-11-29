@@ -73,3 +73,12 @@ test('eligible leaders are loaded with authentication and invalid responses are 
   globalThis.fetch = async () => new Response(JSON.stringify({ error: { message: 'Not allowed' } }), { status: 403 })
   await assert.rejects(departments.getEligibleLeaders(), { status: 403, message: 'Not allowed' })
 })
+
+test('slugs are generated from department names and pass validation', async () => {
+  const { slugify, departmentSchema } = departments
+  assert.equal(slugify('Media'), 'media')
+  assert.equal(slugify('  Children’s Church  '), 'children-s-church')
+  assert.equal(slugify('Sanctuary Keepers & Ushers'), 'sanctuary-keepers-ushers')
+  assert.equal(slugify('Café Team'), 'cafe-team')
+  assert.equal(departmentSchema.shape.slug.safeParse(slugify('Youth -- Choir!')).success, true)
+})

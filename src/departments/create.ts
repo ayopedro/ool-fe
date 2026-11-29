@@ -19,6 +19,11 @@ export const departmentSchema = z.object({
   isPublic: z.boolean(),
 })
 
+/** A URL-safe slug from a department name, e.g. "Children's Church" -> "children-s-church". */
+export function slugify(value: string) {
+  return value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 100).replace(/-+$/, '')
+}
+
 export type DepartmentValues = z.infer<typeof departmentSchema>
 
 const eligibleLeadersSchema = z.array(z.object({

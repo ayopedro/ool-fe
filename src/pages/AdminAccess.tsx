@@ -103,31 +103,54 @@ function AccessManager({ canManage }: { canManage: boolean }) {
   </div>
 }
 
+const roleAccents = [
+  ['#0f3029', '#176f5e'],
+  ['#2a1c6e', '#5a46b5'],
+  ['#7a3d12', '#c27a22'],
+  ['#0e3a52', '#2b7fa8'],
+  ['#5b1f3c', '#b5376b'],
+]
+
+function roleAccent(name: string) {
+  let hash = 0
+  for (const character of name) hash = (hash * 31 + character.charCodeAt(0)) | 0
+  return roleAccents[Math.abs(hash) % roleAccents.length]
+}
+
 function RoleCard({ profile, allScopes, canManage, busy, onEdit, onDelete }: {
   profile: Profile; allScopes: Scope[]; canManage: boolean; busy: boolean; onEdit: () => void; onDelete: () => void
 }) {
   const groups = groupScopes(profile.scopes)
-  const count = Math.max(profile.scopes.length, effectiveScopeIds(allScopes, new Set(profile.scopes.map((scope) => scope.id))).size)
+  const effective = effectiveScopeIds(allScopes, new Set(profile.scopes.map((scope) => scope.id)))
+  const count = Math.max(profile.scopes.length, effective.size)
   const totalScopes = allScopes.length
-  return <li className="access-role-card">
-    <div className="access-role-top">
-      <span className="access-role-icon" aria-hidden="true"><ShieldCheck size={18} /></span>
-      <div className="access-role-title">
-        <h3>{profile.name}</h3>
-        <span className="access-role-meta">{count === 0 ? 'No permissions' : `${count}${totalScopes ? ` of ${totalScopes}` : ''} permission${count === 1 ? '' : 's'}`}</span>
-      </div>
+  const share = totalScopes ? Math.min(1, count / totalScopes) : 0
+  const sensitive = allScopes.some((scope) => scope.sensitive && effective.has(scope.id))
+  const [from, to] = roleAccent(profile.name)
+  return <li className="access-role-card" style={{ '--role-from': from, '--role-to': to } as React.CSSProperties}>
+    <div className="access-role-banner">
+      <span className="access-role-icon" aria-hidden="true"><ShieldCheck size={20} /></span>
       {canManage && <div className="access-role-actions">
         <button className="access-icon-button" type="button" disabled={busy} aria-label={`Edit ${profile.name}`} title="Edit role" onClick={onEdit}><Pencil size={16} aria-hidden="true" /></button>
         <button className="access-icon-button danger" type="button" disabled={busy} aria-label={`Delete ${profile.name}`} title="Delete role" onClick={onDelete}><Trash2 size={16} aria-hidden="true" /></button>
       </div>}
     </div>
-    {profile.description && <p className="access-role-description">{profile.description}</p>}
-    {groups.length > 0 && <ul className="access-module-list" aria-label={`${profile.name} permissions`}>
-      {groups.map((group) => <li key={group.category}>
-        <span className="access-module-name">{group.category}</span>
-        <span className="access-module-actions">{group.scopes.map((scope) => scope.label).join(' · ')}</span>
-      </li>)}
-    </ul>}
+    <div className="access-role-content">
+      <div className="access-role-title">
+        <h3>{profile.name}</h3>
+        {sensitive && <span className="access-role-flag" title="This role can see private information"><ShieldAlert size={13} aria-hidden="true" />Private data</span>}
+      </div>
+      <p className="access-role-description">{profile.description || 'No description yet.'}</p>
+      <div className="access-role-meter" role="img" aria-label={`${count} of ${totalScopes} permissions`}>
+        <span className="access-role-meter-track"><span style={{ width: `${Math.max(share * 100, count ? 4 : 0)}%` }} /></span>
+        <span className="access-role-meta"><strong>{count}</strong> of {totalScopes} permissions</span>
+      </div>
+      {groups.length > 0 ? <ul className="access-role-chips" aria-label={`${profile.name} permission areas`}>
+        {groups.map((group) => <li key={group.category} title={group.scopes.map((scope) => scope.label).join(', ')}>
+          {group.category}<span>{group.scopes.length}</span>
+        </li>)}
+      </ul> : <p className="access-role-empty">No permissions yet. Edit the role to add some.</p>}
+    </div>
   </li>
 }
 

@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import { Link } from 'react-router-dom'
 import { Ban, Pencil, RotateCcw } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
 import { firstNameField, lastNameField, optionalPhoneField } from '../auth/formSchemas'
 import { useConfirmation } from '../components/Confirmation'
-import { canSeeAdminLink } from '../auth/navigationAccess'
+import { Modal } from '../components/Modal'
 import type { Member, MemberPage } from './types'
 import '../pages/AdminGroups.css'
 import '../pages/AdminContent.css'
@@ -53,6 +52,12 @@ function LoadState({ state }: { state: ReturnType<typeof useMemberData<unknown>>
   return null
 }
 
+const statusLabels: Record<AdminMember['status'], string> = { ACTIVE: 'Active', INACTIVE: 'Inactive', SUSPENDED: 'Suspended' }
+
+function StatusBadge({ status }: { status: AdminMember['status'] }) {
+  return <span className={`admin-status admin-status-${status.toLowerCase()}`}><span aria-hidden="true" className="admin-status-dot" />{statusLabels[status]}</span>
+}
+
 function MemberRows({ members, canEdit, onChanged }: { members: AdminMember[]; canEdit: boolean; onChanged: () => void }) {
   const { request } = useAuth()
   const confirm = useConfirmation()
@@ -82,21 +87,24 @@ function MemberRows({ members, canEdit, onChanged }: { members: AdminMember[]; c
     catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not change suspension.') } finally { setBusy(false) }
   }
   return <>
-    {error && <p role="alert" className="error">{error}</p>}
-    {editing && <form className="cms-editor newsletter-form admin-member-editor" onSubmit={(event) => { void save(event) }}>
-      <h2>Edit {editing.name}</h2>
-      <label>First name<input value={firstName} required maxLength={100} onChange={(event) => setFirstName(event.target.value)} /></label>
-      <label>Last name<input value={lastName} required maxLength={100} onChange={(event) => setLastName(event.target.value)} /></label>
-      <label>Phone<input value={phone} type="tel" maxLength={40} onChange={(event) => setPhone(event.target.value)} /></label>
-      <label>Gender<select value={gender} onChange={(event) => setGender(event.target.value as Member['gender'])}><option value="UNSPECIFIED">Not specified</option><option value="FEMALE">Female</option><option value="MALE">Male</option></select></label>
-      <div className="cms-actions"><button className="btn btn-small" disabled={busy}>Save member</button><button className="admin-outline-button" type="button" disabled={busy} onClick={() => setEditing(null)}>Cancel</button></div>
-    </form>}
+    {error && !editing && <p role="alert" className="error">{error}</p>}
+    {editing && <Modal open title={`Edit ${editing.name}`} description={editing.email} onClose={() => { if (!busy) setEditing(null) }}
+      footer={<><button className="btn btn-ghost btn-small" type="button" disabled={busy} onClick={() => setEditing(null)}>Cancel</button><button className="btn btn-small" type="submit" form="admin-member-form" disabled={busy}>{busy ? 'Saving…' : 'Save member'}</button></>}>
+      <form id="admin-member-form" className="cms-editor admin-modal-form" onSubmit={(event) => { void save(event) }}>
+        <label>First name<input value={firstName} required maxLength={100} onChange={(event) => setFirstName(event.target.value)} autoFocus /></label>
+        <label>Last name<input value={lastName} required maxLength={100} onChange={(event) => setLastName(event.target.value)} /></label>
+        <label>Phone<input value={phone} type="tel" maxLength={40} onChange={(event) => setPhone(event.target.value)} placeholder="Not provided" /></label>
+        <label>Gender<select value={gender} onChange={(event) => setGender(event.target.value as Member['gender'])}><option value="UNSPECIFIED">Not specified</option><option value="FEMALE">Female</option><option value="MALE">Male</option></select></label>
+        <p className="admin-member-modal-status">Account status <StatusBadge status={editing.status} /></p>
+        {error && <p role="alert" className="error">{error}</p>}
+      </form>
+    </Modal>}
     <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Member directory">
     <table className="admin-table admin-table-detailed">
       <thead><tr><th>Member</th><th>Email</th><th>Phone</th><th>Status</th><th>Last login</th>{canEdit && <th>Actions</th>}</tr></thead>
       <tbody>{members.map((member) => <tr key={member.id}>
         <th scope="row">{member.name}</th><td data-label="Email">{member.email}</td><td data-label="Phone">{member.phone ?? 'Not provided'}</td>
-        <td data-label="Status">{member.status.toLowerCase()}</td><td data-label="Last login">{member.lastLogin ? new Date(member.lastLogin).toLocaleString('en-GB') : 'Not available'}</td>
+        <td data-label="Status"><StatusBadge status={member.status} /></td><td data-label="Last login">{member.lastLogin ? new Date(member.lastLogin).toLocaleString('en-GB') : 'Not available'}</td>
         {canEdit && <td data-label="Actions"><div className="admin-group-actions"><button className="admin-group-icon" type="button" aria-label={`Edit ${member.name}`} title="Edit member" disabled={busy} onClick={() => { setEditing(member); setFirstName(member.firstName); setLastName(member.lastName); setPhone(member.phone ?? ''); setGender(member.gender); setError(null) }}><Pencil size={18} aria-hidden="true" /></button><button className="admin-group-icon" type="button" aria-label={`${member.status === 'SUSPENDED' ? 'Restore' : 'Suspend'} ${member.name}`} title={member.status === 'SUSPENDED' ? 'Restore account' : 'Suspend account'} disabled={busy} onClick={() => { void suspend(member) }}>{member.status === 'SUSPENDED' ? <RotateCcw size={18} aria-hidden="true" /> : <Ban size={18} aria-hidden="true" />}</button></div></td>}
       </tr>)}</tbody>
     </table>
@@ -120,21 +128,6 @@ export function OverviewDemographics({ gender, ageBands }: Pick<Overview, 'gende
       </section>
     </div>
   </section>
-}
-
-export function LiveAdminOverview() {
-  const state = useMemberData<Overview>('members/admin/overview')
-  const overview = state.data
-  return <div className="admin-page">
-    <div className="admin-page-heading"><div><p className="admin-overline">WORKSPACE</p><h1>Overview</h1><p>A view of your church community.</p></div>{canSeeAdminLink('/admin/members', state.loading ? null : state.user) && <Link to="/admin/members" className="admin-outline-button">Explore members</Link>}</div>
-    <LoadState state={state} />
-    {overview && <>
-      <section className="admin-metrics" aria-label="Community summary">
-        {([['Members', overview.total], ['Active', overview.active], ['Inactive', overview.inactive], ['Suspended', overview.suspended]] as const).map(([label, count]) => <article className="admin-metric" key={label}><span>{label}</span><strong>{count}</strong></article>)}
-      </section>
-      <OverviewDemographics gender={overview.gender} ageBands={overview.ageBands} />
-    </>}
-  </div>
 }
 
 export function LiveAdminDirectory() {

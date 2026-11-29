@@ -74,3 +74,11 @@
   .admin-toolbar > * { flex: 1 1 auto; }
   .admin-main .cms-row { align-items: stretch; }
 }
+
+/* Status badges */
+.admin-main .admin-status { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .6rem .2rem .5rem; border-radius: 999px; background: #eff2f0; color: #53675c; font-size: .75rem; font-weight: 800; white-space: nowrap; }
+.admin-status-dot { width: .45rem; height: .45rem; border-radius: 50%; background: currentColor; }
+.admin-main .admin-status-active { background: #e4f4e8; color: #1f6b40; }
+.admin-main .admin-status-inactive { background: #f1f3f2; color: #5e6f66; }
+.admin-main .admin-status-suspended { background: #fbeef0; color: #a62232; }
+.admin-member-modal-status { display: flex; align-items: center; gap: .6rem; color: #536b5f; font-size: .88rem; font-weight: 600; }
