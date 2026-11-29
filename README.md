@@ -74,6 +74,11 @@ the existing directory entries and preserve their URLs. Department creation
 requires the backend's eligible-leaders endpoint and an active administrator
 selected as the leader.
 
+Administrators can manage groups at `/admin/groups`. Creating, editing and
+archiving groups requires `groups:write`; viewing members requires
+`groups:members:read`, and adding members or handling requests requires
+`groups:members:write`.
+
 Public counselling requests are available at `/counselling` when the backend
 counselling API is deployed.
 Requests are available at `/portal/counselling` only to administrators explicitly

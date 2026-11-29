@@ -6,6 +6,7 @@ export const workspaceLinks = [
   { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
   { to: '/admin/members', label: 'Members', icon: Users },
   { to: '/admin/events', label: 'Events', icon: CalendarDays },
+  { to: '/admin/groups', label: 'Groups', icon: UsersRound },
   { to: '/admin/departments', label: 'Departments', icon: UsersRound },
   { to: '/admin/email-settings', label: 'Email settings', icon: Settings },
 ]

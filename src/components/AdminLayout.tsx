@@ -77,7 +77,7 @@ export function AdminLayout() {
         <header className="admin-topbar">
           <p>Church workspace <span aria-hidden="true">/</span> <strong>{current?.label ?? 'Overview'}</strong></p>
           {user ? <div className="admin-account-actions">
-            <Link className="admin-account-icon" to="/login" aria-label="Account" title="Account"><CircleUserRound size={21} aria-hidden="true" /></Link>
+            <Link className="admin-account-icon" to="/portal/profile" aria-label="Profile and settings" title="Profile and settings"><CircleUserRound size={21} aria-hidden="true" /></Link>
             <button className="admin-account-icon" type="button" aria-label={signingOut ? 'Signing out' : 'Sign out'} title="Sign out" disabled={signingOut} onClick={signOut}><LogOut size={20} aria-hidden="true" /></button>
           </div> : <Link className="admin-preview-badge" to="/login">Sign in</Link>}
         </header>
