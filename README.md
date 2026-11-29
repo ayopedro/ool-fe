@@ -68,6 +68,11 @@ membership and meeting addresses require sign-in. Manual editing requires an
 administrator with the `manuals:manage` scope, which must be granted explicitly.
 Manual lessons are grouped by ministry year, from September through August.
 
+Sunday bulletins are public at `/bulletins`, including previous Sundays.
+Administrators with `bulletins:write` can upload a PDF of up to 10 MiB for
+each Sunday or replace an existing PDF at `/admin/bulletins`. The backend
+enforces access and the one bulletin per Sunday limit.
+
 The public group and department directories use the backend. Only departments
 explicitly marked public appear in the directory. Seed the backend to populate
 the existing directory entries and preserve their URLs. Department creation

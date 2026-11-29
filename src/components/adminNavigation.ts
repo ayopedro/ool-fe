@@ -13,6 +13,7 @@ export const workspaceLinks = [
 ]
 
 export const moduleLinks = [
+  { to: '/admin/bulletins', label: 'Sunday bulletins' },
   { to: '/admin/events', label: 'Events' },
   { to: '/admin/livestream', label: 'Livestream' },
   { to: '/admin/sunday-school/manual', label: 'Sunday school manual' },

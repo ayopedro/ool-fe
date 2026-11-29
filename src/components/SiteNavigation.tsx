@@ -6,6 +6,7 @@ import './SiteNavigation.css'
 
 const discover = [
   { to: '/live', label: 'Watch online', description: 'Join us for worship' },
+  { to: '/bulletins', label: 'Sunday bulletins', description: 'Read this week and past Sundays' },
   { to: '/events', label: 'Upcoming events', description: 'Gather with us' },
   { to: '/about', label: 'About Oasis of Life', description: 'Our church and values' },
   { to: '/departments', label: 'Departments', description: 'Find a place to serve' },

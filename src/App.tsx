@@ -44,6 +44,7 @@ import { MyCommunity } from './pages/MyCommunity'
 import { AdminAccess } from './pages/AdminAccess'
 import { AdminAudit } from './pages/AdminAudit'
 import { ConfirmationProvider } from './components/Confirmation'
+import { AdminBulletins, Bulletins } from './pages/Bulletins'
 
 export default function App() {
   const [router] = useState(() => createBrowserRouter(createRoutesFromElements(routeElements())))
@@ -96,6 +97,7 @@ function routeElements() {
             <Route path="give" element={<Give />} />
             <Route path="resources" element={<Resources />} />
             <Route path="newsletter" element={<Newsletter />} />
+            <Route path="bulletins" element={<Bulletins />} />
             <Route path="newsletter/confirm" element={<NewsletterTokenAction key="confirm" action="confirm" />} />
             <Route path="newsletter/unsubscribe" element={<NewsletterTokenAction key="unsubscribe" action="unsubscribe" />} />
             <Route path="sunday-school" element={<Navigate to="/sunday-school/manual" replace />} />
@@ -140,6 +142,7 @@ function routeElements() {
             <Route path="email-settings" element={<AdminEmailSettings />} />
             <Route path="livestream" element={<AdminLivestream />} />
             <Route path="newsletter" element={<AdminNewsletter />} />
+            <Route path="bulletins" element={<AdminBulletins />} />
             <Route path="testimonies" element={<AdminTestimonies />} />
             <Route path="sunday-school/manual" element={<AdminFellowshipManual key="school" kind="sunday-school" />} />
             <Route path="fellowship-manual" element={<AdminFellowshipManual key="fellowship" />} />
