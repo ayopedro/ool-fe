@@ -20,6 +20,7 @@ const pages: Record<string, [string, string]> = {
   '/sunday-school': ['Sunday school', 'Sunday school at Oasis of Life: lessons, the manual and weekly quizzes.'],
   '/care': ['Care and support', 'Pastoral care, counselling, prayer and practical help from the Oasis of Life church family.'],
   '/counselling': ['Counselling', 'Ask for confidential counselling from the Oasis of Life pastoral team.'],
+  '/new': ['I’m new here', 'New to Oasis of Life? Tell us a little about yourself and our welcome team will help you settle in.'],
   '/prayer': ['Share a prayer request', 'Tell us how we can pray with you. Our Intercessors pray for every request.'],
   '/help-bank': ['Help Bank', 'Share items, skills and accommodation with the church family, or ask for a helping hand.'],
   '/testimony': ['Testimonies', 'Stories of what God has done in the lives of our church family.'],

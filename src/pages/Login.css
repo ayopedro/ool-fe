@@ -83,3 +83,4 @@
 .code-input-boxes input:not(:placeholder-shown), .code-input-boxes input:valid { background: #fff; }
 .code-input-boxes input[aria-invalid="true"] { border-color: #a62232; }
 @media (prefers-reduced-motion: reduce) { .code-input-boxes input { transition: none; } .code-input-boxes input:focus { transform: none; } }
+.auth-hint { color: #64766d; font-size: .82rem; font-weight: 500; }

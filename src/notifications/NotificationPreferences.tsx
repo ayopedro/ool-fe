@@ -22,6 +22,7 @@ const types: { type: NotificationType; label: string; description: string }[] = 
   { type: 'MEMBERSHIP', label: 'Joining requests', description: 'When you’re added to or accepted into a group, fellowship or department, and requests to join a fellowship you lead.' },
   { type: 'DEPARTMENT_POST', label: 'Department walls', description: 'New posts and replies on walls of departments you’re in.' },
   { type: 'GROUP_POST', label: 'Group walls', description: 'New posts and replies on your groups’ walls.' },
+  { type: 'NEWCOMER', label: 'New members', description: 'For the follow-up team: someone new to welcome.' },
 ]
 
 function message(error: unknown, fallback: string) {

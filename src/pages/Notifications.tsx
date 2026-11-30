@@ -39,6 +39,7 @@ export function NotificationTarget({ target, type, onOpen }: { target: Notificat
   if (target.kind === 'DEPARTMENT' || target.kind === 'DEPARTMENT_POST') return <Link onClick={onOpen} to={`/portal/departments/${encodeURIComponent(target.id)}`}>Open department wall →</Link>
   if (target.kind === 'RECOGNITION') return <Link onClick={onOpen} to={`/portal/recognitions/${encodeURIComponent(target.id)}`}>View recognition →</Link>
   if (target.kind === 'MEMBER_POST') return <Link onClick={onOpen} to={feedPostLink('MEMBER_POST', target.id)}>View post →</Link>
+  if (target.kind === 'NEWCOMER') return <Link onClick={onOpen} to={`/admin/new-members?open=${encodeURIComponent(target.id)}`}>Follow up →</Link>
   return null
 }
 

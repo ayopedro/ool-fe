@@ -42,6 +42,9 @@ import { AdminHomepage } from './pages/AdminHomepage'
 import { BibleReader } from './pages/BibleReader'
 import { AdminDepartments } from './pages/AdminDepartments'
 import { AdminFellowships } from './pages/AdminFellowships'
+import { AdminNewMembers } from './pages/AdminNewMembers'
+import { NewHere } from './pages/NewHere'
+import { Welcome } from './pages/Welcome'
 import { AdminChurchSettings } from './pages/AdminChurchSettings'
 import { AdminGroups } from './pages/AdminGroups'
 import { MemberFeed } from './pages/MemberFeed'
@@ -108,6 +111,7 @@ function routeElements() {
             <Route path="gallery" element={<Gallery />} />
             <Route path="pastors" element={<Pastors />} />
             <Route path="prayer" element={<PrayerRequest />} />
+            <Route path="new" element={<NewHere />} />
             <Route path="feedback" element={<PublicFeedback />} />
             <Route path="help-bank" element={<HelpBank />} />
             <Route path="help-bank/offer" element={<RequireAuth><HelpBankOfferForm /></RequireAuth>} />
@@ -131,6 +135,7 @@ function routeElements() {
           <Route path="login" element={<Login />} />
           <Route path="signup" element={<SignUp />} />
           <Route path="forgot-password" element={<PasswordRecovery />} />
+          <Route path="welcome/:token" element={<Welcome />} />
           <Route path="studio/*" element={<StudioRoute />} />
           <Route path="admin/login" element={<Navigate to="/login" replace />} />
           <Route path="recognition-feedback" element={<Navigate to="/portal/recognition-feedback" replace />} />
@@ -172,6 +177,7 @@ function routeElements() {
             <Route path="events" element={<AdminEvents />} />
             <Route path="departments" element={<AdminDepartments />} />
             <Route path="fellowships" element={<AdminFellowships />} />
+            <Route path="new-members" element={<AdminNewMembers />} />
             <Route path="church-settings" element={<AdminChurchSettings />} />
             <Route path="groups" element={<AdminGroups />} />
             <Route path="access" element={<AdminAccess />} />

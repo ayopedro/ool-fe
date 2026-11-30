@@ -22,6 +22,7 @@ const grow = [
   { to: '/resources', label: 'Hymns & declarations', description: 'Worship throughout the week' },
 ]
 const connect = [
+  { to: '/new', label: 'I’m new here', description: 'Let us welcome you properly' },
   { to: '/fellowships', label: 'House fellowships', description: 'Find a local gathering' },
   { to: '/prayer', label: 'Prayer request', description: 'Let us pray with you' },
   { to: '/help-bank', label: 'Help Bank', description: 'Share items, services and accommodation' },

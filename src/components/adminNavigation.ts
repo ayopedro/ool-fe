@@ -1,10 +1,11 @@
-import { BookOpen, Building2, Church, HandHeart, CalendarDays, ClipboardList, GraduationCap, House, LayoutDashboard, Mail, Megaphone, MessageSquareQuote, Newspaper, Radio, Settings, ShieldCheck, Users, UsersRound } from 'lucide-react'
+import { BookOpen, Building2, Church, HandHeart, CalendarDays, ClipboardList, GraduationCap, House, LayoutDashboard, Mail, Megaphone, MessageSquareQuote, Newspaper, Radio, Settings, ShieldCheck, UserPlus, Users, UsersRound } from 'lucide-react'
 import type { AuthUser } from '../auth/api'
 import { canSeeAdminLink } from '../auth/navigationAccess'
 
 export const workspaceLinks = [
   { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true, section: 'workspace' },
   { to: '/admin/members', label: 'Members', icon: Users, section: 'workspace' },
+  { to: '/admin/new-members', label: 'New members', icon: UserPlus, section: 'workspace' },
   { to: '/admin/groups', label: 'Groups', icon: UsersRound, section: 'workspace' },
   { to: '/admin/departments', label: 'Departments', icon: Building2, section: 'workspace' },
   { to: '/admin/fellowships', label: 'House fellowships', icon: House, section: 'workspace' },
