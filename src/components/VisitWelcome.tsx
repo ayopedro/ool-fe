@@ -16,7 +16,10 @@ export function VisitWelcome() {
       <div className="visit-welcome-intro">
         <h2 id="visit-welcome-title">Your first visit, made a little easier.</h2>
         <p>Whether you’re new to church or new to Southampton, there’s room for you here.</p>
-        <ChurchPhoneLink className="btn">Talk to the church</ChurchPhoneLink>
+        <div className="visit-welcome-actions">
+          <Link className="btn" to="/new">I’m new here</Link>
+          <ChurchPhoneLink className="btn btn-ghost">Talk to the church</ChurchPhoneLink>
+        </div>
       </div>
       <div className="visit-questions">
         {questions.map((question) => (

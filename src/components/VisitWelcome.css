@@ -12,3 +12,4 @@
   .visit-welcome { grid-template-columns: 1fr; }
   .visit-welcome-intro { position: static; }
 }
+.visit-welcome-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
