@@ -21,6 +21,7 @@ const pages: Record<string, [string, string]> = {
   '/care': ['Care and support', 'Pastoral care, counselling, prayer and practical help from the Oasis of Life church family.'],
   '/counselling': ['Counselling', 'Ask for confidential counselling from the Oasis of Life pastoral team.'],
   '/new': ['I’m new here', 'New to Oasis of Life? Tell us a little about yourself and our welcome team will help you settle in.'],
+  '/calendar': ['Church calendar', 'Services, events and community outreach at Oasis of Life, Southampton. Subscribe to add them to your own calendar.'],
   '/csr': ['Community outreach (CSR)', 'Christian social responsibility at Oasis of Life: our baby bank, Christmas outreach, Bibles to schools and more across Southampton.'],
   '/prayer': ['Share a prayer request', 'Tell us how we can pray with you. Our Intercessors pray for every request.'],
   '/help-bank': ['Help Bank', 'Share items, skills and accommodation with the church family, or ask for a helping hand.'],

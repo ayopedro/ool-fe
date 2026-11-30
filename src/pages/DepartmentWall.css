@@ -53,3 +53,8 @@
 .dept-wall-tabs button[aria-selected="true"] { background: #3c1076; color: #fff; }
 .dept-wall-tabs button:not([aria-selected="true"]):hover { background: #f2eef5; color: #3c1076; }
 .dept-wall-requests { margin-bottom: 1.5rem; padding: 1rem 1.1rem; border: 1px solid #f1d9a7; border-radius: .9rem; background: #fffaf0; }
+.dept-wall-join { margin-top: .9rem; }
+.dept-wall-join > div { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.dept-wall-join p { margin: 0; color: #60516d; font-size: .9rem; }
+.dept-wall-join p:empty { display: none; }
+.dept-wall-join .btn { padding: .55rem 1.1rem; font-size: .9rem; }

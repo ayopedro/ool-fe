@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { RouteMeta } from '../seo/RouteMeta'
 import { SiteBanner } from './SiteBanner'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { Award, Bell, BookOpenText, Building2, CircleUserRound, Contact, Gift, HandCoins, HandHeart, Home, House, LayoutDashboard, LogOut, Menu, MessageSquareHeart, Newspaper, PartyPopper, UsersRound, X } from 'lucide-react'
+import { Award, Bell, BookOpenText, Building2, CalendarDays, CircleUserRound, Contact, Gift, HandCoins, HandHeart, Home, House, LayoutDashboard, LogOut, Menu, MessageSquareHeart, Newspaper, PartyPopper, UsersRound, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { churchLogo } from '../data/homeContent'
 import { useAuth } from '../auth/useAuth'
@@ -59,6 +59,7 @@ export function PortalLayout() {
           {!loading && user && <>
             <p>Community</p>
             <NavLink to="/portal" end onClick={() => setMenuOpen(false)}><House size={19} aria-hidden="true" />My feed</NavLink>
+            <NavLink to="/portal/calendar" onClick={() => setMenuOpen(false)}><CalendarDays size={19} aria-hidden="true" />Calendar</NavLink>
             {(user.role === 'member' || user.role === 'admin') && <NavLink to="/portal/people" onClick={() => setMenuOpen(false)}><Contact size={19} aria-hidden="true" />People</NavLink>}
             <NavLink to="/portal/groups" onClick={() => setMenuOpen(false)}><UsersRound size={19} aria-hidden="true" />Groups</NavLink>
             <NavLink to="/portal/departments" onClick={() => setMenuOpen(false)}><Building2 size={19} aria-hidden="true" />Departments</NavLink>

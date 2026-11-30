@@ -7,7 +7,8 @@ import { ArrowLeft, MessageCircle, Send, Trash2, Users } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import { useConfirmation } from '../components/Confirmation'
 import { GroupCover } from '../components/GroupCard'
-import { GroupDetail } from './Groups'
+import { DepartmentMembership, GroupDetail, GroupMembership } from './Groups'
+import { joinMode } from '../content/groupAccess'
 import { useContent } from '../content/ContentContext'
 import { createWallPost, deleteWallPost, getDepartmentDetail, getWallAccess, getWallPosts, getWallReplies, replyToWallPost } from '../departments/wall'
 import type { DepartmentDetail, WallAccess, WallPost, WallTarget, WallThread } from '../departments/wall'
@@ -83,11 +84,11 @@ export function GroupPage() {
   if (access.key !== key) return <Loading>Loading the group…</Loading>
   if (!access.value?.canView) return <GroupDetail />
   return <CommunityWall key={ref} target={{ kind: 'groups', ref }} access={access.value}
-    info={{ id: entry.id, name: entry.name, tagline: entry.tagline ?? '', image: entry.image || null, hue: entry.hue || null, leaderName: entry.leader || null }} />
+    info={{ id: entry.id, name: entry.name, tagline: entry.tagline ?? '', image: entry.image || null, hue: entry.hue || null, leaderName: entry.leader || null, joinAccess: entry.access }} />
 }
 
 /** Header details for walls whose details come from elsewhere (groups). */
-export type WallInfo = { id: string; name: string; tagline: string; image: string | null; hue: string | null; leaderName: string | null; memberCount?: number }
+export type WallInfo = { id: string; name: string; tagline: string; image: string | null; hue: string | null; leaderName: string | null; memberCount?: number; joinAccess?: string }
 
 /** The private wall of a department or group. The Intercessors department also gets its prayer wall as a tab. */
 export function CommunityWall({ target, access, info, backTo }: { target: WallTarget; access: WallAccess; info?: WallInfo; backTo?: string }) {
@@ -169,10 +170,14 @@ export function CommunityWall({ target, access, info, backTo }: { target: WallTa
           {members.length > 0 && <span className="dept-wall-avatars" aria-hidden="true">{members.slice(0, 5).map((member) => <span key={member.id}>{initials(`${member.firstName} ${member.lastName}`)}</span>)}</span>}
           <span><Users size={15} aria-hidden="true" />{memberCount !== undefined ? `${memberCount} ${memberCount === 1 ? 'member' : 'members'}` : 'Members only'}{leaderName ? ` · Led by ${leaderName}` : ''}</span>
         </div>
+        {access.isMember === false && (isGroup
+          ? joinMode(info?.joinAccess) !== 'none' && <div className="dept-wall-join"><GroupMembership id={target.ref} access={joinMode(info?.joinAccess) === 'open' ? 'open' : 'closed'} returnTo={`/portal/groups/${encodeURIComponent(info?.id ?? target.ref)}`} /></div>
+          : detail && <div className="dept-wall-join"><DepartmentMembership id={detail.id} returnTo={`/portal/departments/${encodeURIComponent(detail.slug)}`} /></div>)}
       </div>
     </header>
 
-    {!isGroup && detail && <DepartmentEvents departmentId={detail.id} canManage={access.canModerate} />}
+    {!isGroup && detail && <DepartmentEvents id={detail.id} canManage={access.canModerate} />}
+    {isGroup && <DepartmentEvents kind="groups" id={target.ref} canManage={access.canModerate} />}
 
     {isIntercessors && <div className="dept-wall-tabs" role="tablist" aria-label="Intercessors">
       <button type="button" role="tab" aria-selected={tab === 'wall'} onClick={() => setTab('wall')}>Department wall</button>
