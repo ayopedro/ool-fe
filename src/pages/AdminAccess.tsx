@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Loading } from '../components/Loading'
 import { toast } from 'sonner'
 import { Eye, Check, KeyRound, Lock, Pencil, Plus, Search, ShieldAlert, ShieldCheck, Trash2, User, UserCog } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
@@ -27,7 +28,7 @@ export function AdminAccess() {
   const canManage = hasAdminScope(user, 'access:manage')
   if (loading || !canRead) return <div className="admin-page access-page">
     <AccessHeading />
-    {loading ? <p role="status">Checking your access…</p> : <p className="access-notice" role="alert">The access:read permission is required to view profiles and assignments.</p>}
+    {loading ? <Loading>Checking your access…</Loading> : <p className="access-notice" role="alert">The access:read permission is required to view profiles and assignments.</p>}
   </div>
   return <AccessManager canManage={canManage} />
 }
@@ -80,7 +81,7 @@ function AccessManager({ canManage }: { canManage: boolean }) {
     </AccessHeading>
 
     {error && <p className="access-notice error" role="alert">{error} {!profiles && <button className="access-link-button" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button>}</p>}
-    {!profiles && !error && <p role="status">Loading access settings…</p>}
+    {!profiles && !error && <Loading>Loading access settings…</Loading>}
 
     {profiles && <section aria-labelledby="access-roles-title">
       <div className="access-section-heading">
@@ -317,7 +318,7 @@ function AssignAccessModal({ profiles, canManage, onClose }: { profiles: Profile
           <label className="access-search-field"><span className="sr-only">User ID</span><Search size={18} aria-hidden="true" /><input required placeholder="User ID" value={userId} onChange={(event) => setUserId(event.target.value)} autoFocus /></label>
           <button className="btn btn-small" disabled={busy}>Find user</button>
         </form>}
-      {busy && <p className="access-search-status" role="status">Loading access…</p>}
+      {busy && <Loading className="access-search-status">Loading access…</Loading>}
       {lookupError && <p className="access-search-status error" role="alert">{lookupError}</p>}
     </>}
 

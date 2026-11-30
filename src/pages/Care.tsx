@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { ChurchPhoneLink } from '../settings/ChurchPhone'
 import './ChurchPages.css'
 import './Care.css'
 import { HandHeart, Handshake, MessageCircleHeart } from 'lucide-react'
@@ -15,7 +16,7 @@ export function Care() {
       <section className="section care-note">
         <h2>Privacy and safeguarding</h2>
         <p>Contact the church for its current privacy and safeguarding policies and the appropriate person to speak to. Please do not submit sensitive information through this preview.</p>
-        <a className="link" href="tel:+442382549777">Contact the church</a>
+        <ChurchPhoneLink line="care" className="link">Contact the church</ChurchPhoneLink>
       </section>
     </>
   )

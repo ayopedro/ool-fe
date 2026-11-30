@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { Loading } from '../components/Loading'
+import { formatDateTime } from '../lib/dates'
 import { toast } from 'sonner'
 import type { FormEvent } from 'react'
 import { useForm } from 'react-hook-form'
@@ -167,7 +169,7 @@ export function FellowshipDirectory() {
         {area && <p className="fellowship-search-caption">Showing fellowships near “{area}”.</p>}
       </form>
 
-      {loading && <p className="fellowship-status" role="status">Finding house fellowships…</p>}
+      {loading && <Loading className="fellowship-status">Finding house fellowships…</Loading>}
       {error && <div className="fellowship-message fellowship-message-error" role="alert"><p>{error}</p><button className="btn btn-small" type="button" onClick={() => setAttempt((value) => value + 1)}>Try again</button></div>}
       {!loading && !error && fellowships.length === 0 && <div className="fellowship-empty">
         <h2>{area ? 'No fellowships found in this area yet' : 'No house fellowships listed yet'}</h2>
@@ -433,7 +435,7 @@ export function FellowshipDetail() {
     const authorName = post.author.displayName
     return (
       <article className="fellowship-post" key={post.id} style={{ '--thread-depth': Math.min(depth, 4) } as React.CSSProperties}>
-        <div className="fellowship-post-byline"><strong>{authorName || 'Fellowship member'}</strong><time dateTime={post.createdAt}>{new Date(post.createdAt).toLocaleString()}</time>
+        <div className="fellowship-post-byline"><strong>{authorName || 'Fellowship member'}</strong><time dateTime={post.createdAt}>{formatDateTime(post.createdAt)}</time>
           {canDeletePost(post) && <button className="fellowship-post-delete" type="button" disabled={deletingPostId !== null} aria-label={`Delete ${post.parentId ? 'reply' : 'post'} by ${authorName || 'fellowship member'}`} title={post.parentId ? 'Delete reply' : 'Delete post'} onClick={() => { void deletePost(post) }}>
             <Trash2 size={15} aria-hidden="true" />{deletingPostId === post.id && <span className="sr-only">Deleting…</span>}
           </button>}
@@ -456,7 +458,7 @@ export function FellowshipDetail() {
     )
   }
 
-  if (loading) return <div className="fellowships fellowship-detail page-top"><p role="status">Loading fellowship…</p></div>
+  if (loading) return <div className="fellowships fellowship-detail page-top"><Loading>Loading fellowship…</Loading></div>
   if (error || !fellowship) return <div className="fellowships fellowship-detail page-top">
     <Link className="fellowship-back" to={portalPath('/fellowships')}><ArrowLeft size={17} aria-hidden="true" /> All house fellowships</Link>
     <div className="fellowship-message fellowship-message-error" role="alert"><p>{error ?? 'This fellowship could not be found.'}</p><button className="btn btn-small" type="button" onClick={() => setDetailAttempt((value) => value + 1)}>Try again</button></div>
@@ -484,7 +486,7 @@ export function FellowshipDetail() {
           <p>{meetingLabel(fellowship)}</p>
           <p>{fellowship.meetingMode === 'ONLINE' ? 'Online' : fellowship.meetingMode === 'HYBRID' ? 'Online and in person' : 'In person'}{fellowship.venueName ? ` · ${fellowship.venueName}` : ''}</p>
           {fellowship.meetingMode !== 'ONLINE' && <div className="fellowship-location">
-            {user ? location ? <p><MapPin size={16} aria-hidden="true" />{location}</p> : locationError ? <p className="fellowship-error" role="alert">{locationError}</p> : locationLoading ? <p role="status">Loading meeting address…</p> : <p>No meeting address has been provided.</p>
+            {user ? location ? <p><MapPin size={16} aria-hidden="true" />{location}</p> : locationError ? <p className="fellowship-error" role="alert">{locationError}</p> : locationLoading ? <Loading>Loading meeting address…</Loading> : <p>No meeting address has been provided.</p>
               : <p><MapPin size={16} aria-hidden="true" />Sign in to see the meeting address.</p>}
           </div>}
           {fellowship.meetingMode !== 'IN_PERSON' && onlineMeetingUrl && <a className="link" href={onlineMeetingUrl} target="_blank" rel="noopener noreferrer">Open online meeting <NewTabIndicator /></a>}
@@ -494,7 +496,7 @@ export function FellowshipDetail() {
       </section>
 
       <section className="fellowship-membership">
-        {authLoading && <p role="status">Checking your session…</p>}
+        {authLoading && <Loading>Checking your session…</Loading>}
         {!authLoading && (!user || membershipStatus === 'NONE') && (user
           ? <button className="btn" type="button" disabled={requestBusy} onClick={joinFellowship}>{requestBusy ? 'Sending request…' : 'Request to join'}</button>
           : <p><Link className="link" to="/login" state={{ returnTo: portalPath(`/fellowships/${encodeURIComponent(id)}`) }}>Sign in</Link> to request membership and join the conversation.</p>)}
@@ -507,7 +509,7 @@ export function FellowshipDetail() {
       {canReviewRequests && <section className="fellowship-requests" aria-labelledby="fellowship-requests-title">
         <h2 id="fellowship-requests-title">Membership requests</h2>
         {!isLeader && <p className="muted">You can review these because you manage fellowships.</p>}
-        {requestsLoading && <p role="status">Loading membership requests…</p>}
+        {requestsLoading && <Loading>Loading membership requests…</Loading>}
         {requestsError && <p className="fellowship-error" role="alert">{requestsError}</p>}
         {requests.length === 0 && !requestsError && !requestsLoading ? <p className="muted">No requests waiting for approval.</p> : requests.map((request) => <article className="fellowship-request" key={request.member.id}>
           <div><strong>{request.member.firstName} {request.member.lastName}</strong><time dateTime={request.createdAt}>Requested {new Date(request.createdAt).toLocaleDateString()}</time></div>
@@ -522,7 +524,7 @@ export function FellowshipDetail() {
         <div className="fellowship-wall-heading"><div><h2 id="fellowship-wall-title">Community wall</h2><p>Public updates and conversations from this fellowship.</p></div></div>
         {canPost ? <PostComposer id="fellowship-post" draft={postBody} onDraftChange={setPostBody} onShare={submitPost} busy={postBusy} /> : <p className="fellowship-posting-note">{user ? 'Only approved members can post or reply.' : 'Posts are public. Sign in and request membership to join the conversation.'}</p>}
         {actionError && <p className="fellowship-error" role="alert">{actionError}</p>}
-        {wallLoading && <p role="status">Loading the wall…</p>}
+        {wallLoading && <Loading>Loading the wall…</Loading>}
         {wallError && <div className="fellowship-message fellowship-message-error" role="alert"><p>{wallError}</p><button className="btn btn-small" type="button" onClick={() => setWallAttempt((value) => value + 1)}>Try again</button></div>}
         {!wallLoading && !wallError && posts.length === 0 && <p className="fellowship-empty-wall">There are no posts yet. {canPost ? 'Start the conversation.' : 'Check back for updates.'}</p>}
         {!wallLoading && !wallError && posts.length > 0 && <div className="fellowship-post-list">{posts.map((post) => renderPost(post))}</div>}

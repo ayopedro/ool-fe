@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Loading } from '../components/Loading'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -134,7 +135,7 @@ export function CommentThread({ item, autoFocus, viewerInitial, total, onCountCh
 
   return <div className="comment-thread">
     {error ? <p className="comment-thread-state" role="alert">{error} <button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></p>
-      : !comments ? <p className="comment-thread-state" role="status">Loading comments…</p>
+      : !comments ? <Loading className="comment-thread-state">Loading comments…</Loading>
         : <>
           {hasEarlier && <button className="comment-earlier" type="button" disabled={busy === 'earlier'} onClick={() => { void loadEarlier() }}>{busy === 'earlier' ? 'Loading…' : earlierLabel}</button>}
           {comments.length > 0 && <ul className="comment-list">

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Loading } from '../components/Loading'
 import { Link } from 'react-router-dom'
 import { Cake, Heart, PartyPopper } from 'lucide-react'
 import { getCelebrations, celebrationLabel } from '../feed/celebrations'
@@ -37,7 +38,7 @@ export function Celebrations() {
       </div>
     </header>
     {error ? <div className="celebrations-empty" role="alert"><p>{error}</p><button className="btn btn-small" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></div>
-      : !items ? <p role="status">Loading celebrations…</p>
+      : !items ? <Loading>Loading celebrations…</Loading>
         : items.length === 0 ? <div className="celebrations-empty"><h2>Nothing coming up this month</h2><p>When members share their special days, they’ll appear here.</p></div>
           : <ol className="celebrations-days">
             {[...days.entries()].map(([date, list]) => <li key={date} className={list[0].daysAway === 0 ? 'is-today' : undefined}>

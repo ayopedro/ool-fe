@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Loading } from '../components/Loading'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Cake, Heart, Home, Mail, MessageSquareText, Phone, Users, UsersRound } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
@@ -54,7 +55,7 @@ export function MemberProfile() {
   return <div className="member-profile">
     <Link className="member-profile-back" to="/portal/people"><ArrowLeft size={16} aria-hidden="true" />People</Link>
     {current.error ? <div className="member-profile-state" role="alert"><p>{current.error}</p><button className="btn btn-small" type="button" onClick={() => setAttempt((n) => n + 1)}>Try again</button></div>
-      : !profile ? <p role="status">Loading profile…</p>
+      : !profile ? <Loading>Loading profile…</Loading>
         : <>
           <header className="member-profile-hero">
             <span className="member-profile-avatar" aria-hidden="true">{initials}</span>

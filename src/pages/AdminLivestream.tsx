@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { Loading } from '../components/Loading'
 import { toast } from 'sonner'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
@@ -13,7 +14,7 @@ export function AdminLivestream() {
   const allowed = hasAdminScope(user, 'livestream:manage')
   return <div className="admin-page admin-page-narrow livestream-settings">
     <AdminPageHeader eyebrow="CONTENT" title="Livestream" description="Choose the stream link and whether it appears on the public website." />
-    {loading && <p role="status">Checking your access…</p>}
+    {loading && <Loading>Checking your access…</Loading>}
     {error && <p className="error" role="alert">{error}</p>}
     {!loading && !error && user && !allowed && <p>An administrator account with the livestream:manage permission is required to manage livestream settings.</p>}
     {!loading && !error && user && allowed && <LivestreamForm key={user.id} />}
@@ -61,7 +62,7 @@ function LivestreamForm() {
     }
   }
 
-  if (loading) return <p role="status">Loading livestream settings…</p>
+  if (loading) return <Loading>Loading livestream settings…</Loading>
   if (!values) return <div role="alert"><p>{error}</p><button className="btn" type="button" onClick={() => { setError(null); setLoading(true); setAttempt((n) => n + 1) }}>Try again</button></div>
   return <form className="livestream-form" onSubmit={(event) => { void submit(event) }} noValidate>
     <label htmlFor="livestream-url">Stream URL</label>

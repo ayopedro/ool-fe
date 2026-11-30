@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Loading } from '../components/Loading'
 import type { OwnCelebration } from './ownCelebrations'
 import { Link } from 'react-router-dom'
 import { BookOpen, Cake, Check, HandHeart, Heart, MessageSquareQuote, Moon, PartyPopper, Radio, Sun, Sunrise } from 'lucide-react'
@@ -74,7 +75,7 @@ export function FeedCelebrations({ enabled, sharing, selfMemberId, wishedIds, on
       <h2 id="feed-celebrations-title"><PartyPopper size={18} aria-hidden="true" />Celebrations</h2>
       <Link className="feed-panel-link" to="/portal/celebrations">See all</Link>
     </div>
-    {!items ? <p className="feed-panel-muted" role="status">Loading celebrations…</p> : items.length === 0 ? <p className="feed-panel-muted">No birthdays or anniversaries this week.</p> : <>
+    {!items ? <Loading className="feed-panel-muted">Loading celebrations…</Loading> : items.length === 0 ? <p className="feed-panel-muted">No birthdays or anniversaries this week.</p> : <>
       {today.length > 0 && <ul className="feed-celebration-today">
         {today.map((item) => <li key={`${item.memberId}-${item.type}`}>
           <CelebrationIcon type={item.type} />

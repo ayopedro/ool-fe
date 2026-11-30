@@ -26,3 +26,6 @@
 .church-settings-save { position: sticky; bottom: 0; display: flex; justify-content: flex-end; margin-top: 1.25rem; padding: .9rem 0 calc(.9rem + env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, #f6f9f7 30%); }
 .church-settings-card textarea { font: inherit; line-height: 1.5; padding: .7rem .85rem; }
 .church-settings-row { align-items: end; }
+.church-settings-suggestions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.church-settings-suggestions button { display: inline-flex; align-items: center; gap: .3rem; padding: .35rem .75rem; border: 1px dashed #b9d3c4; border-radius: 999px; background: #fafcfb; color: #176252; font: 700 .82rem var(--sans); cursor: pointer; }
+.church-settings-suggestions button:hover { border-style: solid; background: #eef5f1; }

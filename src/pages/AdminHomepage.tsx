@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { Loading } from '../components/Loading'
 import { toast } from 'sonner'
 import { ImageUp, RotateCcw } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
@@ -16,7 +17,7 @@ export function AdminHomepage() {
   const allowed = hasAdminScope(user, 'homepage:manage')
   return <div className="admin-page admin-page-narrow homepage-settings">
     <AdminPageHeader eyebrow="CONTENT" title="Homepage" description="Choose the photo at the top of the public homepage." />
-    {loading && <p role="status">Checking your access…</p>}
+    {loading && <Loading>Checking your access…</Loading>}
     {error && <p className="error" role="alert">{error}</p>}
     {!loading && !error && user && !allowed && <p>An administrator account with the homepage:manage permission is required to change the homepage.</p>}
     {!loading && !error && user && allowed && <HeroPhotoForm key={user.id} />}
@@ -61,7 +62,7 @@ function HeroPhotoForm() {
   }
 
   if (loadError) return <div role="alert"><p>{loadError}</p><button className="btn" type="button" onClick={() => { setLoadError(null); setAttempt((n) => n + 1) }}>Try again</button></div>
-  if (!settings) return <p role="status">Loading homepage settings…</p>
+  if (!settings) return <Loading>Loading homepage settings…</Loading>
 
   const custom = settings.heroImageUrl
   const altChanged = Boolean(custom) && alt.trim() !== (settings.heroImageAlt ?? '')

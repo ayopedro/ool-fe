@@ -1,7 +1,6 @@
 import { z } from 'zod'
 import { authenticatedRequest } from './session'
 import { ApiError } from './api'
-import { emailField } from './formSchemas'
 
 const providerSchema = z.enum(['resend', 'sendgrid', 'smtp'])
 const emailSettingsResponseSchema = z.object({
@@ -27,9 +26,23 @@ const newsletterEmailSettingsResponseSchema = emailSettingsResponseSchema.extend
 export type EmailSettings = z.infer<typeof emailSettingsResponseSchema>
 export type NewsletterEmailSettings = z.infer<typeof newsletterEmailSettingsResponseSchema>
 
+const emailPattern = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/
+
+/** A bare address, or a name and address such as `Oasis of Life <info@example.org>`. */
+export function isSenderAddress(value: string) {
+  const sender = value.trim()
+  if (!sender || sender.length > 254 || /[\r\n]/.test(sender)) return false
+  const named = /^(.+?)\s*<([^<>\s]+)>$/.exec(sender)
+  if (!named) return emailPattern.test(sender)
+  const name = named[1].trim().replace(/^"(.*)"$/, '$1')
+  return name.length > 0 && name.length <= 120 && !/[<>"]/.test(name) && emailPattern.test(named[2])
+}
+
+const senderField = z.string().refine(isSenderAddress, 'Use an email address, or a name and address like Oasis of Life <info@example.org>.')
+
 export const emailSettingsSchema = z.object({
   provider: providerSchema,
-  from: emailField.max(254, 'Use an email address of at most 254 characters.'),
+  from: senderField,
   apiKey: z.string(),
   host: z.string(),
   port: z.number().int('Enter a whole number.').min(1, 'Enter a port between 1 and 65535.').max(65535, 'Enter a port between 1 and 65535.'),

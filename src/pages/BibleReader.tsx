@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react'
+import { Loading } from '../components/Loading'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { BookOpenText, ChevronLeft, ChevronRight } from 'lucide-react'
 import { adjacentChapters, bibleErrorMessage, bibleReaderPath, bibleUnavailable, chapterOf, getBooks, getPassage, getVersions, groupByCanon, savedVersion, saveVersion } from '../bible/api'
@@ -114,7 +115,7 @@ export function BibleReader() {
             <button className="btn btn-small" type="button" onClick={() => setPassageAttempt((n) => n + 1)}>Try again</button>
             {passageId !== DEFAULT_PASSAGE && <Link className="link" to={bibleReaderPath(DEFAULT_PASSAGE)}>Go to John 1</Link>}
           </div>
-        </div> : <p role="status">Loading…</p>}
+        </div> : <Loading>Loading…</Loading>}
       </article>
 
       {(previous || next) && <nav className="bible-pager" aria-label="Chapters">

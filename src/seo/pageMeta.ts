@@ -23,7 +23,7 @@ const pages: Record<string, [string, string]> = {
   '/prayer': ['Share a prayer request', 'Tell us how we can pray with you. Our Intercessors pray for every request.'],
   '/help-bank': ['Help Bank', 'Share items, skills and accommodation with the church family, or ask for a helping hand.'],
   '/testimony': ['Testimonies', 'Stories of what God has done in the lives of our church family.'],
-  '/give': ['Give', 'Support the life and work of Oasis of Life. Our bank details for tithes, offerings and special giving.'],
+  '/give': ['Donate', 'Support the work of Oasis of Life in Southampton. Give online or by bank transfer, for tithes, offerings, missions and more.'],
   '/feedback': ['Feedback', 'Tell the Oasis of Life team what’s working and what we could do better.'],
   '/resources': ['Hymns and declarations', 'Hymns and declarations for worship and reflection.'],
   '/bulletins': ['Sunday bulletins', 'Read this week’s Sunday bulletin and past editions.'],

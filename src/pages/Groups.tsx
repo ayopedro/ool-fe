@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { Loading } from '../components/Loading'
+import { ChurchPhoneLink } from '../settings/ChurchPhone'
 import { toast } from 'sonner'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
@@ -10,7 +12,7 @@ import { GroupCard, GroupCover } from '../components/GroupCard'
 import { ExploreHeading, YourMemberships } from '../components/YourMemberships'
 import { useMyMemberships } from '../community/memberships'
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock, HandHelping, House, Phone, Search, Send, UserPlus, Users } from 'lucide-react'
-import { getGroupAccess } from '../content/groupAccess'
+import { getGroupAccess, joinMode } from '../content/groupAccess'
 import type { DirectoryKind } from '../content/directory'
 import type { Entry } from '../content/schema'
 import './ChurchPages.css'
@@ -18,7 +20,7 @@ import './Groups.css'
 
 function DirectoryState({ kind }: { kind: DirectoryKind }) {
   const { directoryStatus, retryDirectory } = useContent()
-  if (directoryStatus[kind] === 'loading') return <p role="status">Loading {kind}…</p>
+  if (directoryStatus[kind] === 'loading') return <Loading>Loading {kind}…</Loading>
   if (directoryStatus[kind] !== 'ready') return <div role="alert"><p>Unable to load {kind}. Please try again.</p><button className="btn" type="button" onClick={() => retryDirectory(kind)}>Try again</button></div>
   return null
 }
@@ -146,9 +148,9 @@ function DirectoryDetail({ kind, group: g }: { kind: DirectoryKind; group: Entry
           <h3>{access?.label ?? 'Get involved'}</h3>
           {g.leader && <p className="group-leader"><span aria-hidden="true">{g.leader.trim().charAt(0).toUpperCase()}</span><span><small>Led by</small>{g.leader}</span></p>}
           <p>{access?.description ?? (isPortal ? 'Ask to join and the department leader will be in touch.' : 'Contact the church to find out how to get involved.')}</p>
-          {kind === 'groups' && g.backendId && (g.access === 'open' || g.access === 'closed') && <GroupMembership key={`${g.backendId}:${user?.id ?? 'anonymous'}`} id={g.backendId} access={g.access} returnTo={portalPath(`/groups/${encodeURIComponent(g.id)}`)} />}
+          {kind === 'groups' && g.backendId && joinMode(g.access) !== 'none' && <GroupMembership key={`${g.backendId}:${user?.id ?? 'anonymous'}`} id={g.backendId} access={joinMode(g.access) === 'open' ? 'open' : 'closed'} returnTo={portalPath(`/groups/${encodeURIComponent(g.id)}`)} />}
           {kind === 'departments' && g.backendId && <DepartmentMembership key={`${g.backendId}:${user?.id ?? 'anonymous'}`} id={g.backendId} returnTo={portalPath(`/departments/${encodeURIComponent(g.id)}`)} />}
-          {!isPortal && <a className="btn" href="tel:+442382549777"><Phone size={17} aria-hidden="true" />Call the church</a>}
+          {!isPortal && <ChurchPhoneLink className="btn"><Phone size={17} aria-hidden="true" />Call the church</ChurchPhoneLink>}
         </aside>
       </section>
     </div>
@@ -188,11 +190,11 @@ function GroupMembership({ id, access, returnTo }: { id: string; access: string;
       }
     } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not update membership.') } finally { setBusy(false) }
   }
-  if (loading) return <p role="status">Checking membership…</p>
-  if (!user) return <p><Link className="link" to="/login" state={{ returnTo }}>Sign in to join</Link></p>
+  if (loading) return <Loading>Checking membership…</Loading>
+  if (!user) return <Link className="btn" to="/login" state={{ returnTo }}>{access === 'open' ? 'Sign in to join' : 'Sign in to request to join'}</Link>
   return <div>
     {error && <p role="alert">{error} {!status && <button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button>}</p>}
-    {!status && !error && <p role="status">Checking membership…</p>}
+    {!status && !error && <Loading>Checking membership…</Loading>}
     {status && <><p>{status === 'member' ? 'You are a member.' : status === 'pending' ? 'Your request is pending.' : ''}</p><button className="btn" type="button" disabled={busy} onClick={() => { void change() }}>{status === 'member' ? 'Leave group' : status === 'pending' ? 'Cancel request' : access === 'closed' ? 'Request to join' : 'Join group'}</button></>}
   </div>
 }
@@ -230,11 +232,11 @@ function DepartmentMembership({ id, returnTo }: { id: string; returnTo: string }
       }
     } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not update your request.') } finally { setBusy(false) }
   }
-  if (loading) return <p role="status">Checking membership…</p>
-  if (!user) return <p><Link className="link" to="/login" state={{ returnTo }}>Sign in to ask to join</Link></p>
+  if (loading) return <Loading>Checking membership…</Loading>
+  if (!user) return <Link className="btn" to="/login" state={{ returnTo }}>Sign in to ask to join</Link>
   return <div>
     {error && <p role="alert">{error} {!status && <button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button>}</p>}
-    {!status && !error && <p role="status">Checking membership…</p>}
+    {!status && !error && <Loading>Checking membership…</Loading>}
     {status === 'member' && <p>You serve in this department.</p>}
     {status === 'pending' && <p>Your request is with the department leader.</p>}
     {status && status !== 'member' && <button className="btn" type="button" disabled={busy} onClick={() => { void change() }}>{status === 'pending' ? 'Cancel request' : 'Ask to join'}</button>}
@@ -248,8 +250,8 @@ function DepartmentMembership({ id, returnTo }: { id: string; returnTo: string }
 function JoinAction({ kind, id, access, pending, onChanged }: { kind: DirectoryKind; id: string; access?: string; pending: boolean; onChanged: () => void }) {
   const { request } = useAuth()
   const [busy, setBusy] = useState(false)
-  if (kind === 'groups' && access !== 'open' && access !== 'closed') return null
-  const opensAtOnce = kind === 'groups' && access === 'open'
+  if (kind === 'groups' && joinMode(access) === 'none') return null
+  const opensAtOnce = kind === 'groups' && joinMode(access) === 'open'
   const label = pending ? 'Cancel request' : opensAtOnce ? 'Join group' : kind === 'groups' ? 'Request to join' : 'Ask to join'
   async function act() {
     if (busy) return

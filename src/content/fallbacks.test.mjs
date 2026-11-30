@@ -38,7 +38,8 @@ test('fallbacks contain no sample editorial or resources', () => {
   for (const section of ['pastorDesk', 'devotionals', 'hymns', 'declarations']) {
     assert.deepEqual(initialContent[section], [])
   }
-  assert.ok(initialContent.posts.length > 0, 'previously published church articles remain available')
+  assert.deepEqual(initialContent.posts, [], 'articles come only from the content studio')
+  assert.deepEqual(initialContent.messages, [], 'messages come only from the content studio')
   assert.ok(initialContent.events.some((event) => event.id === 'easter-2026'), 'previously published church events remain available')
   assert.ok(initialContent.services.length > 0, 'church service information remains available')
 })

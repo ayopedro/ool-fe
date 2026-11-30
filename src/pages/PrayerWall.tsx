@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Loading } from '../components/Loading'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { HandHeart } from 'lucide-react'
@@ -85,7 +86,7 @@ export function PrayerWall({ embedded = false }: { embedded?: boolean }) {
     {error ? (error.forbidden
       ? <div className="prayer-wall-state"><h2>This wall is for the Intercessors department</h2><p>Ask the department leader to add you if you’d like to pray with the team. Anyone can <Link className="link" to="/prayer">share a prayer request</Link>.</p></div>
       : <div className="prayer-wall-state" role="alert"><p>{error.message}</p><button className="prayer-wall-more" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></div>)
-      : !items ? <p role="status">Loading prayer requests…</p>
+      : !items ? <Loading>Loading prayer requests…</Loading>
         : items.length === 0 ? <div className="prayer-wall-state"><h2>{status === 'open' ? 'You’ve prayed for every request' : 'Nothing here yet'}</h2><p>{status === 'open' ? 'New requests will appear here. Thank you for standing in the gap.' : 'Requests move here once you mark that you’ve prayed for them.'}</p></div>
           : <ul className="prayer-wall-list">
             {items.map((item) => <li key={item.id} className={`prayer-wall-item${item.prayedByMe ? ' is-prayed' : ''}`}>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { RouteMeta } from '../seo/RouteMeta'
 import { SiteBanner } from './SiteBanner'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { Award, Bell, BookOpenText, Building2, CircleUserRound, Contact, HandCoins, HandHeart, Home, House, LayoutDashboard, LogOut, Menu, MessageSquareHeart, Newspaper, PartyPopper, UsersRound, X } from 'lucide-react'
+import { Award, Bell, BookOpenText, Building2, CircleUserRound, Contact, Gift, HandCoins, HandHeart, Home, House, LayoutDashboard, LogOut, Menu, MessageSquareHeart, Newspaper, PartyPopper, UsersRound, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { churchLogo } from '../data/homeContent'
 import { useAuth } from '../auth/useAuth'
@@ -69,6 +69,7 @@ export function PortalLayout() {
             <NavLink to="/portal/testimony" onClick={() => setMenuOpen(false)}><MessageSquareHeart size={19} aria-hidden="true" />Share a testimony</NavLink>
             <NavLink to="/portal/recognition-feedback" onClick={() => setMenuOpen(false)}><Award size={19} aria-hidden="true" />Recognition &amp; feedback</NavLink>
             {prayerAccess?.userId === user?.id && prayerAccess?.access.canView && <NavLink to="/portal/prayer-wall" onClick={() => setMenuOpen(false)}><HandHeart size={19} aria-hidden="true" />Prayer wall</NavLink>}
+            <NavLink to="/portal/give" onClick={() => setMenuOpen(false)}><Gift size={19} aria-hidden="true" />Give offering</NavLink>
             <NavLink to="/portal/help-bank" onClick={() => setMenuOpen(false)}><HandCoins size={19} aria-hidden="true" />Help Bank</NavLink>
             <Link to="/bulletins" onClick={() => setMenuOpen(false)}><Newspaper size={19} aria-hidden="true" />Sunday bulletins</Link>
             <p>Account</p>

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { CheckCircle2, HandHeart, Lock, Phone, Send, Users } from 'lucide-react'
 import { submitPrayerRequest } from '../prayer/api'
 import { AuthContext } from '../auth/useAuth'
-import { CHURCH_PHONE, telHref, useChurchSettings } from '../settings/church'
+import { telHref, useChurchPhone } from '../settings/church'
 import './ChurchPages.css'
 import './Prayer.css'
 
@@ -13,8 +13,7 @@ const MAX_LENGTH = 2000
 export function PrayerRequest() {
   const user = useContext(AuthContext)?.user ?? null
   const profileName = user?.profile ? `${user.profile.firstName} ${user.profile.lastName}`.trim() : null
-  const settings = useChurchSettings(user?.id ?? '')
-  const phone = settings?.intercessorPhone || CHURCH_PHONE
+  const phone = useChurchPhone('prayer')
   const [message, setMessage] = useState('')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')

@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { Loading } from '../components/Loading'
+import { formatDateTime } from '../lib/dates'
 import { toast } from 'sonner'
 import { Ban, Eye, Pencil, RotateCcw } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -47,9 +49,9 @@ function useMemberData<T>(path: string) {
 }
 
 function LoadState({ state }: { state: ReturnType<typeof useMemberData<unknown>> }) {
-  if (state.loading) return <p role="status">Checking your session…</p>
+  if (state.loading) return <Loading>Checking your session…</Loading>
   if (!state.user) return null
-  if (state.pending) return <p role="status">Loading member data…</p>
+  if (state.pending) return <Loading>Loading member data…</Loading>
   if (state.error) return <p role="alert">{state.error} <button className="admin-outline-button" type="button" onClick={state.retry}>Try again</button></p>
   return null
 }
@@ -102,7 +104,7 @@ function MemberRows({ members, canEdit, canSuspend, onChanged }: { members: Admi
         <div><dt>Gender</dt><dd>{viewing.gender === 'UNSPECIFIED' ? 'Not specified' : viewing.gender === 'FEMALE' ? 'Female' : 'Male'}</dd></div>
         {viewing.ageBand && <div><dt>Age band</dt><dd>{viewing.ageBand.replaceAll('_', ' ')}</dd></div>}
         <div><dt>Status</dt><dd><StatusBadge status={viewing.status} /></dd></div>
-        <div><dt>Last signed in</dt><dd>{viewing.lastLogin ? new Date(viewing.lastLogin).toLocaleString('en-GB') : 'Never'}</dd></div>
+        <div><dt>Last signed in</dt><dd>{viewing.lastLogin ? formatDateTime(viewing.lastLogin) : 'Never'}</dd></div>
       </dl>
     </Modal>}
     {editing && <Modal open title={`Edit ${editing.name}`} description={editing.email} onClose={() => { if (!busy) setEditing(null) }}
@@ -121,7 +123,7 @@ function MemberRows({ members, canEdit, canSuspend, onChanged }: { members: Admi
       <thead><tr><th>Member</th><th>Email</th><th>Phone</th><th>Status</th><th>Last login</th><th>Actions</th></tr></thead>
       <tbody>{members.map((member) => <tr key={member.id}>
         <th scope="row">{member.name}</th><td data-label="Email">{member.email}</td><td data-label="Phone">{member.phone ?? 'Not provided'}</td>
-        <td data-label="Status"><StatusBadge status={member.status} /></td><td data-label="Last login">{member.lastLogin ? new Date(member.lastLogin).toLocaleString('en-GB') : 'Not available'}</td>
+        <td data-label="Status"><StatusBadge status={member.status} /></td><td data-label="Last login">{member.lastLogin ? formatDateTime(member.lastLogin) : 'Not available'}</td>
         <td data-label="Actions"><div className="admin-group-actions">
           <button className="admin-group-icon" type="button" aria-label={`View ${member.name}`} title="View member" onClick={() => setViewing(member)}><Eye size={18} aria-hidden="true" /></button>
           {canEdit && <button className="admin-group-icon" type="button" aria-label={`Edit ${member.name}`} title="Edit member" disabled={busy} onClick={() => { setEditing(member); setFirstName(member.firstName); setLastName(member.lastName); setPhone(member.phone ?? ''); setGender(member.gender); setError(null) }}><Pencil size={18} aria-hidden="true" /></button>}
@@ -155,10 +157,12 @@ export function LiveAdminDirectory() {
   const [query, setQuery] = useState('')
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
+  const [sort, setSort] = useState('last-name')
   const [page, setPage] = useState(1)
   const params = new URLSearchParams({ page: String(page), pageSize: '20' })
   if (search) params.set('search', search)
   if (status) params.set('status', status)
+  if (sort !== 'last-name') params.set('sort', sort)
   const state = useMemberData<AdminPage>(`members/admin?${params}`)
   return <div className="admin-page">
     <div className="admin-page-heading"><div><p className="admin-overline">COMMUNITY</p><h1>Members</h1><p>Find your church community.</p></div></div>
@@ -166,6 +170,13 @@ export function LiveAdminDirectory() {
       <form className="admin-table-tools" onSubmit={(event) => { event.preventDefault(); setPage(1); setSearch(query.trim()) }}>
         <label>Search members<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} maxLength={100} placeholder="Name or email" /></label>
         <label>Status<select value={status} onChange={(event) => { setPage(1); setStatus(event.target.value) }}><option value="">All statuses</option><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option><option value="SUSPENDED">Suspended</option></select></label>
+        <label>Sort by<select value={sort} onChange={(event) => { setPage(1); setSort(event.target.value) }}>
+          <option value="last-name">Last name (A–Z)</option>
+          <option value="first-name">First name (A–Z)</option>
+          <option value="name-desc">Last name (Z–A)</option>
+          <option value="recent-login">Signed in most recently</option>
+          <option value="least-recent-login">Not signed in for longest</option>
+        </select></label>
         <button className="admin-outline-button" type="submit">Search</button>
       </form>
       <LoadState state={state} />

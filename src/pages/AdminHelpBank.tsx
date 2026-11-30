@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Loading } from '../components/Loading'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Check, ExternalLink, Mail, MessageSquareWarning, Phone, X } from 'lucide-react'
@@ -60,7 +61,7 @@ function OfferReview() {
       {offerTabs.map((value) => <button key={value} type="button" aria-pressed={status === value} onClick={() => { if (value !== status) { setOffers(null); setStatus(value) } }}>{offerStatusLabels[value]}</button>)}
     </div>
     {error ? <div className="admin-empty-state" role="alert"><p>{error}</p><button className="btn btn-small" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></div>
-      : !offers ? <p role="status">Loading offers…</p>
+      : !offers ? <Loading>Loading offers…</Loading>
         : offers.length === 0 ? <div className="admin-empty-state"><h2>{status === 'PENDING' ? 'All caught up' : 'Nothing here'}</h2><p>{status === 'PENDING' ? 'New offers will appear here for review.' : `No offers are ${offerStatusLabels[status].toLowerCase()}.`}</p></div>
           : <ul className="help-review-list">
             {offers.map((offer) => <li key={offer.id} className="help-review-card">
@@ -121,7 +122,7 @@ function RequestReview() {
       {(['OPEN', 'IN_PROGRESS', 'RESOLVED'] as const).map((value) => <button key={value} type="button" aria-pressed={status === value} onClick={() => { if (value !== status) { setRequests(null); setStatus(value) } }}>{requestStatusLabels[value]}</button>)}
     </div>
     {error ? <div className="admin-empty-state" role="alert"><p>{error}</p><button className="btn btn-small" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></div>
-      : !requests ? <p role="status">Loading requests…</p>
+      : !requests ? <Loading>Loading requests…</Loading>
         : requests.length === 0 ? <div className="admin-empty-state"><h2>No requests here</h2><p>Requests for help from members will appear here.</p></div>
           : <ul className="help-request-list">
             {requests.map((request) => <li key={request.id} className="help-request-card">

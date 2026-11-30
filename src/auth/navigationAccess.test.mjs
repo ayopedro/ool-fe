@@ -285,7 +285,7 @@ test('public navigation hides sign-in while signed in or restoring a session', (
     assert.doesNotMatch(html, /href="\/login"/)
     assert.doesNotMatch(html, /href="\/signup"/)
     assert.match(html, /href="\/visit"/)
-    if (!loading) assert.match(html, /href="\/portal"[^>]*>Member portal/)
+    if (!loading) assert.match(html, /href="\/portal"[^>]*>[\s\S]*?Member portal/)
     else assert.doesNotMatch(html, /href="\/portal"/)
   }
 })

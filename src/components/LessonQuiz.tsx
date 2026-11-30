@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Loading } from './Loading'
 import type { FormEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -97,7 +98,7 @@ export function LessonQuiz({ lessonId, summary }: { lessonId: string; summary: Q
         <button className="btn btn-small" type="button" onClick={() => setOpen(true)}>{best ? 'Retake the quiz' : 'Start the quiz'}</button>
       </div>
         : error ? <p className="lesson-quiz-error" role="alert">{error}</p>
-          : !quiz ? <p role="status">Loading the quiz…</p>
+          : !quiz ? <Loading>Loading the quiz…</Loading>
             : <>
               {result && <div className="lesson-quiz-result" role="status">
                 <ScoreRing score={result.score} total={result.total} />

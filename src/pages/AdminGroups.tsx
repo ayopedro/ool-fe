@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Loading } from '../components/Loading'
 import { toast } from 'sonner'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -31,7 +32,7 @@ export function AdminGroups() {
   const allowed = canWrite || canReadMembers || canWriteMembers
   return <div className="admin-page">
     <AdminPageHeader eyebrow="COMMUNITY" title="Groups" description="Manage the groups in the church directory and their members." />
-    {loading && <p role="status">Checking your access…</p>}
+    {loading && <Loading>Checking your access…</Loading>}
     {!loading && !allowed && <p className="newsletter-feedback">An administrator account with a group management permission is required.</p>}
     {!loading && allowed && user && <GroupManager key={user.id} canWrite={canWrite} canReadMembers={canReadMembers} canWriteMembers={canWriteMembers} />}
   </div>
@@ -82,7 +83,7 @@ function GroupManager({ canWrite, canReadMembers, canWriteMembers }: { canWrite:
       toast.success('Group saved.')
       retryDirectory('groups')
     }} /></Modal>}
-    {!groups && !error && <p role="status">Loading groups…</p>}
+    {!groups && !error && <Loading>Loading groups…</Loading>}
     {groups?.length === 0 && <div className="admin-empty-state"><h2>No groups yet</h2><p>Groups you create appear in the public church directory.</p></div>}
     {groups && groups.length > 0 && <div className="cms-list">
       {groups.map((group) => <article className="cms-row" key={group.id}>
@@ -169,13 +170,13 @@ function GroupMembers({ group, canRead, canWrite }: { group: Group; canRead: boo
         </>} />
     </RosterSection>}
     {canRead && <RosterSection title="Members" count={members?.length}>
-      {!members && !loadError ? <p className="roster-status" role="status">Loading members…</p>
+      {!members && !loadError ? <Loading className="roster-status">Loading members…</Loading>
         : members && <RosterList label="Current members" empty="No members yet." people={members.map((person) => ({ id: person.member.id, name: name(person) }))}
           actions={canWrite ? (person) => <RosterButton label={`Remove ${person.name}`} tone="danger" disabled={busy} onClick={() => { void change(() => removeGroupMember(group.id, person.id), `Remove ${person.name} from ${group.name}?`) }}><UserMinus size={17} aria-hidden="true" /></RosterButton> : undefined} />}
     </RosterSection>}
     {canWrite && group.access !== 'information-only' && <RosterSection title="Add a member">
       <RosterSearch label="Search active members" value={query} onChange={setQuery} onSubmit={() => { setResults(null); setSearchError(null); setPage(1); setSearch(query.trim()); setSearchAttempt((n) => n + 1) }} />
-      {search !== null && !results && !searchError && <p className="roster-status" role="status">Searching members…</p>}
+      {search !== null && !results && !searchError && <Loading className="roster-status">Searching members…</Loading>}
       {searchError && <p className="roster-status" role="alert">{searchError}<button type="button" onClick={() => { setSearchError(null); setSearchAttempt((n) => n + 1) }}>Try again</button></p>}
       {results && <>
         <RosterList label="Member search results" empty="No members found." people={results.data.map((person) => ({ id: person.id, name: person.name, note: members?.some((entry) => entry.member.id === person.id) ? 'Already a member' : undefined }))}

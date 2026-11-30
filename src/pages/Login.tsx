@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { Loading } from '../components/Loading'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -87,7 +88,7 @@ export function Login() {
         </div>
         {sessionError && <p className="auth-notice" role="alert">{sessionError}</p>}
         {notice && !user && <p className="auth-notice auth-notice-success" role="status">{notice}</p>}
-        {loading ? <p role="status">Checking your session…</p> : user ? <>
+        {loading ? <Loading>Checking your session…</Loading> : user ? <>
           <p>Signed in as {user.email}.</p>
           <Link className="btn" to={returnTo ?? (user.role === 'admin' ? '/admin' : '/portal')}>{returnTo ? 'Continue' : 'Continue to your workspace'}</Link>
           <button type="button" className="auth-google" disabled={busy} onClick={signOut}>{busy ? 'Signing out…' : 'Sign out'}</button>

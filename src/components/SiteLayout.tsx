@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { ChurchPhoneLink } from '../settings/ChurchPhone'
 import { RouteMeta } from '../seo/RouteMeta'
 import { SiteBanner } from './SiteBanner'
 import { Link, Outlet, useLocation } from 'react-router-dom'
@@ -56,7 +57,7 @@ export function SiteLayout() {
                 <h2>Find us</h2>
                 <strong>{church.name}, {church.location}</strong>
                 <address>{church.address}</address>
-                <a href="tel:+442382549777">{church.phone}</a>
+                <ChurchPhoneLink />
               </div>
             </div>
           </div>

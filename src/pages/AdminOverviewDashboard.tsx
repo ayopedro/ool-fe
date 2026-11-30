@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Loading } from '../components/Loading'
 import { eventTiming } from '../content/events'
 import { Link } from 'react-router-dom'
 import { AlertCircle, ArrowRight, Cake, CalendarDays, CheckCircle2, Heart, Megaphone, MessageSquareText, Sparkles, UserCheck, Users } from 'lucide-react'
@@ -76,7 +77,7 @@ export function AdminOverviewDashboard() {
     </header>
 
     {error ? <div className="admin-empty-state" role="alert"><h2>The overview could not be loaded</h2><p>{error}</p><button className="btn btn-small" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></div>
-      : !data ? <p role="status">Loading the overview…</p> : <>
+      : !data ? <Loading>Loading the overview…</Loading> : <>
         <section className="overview-stats" aria-label="At a glance">
           {data.members && <StatTile hero label="Members" value={data.members.total} note={`${data.members.active.toLocaleString()} active`} icon={Users} />}
           {data.members && <StatTile label="Signed in this week" value={data.members.lastSeen.week} note={data.members.total ? `${Math.round((data.members.lastSeen.week / data.members.total) * 100)}% of members` : undefined} icon={UserCheck} />}

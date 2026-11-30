@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Loading } from '../components/Loading'
 import { Link } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
@@ -36,12 +37,12 @@ export function LivePeople() {
   return <div className="people-directory">
     <h1>People</h1>
     <p>Find people in your church community.</p>
-    {loading ? <p role="status">Checking your session…</p> : !user ? null : <>
+    {loading ? <Loading>Checking your session…</Loading> : !user ? null : <>
       <form onSubmit={(event) => { event.preventDefault(); setPage(1); setSearch(query.trim()) }}>
         <label>Search people<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} maxLength={100} placeholder="Search by name" /></label>
         <button className="btn btn-small" type="submit">Search</button>
       </form>
-      {fetching && <p role="status">Loading people…</p>}
+      {fetching && <Loading>Loading people…</Loading>}
       {error && <p className="profile-notice" role="alert">{error} <button className="btn btn-small" type="button" onClick={() => setAttempt((value) => value + 1)}>Try again</button></p>}
       {result && <>
         <p role="status">{result.total} {result.total === 1 ? 'person' : 'people'} found</p>

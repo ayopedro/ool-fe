@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Loading } from './Loading'
 import { toast } from 'sonner'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
@@ -122,7 +123,7 @@ export function LiveAnnouncements() {
     <div className="admin-announcement-sections">
     {canWrite && <section className="admin-panel">
       <div className="admin-panel-heading"><div><h2>Drafts</h2><p>Drafts are private until published.</p></div></div>
-      {loading ? <p className="admin-empty" role="status">Loading drafts…</p> : loadError ? null : drafts.length === 0 ? <p className="admin-empty">No drafts yet.</p> :
+      {loading ? <Loading className="admin-empty">Loading drafts…</Loading> : loadError ? null : drafts.length === 0 ? <p className="admin-empty">No drafts yet.</p> :
         <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Announcement drafts">
           <table className="admin-table"><thead><tr><th scope="col">Title</th><th scope="col">Message</th><th scope="col">Actions</th></tr></thead><tbody>
             {drafts.map((draft) => <tr key={draft.id}><th scope="row">{draft.title}</th><td>{draft.body}</td><td><div className="cms-actions">
@@ -135,7 +136,7 @@ export function LiveAnnouncements() {
     </section>}
     <section className="admin-panel">
       <div className="admin-panel-heading"><div><h2>Published announcements</h2><p>Visible to everyone.</p></div></div>
-      {announcementsStatus === 'loading' ? <p className="admin-empty" role="status">Loading announcements…</p> : announcementsStatus === 'error' ?
+      {announcementsStatus === 'loading' ? <Loading className="admin-empty">Loading announcements…</Loading> : announcementsStatus === 'error' ?
         <p className="admin-empty" role="alert">Could not load published announcements. <button className="admin-outline-button" type="button" onClick={retryCommunity}>Try again</button></p> :
         announcements.length === 0 ? <p className="admin-empty">No published announcements.</p> :
           <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Published announcements"><table className="admin-table">

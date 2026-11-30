@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Loading } from './Loading'
 import { toast } from 'sonner'
 import { ArrowDown, ArrowUp, Check, Plus, Trash2, X } from 'lucide-react'
 import { editorProblems, getAdminQuiz, getQuizResults, saveQuiz } from '../sunday-school/quizApi'
@@ -82,7 +83,7 @@ export function QuizEditorModal({ lessonId, lessonTitle, onClose, onSaved }: { l
       <button type="button" role="tab" aria-selected={tab === 'results'} aria-pressed={tab === 'results'} onClick={() => setTab('results')}>Results</button>
     </div>
     {error ? <p className="error" role="alert">{error}</p>
-      : tab === 'results' ? (!results ? <p role="status">Loading results…</p>
+      : tab === 'results' ? (!results ? <Loading>Loading results…</Loading>
         : results.length === 0 ? <p className="quiz-editor-empty">No one has taken this quiz yet.</p>
           : <div className="quiz-results-wrap"><table className="quiz-results">
             <thead><tr><th scope="col">Member</th><th scope="col">Best score</th><th scope="col">Attempts</th><th scope="col">Last taken</th></tr></thead>
@@ -93,7 +94,7 @@ export function QuizEditorModal({ lessonId, lessonTitle, onClose, onSaved }: { l
               <td>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(row.lastAttemptAt))}</td>
             </tr>)}</tbody>
           </table></div>)
-        : !questions ? <p role="status">Loading the quiz…</p>
+        : !questions ? <Loading>Loading the quiz…</Loading>
           : <div className="quiz-editor">
             <p className="quiz-editor-intro">Members answer these after reading the lesson. Choose the correct answer with the tick. Leave every question empty and save to remove the quiz.</p>
             {questions.map((question, index) => <fieldset key={index} className="quiz-editor-question">

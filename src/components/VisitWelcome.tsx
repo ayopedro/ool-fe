@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { ChurchPhoneLink } from '../settings/ChurchPhone'
 import './VisitWelcome.css'
 import { Accessibility, Baby, Bus, Smile } from 'lucide-react'
 
@@ -15,7 +16,7 @@ export function VisitWelcome() {
       <div className="visit-welcome-intro">
         <h2 id="visit-welcome-title">Your first visit, made a little easier.</h2>
         <p>Whether you’re new to church or new to Southampton, there’s room for you here.</p>
-        <a className="btn" href="tel:+442382549777">Talk to the church</a>
+        <ChurchPhoneLink className="btn">Talk to the church</ChurchPhoneLink>
       </div>
       <div className="visit-questions">
         {questions.map((question) => (

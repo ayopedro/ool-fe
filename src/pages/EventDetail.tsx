@@ -1,4 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
+import { Loading } from '../components/Loading'
+import { ChurchPhoneLink } from '../settings/ChurchPhone'
 import { useContent } from '../content/ContentContext'
 import { eventTiming, formatEventDate } from '../content/events'
 import { isStreamUrl } from '../content/livestream'
@@ -9,7 +11,7 @@ export function EventDetail() {
   const { id } = useParams()
   const { content: { events }, eventsStatus, retryCommunity } = useContent()
   const event = events.find((item) => item.id === id)
-  if (eventsStatus === 'loading') return <p className="section page-top" role="status">Loading event…</p>
+  if (eventsStatus === 'loading') return <Loading className="section page-top">Loading event…</Loading>
   if (eventsStatus === 'error') return <p className="section page-top" role="alert">Could not load this event. <button type="button" onClick={retryCommunity}>Try again</button></p>
   if (!event) return <article className="section page-top"><Link className="link" to="/events">All events</Link><h1>Event unavailable</h1><p>{eventsStatus === 'unavailable' ? 'Event details are not currently available.' : 'This event is no longer available.'}</p></article>
   return (
@@ -27,7 +29,7 @@ export function EventDetail() {
         <div className="event-detail-links">
           {isStreamUrl(event.registrationUrl) && <a className="btn" href={event.registrationUrl} target="_blank" rel="noopener noreferrer">Register <NewTabIndicator /></a>}
           {isStreamUrl(event.calendarUrl) && <a className="btn btn-ghost" href={event.calendarUrl} target="_blank" rel="noopener noreferrer">Add to calendar <NewTabIndicator /></a>}
-          <a className="link" href="tel:+442382549777">Call the church</a>
+          <ChurchPhoneLink className="link">Call the church</ChurchPhoneLink>
         </div>
         {!event.registrationUrl && !event.calendarUrl && <p className="muted small">No registration or calendar links have been provided for this event.</p>}
         {((event.registrationUrl && !isStreamUrl(event.registrationUrl)) || (event.calendarUrl && !isStreamUrl(event.calendarUrl))) && <p className="muted small">An event link is invalid. Please contact the church for details.</p>}
