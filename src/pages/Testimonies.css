@@ -1,23 +1,23 @@
 .testimony-workspace { max-width: 48rem !important; }
-.testimony-workspace > p { margin: 0 0 1rem; color: #536d64; }
-.testimony-panel { display: grid; gap: .75rem; margin-top: 1.5rem; padding: 1.5rem; border: 1px solid #dfe9e3; border-radius: .8rem; background: #fff; }
+.testimony-workspace > p { margin: 0 0 1rem; color: #61516f; }
+.testimony-panel { display: grid; gap: .75rem; margin-top: 1.5rem; padding: 1.5rem; border: 1px solid #e5dfe9; border-radius: .8rem; background: #fff; }
 .testimony-panel h2 { margin: 0; font: 700 1.15rem var(--sans); }
 .testimony-panel > p { margin: 0; }
-.testimony-panel textarea { width: 100%; padding: .8rem; border: 1px solid #aebfb7; border-radius: .5rem; background: #f7faf8; color: #213e33; font: inherit; resize: vertical; }
+.testimony-panel textarea { width: 100%; padding: .8rem; border: 1px solid #b9aebf; border-radius: .5rem; background: #f9f7fa; color: #2b1f40; font: inherit; resize: vertical; }
 .testimony-panel fieldset { display: grid; gap: .75rem; margin: .5rem 0; padding: 0; border: 0; }
 .testimony-panel legend { margin-bottom: .75rem; font-weight: 700; }
 .testimony-panel .testimony-choice { display: flex; align-items: center; gap: .6rem; font-weight: 400; }
-.testimony-choice input { width: auto; margin: 0; accent-color: #176f5e; }
+.testimony-choice input { width: auto; margin: 0; accent-color: #3c1076; }
 .testimony-panel .btn { justify-self: start; }
 .testimony-notice { padding: 1rem; border: 1px solid #e4d7b6; border-radius: .6rem; background: #fffaf0; }
 .testimony-error { color: #a02222 !important; }
-.testimony-text-button { padding: .25rem 0; border: 0; background: none; color: #176f5e; font: 700 .9rem var(--sans); text-decoration: underline; cursor: pointer; justify-self: start; }
+.testimony-text-button { padding: .25rem 0; border: 0; background: none; color: #3c1076; font: 700 .9rem var(--sans); text-decoration: underline; cursor: pointer; justify-self: start; }
 .testimony-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
-.testimony-secondary { padding: .65rem 1rem; border: 1px solid #9aaca3; border-radius: .5rem; background: #fff; color: #213e33; font: 700 .9rem var(--sans); cursor: pointer; }
+.testimony-secondary { padding: .65rem 1rem; border: 1px solid #a59aac; border-radius: .5rem; background: #fff; color: #2b1f40; font: 700 .9rem var(--sans); cursor: pointer; }
 .testimony-secondary:disabled, .testimony-text-button:disabled { opacity: .6; cursor: not-allowed; }
-.testimony-text-button:focus-visible, .testimony-secondary:focus-visible { outline: 2px solid #176f5e; outline-offset: 3px; }
+.testimony-text-button:focus-visible, .testimony-secondary:focus-visible { outline: 2px solid #3c1076; outline-offset: 3px; }
 .testimony-content { white-space: pre-wrap; overflow-wrap: anywhere; }
 .testimony-public > p { margin-top: .75rem; }
 .testimony-public-list { max-width: 48rem; margin-top: 2rem; }
 .testimony-public-list article { padding: 1.5rem 0; border-top: 1px solid var(--line); }
-.testimony-public-list .testimony-author { margin-top: .75rem; color: #48635b; font-weight: 700; }
+.testimony-public-list .testimony-author { margin-top: .75rem; color: #554665; font-weight: 700; }

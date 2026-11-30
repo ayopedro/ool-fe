@@ -9,7 +9,7 @@ import { getLivestream } from './livestreamApi'
 
 type Status = 'unavailable' | 'loading' | 'ready' | 'error'
 type ContentState = { content: Content; richBodies: RichBodies; editorialStatus: Status; retry: () => void; eventsStatus: Status; announcementsStatus: Status; announcements: Announcement[]; retryCommunity: () => void; directoryStatus: Record<DirectoryKind, Status>; retryDirectory: (kind: DirectoryKind) => void; livestreamStatus: Status; retryLivestream: () => void }
-const emptyEditorial = { ...initialContent, posts: [], pastorDesk: [], devotionals: [], messages: [] }
+const emptyEditorial = { ...initialContent, posts: [], pastorDesk: [], devotionals: [], messages: [], recordings: [], csr: [] }
 const ContentContext = createContext<ContentState>({ content: initialContent, richBodies: {}, editorialStatus: 'ready', retry: () => {}, eventsStatus: 'unavailable', announcementsStatus: 'unavailable', announcements: [], retryCommunity: () => {}, directoryStatus: { groups: 'loading', departments: 'loading' }, retryDirectory: () => {}, livestreamStatus: 'loading', retryLivestream: () => {} })
 
 function useDirectory(kind: DirectoryKind) {

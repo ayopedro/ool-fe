@@ -21,6 +21,7 @@ const pages: Record<string, [string, string]> = {
   '/care': ['Care and support', 'Pastoral care, counselling, prayer and practical help from the Oasis of Life church family.'],
   '/counselling': ['Counselling', 'Ask for confidential counselling from the Oasis of Life pastoral team.'],
   '/new': ['I’m new here', 'New to Oasis of Life? Tell us a little about yourself and our welcome team will help you settle in.'],
+  '/csr': ['Community outreach (CSR)', 'Christian social responsibility at Oasis of Life: our baby bank, Christmas outreach, Bibles to schools and more across Southampton.'],
   '/prayer': ['Share a prayer request', 'Tell us how we can pray with you. Our Intercessors pray for every request.'],
   '/help-bank': ['Help Bank', 'Share items, skills and accommodation with the church family, or ask for a helping hand.'],
   '/testimony': ['Testimonies', 'Stories of what God has done in the lives of our church family.'],
@@ -29,15 +30,15 @@ const pages: Record<string, [string, string]> = {
   '/resources': ['Hymns and declarations', 'Hymns and declarations for worship and reflection.'],
   '/bulletins': ['Sunday bulletins', 'Read this week’s Sunday bulletin and past editions.'],
   '/newsletter': ['Newsletter', 'Sign up for church news, events and encouragement by email.'],
-  '/login': ['Sign in', 'Sign in to the Oasis of Life member portal.'],
-  '/signup': ['Join the community', 'Create your Oasis of Life account to join the member portal.'],
+  '/login': ['Sign in', 'Sign in to the Oasis of Life Oasis Connect.'],
+  '/signup': ['Join the community', 'Create your Oasis of Life account to join Oasis Connect.'],
 }
 
 /** Title and description for a path. The portal and admin are private and kept out of search results. */
 export function metaFor(pathname: string): RouteMetaInfo {
   const path = pathname.replace(/\/+$/, '') || '/'
   if (path.startsWith('/portal') || path.startsWith('/admin') || path.startsWith('/studio')) {
-    return { title: `${path.startsWith('/admin') ? 'Admin' : 'Member portal'} · ${SITE}`, description: DEFAULT_DESCRIPTION, private: true }
+    return { title: `${path.startsWith('/admin') ? 'Admin' : 'Oasis Connect'} · ${SITE}`, description: DEFAULT_DESCRIPTION, private: true }
   }
   const exact = pages[path]
   const section = exact ?? pages[`/${path.split('/')[1]}`]

@@ -1,46 +1,62 @@
 .new-members-search { position: relative; display: flex; align-items: center; flex: 1 1 18rem; max-width: 26rem; }
-.new-members-search svg { position: absolute; left: .85rem; color: #64766d; }
+.new-members-search svg { position: absolute; left: .85rem; color: #6e6377; }
 .admin-main .new-members-search input { width: 100%; padding-left: 2.4rem; border-radius: 999px; }
 .new-members-tabs { display: flex; flex-wrap: wrap; gap: .3rem; margin: 1.25rem 0 1rem; }
-.new-members-tabs button { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .9rem; border: 1px solid #d4e3da; border-radius: 999px; background: #fff; color: #3c5a4c; font: 700 .85rem var(--sans); cursor: pointer; }
-.new-members-tabs button[aria-selected="true"] { border-color: #176f5e; background: #176f5e; color: #fff; }
+.new-members-tabs button { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .9rem; border: 1px solid #ded4e3; border-radius: 999px; background: #fff; color: #493a5c; font: 700 .85rem var(--sans); cursor: pointer; }
+.new-members-tabs button[aria-selected="true"] { border-color: #3c1076; background: #3c1076; color: #fff; }
 .new-members-tabs button span { padding: 0 .4rem; border-radius: 999px; background: rgb(0 0 0 / .08); font-size: .75rem; }
 .new-members-tabs button[aria-selected="true"] span { background: rgb(255 255 255 / .25); }
 .new-members-list { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
-.new-members-list button { display: flex; align-items: center; gap: 1rem; width: 100%; padding: 1rem 1.1rem; border: 1px solid #e0e8e2; border-radius: .9rem; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color .12s, box-shadow .12s; }
-.new-members-list button:hover { border-color: #b9d3c4; box-shadow: 0 6px 18px #153c350d; }
+.new-members-list button { display: flex; align-items: center; gap: 1rem; width: 100%; padding: 1rem 1.1rem; border: 1px solid #e5e0e8; border-radius: .9rem; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color .12s, box-shadow .12s; }
+.new-members-list button:hover { border-color: #c9b9d3; box-shadow: 0 6px 18px #21123f0d; }
 .new-members-avatar { display: grid; place-items: center; flex-shrink: 0; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #f4ecd9; color: #5b3b07; font-weight: 800; }
 .new-members-main { display: grid; flex: 1; gap: .25rem; min-width: 0; }
-.new-members-main strong { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; color: #1f3b30; }
-.new-members-main small { color: #64766d; overflow-wrap: anywhere; }
+.new-members-main strong { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; color: #281d3d; }
+.new-members-main small { color: #6e6377; overflow-wrap: anywhere; }
 .new-members-flag { display: inline-flex; align-items: center; gap: .25rem; padding: .1rem .5rem; border-radius: 999px; background: #fff3df; color: #8a5a00; font-size: .72rem; font-weight: 800; }
 .new-members-interests { display: flex; flex-wrap: wrap; gap: .3rem; }
-.new-members-interests span { padding: .1rem .5rem; border-radius: 999px; background: #eef5f1; color: #176252; font-size: .75rem; font-weight: 700; }
+.new-members-interests span { padding: .1rem .5rem; border-radius: 999px; background: #f2eef5; color: #341168; font-size: .75rem; font-weight: 700; }
 .new-members-meta { display: grid; flex-shrink: 0; justify-items: end; gap: .25rem; text-align: right; }
-.new-members-meta small { color: #7a8d83; font-size: .78rem; }
+.new-members-meta small { color: #867a8d; font-size: .78rem; }
 .newcomer-status { padding: .15rem .6rem; border-radius: 999px; font-size: .75rem; font-weight: 800; }
 .newcomer-status.is-new { background: #fff3df; color: #8a5a00; }
 .newcomer-status.is-contacted { background: #e5f0fb; color: #1d4f86; }
 .newcomer-status.is-visited { background: #efe9fb; color: #5b3aa6; }
 .newcomer-status.is-joined { background: #e4f4e8; color: #1f6b40; }
-.newcomer-status.is-not-interested { background: #f1f3f2; color: #5e6f66; }
+.newcomer-status.is-not-interested { background: #f2f1f3; color: #675d70; }
 .new-member-detail { display: grid; gap: 1.1rem; }
 .new-member-contact { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
-.new-member-contact a, .new-member-contact span { display: inline-flex; align-items: center; gap: .35rem; color: #176f5e; font-weight: 700; overflow-wrap: anywhere; }
-.new-member-contact span { color: #536b5f; }
+.new-member-contact a, .new-member-contact span { display: inline-flex; align-items: center; gap: .35rem; color: #3c1076; font-weight: 700; overflow-wrap: anywhere; }
+.new-member-contact span { color: #60516d; }
 .new-member-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .85rem; }
 .new-member-controls label { display: grid; gap: .35rem; font-size: .88rem; font-weight: 600; }
-.new-member-account { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .8rem 1rem; border-radius: .8rem; background: #f3f8f5; color: #3c5a4c; font-size: .9rem; }
+.new-member-account { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .8rem 1rem; border-radius: .8rem; background: #f6f3f8; color: #493a5c; font-size: .9rem; }
 .new-member-account span { flex: 1 1 14rem; }
 .new-member-facts { display: grid; gap: .75rem; margin: 0; }
-.new-member-facts dt { color: #64766d; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
-.new-member-facts dd { margin: .2rem 0 0; color: #1f3b30; white-space: pre-wrap; }
+.new-member-facts dt { color: #6e6377; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.new-member-facts dd { margin: .2rem 0 0; color: #281d3d; white-space: pre-wrap; }
 .app-modal .new-member-notes h3 { display: flex; align-items: center; gap: .4rem; margin: 0 0 .6rem; font: 800 .95rem var(--sans); }
 .new-member-notes form { display: grid; gap: .5rem; }
 .new-member-notes form .btn { justify-self: end; }
 .new-member-notes ol { display: grid; gap: .55rem; margin: .8rem 0 0; padding: 0; list-style: none; }
-.new-member-notes li { padding: .7rem .85rem; border-left: 3px solid #b9d3c4; border-radius: 0 .6rem .6rem 0; background: #fafcfb; }
+.new-member-notes li { padding: .7rem .85rem; border-left: 3px solid #c9b9d3; border-radius: 0 .6rem .6rem 0; background: #fbfafc; }
 .new-member-notes li p { margin: 0; white-space: pre-wrap; }
-.new-member-notes li small { color: #7a8d83; font-size: .78rem; }
-.new-member-muted { color: #64766d; font-size: .9rem; }
+.new-member-notes li small { color: #867a8d; font-size: .78rem; }
+.new-member-muted { color: #6e6377; font-size: .9rem; }
 @media (max-width: 640px) { .new-members-list button { flex-wrap: wrap; } .new-members-meta { justify-items: start; text-align: left; } }
+
+/* Insights */
+.newcomer-insights { margin-top: 1.25rem; padding: 1.1rem 1.25rem; border: 1px solid #e5e0e8; border-radius: 1rem; background: #fff; }
+.newcomer-insights > summary { display: flex; align-items: baseline; gap: .75rem; cursor: pointer; list-style: none; }
+.newcomer-insights > summary::-webkit-details-marker { display: none; }
+.admin-main .newcomer-insights h2 { margin: 0; }
+.newcomer-insights > summary span { color: #6e6377; font-size: .85rem; }
+.newcomer-insight-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: .75rem; margin-top: 1rem; }
+.newcomer-insight-tiles div { display: grid; gap: .15rem; padding: .85rem 1rem; border-radius: .8rem; background: #f9f6fa; }
+.newcomer-insight-tiles strong { color: #1f0f3e; font: 800 1.5rem var(--sans); }
+.newcomer-insight-tiles span { color: #6e6377; font-size: .82rem; font-weight: 600; }
+.newcomer-insight-tiles .is-alert { background: #fff3df; }
+.newcomer-insight-tiles .is-alert strong { color: #8a5a00; }
+.newcomer-insight-charts { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; margin-top: 1.25rem; }
+.admin-main .newcomer-insight-charts h3 { margin: 0 0 .6rem; font-size: .9rem; }
+@media (max-width: 1000px) { .newcomer-insight-charts { grid-template-columns: 1fr; } }

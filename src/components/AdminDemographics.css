@@ -1,18 +1,18 @@
 .admin-demographics { margin-top: 2rem; }
 .demographics-heading { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1rem; }
 .portal-main .demographics-heading h2 { margin: 0 0 .25rem; font: 700 1.15rem/1.3 var(--sans); letter-spacing: 0; }
-.demographics-heading p, .demographic-panel > p { color: #536b5f; font-size: .86rem; }
+.demographics-heading p, .demographic-panel > p { color: #60516d; font-size: .86rem; }
 .demographics-heading > p { display: flex; align-items: center; gap: .4rem; }
 .demographics-heading > p svg { flex-shrink: 0; }
 .demographics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .demographic-panel { padding: 1.4rem; }
 .demographic-panel h3 { margin: 0 0 .3rem; font: 700 1rem/1.3 var(--sans); letter-spacing: 0; }
 .demographic-list { display: grid; gap: .9rem; margin-top: 1.4rem; padding: 0; list-style: none; }
-.demographic-list li > div { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .35rem; color: #365447; font-size: .88rem; }
-.demographic-list strong { flex-shrink: 0; color: #213e33; }
-.demographic-list small { color: #536b5f; font-size: .8rem; font-weight: 400; }
-.demographic-track { display: block; height: .4rem; overflow: hidden; border-radius: 1rem; background: #e6eee8; }
-.demographic-track > span { display: block; height: 100%; border-radius: inherit; background: #47896c; }
+.demographic-list li > div { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .35rem; color: #433456; font-size: .88rem; }
+.demographic-list strong { flex-shrink: 0; color: #2b1f40; }
+.demographic-list small { color: #60516d; font-size: .8rem; font-weight: 400; }
+.demographic-track { display: block; height: .4rem; overflow: hidden; border-radius: 1rem; background: #ebe6ee; }
+.demographic-track > span { display: block; height: 100%; border-radius: inherit; background: #6c428e; }
 @media (max-width: 650px) {
   .demographics-heading { align-items: flex-start; flex-direction: column; }
   .demographics-grid { grid-template-columns: 1fr; }

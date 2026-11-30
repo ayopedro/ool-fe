@@ -1,13 +1,13 @@
-.watch-hero { background: #153c35; color: #fff; padding: clamp(3rem, 6vw, 5rem) clamp(1.25rem, 5vw, 5rem); }
+.watch-hero { background: #21123f; color: #fff; padding: clamp(3rem, 6vw, 5rem) clamp(1.25rem, 5vw, 5rem); }
 .watch-hero-inner { max-width: 1280px; margin: auto; }
 .watch-intro { display: flex; justify-content: space-between; align-items: end; gap: 2rem; margin-bottom: 2.5rem; }
 .watch-intro h1 { max-width: 17ch; font-size: clamp(2.5rem, 4.5vw, 4.5rem); }
-.watch-intro p { max-width: 30ch; color: #d4e5dc; font-size: 1.15rem; }
-.watch-player { aspect-ratio: 16 / 9; overflow: hidden; border-radius: 1rem; background: #0b1c19; }
+.watch-intro p { max-width: 30ch; color: #dfd4e5; font-size: 1.15rem; }
+.watch-player { aspect-ratio: 16 / 9; overflow: hidden; border-radius: 1rem; background: #0f0a1d; }
 .watch-player iframe { display: block; width: 100%; height: 100%; border: 0; }
-.watch-offline { display: flex; flex-direction: column; justify-content: center; align-items: start; min-height: 20rem; padding: clamp(2rem, 5vw, 4rem); border: 1px solid #ffffff36; border-radius: 1rem; background: #102f29; }
+.watch-offline { display: flex; flex-direction: column; justify-content: center; align-items: start; min-height: 20rem; padding: clamp(2rem, 5vw, 4rem); border: 1px solid #ffffff36; border-radius: 1rem; background: #190e31; }
 .watch-offline h2 { max-width: 22ch; margin-bottom: 1rem; font-size: clamp(1.8rem, 3vw, 2.8rem); }
-.watch-offline p, .watch-help { color: #d4e5dc; }
+.watch-offline p, .watch-help { color: #dfd4e5; }
 .watch-external, .watch-help a { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
 .watch-external { margin-top: 1.5rem; }
 .watch-help { margin-top: 1.2rem; }

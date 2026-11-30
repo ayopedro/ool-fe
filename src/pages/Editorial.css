@@ -7,7 +7,7 @@
 .editorial-entry h2 a:hover { color: var(--gold); }
 .editorial-entry p { max-width: 65ch; margin-bottom: 1rem; }
 .devotional-sources { display: grid; gap: 1rem; margin-bottom: 4rem; }
-.devotional-source { display: flex; justify-content: space-between; align-items: center; gap: 2rem; padding: clamp(1.5rem, 3vw, 2.5rem); border-radius: 1rem; background: #e4f2e9; }
+.devotional-source { display: flex; justify-content: space-between; align-items: center; gap: 2rem; padding: clamp(1.5rem, 3vw, 2.5rem); border-radius: 1rem; background: #ede4f2; }
 .devotional-source h2 { margin-bottom: .5rem; font-size: 1.5rem; }
 .devotional-source .btn { flex-shrink: 0; }
 .editorial-detail { max-width: 900px; }

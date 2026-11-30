@@ -21,6 +21,7 @@ export function EventDetail() {
       {eventTiming(event.date).today && <p className="event-today-label">Happening today</p>}
       <p className="event-detail-date"><time dateTime={event.date}>{formatEventDate(event.date)}</time> · {event.times}</p>
       {event.location && <p>{event.location}</p>}
+      {event.departmentName && <p className="event-host">Hosted by <Link className="link" to={`/departments/${encodeURIComponent(event.departmentSlug)}`}>{event.departmentName}</Link></p>}
       {isStreamUrl(event.image) && <img className="event-detail-image" src={event.image} alt={event.imageAlt || ''} />}
       {event.description && <p>{event.description}</p>}
       <div className="event-detail-actions">

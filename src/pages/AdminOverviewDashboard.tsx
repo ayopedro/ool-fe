@@ -106,7 +106,7 @@ export function AdminOverviewDashboard() {
             <div className="overview-panel-head"><div><h2 id="membership-title">Membership</h2><p>Account status</p></div></div>
             <SegmentedBar label="Membership status" parts={[
               { label: 'Active', value: data.members.active, color: '#0f8a6a', ink: 'light' },
-              { label: 'Inactive', value: data.members.inactive, color: '#c3d0c9', ink: 'dark' },
+              { label: 'Inactive', value: data.members.inactive, color: '#cbc3d0', ink: 'dark' },
               { label: 'Suspended', value: data.members.suspended, color: '#c4314b', ink: 'light' },
             ]} />
             <h3 className="overview-subhead">Last signed in</h3>

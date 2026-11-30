@@ -3,7 +3,7 @@
 .bulletins-intro { max-width: 55ch; margin-top: 1rem; color: var(--muted); font-size: 1.15rem; }
 .bulletins-status { margin-top: 2.5rem; }
 .bulletins-status .btn { margin-top: 1rem; }
-.bulletins-latest { margin-top: 3rem; padding: clamp(1.5rem, 4vw, 2.5rem); background: #e7f2eb; border-radius: .65rem; }
+.bulletins-latest { margin-top: 3rem; padding: clamp(1.5rem, 4vw, 2.5rem); background: #eee7f2; border-radius: .65rem; }
 .bulletins-latest h2, .bulletins-archive h2 { margin: 0 0 1.25rem; font-size: clamp(1.5rem, 3vw, 2rem); }
 .bulletin-entry { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
 .bulletin-details { display: grid; gap: .25rem; }

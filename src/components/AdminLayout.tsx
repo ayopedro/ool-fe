@@ -73,7 +73,7 @@ export function AdminLayout() {
             </div>
           </div>}
           <div className="admin-nav-footer">
-          {navigationUser?.role === 'admin' && <Link className="admin-website-link" to="/portal" onClick={() => setMenuOpen(false)}><CircleUserRound size={18} aria-hidden="true" /><span>Member portal</span></Link>}
+          {navigationUser?.role === 'admin' && <Link className="admin-website-link" to="/portal" onClick={() => setMenuOpen(false)}><CircleUserRound size={18} aria-hidden="true" /><span>Oasis Connect</span></Link>}
           <Link className="admin-website-link" to="/studio"><ExternalLink size={18} aria-hidden="true" /><span>Content editor</span></Link>
           <Link className="admin-website-link" to="/"><ExternalLink size={18} aria-hidden="true" /><span>View website</span></Link>
           </div>

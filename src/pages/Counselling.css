@@ -2,7 +2,7 @@
 .counselling-intro { max-width: 46rem; }
 .counselling-urgent { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 .counselling-urgent h3 { margin-bottom: .6rem; }
-.counselling-hint { color: #48635b; font-size: .9rem; font-weight: 400; }
+.counselling-hint { color: #554665; font-size: .9rem; font-weight: 400; }
 .counselling-staff > p { max-width: 65ch; }
 .counselling-requests { margin-top: 2rem; }
 .counselling-requests ul { display: grid; gap: 1rem; padding: 0; list-style: none; }

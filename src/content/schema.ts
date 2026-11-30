@@ -1,4 +1,4 @@
-export type Section = 'posts' | 'events' | 'messages' | 'groups' | 'departments' | 'services' | 'hymns' | 'declarations' | 'pastorDesk' | 'devotionals' | 'recordings'
+export type Section = 'posts' | 'events' | 'messages' | 'groups' | 'departments' | 'services' | 'hymns' | 'declarations' | 'pastorDesk' | 'devotionals' | 'recordings' | 'csr'
 export type Entry = { id: string; [key: string]: string }
 export type Livestream = { url: string; enabled: boolean }
 export type Content = Record<Section, Entry[]> & { livestream: Livestream }
@@ -33,6 +33,15 @@ export const sections: Record<Section, { label: string; singular: string; fields
       { key: 'description', label: 'Description', type: 'textarea' },
       { key: 'url', label: 'YouTube video URL', type: 'url' },
       { key: 'image', label: 'Thumbnail URL', type: 'url', optional: true },
+    ],
+  },
+  csr: {
+    label: 'CSR initiatives', singular: 'CSR initiative', fields: [
+      { key: 'title', label: 'Name' },
+      { key: 'summary', label: 'Short summary' },
+      { key: 'description', label: 'About it', type: 'textarea', optional: true },
+      { key: 'when', label: 'When it happens', optional: true },
+      { key: 'howToHelp', label: 'How people can help', type: 'textarea', optional: true },
     ],
   },
   pastorDesk: { label: 'Pastor’s desk', singular: 'pastor’s message', fields: articleFields },

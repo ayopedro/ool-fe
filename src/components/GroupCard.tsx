@@ -21,7 +21,7 @@ const iconRules: [RegExp, LucideIcon][] = [
 ]
 
 const palettes = [
-  ['#0f3029', '#176f5e'],
+  ['#180d32', '#3c1076'],
   ['#2a1c6e', '#5a46b5'],
   ['#7a3d12', '#d08a2e'],
   ['#0e3a52', '#2b7fa8'],

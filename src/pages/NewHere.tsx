@@ -53,7 +53,7 @@ export function NewHere() {
           <span aria-hidden="true"><CheckCircle2 size={30} /></span>
           <h3>Thank you{form.firstName.trim() ? `, ${form.firstName.trim()}` : ''}!</h3>
           <p>Our welcome team has your details and will be in touch soon.</p>
-          {sent.account === 'invited' && <p className="newcomer-account-note">We’ve emailed you a link to choose a password and finish your member portal profile. Check your inbox (and spam folder).</p>}
+          {sent.account === 'invited' && <p className="newcomer-account-note">We’ve emailed you a link to choose a password and finish your Oasis Connect profile. Check your inbox (and spam folder).</p>}
           {sent.account === 'existing' && <p className="newcomer-account-note">You already have an account with this email. <Link className="link" to="/login">Sign in</Link> or <Link className="link" to="/forgot-password">reset your password</Link>.</p>}
           <Link className="btn btn-ghost btn-small" to="/visit">Plan your next visit</Link>
         </div> : <form className="newcomer-form" onSubmit={(event) => { void submit(event) }} noValidate>

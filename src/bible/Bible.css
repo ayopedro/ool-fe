@@ -29,10 +29,10 @@
 .bible-picker select { min-width: 0; }
 .bible-passage { padding: clamp(1.25rem, 4vw, 2.25rem); border: 1px solid var(--line); border-radius: 1rem; background: #fff; }
 .bible-chapter-text { color: var(--ink); font: 400 1.08rem/1.85 var(--serif); }
-.bible-passage .bible-copyright { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #eef2ef; }
+.bible-passage .bible-copyright { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #f1eef2; }
 .bible-pager { display: flex; justify-content: space-between; gap: 1rem; }
 .bible-pager a { display: inline-flex; align-items: center; gap: .5rem; padding: .7rem .9rem; border: 1px solid var(--line); border-radius: .75rem; background: #fff; color: var(--ink); font-weight: 700; text-decoration: none; }
-.bible-pager a:hover { border-color: #9dbdad; }
+.bible-pager a:hover { border-color: #b19dbd; }
 .bible-pager a span { display: grid; }
 .bible-pager small { color: var(--muted); font-size: .72rem; font-weight: 600; }
 .bible-pager-next { margin-left: auto; text-align: right; }
@@ -51,7 +51,7 @@
 
 /* Formatted passage */
 .passage-text { color: var(--ink); font: 400 1.1rem/1.9 var(--serif); }
-.passage-heading { margin: 1.75rem 0 .5rem; color: #176f5e; font: 700 1rem/1.4 var(--sans); letter-spacing: .02em; }
+.passage-heading { margin: 1.75rem 0 .5rem; color: #3c1076; font: 700 1rem/1.4 var(--sans); letter-spacing: .02em; }
 .passage-heading:first-child { margin-top: 0; }
 .passage-para { margin: 0 0 1rem; }
 .passage-m, .passage-nb { margin-top: -.5rem; }

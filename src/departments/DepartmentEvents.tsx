@@ -1,0 +1,96 @@
+import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
+import { toast } from 'sonner'
+import { BellRing, CalendarPlus, Clock, Globe, MapPin, Trash2 } from 'lucide-react'
+import { useAuth } from '../auth/useAuth'
+import { useConfirmation } from '../components/Confirmation'
+import type { CommunityEvent } from '../content/community'
+import { formatEventDate } from '../content/events'
+import { eventStart } from '../content/eventStart'
+import './DepartmentEvents.css'
+
+const TIMEZONE = 'Europe/London'
+
+function timeLabel(time: string) {
+  const [hours, minutes] = time.split(':').map(Number)
+  const suffix = hours >= 12 ? 'pm' : 'am'
+  const hour = hours % 12 || 12
+  return minutes ? `${hour}:${String(minutes).padStart(2, '0')}${suffix}` : `${hour}${suffix}`
+}
+
+/** A department's upcoming events. Leaders (and admins who manage events) can add and remove them. */
+export function DepartmentEvents({ departmentId, canManage }: { departmentId: string; canManage: boolean }) {
+  const { request } = useAuth()
+  const confirm = useConfirmation()
+  const [events, setEvents] = useState<CommunityEvent[] | null>(null)
+  const [adding, setAdding] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [form, setForm] = useState({ title: '', date: '', time: '', location: '', description: '', sendReminder: true, showOnWebsite: false, isCsr: false })
+
+  useEffect(() => {
+    let active = true
+    request<CommunityEvent[]>(`departments/${encodeURIComponent(departmentId)}/events`).then((value) => { if (active) setEvents(value) }).catch(() => { if (active) setEvents([]) })
+    return () => { active = false }
+  }, [request, departmentId])
+
+  async function add(event: FormEvent) {
+    event.preventDefault()
+    if (busy) return
+    if (!form.title.trim() || !form.date || !form.time) { toast.error('Add a title, date and start time.'); return }
+    setBusy(true)
+    try {
+      const created = await request<CommunityEvent>(`departments/${encodeURIComponent(departmentId)}/events`, 'POST', {
+        title: form.title.trim(), date: form.date, times: timeLabel(form.time),
+        startsAt: eventStart(form.date, form.time, TIMEZONE), startTimezone: TIMEZONE,
+        location: form.location.trim() || null, description: form.description.trim() || null, sendReminder: form.sendReminder,
+        showOnWebsite: form.showOnWebsite, isCsr: form.showOnWebsite && form.isCsr,
+      })
+      setEvents((current) => [...(current ?? []), created].sort((a, b) => a.date.localeCompare(b.date)))
+      setForm({ title: '', date: '', time: '', location: '', description: '', sendReminder: true, showOnWebsite: false, isCsr: false })
+      setAdding(false)
+      toast.success(form.showOnWebsite ? 'Event added and shared on the church website.' : form.sendReminder ? 'Event added. Members will be reminded the day before.' : 'Event added.')
+    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'The event could not be added.') } finally { setBusy(false) }
+  }
+
+  async function remove(item: CommunityEvent) {
+    if (busy || !await confirm({ message: `Delete “${item.title}”?`, confirmLabel: 'Delete event' })) return
+    setBusy(true)
+    try {
+      await request(`departments/${encodeURIComponent(departmentId)}/events/${encodeURIComponent(item.id)}`, 'DELETE')
+      setEvents((current) => current?.filter((entry) => entry.id !== item.id) ?? null)
+      toast.success('Event deleted.')
+    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'The event could not be deleted.') } finally { setBusy(false) }
+  }
+
+  if (!events || (!events.length && !canManage)) return null
+  return <section className="dept-events" aria-labelledby="dept-events-title">
+    <div className="dept-events-head">
+      <h2 id="dept-events-title">Coming up</h2>
+      {canManage && !adding && <button className="btn btn-small btn-ghost" type="button" onClick={() => setAdding(true)}><CalendarPlus size={15} aria-hidden="true" />Add event</button>}
+    </div>
+    {adding && <form className="dept-events-form" onSubmit={(event) => { void add(event) }}>
+      <label className="is-wide">What’s happening<input value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} maxLength={200} placeholder="e.g. Choir rehearsal" required /></label>
+      <label>Date<input type="date" value={form.date} onChange={(event) => setForm({ ...form, date: event.target.value })} required /></label>
+      <label>Starts<input type="time" value={form.time} onChange={(event) => setForm({ ...form, time: event.target.value })} required /></label>
+      <label className="is-wide">Where <span className="dept-events-optional">Optional</span><input value={form.location} onChange={(event) => setForm({ ...form, location: event.target.value })} maxLength={500} placeholder="e.g. Main hall" /></label>
+      <label className="is-wide">Details <span className="dept-events-optional">Optional</span><textarea rows={2} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} maxLength={5000} /></label>
+      <label className="dept-events-check is-wide"><input type="checkbox" checked={form.sendReminder} onChange={(event) => setForm({ ...form, sendReminder: event.target.checked })} /> Send members a reminder the day before</label>
+      <label className="dept-events-check is-wide"><input type="checkbox" checked={form.showOnWebsite} onChange={(event) => setForm({ ...form, showOnWebsite: event.target.checked })} /> Share on the church website <span className="dept-events-optional">Listed on the public events page for everyone to see</span></label>
+      {form.showOnWebsite && <label className="dept-events-check is-wide"><input type="checkbox" checked={form.isCsr} onChange={(event) => setForm({ ...form, isCsr: event.target.checked })} /> Community outreach (CSR) event <span className="dept-events-optional">Also shown on the outreach page</span></label>}
+      <div className="dept-events-actions is-wide">
+        <button className="btn btn-ghost btn-small" type="button" disabled={busy} onClick={() => setAdding(false)}>Cancel</button>
+        <button className="btn btn-small" type="submit" disabled={busy}>{busy ? 'Adding…' : 'Add event'}</button>
+      </div>
+    </form>}
+    {events.length === 0 ? !adding && <p className="dept-events-empty">No events yet. Add rehearsals, meetings or outings so members get a reminder.</p>
+      : <ul className="dept-events-list">{events.map((item) => <li key={item.id}>
+        <span className="dept-events-date" aria-hidden="true"><strong>{new Date(`${item.date}T12:00:00`).getDate()}</strong>{new Intl.DateTimeFormat('en-GB', { month: 'short' }).format(new Date(`${item.date}T12:00:00`))}</span>
+        <div>
+          <strong>{item.title}</strong>
+          <small><Clock size={13} aria-hidden="true" />{formatEventDate(item.date)} · {item.times}{item.location && <><MapPin size={13} aria-hidden="true" />{item.location}</>}{item.sendReminder !== false && item.startsAt && <><BellRing size={13} aria-hidden="true" />Reminder on</>}{item.showOnWebsite && <><Globe size={13} aria-hidden="true" />On the website</>}</small>
+          {item.description && <p>{item.description}</p>}
+        </div>
+        {canManage && <button className="dept-events-delete" type="button" aria-label={`Delete ${item.title}`} disabled={busy} onClick={() => { void remove(item) }}><Trash2 size={15} aria-hidden="true" /></button>}
+      </li>)}</ul>}
+  </section>
+}

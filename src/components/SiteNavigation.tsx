@@ -21,16 +21,25 @@ const grow = [
   { to: '/sunday-school/manual', label: 'Sunday School', description: 'Learn and grow together' },
   { to: '/resources', label: 'Hymns & declarations', description: 'Worship throughout the week' },
 ]
-const connect = [
+const getInvolved = [
   { to: '/new', label: 'I’m new here', description: 'Let us welcome you properly' },
   { to: '/fellowships', label: 'House fellowships', description: 'Find a local gathering' },
-  { to: '/prayer', label: 'Prayer request', description: 'Let us pray with you' },
-  { to: '/help-bank', label: 'Help Bank', description: 'Share items, services and accommodation' },
   { to: '/care', label: 'Care & volunteering', description: 'Support and serving together' },
+  { to: '/csr', label: 'Community outreach', description: 'Baby bank, Christmas outreach and more' },
+  { to: '/help-bank', label: 'Help Bank', description: 'Share items, services and accommodation' },
+  { to: '/give', label: 'Donate', description: 'Support the church’s work' },
+]
+const support = [
+  { to: '/prayer', label: 'Prayer request', description: 'Let us pray with you' },
   { to: '/counselling', label: 'Talk to someone', description: 'Request counselling support' },
   { to: '/testimony', label: 'Share a testimony', description: 'Tell us your story' },
-  { to: '/give', label: 'Donate', description: 'Support the church’s work' },
   { to: '/feedback', label: 'Feedback', description: 'Tell us how we’re doing' },
+]
+const sections = [
+  { title: 'Discover', items: discover },
+  { title: 'Grow', items: grow },
+  { title: 'Get involved', items: getInvolved },
+  { title: 'Care & support', items: support },
 ]
 
 export function SiteNavigation() {
@@ -80,7 +89,7 @@ export function SiteNavigation() {
           </button>
           {!loading && <Link className="site-nav-portal" to={user ? '/portal' : '/login'} onClick={close}>
             {user ? <LayoutGrid size={17} aria-hidden="true" /> : <LogIn size={17} aria-hidden="true" />}
-            <span className="site-nav-portal-full">{user ? 'Member portal' : 'Sign in'}</span>
+            <span className="site-nav-portal-full">{user ? 'Oasis Connect' : 'Sign in'}</span>
             <span className="site-nav-portal-short" aria-hidden="true">{user ? 'Portal' : 'Sign in'}</span>
           </Link>}
         </div>
@@ -96,26 +105,13 @@ export function SiteNavigation() {
               <NavLink to="/" end onClick={close}>Home</NavLink>
               <NavLink to="/visit" onClick={close}>Visit</NavLink>
               <NavLink to="/groups" onClick={close}>Groups</NavLink>
-              {!loading && <Link className="site-explore-signin" to={user ? '/portal' : '/login'} onClick={close}>{user ? <LayoutGrid size={18} aria-hidden="true" /> : <LogIn size={18} aria-hidden="true" />}{user ? 'Go to the member portal' : 'Sign in to the member portal'}</Link>}
             </div>
-            <div className="site-explore-section">
-              <h2>Discover</h2>
-              {discover.map((item) => <Link className="site-explore-link" key={item.to} to={item.to} onClick={close}>
+            {sections.map((section) => <div className="site-explore-section" key={section.title}>
+              <h2>{section.title}</h2>
+              {section.items.map((item) => <Link className="site-explore-link" key={item.to} to={item.to} onClick={close}>
                 <span><strong>{item.label}</strong><small>{item.description}</small></span>
               </Link>)}
-            </div>
-            <div className="site-explore-section">
-              <h2>Grow</h2>
-              {grow.map((item) => <Link className="site-explore-link" key={item.to} to={item.to} onClick={close}>
-                <span><strong>{item.label}</strong><small>{item.description}</small></span>
-              </Link>)}
-            </div>
-            <div className="site-explore-section">
-              <h2>Connect</h2>
-              {connect.map((item) => <Link className="site-explore-link" key={item.to} to={item.to} onClick={close}>
-                <span><strong>{item.label}</strong><small>{item.description}</small></span>
-              </Link>)}
-            </div>
+            </div>)}
           </nav>
         </div>
       )}
