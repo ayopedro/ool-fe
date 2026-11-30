@@ -11,6 +11,10 @@ export type CommunityEvent = {
   registrationUrl: string | null
   startsAt: string | null
   startTimezone: string | null
+  sendReminder?: boolean
+  isCsr?: boolean
+  showOnWebsite?: boolean
+  department?: { name: string; slug: string } | null
 }
 
 export type Announcement = {
@@ -34,5 +38,9 @@ export function eventEntry(event: CommunityEvent) {
     calendarUrl: event.calendarUrl ?? '', registrationUrl: event.registrationUrl ?? '',
     startsAt: event.startsAt ?? '',
     startTimezone: event.startTimezone ?? '',
+    sendReminder: event.sendReminder === false ? 'no' : 'yes',
+    isCsr: event.isCsr ? 'yes' : '',
+    departmentName: event.department?.name ?? '',
+    departmentSlug: event.department?.slug ?? '',
   }
 }

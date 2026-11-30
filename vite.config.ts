@@ -3,7 +3,7 @@ import { defineConfig, loadEnv } from 'vite'
 import type { Plugin } from 'vite'
 
 /** Public pages listed in the sitemap. Portal, admin and sign-in pages are left out on purpose. */
-const SITEMAP_PATHS = ['/', '/about', '/visit', '/live', '/events', '/messages', '/pastors', '/pastors-desk', '/devotionals', '/gallery', '/groups', '/departments', '/fellowships', '/sunday-school', '/care', '/counselling', '/prayer', '/help-bank', '/testimony', '/give', '/feedback', '/resources', '/bulletins', '/newsletter']
+const SITEMAP_PATHS = ['/', '/about', '/visit', '/new', '/live', '/events', '/messages', '/pastors', '/pastors-desk', '/devotionals', '/gallery', '/groups', '/departments', '/fellowships', '/sunday-school', '/care', '/csr', '/counselling', '/prayer', '/help-bank', '/testimony', '/give', '/feedback', '/resources', '/bulletins', '/newsletter']
 
 /**
  * Fills %SITE_URL% in index.html (share images and links need absolute URLs) and writes

@@ -1,4 +1,4 @@
-.loading-state { display: flex; align-items: center; gap: .6rem; color: #536b5f; font-size: .95rem; }
-.loading-spinner { flex-shrink: 0; width: 1.1rem; height: 1.1rem; border: 2px solid #cfe3d8; border-top-color: #176f5e; border-radius: 50%; animation: loading-spin .7s linear infinite; }
+.loading-state { display: flex; align-items: center; gap: .6rem; color: #60516d; font-size: .95rem; }
+.loading-spinner { flex-shrink: 0; width: 1.1rem; height: 1.1rem; border: 2px solid #dccfe3; border-top-color: #3c1076; border-radius: 50%; animation: loading-spin .7s linear infinite; }
 @keyframes loading-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .loading-spinner { animation-duration: 2s; } }

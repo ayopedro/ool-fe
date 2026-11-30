@@ -3,9 +3,9 @@
 .editorial-heading > p { max-width: 28ch; color: var(--muted); }
 .editorial-features { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1.2rem; }
 .editorial-feature { display: flex; flex-direction: column; min-height: 20rem; padding: clamp(1.75rem, 3vw, 3rem); border-radius: 1rem; }
-.editorial-feature-pastor { background: #153c35; color: #fff; }
-.editorial-feature-devotional { background: #e4f2e9; }
-.editorial-illustration { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; margin-bottom: 1rem; border-radius: 1rem; background: #ffffffcc; color: #176f5e; }
+.editorial-feature-pastor { background: #21123f; color: #fff; }
+.editorial-feature-devotional { background: #ede4f2; }
+.editorial-illustration { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; margin-bottom: 1rem; border-radius: 1rem; background: #ffffffcc; color: #3c1076; }
 .editorial-illustration + p { font-weight: 700; }
 .editorial-feature h3 { max-width: 24ch; margin: 1.5rem 0 .75rem; font-size: clamp(1.6rem, 2.5vw, 2.4rem); }
 .editorial-feature time { font-size: .9rem; }

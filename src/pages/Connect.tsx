@@ -1,6 +1,5 @@
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Loading } from '../components/Loading'
-import { ChurchPhoneLink } from '../settings/ChurchPhone'
 import { useState } from 'react'
 import { ArrowUpRight, Check, Copy, CreditCard, Landmark } from 'lucide-react'
 import { useChurchSettings } from '../settings/church'
@@ -8,6 +7,7 @@ import type { GivingAccount } from '../settings/church'
 import { useContent } from '../content/ContentContext'
 import { NewTabIndicator } from '../components/NewTabIndicator'
 import { PublicTestimonies } from './Testimonies'
+import { GiveOnline } from '../giving/GiveOnline'
 import './ChurchPages.css'
 
 export function Testimony() {
@@ -20,12 +20,12 @@ export function Testimony() {
       <section className="section connect-layout">
         <div>
           <h2>Tell us your story</h2>
-          <p>We’d love to hear what God has done in your life. Share your story through the member portal.</p>
-          <Link className="link" to="/portal/testimony">Share through the member portal</Link>
+          <p>We’d love to hear what God has done in your life. Share your story through Oasis Connect.</p>
+          <Link className="link" to="/portal/testimony">Share through Oasis Connect</Link>
         </div>
         <div className="connect-panel">
           <h3>Share your testimony</h3>
-          <p>Create an account, then sign in and choose “Share a testimony” in the member portal. The church reviews each story before it is published.</p>
+          <p>Create an account, then sign in and choose “Share a testimony” in Oasis Connect. The church reviews each story before it is published.</p>
           <Link className="btn" to="/signup">Create an account</Link>
           <Link className="link" to="/portal/testimony">Already have an account? Sign in to share</Link>
         </div>
@@ -61,7 +61,7 @@ function BankDetails({ account, reference }: { account: GivingAccount; reference
 }
 
 /**
- * Giving. On the public website it's a donation page; in the member portal it's "Give offering",
+ * Giving. On the public website it's a donation page; in Oasis Connect it's "Give offering",
  * with the offering chosen first.
  */
 export function Give({ variant = 'public' }: { variant?: 'public' | 'portal' }) {
@@ -73,6 +73,13 @@ export function Give({ variant = 'public' }: { variant?: 'public' | 'portal' }) 
   const offering = reasons.findIndex((item) => /offering/i.test(item.label))
   const reason = reasons[Math.min(chosen ?? (portal && offering >= 0 ? offering : 0), reasons.length - 1)]
   const primary = accounts[0]
+  const online = settings?.onlineGiving === true
+  // With online giving on but no offering types set up yet, people can still give generally.
+  const fallbackReason = online && !reasons.length ? { label: portal ? 'Offering' : 'Donation', description: null, url: null, reference: null } : undefined
+  const current = reason ?? fallbackReason
+  const [params, setParams] = useSearchParams()
+  const outcome = params.get('gift')
+  const clearOutcome = () => setParams((next) => { next.delete('gift'); return next }, { replace: true })
   return (
     <>
       {portal
@@ -86,30 +93,36 @@ export function Give({ variant = 'public' }: { variant?: 'public' | 'portal' }) 
             : 'Thank you for supporting the church. Every gift helps us worship together, care for families in need and share the love of Jesus across Southampton.'}</p>
           <blockquote className="give-verse">“Each of you should give what you have decided in your heart to give, not reluctantly or under compulsion, for God loves a cheerful giver.” <cite>2 Corinthians 9:7</cite></blockquote>
         </div>
-        {settings === null ? <Loading>Loading giving details…</Loading> : reasons.length === 0 && accounts.length === 0
-          ? <div className="connect-panel"><h3>Talk to the church</h3><p>We’ll help you find a way to give.</p><ChurchPhoneLink className="btn">Call the church</ChurchPhoneLink><a className="link" href="mailto:info@rccgsouthampton.org?subject=Giving%20enquiry">Email about giving</a></div>
+        {outcome === 'thanks' ? <div className="give-thanks" role="status">
+          <h3>Thank you for your gift</h3>
+          <p>Your payment went through. If you gave an email address, your receipt is on its way. God bless you.</p>
+          <button className="btn btn-small btn-ghost" type="button" onClick={clearOutcome}>Give again</button>
+        </div> : settings === null ? <Loading>Loading giving details…</Loading> : !current && accounts.length === 0
+          ? <div className="connect-panel"><h3>Giving details are coming soon</h3><p>The church is setting up online giving. In the meantime, email us and we’ll help you give.</p><a className="btn" href="mailto:info@rccgsouthampton.org?subject=Giving%20enquiry">Email about giving</a></div>
           : <div className="give-accounts">
-            {reason && <div className="give-reasons">
-              <h3 id="give-reason-label">{portal ? 'Which offering are you giving?' : 'What are you giving for?'}</h3>
-              <div className="give-reason-chips" role="radiogroup" aria-labelledby="give-reason-label">
+            {outcome === 'cancelled' && <p className="give-online-note" role="status">Your payment was cancelled and nothing was taken. You can try again below.</p>}
+            {current && <div className="give-reasons">
+              <h3 id="give-reason-label">{!reasons.length ? 'Give online' : portal ? 'Which offering are you giving?' : 'What are you giving for?'}</h3>
+              {reasons.length > 0 && <div className="give-reason-chips" role="radiogroup" aria-labelledby="give-reason-label">
                 {reasons.map((item, index) => <button key={`${item.label}-${index}`} type="button" role="radio" aria-checked={item === reason} onClick={() => setChosen(index)}>{item.label}</button>)}
-              </div>
-              {reason.description && <p className="give-reason-description">{reason.description}</p>}
-              {reason.url && <a className="give-online-button" href={reason.url} target="_blank" rel="noopener noreferrer">
-                <CreditCard size={19} aria-hidden="true" />Give {reason.label.toLowerCase()} online<ArrowUpRight size={18} aria-hidden="true" />
+              </div>}
+              {current.description && <p className="give-reason-description">{current.description}</p>}
+              {online && <GiveOnline key={current.label} reason={current.label} returnPath={portal ? '/portal/give' : '/give'} />}
+              {!online && current.url && <a className="give-online-button" href={current.url} target="_blank" rel="noopener noreferrer">
+                <CreditCard size={19} aria-hidden="true" />Give {current.label.toLowerCase()} online<ArrowUpRight size={18} aria-hidden="true" />
               </a>}
-              {reason.url && <p className="give-online-note">Pay securely by card, Apple Pay, Google Pay or your bank. You choose the amount.</p>}
+              {!online && current.url && <p className="give-online-note">Pay securely by card, Apple Pay, Google Pay or your bank. You choose the amount.</p>}
               {primary && <div className="give-transfer">
-                <h4><Landmark size={17} aria-hidden="true" />{reason.url ? 'Or give by bank transfer' : 'Give by bank transfer'}</h4>
-                <BankDetails account={primary} reference={reason.reference} />
+                <h4><Landmark size={17} aria-hidden="true" />{online || current.url ? 'Or give by bank transfer' : 'Give by bank transfer'}</h4>
+                <BankDetails account={primary} reference={current.reference} />
               </div>}
             </div>}
-            {(reason ? accounts.slice(1) : accounts).map((account, index) => <article className="give-account" key={`${account.label}-${index}`}>
+            {(current ? accounts.slice(1) : accounts).map((account, index) => <article className="give-account" key={`${account.label}-${index}`}>
               <h3><Landmark size={18} aria-hidden="true" />{account.label}</h3>
               <BankDetails account={account} />
               {account.note && <p className="give-note">{account.note}</p>}
             </article>)}
-            <p className="give-help">Questions about giving? Call <ChurchPhoneLink className="link" /> or <a className="link" href="mailto:info@rccgsouthampton.org?subject=Giving%20enquiry">email the church</a>.</p>
+            <p className="give-help">Questions about giving? <a className="link" href="mailto:info@rccgsouthampton.org?subject=Giving%20enquiry">Email the church</a>.</p>
           </div>}
       </section>
     </>

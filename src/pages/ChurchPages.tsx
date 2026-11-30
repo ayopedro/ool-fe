@@ -75,7 +75,7 @@ export function Events() {
         {eventsStatus === 'loading' ? <Loading>Loading events…</Loading> : eventsStatus === 'unavailable' ? <p>Events are not currently available. Contact the church for details.</p> : eventsStatus === 'error' ?
           <p role="alert">Could not load events. <button className="btn btn-small" type="button" onClick={retryCommunity}>Try again</button></p> : upcoming.length ? upcoming.map((event) => <article className="event-row" key={event.id}>
           <time dateTime={event.date}>{formatEventDate(event.date)}{eventTiming(event.date).today && <span className="event-today-badge">Today</span>}</time>
-          <div><h3><Link className="link" to={`/events/${event.id}`}>{event.title}</Link></h3><p>{event.times}</p>{event.location && <p>{event.location}</p>}{event.description && <p>{event.description}</p>}</div>
+          <div><h3><Link className="link" to={`/events/${event.id}`}>{event.title}</Link></h3><p>{event.times}</p>{event.location && <p>{event.location}</p>}{event.departmentName && <p className="event-host">Hosted by {event.departmentName}</p>}{event.description && <p>{event.description}</p>}</div>
           {isStreamUrl(event.image) && <img className="event-row-image" src={event.image} alt={event.imageAlt || ''} loading="lazy" />}
         </article>) : <p>No upcoming events are listed yet. Please check back soon.</p>}
         <Link className="link" to="/visit">See regular service times</Link>

@@ -105,7 +105,7 @@ function AccessManager({ canManage }: { canManage: boolean }) {
 }
 
 const roleAccents = [
-  ['#0f3029', '#176f5e'],
+  ['#180d32', '#3c1076'],
   ['#2a1c6e', '#5a46b5'],
   ['#7a3d12', '#c27a22'],
   ['#0e3a52', '#2b7fa8'],
@@ -344,7 +344,7 @@ function AssignAccessModal({ profiles, canManage, onClose }: { profiles: Profile
             <label className="access-option">
               <input type="radio" name="access-role" value="member" checked={role === 'member'} onChange={() => setRole('member')} />
               <span className="access-option-icon" aria-hidden="true"><User size={18} /></span>
-              <span><strong>Member</strong><small>Uses the member portal only.</small></span>
+              <span><strong>Member</strong><small>Uses Oasis Connect only.</small></span>
             </label>
             <label className="access-option">
               <input type="radio" name="access-role" value="admin" checked={role === 'admin'} onChange={() => setRole('admin')} />

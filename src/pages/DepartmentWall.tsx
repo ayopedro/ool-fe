@@ -13,6 +13,7 @@ import { createWallPost, deleteWallPost, getDepartmentDetail, getWallAccess, get
 import type { DepartmentDetail, WallAccess, WallPost, WallTarget, WallThread } from '../departments/wall'
 import { PrayerWall } from './PrayerWall'
 import { DepartmentRequests } from '../departments/DepartmentRequests'
+import { DepartmentEvents } from '../departments/DepartmentEvents'
 import './DepartmentWall.css'
 
 function message(failure: unknown, fallback: string) {
@@ -170,6 +171,8 @@ export function CommunityWall({ target, access, info, backTo }: { target: WallTa
         </div>
       </div>
     </header>
+
+    {!isGroup && detail && <DepartmentEvents departmentId={detail.id} canManage={access.canModerate} />}
 
     {isIntercessors && <div className="dept-wall-tabs" role="tablist" aria-label="Intercessors">
       <button type="button" role="tab" aria-selected={tab === 'wall'} onClick={() => setTab('wall')}>Department wall</button>

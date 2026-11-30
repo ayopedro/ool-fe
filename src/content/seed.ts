@@ -5,6 +5,7 @@ import type { Content } from './schema'
 export const initialContent: Content = {
   livestream: { url: '', enabled: false },
   recordings: [],
+  csr: [],
   pastorDesk: [],
   devotionals: [],
   hymns: [],

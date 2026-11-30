@@ -3,13 +3,13 @@
 .app-modal[open] { animation: app-modal-in .18s ease-out; }
 .app-modal::backdrop { background: rgb(15 31 24 / .5); backdrop-filter: blur(2px); }
 .app-modal-surface { display: flex; flex-direction: column; max-height: calc(100dvh - 2rem); }
-.app-modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1.4rem 1.5rem 1rem; border-bottom: 1px solid #edf2ef; }
+.app-modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1.4rem 1.5rem 1rem; border-bottom: 1px solid #f0edf2; }
 .app-modal .app-modal-header h2 { margin: 0; font: 700 1.2rem/1.3 var(--sans); letter-spacing: 0; }
-.app-modal-header p { margin-top: .3rem; color: #64766d; font-size: .9rem; line-height: 1.5; }
-.app-modal-close { display: inline-grid; place-items: center; flex-shrink: 0; width: 2.25rem; height: 2.25rem; border: 0; border-radius: .5rem; background: transparent; color: #4f655a; cursor: pointer; }
-.app-modal-close:hover { background: #eef5f1; }
+.app-modal-header p { margin-top: .3rem; color: #6e6377; font-size: .9rem; line-height: 1.5; }
+.app-modal-close { display: inline-grid; place-items: center; flex-shrink: 0; width: 2.25rem; height: 2.25rem; border: 0; border-radius: .5rem; background: transparent; color: #5a4d67; cursor: pointer; }
+.app-modal-close:hover { background: #f2eef5; }
 .app-modal-body { flex: 1; min-height: 0; padding: 1.25rem 1.5rem; overflow-y: auto; }
-.app-modal-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .75rem; padding: 1rem 1.5rem; border-top: 1px solid #edf2ef; background: #fafcfb; }
+.app-modal-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .75rem; padding: 1rem 1.5rem; border-top: 1px solid #f0edf2; background: #fbfafc; }
 @keyframes app-modal-in { from { opacity: 0; transform: translateY(.5rem) scale(.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .app-modal[open] { animation: none; } }
 /* Phones: a full-width bottom sheet. Override the browser's default dialog max-width/height. */
@@ -18,7 +18,7 @@
   .app-modal[open] { animation: app-sheet-in .22s ease-out; }
   .app-modal-surface { max-height: 94dvh; }
   .app-modal-header { position: relative; padding: 1.4rem 1.15rem .85rem; }
-  .app-modal-header::before { content: ''; position: absolute; top: .5rem; left: 50%; width: 2.5rem; height: .25rem; border-radius: 999px; background: #d3ddd7; transform: translateX(-50%); }
+  .app-modal-header::before { content: ''; position: absolute; top: .5rem; left: 50%; width: 2.5rem; height: .25rem; border-radius: 999px; background: #d9d3dd; transform: translateX(-50%); }
   .app-modal-body { padding: 1rem 1.15rem; }
   .app-modal-footer { padding: .85rem 1.15rem calc(.85rem + env(safe-area-inset-bottom, 0px)); }
   .app-modal-footer > * { flex: 1 1 auto; white-space: nowrap; }

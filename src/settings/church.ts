@@ -18,7 +18,7 @@ export type GivingAccount = {
 export type GivingReason = { label: string; description: string | null; url: string | null; reference: string | null }
 export type BannerTone = 'info' | 'celebration' | 'urgent'
 export type SiteBanner = { message: string; tone: BannerTone; linkUrl: string | null; linkLabel: string | null; version: string }
-export type PublicChurchSettings = { intercessorPhone: string | null; churchPhone?: string | null; carePhone?: string | null; givingReasons?: GivingReason[]; givingAccounts: GivingAccount[]; banner: SiteBanner | null }
+export type PublicChurchSettings = { intercessorPhone: string | null; churchPhone?: string | null; carePhone?: string | null; givingReasons?: GivingReason[]; givingAccounts: GivingAccount[]; onlineGiving?: boolean; banner: SiteBanner | null }
 export type ChurchSettings = {
   intercessorPhone: string | null
   churchPhone: string | null

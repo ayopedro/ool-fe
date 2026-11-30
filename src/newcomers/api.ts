@@ -81,3 +81,17 @@ export const getFollowUpTeam = () => authenticatedRequest<{ id: string; name: st
 
 export const describeInvite = (token: string) => apiRequest<{ email: string; firstName: string | null }>(`auth/invites/${encodeURIComponent(token)}`)
 export const acceptInvite = (token: string, password: string) => apiRequest<{ email: string }>(`auth/invites/${encodeURIComponent(token)}/accept`, { method: 'POST', body: { password } })
+
+export type NewcomerInsights = {
+  total: number
+  byStatus: Partial<Record<NewcomerStatus, number>>
+  contactedRate: number
+  joinedRate: number
+  withAccounts: number
+  waitingForVisit: number
+  fromWebsite: number
+  months: { month: string; arrived: number; joined: number }[]
+  heardFrom: { label: string; count: number }[]
+  interests: { interest: string; count: number }[]
+}
+export const getNewcomerInsights = () => authenticatedRequest<NewcomerInsights>('newcomers/admin/insights')

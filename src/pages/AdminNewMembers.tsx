@@ -11,6 +11,7 @@ import { formatDateTime } from '../lib/dates'
 import { addNewcomer, addNewcomerNote, getFollowUpTeam, getNewcomer, interestLabel, inviteNewcomer, listNewcomers, STATUS_LABELS, updateNewcomer } from '../newcomers/api'
 import type { NewcomerDetail, NewcomerDetails, NewcomerPage, NewcomerStatus } from '../newcomers/api'
 import { NewcomerFields } from '../newcomers/NewcomerFields'
+import { NewcomerInsights } from '../newcomers/NewcomerInsights'
 import { cleanNewcomer, newcomerProblem } from '../newcomers/form'
 import './NewHere.css'
 import './AdminNewMembers.css'
@@ -49,7 +50,7 @@ export function AdminNewMembers() {
   const open = (id: string | null) => setParams((existing) => { const next = new URLSearchParams(existing); if (id) next.set('open', id); else next.delete('open'); return next })
 
   return <div className="admin-page new-members">
-    <AdminPageHeader eyebrow="PASTORAL CARE" title="New members" description="First-time visitors and new members to welcome and follow up. Keep notes, mark progress and invite them to the member portal." />
+    <AdminPageHeader eyebrow="PASTORAL CARE" title="New members" description="First-time visitors and new members to welcome and follow up. Keep notes, mark progress and invite them to Oasis Connect." />
     {loading ? <Loading>Checking your access…</Loading> : !allowed ? <p className="newsletter-feedback">The “Follow up new members” permission is required.</p> : <>
       <div className="admin-toolbar">
         <form className="new-members-search" role="search" onSubmit={(event) => { event.preventDefault(); setPage(1); setSearch(query.trim()) }}>
@@ -59,6 +60,7 @@ export function AdminNewMembers() {
         <label className="admin-switch"><input type="checkbox" checked={mine} onChange={(event) => { setPage(1); setMine(event.target.checked) }} /> Assigned to me</label>
         <button className="btn btn-small" type="button" onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" />Add a new member</button>
       </div>
+      <NewcomerInsights refreshKey={attempt} />
       <div className="new-members-tabs" role="tablist" aria-label="Filter by progress">
         {(['', ...statuses] as const).map((value) => <button key={value || 'all'} type="button" role="tab" aria-selected={status === value} onClick={() => { setPage(1); setStatus(value) }}>
           {value ? STATUS_LABELS[value] : 'All'}{value && current.value?.statusCounts[value] ? <span>{current.value.statusCounts[value]}</span> : null}
@@ -161,7 +163,7 @@ function NewMemberDetail({ id, onClose, onChanged }: { id: string; onClose: () =
       </div>
       <div className="new-member-account">
         <UserCheck size={18} aria-hidden="true" />
-        <span>{person.userId ? (person.invitedAt ? `Invited to the member portal on ${formatDateTime(person.invitedAt)}.` : 'Has a member portal account.') : 'No member portal account yet.'}</span>
+        <span>{person.userId ? (person.invitedAt ? `Invited to Oasis Connect on ${formatDateTime(person.invitedAt)}.` : 'Has an Oasis Connect account.') : 'No Oasis Connect account yet.'}</span>
         {person.email && <button className="admin-outline-button" type="button" disabled={Boolean(busy)} onClick={() => { void run('invite', () => inviteNewcomer(id), (value) => value.account === 'existing' ? 'They already have an account.' : 'Invitation emailed.') }}><Send size={15} aria-hidden="true" />{busy === 'invite' ? 'Sending…' : person.invitedAt ? 'Resend invitation' : person.userId ? 'Check account' : 'Create account and invite'}</button>}
       </div>
       <dl className="new-member-facts">

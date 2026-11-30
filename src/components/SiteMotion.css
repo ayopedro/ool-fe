@@ -14,10 +14,10 @@
 
   /* Hover lift for cards and tiles across the site. */
   main :is(.card, .care-options > article, .pastor-card, .gallery-item, .group-card, .editorial-card, .service-card) { transition: transform .25s ease, box-shadow .25s ease, opacity .6s cubic-bezier(.2, .7, .2, 1) var(--reveal-delay, 0ms); }
-  main :is(.card, .care-options > article, .group-card, .editorial-card):hover { transform: translateY(-3px); box-shadow: 0 18px 36px -22px #153c3559; }
+  main :is(.card, .care-options > article, .group-card, .editorial-card):hover { transform: translateY(-3px); box-shadow: 0 18px 36px -22px #21123f59; }
 
   .btn { transition: background .2s, transform .2s, box-shadow .2s; }
-  .btn:hover { box-shadow: 0 10px 22px -12px #176f5ecc; }
+  .btn:hover { box-shadow: 0 10px 22px -12px #3c1076cc; }
 }
 
 @keyframes site-page-enter { from { opacity: 0; } to { opacity: 1; } }
@@ -26,7 +26,7 @@
 
 /* Pages with their own header (bulletins, newsletter, groups, fellowships, manuals) share the page-hero backdrop on the public site. */
 #main-content:not(.portal-main) > .page-top { position: relative; isolation: isolate; }
-#main-content:not(.portal-main) > .page-top::before { content: ''; position: absolute; top: 0; left: 50%; z-index: -1; width: 100vw; height: min(26rem, 100%); background: radial-gradient(ellipse 60% 80% at 100% 0%, #ffce7533, transparent 60%), radial-gradient(ellipse 50% 70% at 0% 100%, #6b5bd21a, transparent 60%), linear-gradient(160deg, #eef7f1 0%, #e1f0e7 100%); transform: translateX(-50%); mask-image: linear-gradient(180deg, #000 55%, transparent); pointer-events: none; }
-#main-content:not(.portal-main) > .page-top h1 { color: #10302a; text-wrap: balance; }
-#main-content:not(.portal-main) > .page-top > .link:first-child, #main-content:not(.portal-main) .fellowship-back { display: inline-flex; align-items: center; gap: .35rem; width: fit-content; padding: .35rem .85rem; border: 1px solid #c9e2d3; border-radius: 999px; background: #ffffffb3; color: #176f5e; font-size: .85rem; font-weight: 700; text-decoration: none; transition: background .2s; }
+#main-content:not(.portal-main) > .page-top::before { content: ''; position: absolute; top: 0; left: 50%; z-index: -1; width: 100vw; height: min(26rem, 100%); background: radial-gradient(ellipse 60% 80% at 100% 0%, #ff8ab833, transparent 60%), radial-gradient(ellipse 50% 70% at 0% 100%, #6b5bd21a, transparent 60%), linear-gradient(160deg, #f4eef7 0%, #ebe1f0 100%); transform: translateX(-50%); mask-image: linear-gradient(180deg, #000 55%, transparent); pointer-events: none; }
+#main-content:not(.portal-main) > .page-top h1 { color: #190e32; text-wrap: balance; }
+#main-content:not(.portal-main) > .page-top > .link:first-child, #main-content:not(.portal-main) .fellowship-back { display: inline-flex; align-items: center; gap: .35rem; width: fit-content; padding: .35rem .85rem; border: 1px solid #d9c9e2; border-radius: 999px; background: #ffffffb3; color: #3c1076; font-size: .85rem; font-weight: 700; text-decoration: none; transition: background .2s; }
 #main-content:not(.portal-main) > .page-top > .link:first-child:hover, #main-content:not(.portal-main) .fellowship-back:hover { background: #fff; }

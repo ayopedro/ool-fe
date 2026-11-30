@@ -38,6 +38,8 @@ export function LiveEvents() {
     resolver: zodResolver(schema), defaultValues: empty,
   })
   const [createAnnouncement, setCreateAnnouncement] = useState(false)
+  const [sendReminder, setSendReminder] = useState(true)
+  const [isCsr, setIsCsr] = useState(false)
   const [startAction, setStartAction] = useState<'none' | 'keep' | 'set'>('none')
   const [startTime, setStartTime] = useState('')
   const [startTimezone, setStartTimezone] = useState('')
@@ -57,6 +59,8 @@ export function LiveEvents() {
       calendarUrl: entry.calendarUrl, registrationUrl: entry.registrationUrl,
     })
     setCreateAnnouncement(false)
+    setSendReminder(entry === 'new' || entry.sendReminder !== 'no')
+    setIsCsr(entry !== 'new' && entry.isCsr === 'yes')
     setAmbiguity(null)
     setOccurrence('')
     setStartAction(entry !== 'new' && entry.startsAt ? 'keep' : 'none')
@@ -89,6 +93,7 @@ export function LiveEvents() {
       title: values.title.trim(), date: values.date, times: values.times.trim(), location: values.location.trim() || null,
       description: values.description.trim() || null, imageUrl: values.image.trim() || null, imageAlt: values.imageAlt.trim() || null,
       calendarUrl: values.calendarUrl.trim() || null, registrationUrl: values.registrationUrl.trim() || null,
+      sendReminder, isCsr,
     }
     try {
       if (editing !== 'new' && editing.startsAt && startAction === 'keep' && values.date !== editing.date) {
@@ -160,6 +165,9 @@ export function LiveEvents() {
           </select>
         </label>}
       </>}
+      <label className="cms-checkbox"><input type="checkbox" checked={sendReminder} onChange={(e) => setSendReminder(e.target.checked)} /> Send a reminder the day before</label>
+      {sendReminder && startAction === 'none' && <p className="small">Reminders need an exact start time. Set one above, or untick this.</p>}
+      <label className="cms-checkbox"><input type="checkbox" checked={isCsr} onChange={(e) => setIsCsr(e.target.checked)} /> Christian social responsibility (CSR) event, also shown on the CSR page</label>
       <label>Location (optional)<input {...register('location')} aria-invalid={Boolean(errors.location)} aria-describedby={errors.location ? 'event-location-error' : undefined} maxLength={500} /><FormError id="event-location-error" message={errors.location?.message} /></label>
       <label>Details (optional)<textarea {...register('description')} aria-invalid={Boolean(errors.description)} aria-describedby={errors.description ? 'event-description-error' : undefined} maxLength={5000} /><FormError id="event-description-error" message={errors.description?.message} /></label>
       <label>Event image URL (optional)<input {...register('image')} aria-invalid={Boolean(errors.image)} aria-describedby={errors.image ? 'event-image-error' : undefined} type="url" pattern="https?://.+" maxLength={2048} /><FormError id="event-image-error" message={errors.image?.message} /></label>

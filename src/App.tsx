@@ -44,6 +44,7 @@ import { AdminDepartments } from './pages/AdminDepartments'
 import { AdminFellowships } from './pages/AdminFellowships'
 import { AdminNewMembers } from './pages/AdminNewMembers'
 import { NewHere } from './pages/NewHere'
+import { Csr } from './pages/Csr'
 import { Welcome } from './pages/Welcome'
 import { AdminChurchSettings } from './pages/AdminChurchSettings'
 import { AdminGroups } from './pages/AdminGroups'
@@ -112,6 +113,7 @@ function routeElements() {
             <Route path="pastors" element={<Pastors />} />
             <Route path="prayer" element={<PrayerRequest />} />
             <Route path="new" element={<NewHere />} />
+            <Route path="csr" element={<Csr />} />
             <Route path="feedback" element={<PublicFeedback />} />
             <Route path="help-bank" element={<HelpBank />} />
             <Route path="help-bank/offer" element={<RequireAuth><HelpBankOfferForm /></RequireAuth>} />

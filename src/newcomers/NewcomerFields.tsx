@@ -34,7 +34,7 @@ export function NewcomerFields({ value, onChange, team = false }: { value: Newco
     <label>{team ? 'Prayer request' : 'How can we pray for you?'} <span className="newcomer-optional">Optional</span><textarea rows={3} value={value.prayerRequest ?? ''} onChange={(event) => set('prayerRequest', event.target.value)} maxLength={2000} /></label>
     <label>{team ? 'Anything else' : 'Anything else you’d like us to know?'} <span className="newcomer-optional">Optional</span><textarea rows={2} value={value.message ?? ''} onChange={(event) => set('message', event.target.value)} maxLength={2000} /></label>
     <label className={`newcomer-check is-account${value.createAccount ? ' is-on' : ''}`}><input type="checkbox" checked={value.createAccount ?? false} onChange={(event) => set('createAccount', event.target.checked)} /><span>
-      <strong>{team ? 'Create an account and email them a link' : 'Create a member portal account for me'}</strong>
+      <strong>{team ? 'Create an account and email them a link' : 'Create an Oasis Connect account for me'}</strong>
       <small>{team ? 'They’ll get an email to choose a password and finish their profile. Needs an email address.' : 'We’ll email you a link to choose a password and finish your profile, so you can join groups, share prayer requests and keep up with church news.'}</small>
     </span></label>
   </>

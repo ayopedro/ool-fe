@@ -49,13 +49,13 @@ export function PortalLayout() {
         <div className="member-sidebar-top">
           <Link to="/" className="brand portal-brand">
             <img className="brand-logo" src={churchLogo} alt="" />
-            <span>Oasis of Life<small>Our community</small></span>
+            <span>Oasis Connect<small>Oasis of Life community</small></span>
           </Link>
           <button type="button" className="member-menu-toggle" aria-expanded={menuOpen} aria-controls="member-navigation" onClick={() => setMenuOpen(!menuOpen)}>
             {menuOpen ? 'Close menu' : 'Menu'} {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
           </button>
         </div>
-        <nav id="member-navigation" className={`member-navigation${menuOpen ? ' is-open' : ''}`} aria-label="Member portal">
+        <nav id="member-navigation" className={`member-navigation${menuOpen ? ' is-open' : ''}`} aria-label="Oasis Connect">
           {!loading && user && <>
             <p>Community</p>
             <NavLink to="/portal" end onClick={() => setMenuOpen(false)}><House size={19} aria-hidden="true" />My feed</NavLink>

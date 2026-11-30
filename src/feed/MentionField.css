@@ -1,11 +1,11 @@
-.mention { padding: 0 .15rem; border-radius: .3rem; background: #e4f2e9; color: #176252; font-weight: 700; }
+.mention { padding: 0 .15rem; border-radius: .3rem; background: #ede4f2; color: #341168; font-weight: 700; }
 .mention-field { position: relative; }
 .mention-field > textarea { width: 100%; }
-.mention-list { position: absolute; left: 0; z-index: 20; display: grid; width: min(18rem, 100%); max-height: 15rem; margin: 0; padding: .3rem; border: 1px solid #dfe8e3; border-radius: .75rem; background: #fff; box-shadow: 0 .75rem 2rem rgb(15 35 28 / .16); list-style: none; overflow-y: auto; }
+.mention-list { position: absolute; left: 0; z-index: 20; display: grid; width: min(18rem, 100%); max-height: 15rem; margin: 0; padding: .3rem; border: 1px solid #e5dfe8; border-radius: .75rem; background: #fff; box-shadow: 0 .75rem 2rem rgb(15 35 28 / .16); list-style: none; overflow-y: auto; }
 .mention-field-below .mention-list { top: calc(100% + .3rem); }
 .mention-field-above .mention-list { bottom: calc(100% + .3rem); }
-.mention-list li { display: flex; align-items: center; gap: .55rem; padding: .45rem .55rem; border-radius: .5rem; color: #1f3b30; font-size: .92rem; font-weight: 600; cursor: pointer; }
-.mention-list li[aria-selected="true"] { background: #eef5f1; }
-.mention-avatar { display: grid; place-items: center; flex-shrink: 0; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: #e4f2e9; color: #176252; font-size: .75rem; font-weight: 800; }
+.mention-list li { display: flex; align-items: center; gap: .55rem; padding: .45rem .55rem; border-radius: .5rem; color: #281d3d; font-size: .92rem; font-weight: 600; cursor: pointer; }
+.mention-list li[aria-selected="true"] { background: #f2eef5; }
+.mention-avatar { display: grid; place-items: center; flex-shrink: 0; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: #ede4f2; color: #341168; font-size: .75rem; font-weight: 800; }
 .mention { text-decoration: none; }
-.mention:hover { background: #d3ecdd; }
+.mention:hover { background: #e3d3ec; }
