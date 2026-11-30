@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { Loading } from '../components/Loading'
+import { formatDateTime } from '../lib/dates'
 import { toast } from 'sonner'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -74,7 +76,7 @@ export function CounsellingStaff() {
   return <div className="counselling-staff">
     <h1>Counselling requests</h1>
     <p>These requests are for authorised counselling staff. Use the supplied email address to follow up.</p>
-    {loading ? <p role="status">Checking your access…</p>
+    {loading ? <Loading>Checking your access…</Loading>
         : error ? <p role="alert" className="error">{error}</p>
           : !canRead ? <p role="alert">You do not have permission to view counselling requests.</p>
             : <CounsellingList key={user?.id} />}
@@ -110,10 +112,10 @@ function CounsellingList() {
 
   return <div className="counselling-requests">
     {error ? <div role="alert"><p>{error}</p><button className="btn btn-ghost btn-small" type="button" onClick={() => { setError(null); setAttempt((value) => value + 1) }}>Try again</button></div>
-      : !page ? <p role="status">Loading requests…</p>
+      : !page ? <Loading>Loading requests…</Loading>
         : page.items.length === 0 ? <p>No requests to show.</p>
           : <ul>{page.items.map((item) => <li key={item.id}>
-            <div className="counselling-request-heading"><strong>{item.name || 'Name not provided'}</strong><time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString()}</time></div>
+            <div className="counselling-request-heading"><strong>{item.name || 'Name not provided'}</strong><time dateTime={item.createdAt}>{formatDateTime(item.createdAt)}</time></div>
             <p><a className="link" href={`mailto:${encodeURIComponent(item.email)}`}>{item.email}</a></p>
             {item.message && <p className="counselling-message">{item.message}</p>}
           </li>)}</ul>}

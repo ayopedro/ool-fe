@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Loading } from '../components/Loading'
 import { DepartmentRequests } from '../departments/DepartmentRequests'
 import { toast } from 'sonner'
 import { Link } from 'react-router-dom'
@@ -27,7 +28,7 @@ export function AdminDepartments() {
   const allowed = canCreate || canView || canEdit || canArchive || canManageMembers
   return <div className="admin-page">
     <AdminPageHeader eyebrow="COMMUNITY" title="Departments" description="Manage departments, their leaders and their members." />
-    {loading && <p role="status">Checking your access…</p>}
+    {loading && <Loading>Checking your access…</Loading>}
     {!loading && !allowed && <p className="newsletter-feedback">A department management permission is required.</p>}
     {!loading && allowed && user && <DepartmentManager key={user.id} canCreate={canCreate} canView={canView} canEdit={canEdit} canArchive={canArchive} canManageMembers={canManageMembers} />}
   </div>
@@ -68,7 +69,7 @@ function DepartmentManager({ canCreate, canView, canEdit, canArchive, canManageM
     </div>
     {creating && <DepartmentCreateModal onClose={() => setCreating(false)} onCreated={() => { setCreating(false); setAttempt((n) => n + 1) }} />}
     {error && <p role="alert">{error} <button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></p>}
-    {!departments && !error && <p role="status">Loading departments…</p>}
+    {!departments && !error && <Loading>Loading departments…</Loading>}
     {departments?.length === 0 && <div className="admin-empty-state"><h2>{archived ? 'No archived departments' : 'No departments yet'}</h2><p>{archived ? 'Archived departments will appear here.' : 'Create a department to organise teams and their members.'}</p></div>}
     {departments && <div className="cms-list">{departments.map((item) => <article className="cms-row" key={item.id}><div className="cms-row-main"><h2>{item.name}{!item.isPublic && <span className="admin-status">Internal</span>}{item.archived && <span className="admin-status">Archived</span>}</h2><p>{item.tagline}</p></div><div className="cms-actions">
       {canManageMembers && !item.archived && <button className="admin-outline-button" type="button" onClick={() => setSelected(item)}>Manage members</button>}
@@ -111,7 +112,7 @@ function DepartmentEditor({ department, onClose, onSaved }: { department: Depart
   return <form className="cms-editor newsletter-form admin-modal-form" onSubmit={(event) => { void save(event) }}>
     {(['name', 'slug', 'tagline', 'leaderName', 'image', 'hue'] as const).map((field) => <label key={field}>{({ name: 'Name', slug: 'Slug', tagline: 'Tagline', leaderName: 'Leader name', image: 'Image URL', hue: 'Hue' })[field]}<input value={values[field]} required={['name', 'slug', 'tagline', 'leaderName'].includes(field)} onChange={(event) => setValues({ ...values, [field]: event.target.value })} /></label>)}
     <label>Linked leader<select value={leader} onChange={(event) => setLeader(event.target.value)}><option value="keep">Keep current leader</option><option value="unlink">Use leader name only</option>{members?.map((member) => <option key={member.id} value={member.id}>{member.firstName} {member.lastName}</option>)}</select></label>
-    {!members && !membersError && <p role="status">Loading department members…</p>}
+    {!members && !membersError && <Loading>Loading department members…</Loading>}
     {membersError && <p role="alert">{membersError} <button type="button" onClick={() => { setMembersError(null); setMembersAttempt((n) => n + 1) }}>Try again</button></p>}
     <label>Description<textarea required value={values.description} onChange={(event) => setValues({ ...values, description: event.target.value })} /></label>
     <label>Activities (one per line)<textarea value={values.activities} onChange={(event) => setValues({ ...values, activities: event.target.value })} /></label>
@@ -159,14 +160,14 @@ function DepartmentMembers({ department }: { department: Department }) {
     {error && <p className="roster-status" role="alert">{error}<button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Reload members</button></p>}
     <DepartmentRequests departmentId={department.id} onResolved={() => setAttempt((n) => n + 1)} />
     <RosterSection title="Members" count={members?.length}>
-      {!members && !error ? <p className="roster-status" role="status">Loading members…</p>
+      {!members && !error ? <Loading className="roster-status">Loading members…</Loading>
         : members && <RosterList label="Department members" empty="No members yet. Search below to add people." people={members.map((member) => ({ id: member.id, name: `${member.firstName} ${member.lastName}` }))}
           actions={(person) => <RosterButton label={`Remove ${person.name}`} tone="danger" disabled={busy} onClick={() => { void change(person.id, false, person.name) }}><UserMinus size={17} aria-hidden="true" /></RosterButton>} />}
     </RosterSection>
     <RosterSection title="Add a member">
       <RosterSearch label="Search active members" value={query} onChange={setQuery} onSubmit={() => { setResults(null); setSearchError(null); setPage(1); setSearch(query.trim()); setSearchAttempt((n) => n + 1) }} />
       {searchError && <p className="roster-status" role="alert">{searchError}<button type="button" onClick={() => { setSearchError(null); setSearchAttempt((n) => n + 1) }}>Try again</button></p>}
-      {search !== null && !results && !searchError && <p className="roster-status" role="status">Searching…</p>}
+      {search !== null && !results && !searchError && <Loading className="roster-status">Searching…</Loading>}
       {results && <>
         <RosterList label="Member search results" empty="No members found." people={results.map((member) => ({ id: member.id, name: member.name, note: members?.some((item) => item.id === member.id) ? 'Already a member' : undefined }))}
           actions={(person) => { const isMember = Boolean(members?.some((item) => item.id === person.id)); return <RosterButton label={isMember ? `${person.name} is already a member` : `Add ${person.name}`} tone="add" disabled={busy || isMember} onClick={() => { void change(person.id, true, person.name) }}><UserPlus size={17} aria-hidden="true" /></RosterButton> }} />

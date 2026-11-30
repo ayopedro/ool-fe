@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { LayoutGrid, LogIn } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { churchLogo } from '../data/homeContent'
@@ -27,7 +28,7 @@ const connect = [
   { to: '/care', label: 'Care & volunteering', description: 'Support and serving together' },
   { to: '/counselling', label: 'Talk to someone', description: 'Request counselling support' },
   { to: '/testimony', label: 'Share a testimony', description: 'Tell us your story' },
-  { to: '/give', label: 'Give', description: 'Support the church' },
+  { to: '/give', label: 'Donate', description: 'Support the church’s work' },
   { to: '/feedback', label: 'Feedback', description: 'Tell us how we’re doing' },
 ]
 
@@ -76,7 +77,11 @@ export function SiteNavigation() {
             <span className="site-nav-toggle-desktop">Explore</span><span className="site-nav-toggle-mobile">{open ? 'Close' : 'Menu'}</span>
             <span className={`site-nav-toggle-icon${open ? ' is-open' : ''}`} aria-hidden="true"><i /><i /></span>
           </button>
-          {!loading && <Link className="site-nav-portal" to={user ? '/portal' : '/login'} onClick={close}>{user ? 'Member portal' : 'Sign in'}</Link>}
+          {!loading && <Link className="site-nav-portal" to={user ? '/portal' : '/login'} onClick={close}>
+            {user ? <LayoutGrid size={17} aria-hidden="true" /> : <LogIn size={17} aria-hidden="true" />}
+            <span className="site-nav-portal-full">{user ? 'Member portal' : 'Sign in'}</span>
+            <span className="site-nav-portal-short" aria-hidden="true">{user ? 'Portal' : 'Sign in'}</span>
+          </Link>}
         </div>
       </div>
       {open && (
@@ -90,8 +95,7 @@ export function SiteNavigation() {
               <NavLink to="/" end onClick={close}>Home</NavLink>
               <NavLink to="/visit" onClick={close}>Visit</NavLink>
               <NavLink to="/groups" onClick={close}>Groups</NavLink>
-              {!loading && !user && <Link to="/login" onClick={close}>Sign in</Link>}
-              {!loading && user && <Link to="/portal" onClick={close}>Member portal</Link>}
+              {!loading && <Link className="site-explore-signin" to={user ? '/portal' : '/login'} onClick={close}>{user ? <LayoutGrid size={18} aria-hidden="true" /> : <LogIn size={18} aria-hidden="true" />}{user ? 'Go to the member portal' : 'Sign in to the member portal'}</Link>}
             </div>
             <div className="site-explore-section">
               <h2>Discover</h2>

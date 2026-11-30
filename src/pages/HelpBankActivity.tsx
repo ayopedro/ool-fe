@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Loading } from '../components/Loading'
 import { usePortalPath } from '../hooks/usePortalPath'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -41,7 +42,7 @@ export function HelpBankActivity() {
     <h1>My Help Bank activity</h1>
     <p className="help-form-intro">Your offers, the things you’re interested in and your requests for help.</p>
     {error ? <div className="directory-empty" role="alert"><p>{error}</p><button className="btn btn-small" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></div>
-      : !activity ? <p role="status">Loading your activity…</p> : <>
+      : !activity ? <Loading>Loading your activity…</Loading> : <>
         <section aria-labelledby="my-offers">
           <div className="help-activity-heading"><h2 id="my-offers">My offers</h2><Link className="btn btn-small" to={hb('/help-bank/offer')}><Plus size={16} aria-hidden="true" />Share an offer</Link></div>
           {activity.offers.length === 0 ? <p className="help-activity-empty">You haven’t shared anything yet.</p> : <ul className="help-activity-list">

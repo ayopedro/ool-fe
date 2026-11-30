@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Loading } from '../components/Loading'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -116,7 +117,7 @@ export function AdminNewsletter() {
 
   return <div className="admin-page admin-page-narrow newsletter-admin">
     <AdminPageHeader eyebrow="COMMUNICATIONS" title="Newsletter" description="Write and publish a newsletter in the content editor, then review and send it to confirmed subscribers here. Publishing does not send an email." />
-    {loading && <p role="status">Checking your access…</p>}
+    {loading && <Loading>Checking your access…</Loading>}
     {authError && <p className="error" role="alert">{authError}</p>}
     {!loading && !authError && user && !canSend && <p className="newsletter-feedback">An administrator account with the newsletter:send permission is required to send newsletters.</p>}
     {!loading && canSend && user && <NewsletterEditor key={user.id} userId={user.id} />}
@@ -216,7 +217,7 @@ function NewsletterEditor({ userId }: { userId: string }) {
       <Link className="link" to="/studio">Open content editor</Link>
       <p>Sanity editor sign-in is separate from your church account. Published newsletters are public in the configured dataset.</p>
       <button className="newsletter-text-button newsletter-refresh" type="button" disabled={busy || listLoading} onClick={() => { setValue('selectedId', ''); setError(null); setListLoading(true); setAttempt((value) => value + 1) }}>Refresh published newsletters</button>
-      {listLoading && <p role="status">Loading published newsletters…</p>}
+      {listLoading && <Loading>Loading published newsletters…</Loading>}
       {listError && <p className="error" role="alert">{listError}</p>}
       {!listLoading && !listError && newsletters.length === 0 && <p>No published newsletters yet. Create and publish one in the content editor.</p>}
       {!listLoading && !listError && newsletters.length > 0 && <label>Published newsletter<select {...register('selectedId', { onChange: () => setError(null) })} aria-invalid={Boolean(errors.selectedId)} aria-describedby={errors.selectedId ? 'newsletter-selection-error' : undefined} required>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Loading } from '../components/Loading'
 import { toast } from 'sonner'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -30,7 +31,7 @@ export function AdminEmailSettings() {
   const allowed = hasAdminScope(user, 'email-settings:manage')
   return <div className="admin-page admin-page-narrow">
     <AdminPageHeader eyebrow="ADMINISTRATION" title="Email settings" description="Configure delivery separately for authentication emails and newsletters." />
-    {loading && <p role="status">Checking your access…</p>}
+    {loading && <Loading>Checking your access…</Loading>}
     {error && <p className="error" role="alert">{error}</p>}
     {!loading && !error && user && !allowed && <p className="newsletter-feedback">An administrator account with the email-settings:manage permission is required to manage email settings.</p>}
     {!loading && !error && user && allowed && <div key={user.id}>
@@ -150,7 +151,7 @@ function EmailSettingsForm({ id, title, description, load, save }: EmailSettings
   return <section className="email-settings-section" aria-labelledby={`${id}-heading`}>
     <h2 id={`${id}-heading`}>{title}</h2>
     <p>{description}</p>
-    {loading && <p className="newsletter-feedback" role="status">Loading email settings…</p>}
+    {loading && <Loading className="newsletter-feedback">Loading email settings…</Loading>}
     {!loading && !settings && <div className="newsletter-feedback">
       <p className="error" role="alert">{error}</p>
       <button className="newsletter-text-button" type="button" onClick={() => { setError(null); setLoading(true); setAttempt((value) => value + 1) }}>Try again</button>
@@ -173,7 +174,7 @@ function EmailSettingsForm({ id, title, description, load, save }: EmailSettings
     {cancelError && <p className="error newsletter-feedback" role="alert">{cancelError}</p>}
     <form className="newsletter-form email-settings-form" onSubmit={handleSubmit(submit)} noValidate>
       <label>Provider<select {...register('provider')} disabled={busy || Boolean(cancelling)} aria-invalid={Boolean(errors.provider)} aria-describedby={errors.provider ? `${id}-provider-error` : undefined}>{id === 'newsletter' && <option value="sendgrid">SendGrid</option>}<option value="resend">Resend</option><option value="smtp">SMTP</option></select><FormError id={`${id}-provider-error`} message={errors.provider?.message} /></label>
-      <label>From email address<input {...register('from')} type="email" autoComplete="email" required disabled={busy || Boolean(cancelling)} aria-invalid={Boolean(errors.from)} aria-describedby={errors.from ? `${id}-from-error` : undefined} /><FormError id={`${id}-from-error`} message={errors.from?.message} /></label>
+      <label>Send emails from<input {...register('from')} type="text" placeholder="Oasis of Life <info@rccgsouthampton.org>" autoComplete="off" required disabled={busy || Boolean(cancelling)} aria-invalid={Boolean(errors.from)} aria-describedby={errors.from ? `${id}-from-error` : undefined} /><FormError id={`${id}-from-error`} message={errors.from?.message} /></label>
       {provider === 'smtp' ? <>
         <p>Railway Hobby restricts SMTP connections. Use an HTTPS email provider if SMTP is blocked.</p>
         <label>SMTP host<input {...register('host')} autoComplete="off" required disabled={busy || Boolean(cancelling)} aria-invalid={Boolean(errors.host)} aria-describedby={errors.host ? `${id}-host-error` : undefined} /><FormError id={`${id}-host-error`} message={errors.host?.message} /></label>

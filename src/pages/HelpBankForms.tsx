@@ -1,4 +1,6 @@
 import { createElement, useEffect, useRef, useState } from 'react'
+import { Loading } from '../components/Loading'
+import { ChurchPhoneLink } from '../settings/ChurchPhone'
 import { usePortalPath } from '../hooks/usePortalPath'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -91,7 +93,7 @@ export function HelpBankOfferForm() {
   }
 
   return <FormShell title={editId ? 'Edit your offer' : 'Share an offer'} intro="Every offer is checked by the Help Bank team before it appears. You’ll be told if anything needs changing.">
-    {loadingOffer ? <p role="status">Loading your offer…</p> : <form className="help-form" onSubmit={(event) => { void submit(event) }} noValidate>
+    {loadingOffer ? <Loading>Loading your offer…</Loading> : <form className="help-form" onSubmit={(event) => { void submit(event) }} noValidate>
       <fieldset className="help-type-picker">
         <legend>What are you offering?</legend>
         {types.map((option) => <label key={option.value} className="help-type-option">
@@ -167,7 +169,7 @@ export function HelpBankRequestForm() {
       <label>Tell us more<textarea value={details} onChange={(event) => setDetails(event.target.value)} rows={6} maxLength={2000} required placeholder="When, where and anything else that would help us help you." /></label>
       {error && <p className="error" role="alert">{error}</p>}
       <div className="help-form-actions"><button className="btn" type="submit" disabled={busy}>{busy ? 'Sending…' : 'Send request'}</button></div>
-      <p className="prayer-hint help-call"><Phone size={14} aria-hidden="true" />Need to talk now? Call <a className="link" href="tel:+442382549777">+44 (0) 2382549777</a>.</p>
+      <p className="prayer-hint help-call"><Phone size={14} aria-hidden="true" />Need to talk now? Call <ChurchPhoneLink line="care" className="link" />.</p>
     </form>}
   </FormShell>
 }

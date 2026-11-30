@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Loading } from '../components/Loading'
 import { Link } from 'react-router-dom'
 import { Check, CheckCheck } from 'lucide-react'
 import { toast } from 'sonner'
@@ -148,7 +149,7 @@ export function Notifications() {
         <h1>Notifications</h1>
         <p>Church updates and news from your fellowships, in one place.</p>
       </header>
-      {authLoading ? <p role="status">Checking your session…</p> : authError ? (
+      {authLoading ? <Loading>Checking your session…</Loading> : authError ? (
         <p className="notifications-error" role="alert">{authError}</p>
       ) : !user ? null : (
         <div className="notifications-layout">
@@ -162,7 +163,7 @@ export function Notifications() {
                 {value === 'all' ? 'All' : value === 'unread' ? 'Unread' : 'Read'}{value === 'unread' && hasUnread && <span className="notifications-tab-dot" aria-label="(new)" />}
               </button>)}
             </div>
-            {loading ? <p role="status">Loading notifications…</p> : listError ? (
+            {loading ? <Loading>Loading notifications…</Loading> : listError ? (
               <div className="notifications-state" role="alert"><p>{listError}</p><button type="button" onClick={() => setAttempt((value) => value + 1)}>Try again</button></div>
             ) : items.length === 0 ? (
               <div className="notifications-state">{tab === 'read' ? <><h3>Nothing read yet</h3><p>Notifications you have read will appear here.</p></> : <><h3>You’re all caught up</h3><p>New notifications will appear here.</p></>}</div>

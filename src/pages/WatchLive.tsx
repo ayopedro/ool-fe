@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { Loading } from '../components/Loading'
 import { useContent } from '../content/ContentContext'
 import { youtubeEmbedUrl } from '../content/livestream'
 import { NewTabIndicator } from '../components/NewTabIndicator'
@@ -15,7 +16,7 @@ export function WatchLive() {
             <h1>Worship with us, wherever you are.</h1>
             <p>Join the Oasis of Life family online for our services.</p>
           </div>
-          {livestreamStatus === 'loading' ? <div className="watch-offline"><p role="status">Loading livestream settings…</p></div> : livestreamStatus !== 'ready' ? <div className="watch-offline" role="alert"><h2>Livestream unavailable</h2><p>We couldn’t load the livestream. Please try again.</p><button className="btn watch-retry" type="button" onClick={retryLivestream}>Try again</button></div> : embed ? (
+          {livestreamStatus === 'loading' ? <div className="watch-offline"><Loading>Loading livestream settings…</Loading></div> : livestreamStatus !== 'ready' ? <div className="watch-offline" role="alert"><h2>Livestream unavailable</h2><p>We couldn’t load the livestream. Please try again.</p><button className="btn watch-retry" type="button" onClick={retryLivestream}>Try again</button></div> : embed ? (
             <div className="watch-player">
               <iframe
                 src={embed}

@@ -1,4 +1,5 @@
 import { useContext, useEffect, useState } from 'react'
+import { Loading } from '../components/Loading'
 import { toast } from 'sonner'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -91,7 +92,7 @@ export function FellowshipManual({ kind = 'fellowship' }: { kind?: ManualKind })
   return <div className="fellowships manual-page page-top">
     <Link className="fellowship-back" to={manual.backPath}>← {manual.backLabel}</Link>
     <header className="manual-header"><h1>{manual.title}</h1><p>{manual.description}</p></header>
-    {loading && <p role="status">Loading the manual…</p>}
+    {loading && <Loading>Loading the manual…</Loading>}
     {error && <ManualLoadError error={error} retry={retry} />}
     {!loading && !error && lessons.length === 0 && <p className="manual-empty">No lessons have been added to the manual yet.</p>}
     {!loading && !error && lessons.length > 0 && groupByYear(lessons).map((group) => <section className="manual-year" key={group.year}>
@@ -119,7 +120,7 @@ export function FellowshipManualLesson({ kind = 'fellowship' }: { kind?: ManualK
   const quiz = lesson ? quizzes.get(lesson.id) : undefined
   return <article className="fellowships manual-page manual-reading page-top">
     <Link className="fellowship-back" to={manual.publicPath}>← All manual lessons</Link>
-    {loading && <p role="status">Loading the lesson…</p>}
+    {loading && <Loading>Loading the lesson…</Loading>}
     {error && <ManualLoadError error={error} retry={retry} />}
     {!loading && !error && !lesson && <p>This lesson could not be found.</p>}
     {!loading && !error && lesson && <>
@@ -242,7 +243,7 @@ export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKi
   return <div className="manual-admin">
     {quizLesson && <QuizEditorModal lessonId={quizLesson.id} lessonTitle={quizLesson.title} onClose={() => setQuizLesson(null)} onSaved={() => setQuizVersion((n) => n + 1)} />}
     <div className="manual-admin-heading"><div><h1>{manual.title}</h1><p>{manual.adminDescription}</p></div><Link className="link" to={manual.publicPath}>View public manual</Link></div>
-    {authLoading && <p role="status">Checking your access…</p>}
+    {authLoading && <Loading>Checking your access…</Loading>}
     {authError && <p className="fellowship-error" role="alert">{authError}</p>}
     {!authLoading && !authError && user && !canManage && <p className="manual-access">An administrator account with the {manual.scope} permission is required to manage lessons.</p>}
     {canManage && <>
@@ -259,7 +260,7 @@ export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKi
         <button className="btn" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save lesson'}</button>
       </form>}
       {actionError && <p className="fellowship-error manual-feedback" role="alert">{actionError}</p>}
-      {loading && <p className="manual-feedback" role="status">Loading lessons…</p>}
+      {loading && <Loading className="manual-feedback">Loading lessons…</Loading>}
       {error && <ManualLoadError error={error} retry={retry} />}
       {!loading && !error && lessons.length === 0 && <p className="manual-feedback">No lessons have been added yet.</p>}
       {!loading && !error && lessons.length > 0 && groupByYear(lessons).map((group) => <section className="manual-year" key={group.year}>

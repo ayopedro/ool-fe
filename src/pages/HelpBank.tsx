@@ -1,4 +1,5 @@
 import { createElement, useEffect, useState } from 'react'
+import { Loading } from '../components/Loading'
 import { usePortalPath } from '../hooks/usePortalPath'
 import { Link, useLocation } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -129,7 +130,7 @@ export function HelpBank() {
       </div>
 
       {error ? <div className="directory-empty" role="alert"><h2>The Help Bank could not be loaded</h2><p>{error}</p><button className="btn btn-small" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></div>
-        : !offers ? <p role="status">Loading offers…</p>
+        : !offers ? <Loading>Loading offers…</Loading>
           : offers.length === 0 ? <div className="directory-empty"><h2>{search || category ? 'Nothing matches yet' : 'No offers yet'}</h2><p>{user ? 'Be the first to share something with the church family.' : 'Check back soon, or sign in to share something.'}</p>{user && <Link className="btn btn-small" to={hb('/help-bank/offer')}>Share an offer</Link>}</div>
             : <div className="help-offer-grid">
               {offers.map((offer) => <article className="help-offer" key={offer.id}>

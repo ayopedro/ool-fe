@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Loading } from '../components/Loading'
 import { toast } from 'sonner'
 import { useConfirmation } from '../components/Confirmation'
 import { useForm } from 'react-hook-form'
@@ -37,7 +38,7 @@ export function PublicTestimonies() {
     <h2 id="testimonies-heading">Stories from our community</h2>
     <p>These testimonies have been shared by members and approved by the church.</p>
     {error ? <div role="alert"><p>Testimonies could not be loaded. {error}</p><button className="testimony-text-button" type="button" onClick={() => { setError(null); setItems(null); setAttempt((value) => value + 1) }}>Try again</button></div>
-      : items === null ? <p role="status">Loading testimonies…</p>
+      : items === null ? <Loading>Loading testimonies…</Loading>
         : items.length === 0 ? <p>No testimonies have been published yet.</p>
           : <div className="testimony-public-list">{items.map((item) => <article key={item.id}>
             <p className="testimony-content">{item.content}</p>
@@ -104,7 +105,7 @@ export function AdminTestimonies() {
   const allowed = hasAdminScope(user, 'testimonies:moderate')
   return <div className="admin-page testimony-workspace">
     <AdminPageHeader eyebrow="COMMUNICATIONS" title="Testimonies" description="Review member stories before they are published. Rejected stories are not published." />
-    {loading ? <p role="status">Checking your access…</p> : error ? <p className="testimony-error" role="alert">{error}</p>
+    {loading ? <Loading>Checking your access…</Loading> : error ? <p className="testimony-error" role="alert">{error}</p>
       : !user || !allowed ? <p>Administrator access and the testimonies:moderate permission are required.</p>
         : <TestimonyReview key={user.id} />}
   </div>
@@ -147,7 +148,7 @@ function TestimonyReview() {
   return <section aria-labelledby="pending-testimonies">
     <h2 id="pending-testimonies">Awaiting review</h2>
     {error && <div role="alert"><p className="testimony-error">{error}</p><button className="testimony-text-button" type="button" disabled={busy !== null} onClick={() => { setError(null); setItems(null); setAttempt((value) => value + 1) }}>Refresh queue</button></div>}
-    {items === null && !error ? <p role="status">Loading testimonies…</p>
+    {items === null && !error ? <Loading>Loading testimonies…</Loading>
       : items?.length === 0 ? <p>No testimonies are awaiting review.</p>
         : <div className="testimony-review-list">{items?.map((item) => <article className="testimony-panel" key={item.id}>
           <p><strong>{item.author.firstName} {item.author.lastName}</strong> · {item.anonymous ? 'Publish anonymously' : 'Publish with name'}</p>

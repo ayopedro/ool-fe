@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { Loading } from './Loading'
 import { ArrowRight, Clock } from 'lucide-react'
 import type { MembershipItem, MembershipKind } from '../community/memberships'
 import { GroupCover } from './GroupCard'
@@ -24,7 +25,7 @@ export function YourMemberships({ kind, items, error, onRetry, hrefFor }: {
       {items && items.length > 0 && <span>{items.filter((item) => !item.pending).length}</span>}
     </div>
     {error ? <p className="your-memberships-empty" role="alert">{error} <button type="button" onClick={onRetry}>Try again</button></p>
-      : !items ? <p className="your-memberships-empty" role="status">Loading…</p>
+      : !items ? <Loading className="your-memberships-empty">Loading…</Loading>
         : items.length === 0 ? <p className="your-memberships-empty">{text.empty}</p>
           : <ul className="your-memberships-list">
             {items.map((item) => <li key={item.id}>

@@ -1,4 +1,5 @@
 import { useContext, useEffect, useRef, useState } from 'react'
+import { Loading } from '../components/Loading'
 import { toast } from 'sonner'
 import { useForm, useWatch } from 'react-hook-form'
 import type { UseFormRegister } from 'react-hook-form'
@@ -102,7 +103,7 @@ export function RecognitionFeedback() {
       {feedError ? <div role="alert">
         <p>Recognitions could not be loaded. {feedError}</p>
         <button className="recognition-text-button" type="button" onClick={retry}>Try again</button>
-      </div> : !recognitions ? <p role="status">Loading recognitions…</p>
+      </div> : !recognitions ? <Loading>Loading recognitions…</Loading>
         : recognitions.items.length === 0 ? <p>No recognitions have been shared yet.</p>
           : <ul className="recognition-list">{recognitions.items.map((item) => <RecognitionItem item={item} key={item.id} />)}</ul>}
       {recognitions?.nextOffset !== null && recognitions?.nextOffset !== undefined && <RecognitionPagination
@@ -337,7 +338,7 @@ export function RecognitionDetail() {
     <Link className="link" to="/portal/recognition-feedback">All recognitions</Link>
     <h1>Community recognition</h1>
     {error ? <p className="recognition-error" role="alert">This recognition could not be loaded. {error} <button className="recognition-text-button" type="button" onClick={() => { setError(null); setAttempt((value) => value + 1) }}>Try again</button></p>
-      : !recognition ? <p role="status">Loading recognition…</p>
+      : !recognition ? <Loading>Loading recognition…</Loading>
         : <ul className="recognition-list"><RecognitionItem item={recognition} /></ul>}
   </div>
 }
@@ -348,7 +349,7 @@ export function FeedbackStaff() {
   return <div className="feedback-staff">
     <h1>Private feedback</h1>
     <p>These messages are visible only to authorised staff. A name is shown only when the submitter chose to provide one.</p>
-    {authLoading ? <p role="status">Checking your access…</p>
+    {authLoading ? <Loading>Checking your access…</Loading>
       : authError ? <p className="recognition-error" role="alert">{authError}</p>
         : !canRead ? <p role="alert" className="recognition-error">You do not have permission to view private feedback.</p>
           : <FeedbackList key={user?.id ?? 'staff'} />}
@@ -387,7 +388,7 @@ function FeedbackList() {
     {error ? <div role="alert">
       <p className="recognition-error">{error}</p>
       <button className="recognition-text-button" type="button" onClick={() => { setError(null); setPage(null); setAttempt((value) => value + 1) }}>Try again</button>
-    </div> : !page ? <p role="status">Loading private feedback…</p>
+    </div> : !page ? <Loading>Loading private feedback…</Loading>
       : page.items.length === 0 ? <p>No feedback has been shared yet.</p>
         : <ul>{page.items.map((item) => <li key={item.id}>
           <div className="feedback-item-meta"><strong>{item.authorName ?? 'Anonymous'}</strong><time dateTime={item.createdAt}>{dateLabel(item.createdAt)}</time></div>

@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { Loading } from '../components/Loading'
 import { Link } from 'react-router-dom'
 import { ApiError } from '../auth/api'
 import { hasAdminScope } from '../auth/permissions'
@@ -35,7 +36,7 @@ export function Bulletins() {
     <Link className="link" to="/">← Home</Link>
     <h1>Sunday bulletins</h1>
     <p className="bulletins-intro">Read the latest bulletin or catch up on previous Sundays.</p>
-    {loading ? <p className="bulletins-status" role="status">Loading bulletins…</p>
+    {loading ? <Loading className="bulletins-status">Loading bulletins…</Loading>
       : error ? <div className="bulletins-status" role="alert"><p className="error">{error}</p><button className="btn btn-ghost" type="button" onClick={() => { setError(null); setLoading(true); setAttempt((n) => n + 1) }}>Try again</button></div>
         : bulletins.length === 0 ? <p className="bulletins-status">There are no bulletins available yet. Please check back later.</p>
           : <>
@@ -71,7 +72,7 @@ export function AdminBulletins() {
   const allowed = hasAdminScope(user, 'bulletins:write')
   return <div className="admin-page admin-page-narrow bulletins-admin">
     <AdminPageHeader eyebrow="CONTENT" title="Sunday bulletins" description="Upload or replace a Sunday bulletin. Bulletins are visible to everyone on the website." />
-    {loading && <p role="status">Checking your access…</p>}
+    {loading && <Loading>Checking your access…</Loading>}
     {error && <p className="error" role="alert">{error}</p>}
     {!loading && !error && user && !allowed && <p>An administrator account with the bulletins:write permission is required to upload bulletins.</p>}
     {!loading && !error && allowed && <BulletinUpload />}
@@ -179,7 +180,7 @@ function BulletinUpload() {
       <label htmlFor="bulletin-title">Bulletin title</label>
       <input id="bulletin-title" type="text" value={title} maxLength={200} disabled={busy} onChange={(event) => setTitle(event.target.value)} required />
     </> : <>
-      {listLoading ? <p role="status">Loading bulletins…</p>
+      {listLoading ? <Loading>Loading bulletins…</Loading>
         : listError ? <div role="alert"><p className="error">{listError}</p><button className="btn btn-ghost" type="button" onClick={refreshList}>Try again</button></div>
           : bulletins.length === 0 ? <p>No bulletins are available to replace.</p>
             : <><label htmlFor="bulletin-existing">Sunday bulletin</label>

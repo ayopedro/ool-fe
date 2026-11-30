@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { Loading } from './Loading'
 import { useState } from 'react'
 import { Bookmark } from 'lucide-react'
 import { sampleAnnouncement } from '../data/announcements'
@@ -98,7 +99,7 @@ export function CommunityFeed({ filter, onFilter }: { filter: WallFilter; onFilt
       </div>
       <p className="wall-bookmark-note">Save an update to find it again on this browser.</p>
       <p className="wall-interaction-note">Reactions and replies are a preview only; they are not shared.</p>
-      {announcementsStatus === 'loading' && <p role="status">Loading announcements…</p>}
+      {announcementsStatus === 'loading' && <Loading>Loading announcements…</Loading>}
       {announcementsStatus === 'error' && <p role="alert">Could not load announcements. <button type="button" onClick={retryCommunity}>Try again</button></p>}
       {bookmarks.error && <p className="error" role="alert">Saved updates could not be accessed on this browser.</p>}
       <div className="wall-filters" role="group" aria-label="Filter community updates">

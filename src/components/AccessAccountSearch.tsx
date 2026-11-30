@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Loading } from './Loading'
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react'
 import { initials } from '../access/initials'
 
@@ -45,7 +46,7 @@ export function AccessAccountSearch({ searchAccounts, onSelect, disabled }: {
       </label>
     </form>
     <p className="access-search-caption">{search ? `Results for “${search}”` : 'Members, A to Z'}</p>
-    {!results && !error && <p className="access-search-status" role="status">Loading accounts…</p>}
+    {!results && !error && <Loading className="access-search-status">Loading accounts…</Loading>}
     {error && <p className="access-search-status error" role="alert">{error} <button className="access-link-button" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></p>}
     {results && (results.accounts.length === 0
       ? <p className="access-search-status">{search ? `No accounts match “${search}”.` : 'No members yet.'}</p>

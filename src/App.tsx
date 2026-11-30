@@ -142,6 +142,7 @@ function routeElements() {
             <Route index element={<MemberFeed />} />
             <Route path="people" element={<People />} />
             <Route path="people/:id" element={<MemberProfile />} />
+            <Route path="give" element={<Give variant="portal" />} />
             <Route path="help-bank" element={<HelpBank />} />
             <Route path="help-bank/offer" element={<HelpBankOfferForm />} />
             <Route path="help-bank/request" element={<HelpBankRequestForm />} />

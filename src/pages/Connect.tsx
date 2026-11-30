@@ -1,7 +1,10 @@
 import { Link } from 'react-router-dom'
+import { Loading } from '../components/Loading'
+import { ChurchPhoneLink } from '../settings/ChurchPhone'
 import { useState } from 'react'
-import { Check, Copy, Landmark } from 'lucide-react'
+import { ArrowUpRight, Check, Copy, CreditCard, Landmark } from 'lucide-react'
 import { useChurchSettings } from '../settings/church'
+import type { GivingAccount } from '../settings/church'
 import { useContent } from '../content/ContentContext'
 import { NewTabIndicator } from '../components/NewTabIndicator'
 import { PublicTestimonies } from './Testimonies'
@@ -45,39 +48,73 @@ function CopyDetail({ label, value }: { label: string; value: string }) {
   </div>
 }
 
-export function Give() {
+/** The church's bank details, with this reason's reference when it has one. */
+function BankDetails({ account, reference }: { account: GivingAccount; reference?: string | null }) {
+  const ref = reference || account.reference
+  return <dl>
+    <CopyDetail label="Account name" value={account.accountName} />
+    {account.bank && <div className="give-detail"><dt>Bank</dt><dd><span>{account.bank}</span></dd></div>}
+    {account.sortCode && <CopyDetail label="Sort code" value={account.sortCode} />}
+    {account.accountNumber && <CopyDetail label="Account number" value={account.accountNumber} />}
+    {ref && <CopyDetail label="Reference" value={ref} />}
+  </dl>
+}
+
+/**
+ * Giving. On the public website it's a donation page; in the member portal it's "Give offering",
+ * with the offering chosen first.
+ */
+export function Give({ variant = 'public' }: { variant?: 'public' | 'portal' }) {
+  const portal = variant === 'portal'
   const settings = useChurchSettings()
   const accounts = settings?.givingAccounts ?? []
+  const reasons = settings?.givingReasons ?? []
+  const [chosen, setChosen] = useState<number | null>(null)
+  const offering = reasons.findIndex((item) => /offering/i.test(item.label))
+  const reason = reasons[Math.min(chosen ?? (portal && offering >= 0 ? offering : 0), reasons.length - 1)]
+  const primary = accounts[0]
   return (
     <>
-      <div className="church-page-hero" data-eyebrow="Giving"><h1>Give with purpose.</h1><p>Support the life and work of the church.</p></div>
+      {portal
+        ? <div className="church-page-hero" data-eyebrow="Offering"><h1>Give your offering.</h1><p>Bring your offering, tithe or thanksgiving from wherever you are this week.</p></div>
+        : <div className="church-page-hero" data-eyebrow="Donate"><h1>Support our work.</h1><p>Your donation helps Oasis of Life serve Southampton.</p></div>}
       <section className="section give-page">
         <div className="give-intro">
-          <h2>Giving to Oasis of Life</h2>
-          <p>Thank you for giving. Every gift helps us worship together, care for families in need and share the love of Jesus across Southampton.</p>
+          <h2>{portal ? 'Giving as a church family' : 'Donate to Oasis of Life'}</h2>
+          <p>{portal
+            ? 'Thank you for honouring God with your giving. Choose what you’re giving for, then give online or by bank transfer with the reference shown.'
+            : 'Thank you for supporting the church. Every gift helps us worship together, care for families in need and share the love of Jesus across Southampton.'}</p>
           <blockquote className="give-verse">“Each of you should give what you have decided in your heart to give, not reluctantly or under compulsion, for God loves a cheerful giver.” <cite>2 Corinthians 9:7</cite></blockquote>
         </div>
-        {settings === null ? <p role="status">Loading giving details…</p> : accounts.length === 0
-          ? <div className="connect-panel"><h3>Talk to the church</h3><p>We’ll help you find a way to give.</p><a className="btn" href="tel:+442382549777">Call {churchPhone}</a><a className="link" href="mailto:info@rccgsouthampton.org?subject=Giving%20enquiry">Email about giving</a></div>
+        {settings === null ? <Loading>Loading giving details…</Loading> : reasons.length === 0 && accounts.length === 0
+          ? <div className="connect-panel"><h3>Talk to the church</h3><p>We’ll help you find a way to give.</p><ChurchPhoneLink className="btn">Call the church</ChurchPhoneLink><a className="link" href="mailto:info@rccgsouthampton.org?subject=Giving%20enquiry">Email about giving</a></div>
           : <div className="give-accounts">
-            {accounts.map((account, index) => <article className="give-account" key={`${account.label}-${index}`}>
+            {reason && <div className="give-reasons">
+              <h3 id="give-reason-label">{portal ? 'Which offering are you giving?' : 'What are you giving for?'}</h3>
+              <div className="give-reason-chips" role="radiogroup" aria-labelledby="give-reason-label">
+                {reasons.map((item, index) => <button key={`${item.label}-${index}`} type="button" role="radio" aria-checked={item === reason} onClick={() => setChosen(index)}>{item.label}</button>)}
+              </div>
+              {reason.description && <p className="give-reason-description">{reason.description}</p>}
+              {reason.url && <a className="give-online-button" href={reason.url} target="_blank" rel="noopener noreferrer">
+                <CreditCard size={19} aria-hidden="true" />Give {reason.label.toLowerCase()} online<ArrowUpRight size={18} aria-hidden="true" />
+              </a>}
+              {reason.url && <p className="give-online-note">Pay securely by card, Apple Pay, Google Pay or your bank. You choose the amount.</p>}
+              {primary && <div className="give-transfer">
+                <h4><Landmark size={17} aria-hidden="true" />{reason.url ? 'Or give by bank transfer' : 'Give by bank transfer'}</h4>
+                <BankDetails account={primary} reference={reason.reference} />
+              </div>}
+            </div>}
+            {(reason ? accounts.slice(1) : accounts).map((account, index) => <article className="give-account" key={`${account.label}-${index}`}>
               <h3><Landmark size={18} aria-hidden="true" />{account.label}</h3>
-              <dl>
-                <CopyDetail label="Account name" value={account.accountName} />
-                {account.bank && <div className="give-detail"><dt>Bank</dt><dd><span>{account.bank}</span></dd></div>}
-                {account.sortCode && <CopyDetail label="Sort code" value={account.sortCode} />}
-                {account.accountNumber && <CopyDetail label="Account number" value={account.accountNumber} />}
-                {account.reference && <CopyDetail label="Reference" value={account.reference} />}
-              </dl>
+              <BankDetails account={account} />
               {account.note && <p className="give-note">{account.note}</p>}
             </article>)}
-            <p className="give-help">Questions about giving? Call <a className="link" href="tel:+442382549777">{churchPhone}</a> or <a className="link" href="mailto:info@rccgsouthampton.org?subject=Giving%20enquiry">email the church</a>.</p>
+            <p className="give-help">Questions about giving? Call <ChurchPhoneLink className="link" /> or <a className="link" href="mailto:info@rccgsouthampton.org?subject=Giving%20enquiry">email the church</a>.</p>
           </div>}
       </section>
     </>
   )
 }
-const churchPhone = '+44 (0) 2382549777'
 
 export function Resources() {
   const { content: { hymns, declarations } } = useContent()

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Loading } from '../components/Loading'
 import type { FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -44,7 +45,7 @@ export function DepartmentPage() {
     return () => { active = false }
   }, [slug, user, key])
 
-  if (access.key !== key) return <p role="status">Loading the department…</p>
+  if (access.key !== key) return <Loading>Loading the department…</Loading>
   if (!access.value?.canView) return <GroupDetail kind="departments" />
   return <CommunityWall key={slug} target={{ kind: 'departments', ref: slug }} access={access.value} />
 }
@@ -78,7 +79,7 @@ export function GroupPage() {
   }, [user, ref, key])
 
   if (!entry || !ref || !user) return <GroupDetail />
-  if (access.key !== key) return <p role="status">Loading the group…</p>
+  if (access.key !== key) return <Loading>Loading the group…</Loading>
   if (!access.value?.canView) return <GroupDetail />
   return <CommunityWall key={ref} target={{ kind: 'groups', ref }} access={access.value}
     info={{ id: entry.id, name: entry.name, tagline: entry.tagline ?? '', image: entry.image || null, hue: entry.hue || null, leaderName: entry.leader || null }} />
@@ -186,7 +187,7 @@ export function CommunityWall({ target, access, info, backTo }: { target: WallTa
       </form> : <p className="dept-wall-note">You can read this wall. Only {noun} members can post.</p>}
 
       {error ? <div className="dept-wall-empty" role="alert"><p>{error}</p><button className="btn btn-small" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></div>
-        : !threads ? <p role="status">Loading posts…</p>
+        : !threads ? <Loading>Loading posts…</Loading>
           : threads.length === 0 ? <div className="dept-wall-empty"><h3>No posts yet</h3><p>{access.canPost ? 'Start the conversation with your team.' : 'Posts from the team will appear here.'}</p></div>
             : <ol className="dept-wall-list">
               {threads.map((thread) => <WallThreadItem key={thread.id} department={department} thread={thread} canPost={access.canPost} busy={busy} onDelete={(post) => { void remove(post) }} onChange={(change) => updateThread(thread.id, change)} />)}

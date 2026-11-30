@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Loading } from '../components/Loading'
 import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { CalendarClock, MapPin, Plus, Users } from 'lucide-react'
@@ -45,14 +46,14 @@ export function AdminFellowships() {
 
   return <div className="admin-page">
     <AdminPageHeader eyebrow="COMMUNITY" title="House fellowships" description="Start house fellowships and choose who leads them. Leaders approve their own members." />
-    {loading ? <p role="status">Checking your access…</p> : <>
+    {loading ? <Loading>Checking your access…</Loading> : <>
       <div className="admin-toolbar">
         <span className="admin-toolbar-count">{items ? `${items.length}${cursor ? '+' : ''} ${items.length === 1 ? 'fellowship' : 'fellowships'}` : ''}</span>
         <Link className="admin-outline-button" to="/portal/fellowships">View in the portal</Link>
         {canCreate && <button className="btn btn-small" type="button" onClick={() => setCreating(true)}><Plus size={16} aria-hidden="true" />New fellowship</button>}
       </div>
       {error && <p role="alert">{error} <button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></p>}
-      {!items && !error && <p role="status">Loading fellowships…</p>}
+      {!items && !error && <Loading>Loading fellowships…</Loading>}
       {items?.length === 0 && <div className="admin-empty-state"><h2>No house fellowships yet</h2><p>Start the first one and choose who will lead it.</p>{canCreate && <button className="btn btn-small" type="button" onClick={() => setCreating(true)}><Plus size={16} aria-hidden="true" />New fellowship</button>}</div>}
       {items && items.length > 0 && <div className="cms-list">{items.map((item) => <article className="cms-row" key={item.id}>
         <div className="cms-row-main">

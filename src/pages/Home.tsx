@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Loading } from '../components/Loading'
 import { Link } from 'react-router-dom'
 import { ArrowRight, CalendarDays, Church, Clock, MapPin, MonitorPlay, PlayCircle, Video } from 'lucide-react'
 import { gsap } from 'gsap'
@@ -154,7 +155,7 @@ export function Home() {
           <h2>Find your people</h2>
           <Link to="/groups" className="link">All groups</Link>
         </div>
-        {directoryStatus.groups === 'loading' && <p role="status">Loading groups…</p>}
+        {directoryStatus.groups === 'loading' && <Loading>Loading groups…</Loading>}
         {directoryStatus.groups === 'error' && <div role="alert"><p>Unable to load groups. Please try again.</p><button className="btn" type="button" onClick={() => retryDirectory('groups')}>Try again</button></div>}
         {directoryStatus.groups === 'ready' && groups.length === 0 && <p className="muted">No groups are listed yet.</p>}
         <div className="chips" data-stagger>

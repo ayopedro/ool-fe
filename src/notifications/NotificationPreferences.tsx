@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Loading } from '../components/Loading'
 import { toast } from 'sonner'
 import {
   getNotificationFellowships,
@@ -78,7 +79,7 @@ export function NotificationPreferences() {
     <div className="notification-settings">
       <p>Mute future notifications by type or fellowship. Notifications you already have stay put.</p>
       {preferencesError && <p className="notifications-error" role="alert">{preferencesError}</p>}
-      {!preferences && !preferencesError && <p role="status">Loading preferences…</p>}
+      {!preferences && !preferencesError && <Loading>Loading preferences…</Loading>}
       {!preferences && preferencesError && <button type="button" onClick={retry}>Try again</button>}
       {preferences && <>
         <h3>By type</h3>
@@ -90,7 +91,7 @@ export function NotificationPreferences() {
           </label>
         })}</div>
         <h3>By fellowship</h3>
-        {fellowshipError ? <div><p className="notifications-error" role="alert">{fellowshipError}</p><button type="button" onClick={retry}>Try again</button></div> : !fellowships ? <p role="status">Loading fellowships…</p> : fellowships.length === 0 ? <p>You have no approved fellowships yet.</p> : (
+        {fellowshipError ? <div><p className="notifications-error" role="alert">{fellowshipError}</p><button type="button" onClick={retry}>Try again</button></div> : !fellowships ? <Loading>Loading fellowships…</Loading> : fellowships.length === 0 ? <p>You have no approved fellowships yet.</p> : (
           <div className="notifications-options">{fellowships.map((fellowship) => <label className="notifications-option" key={fellowship.id}>
             <span><strong>{fellowship.name}</strong></span>
             <span className="notifications-checkbox"><input type="checkbox" checked={preferences.mutedFellowshipIds.includes(fellowship.id)} disabled={preferenceBusy} onChange={(event) => updatePreference(() => setFellowshipMuted(fellowship.id, event.target.checked))} /> Muted</span>
