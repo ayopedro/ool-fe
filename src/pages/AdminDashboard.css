@@ -119,3 +119,4 @@
 @media (max-width: 380px) {
   .admin-metrics { grid-template-columns: 1fr; }
 }
+.admin-event-host { color: #6e6377; font-weight: 500; }

@@ -157,7 +157,7 @@ function DirectoryDetail({ kind, group: g }: { kind: DirectoryKind; group: Entry
   )
 }
 
-function GroupMembership({ id, access, returnTo }: { id: string; access: string; returnTo: string }) {
+export function GroupMembership({ id, access, returnTo }: { id: string; access: string; returnTo: string }) {
   const { user, loading, request } = useAuth()
   const confirm = useConfirmation()
   const [status, setStatus] = useState<'member' | 'pending' | 'none' | null>(null)
@@ -186,6 +186,7 @@ function GroupMembership({ id, access, returnTo }: { id: string; access: string;
       } else {
         await request(`groups/${encodeURIComponent(id)}/join`, 'DELETE')
         toast.success(status === 'member' ? 'You left the group.' : 'Your request was cancelled.')
+        if (status === 'member') window.dispatchEvent(new Event('group-membership-changed'))
         setStatus('none')
       }
     } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not update membership.') } finally { setBusy(false) }
@@ -200,7 +201,7 @@ function GroupMembership({ id, access, returnTo }: { id: string; access: string;
 }
 
 /** Ask to join a department (the leader approves), see a pending request, or cancel it. */
-function DepartmentMembership({ id, returnTo }: { id: string; returnTo: string }) {
+export function DepartmentMembership({ id, returnTo }: { id: string; returnTo: string }) {
   const { user, loading, request } = useAuth()
   const confirm = useConfirmation()
   const [status, setStatus] = useState<'member' | 'pending' | 'none' | null>(null)

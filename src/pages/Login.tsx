@@ -29,7 +29,7 @@ export function Login() {
       ['/admin', '/admin/members', '/admin/events', '/admin/departments', '/admin/email-settings', '/admin/announcements', '/admin/newsletter',
         '/admin/fellowship-manual', '/admin/sunday-school/manual', '/admin/access', '/admin/audit', '/admin/homepage', '/admin/groups', '/portal', '/portal/notifications',
         '/portal/profile', '/portal/people', '/portal/community', '/portal/counselling', '/portal/testimony', '/admin/testimonies',
-        '/portal/groups', '/portal/departments', '/portal/fellowships', '/portal/prayer-wall', '/portal/recognition-feedback', '/portal/celebrations', '/portal/sunday-school',
+        '/portal/groups', '/portal/departments', '/portal/fellowships', '/portal/prayer-wall', '/portal/recognition-feedback', '/portal/celebrations', '/portal/calendar', '/portal/sunday-school',
         '/help-bank', '/help-bank/offer', '/help-bank/request', '/help-bank/activity', '/admin/help-bank'].includes(state.returnTo))
     ? state.returnTo : undefined
   const notice = state && typeof state === 'object' && 'notice' in state && state.notice === PASSWORD_CHANGED_NOTICE ? state.notice : undefined

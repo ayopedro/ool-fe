@@ -45,6 +45,7 @@ import { AdminFellowships } from './pages/AdminFellowships'
 import { AdminNewMembers } from './pages/AdminNewMembers'
 import { NewHere } from './pages/NewHere'
 import { Csr } from './pages/Csr'
+import { Calendar, PortalCalendar } from './pages/Calendar'
 import { Welcome } from './pages/Welcome'
 import { AdminChurchSettings } from './pages/AdminChurchSettings'
 import { AdminGroups } from './pages/AdminGroups'
@@ -104,6 +105,7 @@ function routeElements() {
             <Route path="live" element={<WatchLive />} />
             <Route path="events" element={<Events />} />
             <Route path="events/:id" element={<EventDetail />} />
+            <Route path="calendar" element={<Calendar />} />
             <Route path="announcements/:id" element={<AnnouncementDetail />} />
             <Route path="messages" element={<Media />} />
             <Route path="messages/recordings/:id" element={<Recording />} />
@@ -164,6 +166,7 @@ function routeElements() {
             <Route path="recognition-feedback" element={<RecognitionFeedback />} />
             <Route path="prayer-wall" element={<PrayerWall />} />
             <Route path="celebrations" element={<Celebrations />} />
+            <Route path="calendar" element={<PortalCalendar />} />
             <Route path="recognitions/:id" element={<RecognitionDetail />} />
             <Route path="testimony" element={<SubmitTestimony />} />
             <Route path="groups" element={<Groups />} />

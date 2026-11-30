@@ -15,6 +15,8 @@ import { AmbiguousEventStart, eventStart, localEventStart } from '../content/eve
 import type { Entry } from '../content/schema'
 import { applyServerErrors, formErrorMessage, serverFieldMessage } from '../auth/formErrors'
 import { FormError } from './FormError'
+import { RepeatFields } from '../calendar/RepeatFields'
+import { DURATIONS, noRepeat, occursOn, repeatBody, repeatLabel, type Repeat, type RepeatSettings } from '../calendar/repeat'
 
 const empty = { title: '', date: '', times: '', location: '', description: '', image: '', imageAlt: '', calendarUrl: '', registrationUrl: '' }
 const optionalUrl = z.string().max(2048).refine((value) => {
@@ -40,6 +42,14 @@ export function LiveEvents() {
   const [createAnnouncement, setCreateAnnouncement] = useState(false)
   const [sendReminder, setSendReminder] = useState(true)
   const [isCsr, setIsCsr] = useState(false)
+  const [repeat, setRepeat] = useState<RepeatSettings>(noRepeat)
+  const [duration, setDuration] = useState('')
+  const [date, setDate] = useState('')
+  const [replaces, setReplaces] = useState('')
+  const editingId = editing && editing !== 'new' ? editing.id : null
+  // Regular church events (like the Sunday service) that happen on the chosen date.
+  const regulars = (day: string) => events.filter((item) => item.repeat && !item.hostName && item.id !== editingId && occursOn(item, day))
+  const candidates = date && !repeat.repeat ? regulars(date) : []
   const [startAction, setStartAction] = useState<'none' | 'keep' | 'set'>('none')
   const [startTime, setStartTime] = useState('')
   const [startTimezone, setStartTimezone] = useState('')
@@ -61,6 +71,10 @@ export function LiveEvents() {
     setCreateAnnouncement(false)
     setSendReminder(entry === 'new' || entry.sendReminder !== 'no')
     setIsCsr(entry !== 'new' && entry.isCsr === 'yes')
+    setRepeat(entry === 'new' ? noRepeat : { repeat: (entry.repeat || '') as Repeat, repeatUntil: entry.repeatUntil || '', skipDates: entry.skipDates ? entry.skipDates.split(',') : [] })
+    setDuration(entry === 'new' ? '' : entry.durationMinutes || '')
+    setDate(entry === 'new' ? '' : entry.date)
+    setReplaces(entry === 'new' ? '' : entry.replacesEventId || '')
     setAmbiguity(null)
     setOccurrence('')
     setStartAction(entry !== 'new' && entry.startsAt ? 'keep' : 'none')
@@ -93,7 +107,9 @@ export function LiveEvents() {
       title: values.title.trim(), date: values.date, times: values.times.trim(), location: values.location.trim() || null,
       description: values.description.trim() || null, imageUrl: values.image.trim() || null, imageAlt: values.imageAlt.trim() || null,
       calendarUrl: values.calendarUrl.trim() || null, registrationUrl: values.registrationUrl.trim() || null,
-      sendReminder, isCsr,
+      sendReminder: sendReminder && !repeat.repeat, isCsr,
+      ...repeatBody(repeat), durationMinutes: duration ? Number(duration) : null,
+      replacesEventId: !repeat.repeat && candidates.some((item) => item.id === replaces) ? replaces : null,
     }
     try {
       if (editing !== 'new' && editing.startsAt && startAction === 'keep' && values.date !== editing.date) {
@@ -131,10 +147,14 @@ export function LiveEvents() {
     {canWrite && editing && <section className="admin-panel admin-event-editor"><form className="cms-editor" onSubmit={handleSubmit(save)} noValidate>
       <h2>{editing === 'new' ? 'New event' : 'Edit event'}</h2>
       <label>Title<input {...register('title')} aria-invalid={Boolean(errors.title)} aria-describedby={errors.title ? 'event-title-error' : undefined} required maxLength={200} /><FormError id="event-title-error" message={errors.title?.message} /></label>
-      <label>Date<input {...register('date', { onChange: () => { setAmbiguity(null); setOccurrence('') } })} aria-invalid={Boolean(errors.date)} aria-describedby={errors.date ? 'event-date-error' : undefined} required type="date" /><FormError id="event-date-error" message={errors.date?.message} /></label>
+      <label>Date<input {...register('date', { onChange: (e) => {
+        setAmbiguity(null); setOccurrence(''); setDate(e.target.value)
+        // A special event on a service day usually takes the service's place.
+        setReplaces(regulars(e.target.value)[0]?.id ?? '')
+      } })} aria-invalid={Boolean(errors.date)} aria-describedby={errors.date ? 'event-date-error' : undefined} required type="date" /><FormError id="event-date-error" message={errors.date?.message} /></label>
       <label>Time<input {...register('times')} aria-invalid={Boolean(errors.times)} aria-describedby={errors.times ? 'event-times-error' : undefined} required maxLength={200} /><FormError id="event-times-error" message={errors.times?.message} /></label>
-      <label>Exact start for reminders
-        <select aria-label="Exact start for reminders" aria-describedby="event-start-hint" value={startAction} onChange={(e) => {
+      <label>Exact start time
+        <select aria-label="Exact start time" aria-describedby="event-start-hint" value={startAction} onChange={(e) => {
           const value = e.target.value
           if (value === 'none' || value === 'keep' || value === 'set') setStartAction(value)
         }}>
@@ -142,7 +162,7 @@ export function LiveEvents() {
           <option value="none">No exact start</option>
           <option value="set">Set exact start</option>
         </select>
-        <span className="small" id="event-start-hint">Events without an exact start do not receive timed reminders.</span>
+        <span className="small" id="event-start-hint">Used for reminders and to place the event at the right time in people’s calendars.</span>
       </label>
       {startAction === 'set' && <>
         <label>Start time<input required type="time" value={startTime} onChange={(e) => { setStartTime(e.target.value); setAmbiguity(null); setOccurrence('') }} /></label>
@@ -165,8 +185,20 @@ export function LiveEvents() {
           </select>
         </label>}
       </>}
-      <label className="cms-checkbox"><input type="checkbox" checked={sendReminder} onChange={(e) => setSendReminder(e.target.checked)} /> Send a reminder the day before</label>
-      {sendReminder && startAction === 'none' && <p className="small">Reminders need an exact start time. Set one above, or untick this.</p>}
+      <label>How long it lasts (optional)
+        <select value={duration} onChange={(e) => setDuration(e.target.value)}>{DURATIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
+        <span className="small">Used when people add it to their calendar. Without it, calendars show an hour.</span>
+      </label>
+      <RepeatFields idPrefix="event" date={date} value={repeat} onChange={setRepeat} />
+      {candidates.length > 0 && <label>Replaces a regular event?
+        <select value={candidates.some((item) => item.id === replaces) ? replaces : ''} onChange={(e) => setReplaces(e.target.value)}>
+          {candidates.map((item) => <option key={item.id} value={item.id}>Yes, instead of the usual {item.title}</option>)}
+          <option value="">No, it’s in addition to {candidates.length === 1 ? `the ${candidates[0].title}` : 'the regular events'}</option>
+        </select>
+        <span className="small">Replaced events are left off the calendar that day, for example a special service instead of the usual Sunday service.</span>
+      </label>}
+      {!repeat.repeat && <label className="cms-checkbox"><input type="checkbox" checked={sendReminder} onChange={(e) => setSendReminder(e.target.checked)} /> Send a reminder the day before</label>}
+      {!repeat.repeat && sendReminder && startAction === 'none' && <p className="small">Reminders need an exact start time. Set one above, or untick this.</p>}
       <label className="cms-checkbox"><input type="checkbox" checked={isCsr} onChange={(e) => setIsCsr(e.target.checked)} /> Christian social responsibility (CSR) event, also shown on the CSR page</label>
       <label>Location (optional)<input {...register('location')} aria-invalid={Boolean(errors.location)} aria-describedby={errors.location ? 'event-location-error' : undefined} maxLength={500} /><FormError id="event-location-error" message={errors.location?.message} /></label>
       <label>Details (optional)<textarea {...register('description')} aria-invalid={Boolean(errors.description)} aria-describedby={errors.description ? 'event-description-error' : undefined} maxLength={5000} /><FormError id="event-description-error" message={errors.description?.message} /></label>
@@ -183,7 +215,7 @@ export function LiveEvents() {
       {eventsStatus === 'loading' ? <Loading className="admin-empty">Loading events…</Loading> : eventsStatus === 'error' ?
         <p className="admin-empty" role="alert">Could not load events. <button className="admin-outline-button" type="button" onClick={retryCommunity}>Try again</button></p> : events.length === 0 ?
           <p className="admin-empty">No events yet.</p> : <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Events table"><table className="admin-table"><thead><tr><th scope="col">Event</th><th scope="col">Date</th><th scope="col">Time</th>{canWrite && <th scope="col">Actions</th>}</tr></thead>
-            <tbody>{events.map((item) => <tr key={item.id}><th scope="row">{item.title}</th><td>{formatEventDate(item.date)}</td><td>{item.times}</td>            {canWrite && <td><button className="admin-outline-button" type="button" disabled={busy} onClick={() => edit(item)}>Edit</button></td>}</tr>)}</tbody>
+            <tbody>{events.map((item) => <tr key={item.id}><th scope="row">{item.title}{item.hostName && <small className="admin-event-host"> · {item.hostName}</small>}{item.replacesTitle && <small className="admin-event-host"> · instead of {item.replacesTitle}</small>}</th><td>{item.repeat ? <>{repeatLabel(item.repeat, item.date)}{item.nextDate ? <small className="admin-event-host"> · next {formatEventDate(item.nextDate)}</small> : <small className="admin-event-host"> · ended</small>}</> : formatEventDate(item.date)}</td><td>{item.times}</td>            {canWrite && <td><button className="admin-outline-button" type="button" disabled={busy} onClick={() => edit(item)}>Edit</button></td>}</tr>)}</tbody>
           </table></div>}
     </section>
   </div>

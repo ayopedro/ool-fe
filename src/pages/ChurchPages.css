@@ -142,3 +142,4 @@
 .give-thanks { display: grid; gap: .4rem; padding: 1.25rem 1.4rem; border-radius: 1rem; background: linear-gradient(135deg, #f3ecf8, #fbe9f3); color: #1f0f3e; }
 .give-thanks h3 { margin: 0; font: 800 1.15rem var(--sans); }
 .give-thanks p { margin: 0; color: #493a5c; }
+.event-page-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; }

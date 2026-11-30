@@ -21,3 +21,5 @@
 .dept-events-delete:hover { background: #fbeef0; color: #a62232; }
 .dept-events-empty { margin: .75rem 0 0; color: #6e6377; font-size: .9rem; }
 @media (max-width: 520px) { .dept-events-form { grid-template-columns: 1fr; } }
+.dept-events-note { margin: .9rem 0 0; color: #867a8d; font-size: .8rem; }
+.dept-events-form select { font: inherit; }

@@ -1,9 +1,14 @@
 import type { Entry } from './schema'
 
+/**
+ * Events from today on, soonest first. A repeating event appears once, on its next date
+ * (`date` is set to that date; `firstDate` keeps the original).
+ */
 export function upcomingEvents(events: Entry[], now = new Date()): Entry[] {
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
-  return events.filter((event) => /^\d{4}-\d{2}-\d{2}$/.test(event.date) && event.date >= today)
-    .slice().sort((a, b) => a.date.localeCompare(b.date))
+  return events.map((event) => event.repeat ? { ...event, firstDate: event.date, date: event.nextDate ?? '' } : event)
+    .filter((event) => /^\d{4}-\d{2}-\d{2}$/.test(event.date) && event.date >= today)
+    .sort((a, b) => a.date.localeCompare(b.date))
 }
 
 function localDay(now: Date) {

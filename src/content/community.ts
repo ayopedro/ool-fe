@@ -15,6 +15,15 @@ export type CommunityEvent = {
   isCsr?: boolean
   showOnWebsite?: boolean
   department?: { name: string; slug: string } | null
+  group?: { name: string; slug: string | null } | null
+  repeat?: 'WEEKLY' | 'FORTNIGHTLY' | 'MONTHLY' | null
+  repeatUntil?: string | null
+  skipDates?: string[]
+  durationMinutes?: number | null
+  replacesEventId?: string | null
+  replaces?: { id: string; title: string } | null
+  /** The next date it happens on (its own date for one-off events); null once a repeating event has ended. */
+  nextDate?: string | null
 }
 
 export type Announcement = {
@@ -40,7 +49,15 @@ export function eventEntry(event: CommunityEvent) {
     startTimezone: event.startTimezone ?? '',
     sendReminder: event.sendReminder === false ? 'no' : 'yes',
     isCsr: event.isCsr ? 'yes' : '',
-    departmentName: event.department?.name ?? '',
-    departmentSlug: event.department?.slug ?? '',
+    hostName: event.department?.name ?? event.group?.name ?? '',
+    hostPath: event.department ? `/departments/${encodeURIComponent(event.department.slug)}`
+      : event.group?.slug ? `/groups/${encodeURIComponent(event.group.slug)}` : '',
+    repeat: event.repeat ?? '',
+    repeatUntil: event.repeatUntil ?? '',
+    skipDates: (event.skipDates ?? []).join(','),
+    durationMinutes: event.durationMinutes ? String(event.durationMinutes) : '',
+    replacesEventId: event.replacesEventId ?? '',
+    replacesTitle: event.replaces?.title ?? '',
+    nextDate: event.nextDate === undefined ? event.date : event.nextDate ?? '',
   }
 }

@@ -1,0 +1,12 @@
+.repeat-fields { display: grid; gap: .5rem; }
+.repeat-fields > label { display: inline-flex; align-items: center; gap: .35rem; font-weight: 700; }
+.repeat-fields-hint { margin: 0; color: #6e6377; font-size: .85rem; }
+.repeat-fields-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; }
+.repeat-fields-row label { display: grid; gap: .3rem; font-weight: 700; font-size: .9rem; }
+.repeat-fields-row label > span:not(.repeat-fields-skip) { color: #867a8d; font-size: .78rem; font-weight: 500; }
+.repeat-fields-skip { display: flex; gap: .4rem; }
+.repeat-fields-skip input { flex: 1; min-width: 0; }
+.repeat-fields-skipped { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.repeat-fields-skipped li { display: inline-flex; align-items: center; gap: .3rem; padding: .3rem .4rem .3rem .7rem; border-radius: 999px; background: #f3ecf8; color: #3c1076; font-size: .82rem; font-weight: 700; }
+.repeat-fields-skipped button { display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
+.repeat-fields-skipped button:hover { background: #e4d6ef; }
