@@ -1,6 +1,6 @@
 import { authenticatedRequest } from '../auth/session'
 
-export type NotificationType = 'ANNOUNCEMENT' | 'EVENT_REMINDER' | 'FELLOWSHIP_POST' | 'FELLOWSHIP_REPLY' | 'RECOGNITION' | 'REACTION' | 'COMMENT' | 'DEPARTMENT_POST' | 'MEMBERSHIP' | 'MENTION' | 'GROUP_POST' | 'NEWCOMER' | 'ROSTER'
+export type NotificationType = 'ANNOUNCEMENT' | 'EVENT_REMINDER' | 'FELLOWSHIP_POST' | 'FELLOWSHIP_REPLY' | 'RECOGNITION' | 'REACTION' | 'COMMENT' | 'DEPARTMENT_POST' | 'MEMBERSHIP' | 'MENTION' | 'GROUP_POST' | 'NEWCOMER' | 'ROSTER' | 'QUESTION_ASKED' | 'QUESTION_ANSWERED'
 
 export type Notification = {
   id: string
@@ -9,7 +9,7 @@ export type Notification = {
   body: string
   createdAt: string
   readAt: string | null
-  target: { kind: 'ANNOUNCEMENT' | 'EVENT' | 'FELLOWSHIP_POST' | 'RECOGNITION' | 'MEMBER_POST' | 'TESTIMONY' | 'DEPARTMENT_POST' | 'GROUP' | 'FELLOWSHIP' | 'DEPARTMENT' | 'NEWCOMER'; id: string; fellowshipId?: string }
+  target: { kind: 'ANNOUNCEMENT' | 'EVENT' | 'FELLOWSHIP_POST' | 'RECOGNITION' | 'MEMBER_POST' | 'TESTIMONY' | 'DEPARTMENT_POST' | 'GROUP' | 'FELLOWSHIP' | 'DEPARTMENT' | 'NEWCOMER' | 'QUESTION'; id: string; fellowshipId?: string }
 }
 
 export type NotificationPage = { items: Notification[]; nextCursor: string | null }

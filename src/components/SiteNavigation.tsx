@@ -33,6 +33,7 @@ const getInvolved = [
 const support = [
   { to: '/prayer', label: 'Prayer request', description: 'Let us pray with you' },
   { to: '/counselling', label: 'Talk to someone', description: 'Request counselling support' },
+  { to: '/ask', label: 'Ask a question', description: 'Ask the pastor or the Sunday school' },
   { to: '/testimony', label: 'Share a testimony', description: 'Tell us your story' },
   { to: '/feedback', label: 'Feedback', description: 'Tell us how we’re doing' },
 ]
