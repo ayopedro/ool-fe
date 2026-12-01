@@ -6,7 +6,7 @@ export function canSeeAdminLink(path: string, user: AuthUser | null): boolean {
   switch (path) {
     case '/admin':
     case '/admin/members':
-      return hasAdminScope(user, 'member:read') || hasAdminScope(user, 'member:manage')
+      return hasAdminScope(user, 'member:read') || hasAdminScope(user, 'member:manage') || hasAdminScope(user, 'member:delete')
     case '/admin/fellowship-manual':
     case '/admin/sunday-school/manual':
       return hasAdminScope(user, 'manuals:manage')
@@ -21,7 +21,7 @@ export function canSeeAdminLink(path: string, user: AuthUser | null): boolean {
     case '/admin/events':
       return hasAdminScope(user, 'events:write') || hasAdminScope(user, 'content:publish')
     case '/admin/departments':
-      return ['departments:create', 'departments:view', 'departments:edit', 'departments:archive', 'departments:manage-members'].some((scope) => hasAdminScope(user, scope))
+      return ['departments:create', 'departments:view', 'departments:edit', 'departments:archive', 'departments:delete', 'departments:manage-members'].some((scope) => hasAdminScope(user, scope))
     case '/admin/fellowships':
       return hasAdminScope(user, 'fellowships:create') || hasAdminScope(user, 'fellowships:manage')
     case '/admin/new-members':
@@ -33,7 +33,7 @@ export function canSeeAdminLink(path: string, user: AuthUser | null): boolean {
     case '/admin/audit':
       return hasAdminScope(user, 'audit:read')
     case '/admin/groups':
-      return hasAdminScope(user, 'groups:write') || hasAdminScope(user, 'groups:members:read') || hasAdminScope(user, 'groups:members:write')
+      return hasAdminScope(user, 'groups:write') || hasAdminScope(user, 'groups:delete') || hasAdminScope(user, 'groups:members:read') || hasAdminScope(user, 'groups:members:write')
     case '/admin/announcements':
       return hasAdminScope(user, 'announcements:write') || hasAdminScope(user, 'content:publish')
     case '/admin/email-settings':

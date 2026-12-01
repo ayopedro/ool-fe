@@ -4,7 +4,7 @@ import { PAGE_SIZE } from '../components/pageSize'
 import { Loading } from '../components/Loading'
 import { formatDateTime } from '../lib/dates'
 import { toast } from 'sonner'
-import { Ban, Eye, Pencil, RotateCcw } from 'lucide-react'
+import { Ban, Eye, Pencil, RotateCcw, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
@@ -65,7 +65,7 @@ function StatusBadge({ status }: { status: AdminMember['status'] }) {
 }
 
 /** Everyone with access can view a member; editing and suspending need their own permissions. */
-function MemberRows({ members, canEdit, canSuspend, onChanged }: { members: AdminMember[]; canEdit: boolean; canSuspend: boolean; onChanged: () => void }) {
+function MemberRows({ members, canEdit, canSuspend, canDelete, onChanged }: { members: AdminMember[]; canEdit: boolean; canSuspend: boolean; canDelete: boolean; onChanged: () => void }) {
   const [viewing, setViewing] = useState<AdminMember | null>(null)
   const { request } = useAuth()
   const confirm = useConfirmation()
@@ -86,6 +86,12 @@ function MemberRows({ members, canEdit, canSuspend, onChanged }: { members: Admi
       await request(`members/admin/${encodeURIComponent(editing.id)}`, 'PATCH', { firstName: firstName.trim(), lastName: lastName.trim(), phone: phone.trim() || null, gender })
       setEditing(null); toast.success('Member saved.'); onChanged()
     } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not save this member.') } finally { setBusy(false) }
+  }
+  async function remove(member: AdminMember) {
+    if (busy || !await confirm({ message: `Permanently delete ${member.name}'s account? Their details and memberships are removed and their posts stay as a deactivated account. This is destructive and cannot be undone.`, confirmLabel: 'Delete member' })) return
+    setBusy(true)
+    try { await request(`members/admin/${encodeURIComponent(member.id)}`, 'DELETE'); toast.success('Member deleted.'); setViewing(null); onChanged() }
+    catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not delete this member.') } finally { setBusy(false) }
   }
   async function suspend(member: AdminMember) {
     const isSuspended = member.status !== 'SUSPENDED'
@@ -129,6 +135,7 @@ function MemberRows({ members, canEdit, canSuspend, onChanged }: { members: Admi
         <td data-label="Actions"><div className="admin-group-actions">
           <button className="admin-group-icon" type="button" aria-label={`View ${member.name}`} title="View member" onClick={() => setViewing(member)}><Eye size={18} aria-hidden="true" /></button>
           {canEdit && <button className="admin-group-icon" type="button" aria-label={`Edit ${member.name}`} title="Edit member" disabled={busy} onClick={() => { setEditing(member); setFirstName(member.firstName); setLastName(member.lastName); setPhone(member.phone ?? ''); setGender(member.gender); setError(null) }}><Pencil size={18} aria-hidden="true" /></button>}
+          {canDelete && <button className="admin-group-icon" type="button" aria-label={`Delete ${member.name}`} title="Delete member" disabled={busy} onClick={() => { void remove(member) }}><Trash2 size={18} aria-hidden="true" /></button>}
           {canSuspend && <button className="admin-group-icon" type="button" aria-label={`${member.status === 'SUSPENDED' ? 'Restore' : 'Suspend'} ${member.name}`} title={member.status === 'SUSPENDED' ? 'Restore account' : 'Suspend account'} disabled={busy} onClick={() => { void suspend(member) }}>{member.status === 'SUSPENDED' ? <RotateCcw size={18} aria-hidden="true" /> : <Ban size={18} aria-hidden="true" />}</button>}
         </div></td>
       </tr>)}</tbody>
@@ -182,7 +189,7 @@ export function LiveAdminDirectory() {
         <button className="admin-outline-button" type="submit">Search</button>
       </form>
       <LoadState state={state} />
-      {state.data && <><p className="admin-members-count" role="status">{state.data.total} {state.data.total === 1 ? 'member' : 'members'} found</p><MemberRows members={state.data.data} canEdit={hasAdminScope(state.user, 'member:edit') || hasAdminScope(state.user, 'member:manage')} canSuspend={hasAdminScope(state.user, 'member:suspend') || hasAdminScope(state.user, 'member:manage')} onChanged={state.retry} />
+      {state.data && <><p className="admin-members-count" role="status">{state.data.total} {state.data.total === 1 ? 'member' : 'members'} found</p><MemberRows members={state.data.data} canEdit={hasAdminScope(state.user, 'member:edit') || hasAdminScope(state.user, 'member:manage')} canSuspend={hasAdminScope(state.user, 'member:suspend') || hasAdminScope(state.user, 'member:manage')} canDelete={hasAdminScope(state.user, 'member:delete')} onChanged={state.retry} />
         <Pagination page={state.data.page} totalPages={state.data.totalPages} total={state.data.total} label="Member pages" onPage={setPage} />
       </>}
     </section>

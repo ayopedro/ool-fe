@@ -25,20 +25,21 @@ export function AdminDepartments() {
   const canView = hasAdminScope(user, 'departments:view')
   const canEdit = hasAdminScope(user, 'departments:edit')
   const canArchive = hasAdminScope(user, 'departments:archive')
+  const canDelete = hasAdminScope(user, 'departments:delete')
   const canManageMembers = hasAdminScope(user, 'departments:manage-members')
-  const allowed = canCreate || canView || canEdit || canArchive || canManageMembers
+  const allowed = canCreate || canView || canEdit || canArchive || canDelete || canManageMembers
   return <div className="admin-page">
     <AdminPageHeader eyebrow="COMMUNITY" title="Departments" description="Manage departments, their leaders and their members." />
     {loading && <Loading>Checking your access…</Loading>}
     {!loading && !allowed && <p className="newsletter-feedback">A department management permission is required.</p>}
-    {!loading && allowed && user && <DepartmentManager key={user.id} canCreate={canCreate} canView={canView} canEdit={canEdit} canArchive={canArchive} canManageMembers={canManageMembers} />}
+    {!loading && allowed && user && <DepartmentManager key={user.id} canCreate={canCreate} canView={canView} canEdit={canEdit} canArchive={canArchive} canDelete={canDelete} canManageMembers={canManageMembers} />}
   </div>
 }
 
 type Department = { id: string; slug: string; name: string; tagline: string; description: string; leaderName: string; leaderMemberId: string | null; activities: string[]; image: string | null; hue: string | null; isPublic: boolean; archived: boolean }
 type DepartmentMember = { id: string; firstName: string; lastName: string }
 
-function DepartmentManager({ canCreate, canView, canEdit, canArchive, canManageMembers }: { canCreate: boolean; canView: boolean; canEdit: boolean; canArchive: boolean; canManageMembers: boolean }) {
+function DepartmentManager({ canCreate, canView, canEdit, canArchive, canDelete, canManageMembers }: { canCreate: boolean; canView: boolean; canEdit: boolean; canArchive: boolean; canDelete: boolean; canManageMembers: boolean }) {
   const { request } = useAuth()
   const { retryDirectory } = useContent()
   const confirm = useConfirmation()
@@ -62,6 +63,12 @@ function DepartmentManager({ canCreate, canView, canEdit, canArchive, canManageM
     try { await request(`departments/${encodeURIComponent(item.id)}/${item.archived ? 'restore' : 'archive'}`, 'PUT'); toast.success(item.archived ? 'Department restored.' : 'Department archived.'); setAttempt((n) => n + 1); setSelected(null); retryDirectory('departments') }
     catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not update the department.') } finally { setBusy(false) }
   }
+  async function remove(item: Department) {
+    if (busy || !await confirm({ message: `Permanently delete ${item.name}? Its posts, members, requests and rotas will be removed. This cannot be undone.`, confirmLabel: 'Delete department' })) return
+    setBusy(true); setError(null)
+    try { await request(`departments/${encodeURIComponent(item.id)}`, 'DELETE'); toast.success('Department deleted.'); setAttempt((n) => n + 1); setSelected(null); setEditing(null); retryDirectory('departments') }
+    catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not delete the department.') } finally { setBusy(false) }
+  }
   return <div className="admin-groups">
     <div className="admin-toolbar">
       {canView ? <label className="admin-switch"><input type="checkbox" checked={archived} onChange={(event) => { setArchived(event.target.checked); setDepartments(null); setSelected(null); setEditing(null) }} /> Show archived departments</label> : <span />}
@@ -76,6 +83,7 @@ function DepartmentManager({ canCreate, canView, canEdit, canArchive, canManageM
       {canManageMembers && !item.archived && <button className="admin-outline-button" type="button" onClick={() => setSelected(item)}>Manage members</button>}
       {canEdit && !item.archived && <button className="admin-outline-button" type="button" onClick={() => setEditing(item)}>Edit</button>}
       {canArchive && <button className="admin-outline-button" type="button" disabled={busy} onClick={() => { void toggleArchive(item) }}>{item.archived ? 'Restore' : 'Archive'}</button>}
+      {canDelete && <button className="admin-outline-button admin-danger-button" type="button" disabled={busy} onClick={() => { void remove(item) }}>Delete</button>}
     </div></article>)}</div>}
     {editing && <Modal open size="large" title={`Edit ${editing.name}`} onClose={() => setEditing(null)}><DepartmentEditor key={editing.id} department={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); setAttempt((n) => n + 1); retryDirectory('departments') }} /></Modal>}
     {selected && <Modal open size="large" title={`Members of ${selected.name}`} description="Search for active members to add them, or remove existing members." onClose={() => setSelected(null)}><DepartmentMembers key={selected.id} department={selected} /></Modal>}

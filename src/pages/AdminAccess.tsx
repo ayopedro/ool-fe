@@ -26,11 +26,12 @@ export function AdminAccess() {
   const { user, loading } = useAuth()
   const canRead = hasAdminScope(user, 'access:read')
   const canManage = hasAdminScope(user, 'access:manage')
+  const canDelete = hasAdminScope(user, 'access:delete')
   if (loading || !canRead) return <div className="admin-page access-page">
     <AccessHeading />
     {loading ? <Loading>Checking your access…</Loading> : <p className="access-notice" role="alert">The access:read permission is required to view profiles and assignments.</p>}
   </div>
-  return <AccessManager canManage={canManage} />
+  return <AccessManager canManage={canManage} canDelete={canDelete} />
 }
 
 function AccessHeading({ children }: { children?: React.ReactNode }) {
@@ -44,7 +45,7 @@ function AccessHeading({ children }: { children?: React.ReactNode }) {
   </div>
 }
 
-function AccessManager({ canManage }: { canManage: boolean }) {
+function AccessManager({ canManage, canDelete }: { canManage: boolean; canDelete: boolean }) {
   const { request } = useAuth()
   const confirm = useConfirmation()
   const [profiles, setProfiles] = useState<Profile[] | null>(null)
@@ -89,7 +90,7 @@ function AccessManager({ canManage }: { canManage: boolean }) {
         <span className="access-count">{profiles.length}</span>
       </div>
       {profiles.length ? <ul className="access-role-grid">
-        {profiles.map((profile) => <RoleCard key={profile.id} profile={profile} allScopes={scopes} canManage={canManage} busy={busy} onEdit={() => setEditorProfile(profile)} onDelete={() => { void remove(profile) }} />)}
+        {profiles.map((profile) => <RoleCard key={profile.id} profile={profile} allScopes={scopes} canManage={canManage} canDelete={canDelete} busy={busy} onEdit={() => setEditorProfile(profile)} onDelete={() => { void remove(profile) }} />)}
       </ul> : <div className="access-empty">
         <span className="access-empty-icon" aria-hidden="true"><ShieldCheck size={22} /></span>
         <h3>No roles yet</h3>
@@ -118,8 +119,8 @@ function roleAccent(name: string) {
   return roleAccents[Math.abs(hash) % roleAccents.length]
 }
 
-function RoleCard({ profile, allScopes, canManage, busy, onEdit, onDelete }: {
-  profile: Profile; allScopes: Scope[]; canManage: boolean; busy: boolean; onEdit: () => void; onDelete: () => void
+function RoleCard({ profile, allScopes, canManage, canDelete, busy, onEdit, onDelete }: {
+  profile: Profile; allScopes: Scope[]; canManage: boolean; canDelete: boolean; busy: boolean; onEdit: () => void; onDelete: () => void
 }) {
   const groups = groupScopes(profile.scopes)
   const effective = effectiveScopeIds(allScopes, new Set(profile.scopes.map((scope) => scope.id)))
@@ -144,9 +145,9 @@ function RoleCard({ profile, allScopes, canManage, busy, onEdit, onDelete }: {
       <div className="access-role-actions">
         <button className="access-icon-button" type="button" aria-label={`View ${profile.name} permissions`} title="View permissions" onClick={() => setViewing(true)}><Eye size={16} aria-hidden="true" /></button>
       </div>
-      {canManage && <div className="access-role-actions">
-        <button className="access-icon-button" type="button" disabled={busy} aria-label={`Edit ${profile.name}`} title="Edit role" onClick={onEdit}><Pencil size={16} aria-hidden="true" /></button>
-        <button className="access-icon-button danger" type="button" disabled={busy} aria-label={`Delete ${profile.name}`} title="Delete role" onClick={onDelete}><Trash2 size={16} aria-hidden="true" /></button>
+      {(canManage || canDelete) && <div className="access-role-actions">
+        {canManage && <button className="access-icon-button" type="button" disabled={busy} aria-label={`Edit ${profile.name}`} title="Edit role" onClick={onEdit}><Pencil size={16} aria-hidden="true" /></button>}
+        {canDelete && <button className="access-icon-button danger" type="button" disabled={busy} aria-label={`Delete ${profile.name}`} title="Delete role" onClick={onDelete}><Trash2 size={16} aria-hidden="true" /></button>}
       </div>}
     </div>
     <div className="access-role-content">

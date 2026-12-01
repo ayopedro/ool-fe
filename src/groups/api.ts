@@ -79,6 +79,10 @@ export function archiveGroup(id: string) {
   return authenticatedRequest<null>(groupPath(id), 'DELETE')
 }
 
+export function deleteGroup(id: string) {
+  return authenticatedRequest<null>(`${groupPath(id)}/permanent`, 'DELETE')
+}
+
 export async function listGroupMembers(id: string) {
   return z.array(groupPersonSchema).parse(await authenticatedRequest<unknown>(`${groupPath(id)}/members`))
 }

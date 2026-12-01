@@ -5,6 +5,8 @@
 .admin-page-heading .admin-overline { margin-bottom: .65rem; color: #543575; font-size: .72rem; font-weight: 800; letter-spacing: .08em; }
 .admin-outline-button { display: inline-flex; align-items: center; justify-content: center; gap: .75rem; min-height: 2.75rem; padding: .65rem .9rem; border: 1px solid #d6cddb; border-radius: .55rem; background: #fff; color: #3e2461; font-size: .9rem; font-weight: 700; white-space: nowrap; }
 .admin-outline-button:hover { background: #f3edf6; }
+.admin-outline-button.admin-danger-button { border-color: #e3b8c0; color: #a62232; }
+.admin-outline-button.admin-danger-button:hover:not(:disabled) { border-color: #c4314b; background: #fbeef0; }
 .admin-outline-button:disabled { opacity: .55; cursor: not-allowed; }
 .admin-add-event { font-family: var(--sans); cursor: pointer; }
 .admin-event-editor { margin-bottom: 1rem; padding: 1.4rem; }
