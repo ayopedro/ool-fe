@@ -126,3 +126,6 @@
 .admin-audit-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem; margin-bottom: 1rem; }
 .admin-audit-filters label { display: grid; gap: .3rem; font-weight: 700; font-size: .9rem; }
 .admin-audit-filters select { min-width: 16rem; max-width: 100%; }
+.dept-leader-field { display: grid; gap: .4rem; }
+.dept-leader-label { font-size: .9rem; font-weight: 700; }
+.dept-leader-hint { color: #6e6377; font-size: .82rem; }

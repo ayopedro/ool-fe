@@ -1,19 +1,21 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 import { Eye, EyeOff, Globe, ImageOff, Lock } from 'lucide-react'
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
 import { useContent } from '../content/ContentContext'
-import { createDepartment, departmentSchema, getEligibleLeaders, slugify } from '../departments/create'
+import { createDepartment, departmentSchema, slugify } from '../departments/create'
+import { MemberSelect } from './MemberSelect'
+import type { MemberOption } from './MemberSelect'
 import type { DepartmentValues } from '../departments/create'
 import { FormError } from './FormError'
 import { GroupCover } from './GroupCard'
 import { Modal } from './Modal'
 import './DepartmentCreateModal.css'
 
-const empty: DepartmentValues = { slug: '', name: '', tagline: '', description: '', leaderUserId: '', activities: '', image: '', hue: '', isPublic: false }
-const fields = ['slug', 'name', 'tagline', 'description', 'leaderUserId', 'activities', 'image', 'hue', 'isPublic'] as const
+const empty: DepartmentValues = { slug: '', name: '', tagline: '', description: '', leaderMemberId: '', activities: '', image: '', hue: '', isPublic: false }
+const fields = ['slug', 'name', 'tagline', 'description', 'leaderMemberId', 'activities', 'image', 'hue', 'isPublic'] as const
 const hues = [
   { value: '', label: 'Automatic' },
   { value: '160', label: 'Green' },
@@ -33,22 +35,13 @@ export function DepartmentCreateModal({ onClose, onCreated }: { onClose: () => v
   const [busy, setBusy] = useState(false)
   const [slugEdited, setSlugEdited] = useState(false)
   const [imageFailed, setImageFailed] = useState(false)
-  const [leaders, setLeaders] = useState<Awaited<ReturnType<typeof getEligibleLeaders>> | null>(null)
-  const [leadersError, setLeadersError] = useState<string | null>(null)
-  const [attempt, setAttempt] = useState(0)
-
-  useEffect(() => {
-    let active = true
-    getEligibleLeaders().then((result) => { if (active) { setLeaders(result); setLeadersError(null) } })
-      .catch((failure: unknown) => { if (active) setLeadersError(failure instanceof Error ? failure.message : 'Could not load department leaders.') })
-    return () => { active = false }
-  }, [attempt])
+  const [leader, setLeader] = useState<MemberOption | null>(null)
 
   const nameField = register('name')
   const slugField = register('slug')
 
   async function submit(form: DepartmentValues) {
-    if (busy || (form.leaderUserId && !leaders?.some((leader) => leader.id === form.leaderUserId))) return
+    if (busy) return
     setBusy(true)
     try {
       await createDepartment(form)
@@ -62,7 +55,7 @@ export function DepartmentCreateModal({ onClose, onCreated }: { onClose: () => v
   }
 
   const preview = { id: 'preview', name: values.name?.trim() || 'Department name', tagline: values.tagline?.trim() || 'A short line about what you do', image: !imageFailed ? values.image?.trim() ?? '' : '', hue: values.hue ?? '', access: '' }
-  const leaderName = leaders?.find((leader) => leader.id === values.leaderUserId)?.name
+  const leaderName = leader?.name
 
   return <Modal open size="large" title="Create a department" description="Set up a team people can serve in. You can change everything later." onClose={() => { if (!busy) onClose() }}
     footer={<>
@@ -105,15 +98,13 @@ export function DepartmentCreateModal({ onClose, onCreated }: { onClose: () => v
 
       <fieldset className="dept-section">
         <legend>Leadership</legend>
-        <label>Department leader
-          <select {...register('leaderUserId')} disabled={!leaders || busy} aria-invalid={Boolean(errors.leaderUserId)} aria-describedby={errors.leaderUserId ? 'dept-leader-hint dept-leader-error' : 'dept-leader-hint'}>
-            <option value="">{leaders ? 'Not assigned yet' : 'Loading leaders…'}</option>
-            {leaders?.map((leader) => <option key={leader.id} value={leader.id}>{leader.name}</option>)}
-          </select>
-          <span className="dept-hint" id="dept-leader-hint">Optional. Choose an administrator now, or leave it and make one of the department’s members its leader later.</span>
-          <FormError id="dept-leader-error" message={errors.leaderUserId?.message} />
-        </label>
-        {leadersError && <p className="dept-alert" role="alert">{leadersError} <button className="dept-link" type="button" onClick={() => { setLeadersError(null); setAttempt((n) => n + 1) }}>Try again</button></p>}
+        <div className="dept-leader-field">
+          <span id="dept-leader-label">Department leader <span className="dept-optional">Optional</span></span>
+          <MemberSelect value={leader} disabled={busy} clearLabel="No leader yet" labelledBy="dept-leader-label" describedBy={errors.leaderMemberId ? 'dept-leader-hint dept-leader-error' : 'dept-leader-hint'} invalid={Boolean(errors.leaderMemberId)}
+            onChange={(next) => { setLeader(next); setValue('leaderMemberId', next?.id ?? '', { shouldValidate: true }) }} />
+          <span className="dept-hint" id="dept-leader-hint">Any member. They join the department and can moderate its wall, add events, plan the rota and approve requests. You can also choose one later.</span>
+          <FormError id="dept-leader-error" message={errors.leaderMemberId?.message} />
+        </div>
 
       </fieldset>
 
