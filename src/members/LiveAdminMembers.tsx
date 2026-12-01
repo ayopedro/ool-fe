@@ -88,7 +88,7 @@ function MemberRows({ members, canEdit, canSuspend, canDelete, onChanged }: { me
     } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not save this member.') } finally { setBusy(false) }
   }
   async function remove(member: AdminMember) {
-    if (busy || !await confirm({ message: `Permanently delete ${member.name}'s account? Their details and memberships are removed and their posts stay as a deactivated account. This cannot be undone.`, confirmLabel: 'Delete member' })) return
+    if (busy || !await confirm({ message: `Permanently delete ${member.name}'s account? Their details and memberships are removed and their posts stay as a deactivated account. This is destructive and cannot be undone.`, confirmLabel: 'Delete member' })) return
     setBusy(true)
     try { await request(`members/admin/${encodeURIComponent(member.id)}`, 'DELETE'); toast.success('Member deleted.'); setViewing(null); onChanged() }
     catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not delete this member.') } finally { setBusy(false) }

@@ -25,6 +25,7 @@ const ACTION_LABELS: Record<string, string> = {
   member_admin_update: 'Updated a member',
   member_suspension_update: 'Suspended or restored a member',
   member_delete: 'Deleted a member',
+  member_self_delete: 'Deleted their own account',
   group_create: 'Created a group',
   group_update: 'Updated a group',
   group_archive: 'Archived a group',
