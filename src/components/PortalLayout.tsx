@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { RouteMeta } from '../seo/RouteMeta'
 import { SiteBanner } from './SiteBanner'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { Award, Bell, BookOpenText, Building2, CalendarDays, CircleUserRound, Contact, Gift, HandCoins, HandHeart, Home, House, LayoutDashboard, LogOut, Menu, MessageSquareHeart, Newspaper, PartyPopper, UsersRound, X } from 'lucide-react'
+import { Award, Bell, BookOpenCheck, BookOpenText, Building2, CalendarDays, CircleUserRound, Contact, Gift, HandCoins, HandHeart, Home, House, LayoutDashboard, LogOut, Menu, MessageSquareHeart, Newspaper, PartyPopper, UsersRound, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { churchLogo } from '../data/homeContent'
 import { useAuth } from '../auth/useAuth'
@@ -66,6 +66,7 @@ export function PortalLayout() {
             <NavLink to="/portal/fellowships" onClick={() => setMenuOpen(false)}><Home size={19} aria-hidden="true" />House fellowships</NavLink>
             <NavLink to="/portal/celebrations" onClick={() => setMenuOpen(false)}><PartyPopper size={19} aria-hidden="true" />Celebrations</NavLink>
             <NavLink to="/portal/bible" onClick={() => setMenuOpen(false)}><BookOpenText size={19} aria-hidden="true" />Bible</NavLink>
+            <NavLink to="/portal/trivia" onClick={() => setMenuOpen(false)}><BookOpenCheck size={19} aria-hidden="true" />Bible trivia</NavLink>
             <p>Care &amp; sharing</p>
             <NavLink to="/portal/testimony" onClick={() => setMenuOpen(false)}><MessageSquareHeart size={19} aria-hidden="true" />Share a testimony</NavLink>
             <NavLink to="/portal/recognition-feedback" onClick={() => setMenuOpen(false)}><Award size={19} aria-hidden="true" />Recognition &amp; feedback</NavLink>
