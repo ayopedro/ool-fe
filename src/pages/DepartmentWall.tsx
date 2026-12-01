@@ -202,7 +202,7 @@ export function CommunityWall({ target, access, info, backTo }: { target: WallTa
     <div className="dept-wall-tabs" role="tablist" aria-label={name}>
       {tabs.map((item) => {
         const Icon = item.icon
-        return <button key={item.key} type="button" role="tab" id={`team-tab-${item.key}`} aria-controls="team-panel" aria-selected={activeTab === item.key} onClick={() => { setTab(item.key); if (item.key !== 'rota' && action === 'rota') setAction(null) }}><Icon size={15} aria-hidden="true" />{item.label}</button>
+        return <button key={item.key} type="button" role="tab" id={`team-tab-${item.key}`} aria-controls="team-panel" aria-label={item.label} title={item.label} aria-selected={activeTab === item.key} onClick={() => { setTab(item.key); if (item.key !== 'rota' && action === 'rota') setAction(null) }}><Icon size={15} aria-hidden="true" /><span className="dept-wall-tab-label">{item.label}</span></button>
       })}
     </div>
 
