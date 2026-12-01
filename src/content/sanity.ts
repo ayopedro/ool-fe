@@ -1,6 +1,8 @@
 import { createClient } from '@sanity/client'
 import type { PortableTextProps } from '@portabletext/react'
 import type { Entry } from './schema'
+import { pastorDeskEntry } from './monthlyMessages'
+import type { MonthlyMessage } from './monthlyMessages'
 
 export type EditorialSection = 'posts' | 'pastorDesk' | 'devotionals' | 'messages' | 'recordings' | 'csr'
 export type RichBodies = Record<string, PortableTextProps['value']>
@@ -14,13 +16,6 @@ type SanityArticle = {
   image: string | null
   imageAlt: string | null
   url: string | null
-}
-type SanityMonthlyMessage = {
-  id: string
-  title: string
-  body: PortableTextProps['value']
-  image: string | null
-  imageAlt: string | null
 }
 
 type SanityCsr = { id: string; title: string; summary?: string | null; description?: string | null; when?: string | null; howToHelp?: string | null; link?: string | null; linkLabel?: string | null; image?: string | null; imageAlt?: string | null }
@@ -37,7 +32,7 @@ const query = `{
     "image": image.asset->url, "imageAlt": image.alt, "url": originalUrl
   },
   "messages": *[_type == "monthlyMessage"] | order(_createdAt desc) {
-    "id": _id, title, body, "image": image.asset->url, "imageAlt": image.alt
+    "id": _id, title, body, "date": coalesce(date, _createdAt), excerpt, "image": image.asset->url, "imageAlt": image.alt
   },
   "recordings": *[_type == "recording" && defined(slug.current)] | order(date desc) {
     "id": slug.current, title, date, speaker, series, category, description, youtubeUrl,
@@ -50,7 +45,7 @@ const query = `{
 
 export async function fetchEditorial(signal: AbortSignal) {
   const client = createClient({ projectId, dataset, apiVersion: '2025-02-19', useCdn: true, perspective: 'published' })
-  const documents = await client.fetch<{ editorial: SanityArticle[]; messages: SanityMonthlyMessage[]; recordings?: SanityRecording[]; csr?: SanityCsr[] }>(query, {}, { signal })
+  const documents = await client.fetch<{ editorial: SanityArticle[]; messages: MonthlyMessage[]; recordings?: SanityRecording[]; csr?: SanityCsr[] }>(query, {}, { signal })
   const entries: Record<EditorialSection, Entry[]> = { posts: [], pastorDesk: [], devotionals: [], messages: [], recordings: [], csr: [] }
   const bodies: RichBodies = {}
   for (const doc of documents.editorial) {
@@ -62,11 +57,13 @@ export async function fetchEditorial(signal: AbortSignal) {
     entries[doc.kind].push({ id: doc.id, title: doc.title, date: doc.date, excerpt: doc.excerpt || '', body: '', image: doc.image || '', imageAlt: doc.imageAlt || '', url })
     if (Array.isArray(doc.body) && doc.body.length) bodies[`${doc.kind}/${doc.id}`] = doc.body
   }
+  // Monthly messages are the pastor's: they're listed with From the pastor's desk.
   for (const message of documents.messages) {
     if (!message.id || !message.title) throw new Error('A published monthly message has an invalid ID or title.')
-    entries.messages.push({ id: message.id, title: message.title, description: '', image: message.image || '', imageAlt: message.imageAlt || '' })
-    if (Array.isArray(message.body) && message.body.length) bodies[`messages/${message.id}`] = message.body
+    entries.pastorDesk.push(pastorDeskEntry(message))
+    if (Array.isArray(message.body) && message.body.length) bodies[`pastorDesk/${message.id}`] = message.body
   }
+  entries.pastorDesk.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
   for (const item of documents.recordings ?? []) {
     if (!item.id || !item.title || !/^\d{4}-\d{2}-\d{2}$/.test(item.date ?? '')) continue
     const safe = (value?: string | null) => value && /^https:\/\//i.test(value) ? value : ''
