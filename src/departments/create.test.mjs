@@ -30,7 +30,7 @@ test('department validation enforces the creation contract', () => {
     assert.equal(departments.departmentSchema.safeParse({ ...values, slug }).success, false)
   }
   assert.equal(departments.departmentSchema.safeParse({ ...values, name: '  ' }).success, false)
-  assert.equal(departments.departmentSchema.safeParse({ ...values, leaderUserId: '' }).success, false)
+  assert.equal(departments.departmentSchema.safeParse({ ...values, leaderUserId: '' }).success, true)
   assert.equal(departments.departmentSchema.safeParse({ ...values, leaderUserId: 'Alex' }).success, false)
   assert.equal(departments.departmentSchema.safeParse({ ...values, activities: 'x'.repeat(501) }).success, false)
   assert.equal(departments.departmentSchema.safeParse({ ...values, activities: Array(101).fill('a').join('\n') }).success, false)

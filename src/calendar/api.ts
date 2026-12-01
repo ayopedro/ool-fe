@@ -1,7 +1,7 @@
 import { apiUrl } from '../auth/api'
 import { authenticatedRequest, optionalAuthRequest } from '../auth/session'
 
-export type CalendarKind = 'event' | 'fellowship' | 'birthday' | 'anniversary'
+export type CalendarKind = 'event' | 'fellowship' | 'duty' | 'birthday' | 'anniversary'
 
 export type CalendarItem = {
   id: string

@@ -26,7 +26,7 @@ const getInvolved = [
   { to: '/new', label: 'I’m new here', description: 'Let us welcome you properly' },
   { to: '/fellowships', label: 'House fellowships', description: 'Find a local gathering' },
   { to: '/care', label: 'Care & volunteering', description: 'Support and serving together' },
-  { to: '/csr', label: 'Community outreach', description: 'Baby bank, Christmas outreach and more' },
+  { to: '/csr', label: 'Community outreach', description: 'Baby equipment bank, Christmas outreach and more' },
   { to: '/help-bank', label: 'Help Bank', description: 'Share items, services and accommodation' },
   { to: '/give', label: 'Donate', description: 'Support the church’s work' },
 ]

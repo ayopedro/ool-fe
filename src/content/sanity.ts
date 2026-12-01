@@ -23,7 +23,7 @@ type SanityMonthlyMessage = {
   imageAlt: string | null
 }
 
-type SanityCsr = { id: string; title: string; summary?: string | null; description?: string | null; when?: string | null; howToHelp?: string | null; image?: string | null; imageAlt?: string | null }
+type SanityCsr = { id: string; title: string; summary?: string | null; description?: string | null; when?: string | null; howToHelp?: string | null; link?: string | null; linkLabel?: string | null; image?: string | null; imageAlt?: string | null }
 type SanityRecording = { id: string; title: string; date?: string; speaker?: string | null; series?: string | null; category?: string | null; description?: string | null; youtubeUrl?: string | null; image?: string | null; audioUrl?: string | null; videoUrl?: string | null }
 
 export const projectId = import.meta.env.VITE_SANITY_PROJECT_ID?.trim() || ''
@@ -44,7 +44,7 @@ const query = `{
     "image": image.asset->url, "audioUrl": audio.asset->url, "videoUrl": video.asset->url
   },
   "csr": *[_type == "csrInitiative"] | order(coalesce(order, 10) asc, title asc) {
-    "id": _id, title, summary, description, when, howToHelp, "image": image.asset->url, "imageAlt": image.alt
+    "id": _id, title, summary, description, when, howToHelp, link, linkLabel, "image": image.asset->url, "imageAlt": image.alt
   }
 }`
 
@@ -81,6 +81,7 @@ export async function fetchEditorial(signal: AbortSignal) {
     entries.csr.push({
       id: item.id, title: item.title, summary: item.summary || '', description: item.description || '',
       when: item.when || '', howToHelp: item.howToHelp || '',
+      link: item.link && /^https?:\/\//.test(item.link) ? item.link : '', linkLabel: item.linkLabel || '',
       image: item.image && /^https:\/\//.test(item.image) ? item.image : '', imageAlt: item.imageAlt || '',
     })
   }

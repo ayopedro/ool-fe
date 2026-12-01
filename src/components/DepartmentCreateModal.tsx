@@ -48,7 +48,7 @@ export function DepartmentCreateModal({ onClose, onCreated }: { onClose: () => v
   const slugField = register('slug')
 
   async function submit(form: DepartmentValues) {
-    if (busy || !leaders?.some((leader) => leader.id === form.leaderUserId)) return
+    if (busy || (form.leaderUserId && !leaders?.some((leader) => leader.id === form.leaderUserId))) return
     setBusy(true)
     try {
       await createDepartment(form)
@@ -67,7 +67,7 @@ export function DepartmentCreateModal({ onClose, onCreated }: { onClose: () => v
   return <Modal open size="large" title="Create a department" description="Set up a team people can serve in. You can change everything later." onClose={() => { if (!busy) onClose() }}
     footer={<>
       <button className="btn btn-ghost btn-small" type="button" disabled={busy} onClick={onClose}>Cancel</button>
-      <button className="btn btn-small" type="submit" form="department-create-form" disabled={busy || !leaders?.length}>{busy ? 'Creating…' : 'Create department'}</button>
+      <button className="btn btn-small" type="submit" form="department-create-form" disabled={busy}>{busy ? 'Creating…' : 'Create department'}</button>
     </>}>
     <form id="department-create-form" className="dept-form" onSubmit={handleSubmit(submit)} noValidate>
       <div className="dept-preview" aria-hidden="true">
@@ -106,15 +106,15 @@ export function DepartmentCreateModal({ onClose, onCreated }: { onClose: () => v
       <fieldset className="dept-section">
         <legend>Leadership</legend>
         <label>Department leader
-          <select {...register('leaderUserId')} required disabled={!leaders?.length || busy} aria-invalid={Boolean(errors.leaderUserId)} aria-describedby={errors.leaderUserId ? 'dept-leader-hint dept-leader-error' : 'dept-leader-hint'}>
-            <option value="">{leaders ? 'Choose a leader' : 'Loading leaders…'}</option>
+          <select {...register('leaderUserId')} disabled={!leaders || busy} aria-invalid={Boolean(errors.leaderUserId)} aria-describedby={errors.leaderUserId ? 'dept-leader-hint dept-leader-error' : 'dept-leader-hint'}>
+            <option value="">{leaders ? 'Not assigned yet' : 'Loading leaders…'}</option>
             {leaders?.map((leader) => <option key={leader.id} value={leader.id}>{leader.name}</option>)}
           </select>
-          <span className="dept-hint" id="dept-leader-hint">Leaders must be active administrators.</span>
+          <span className="dept-hint" id="dept-leader-hint">Optional. Choose an administrator now, or leave it and make one of the department’s members its leader later.</span>
           <FormError id="dept-leader-error" message={errors.leaderUserId?.message} />
         </label>
         {leadersError && <p className="dept-alert" role="alert">{leadersError} <button className="dept-link" type="button" onClick={() => { setLeadersError(null); setAttempt((n) => n + 1) }}>Try again</button></p>}
-        {leaders?.length === 0 && <p className="dept-alert" role="status">No active administrators are available to lead a department yet.</p>}
+
       </fieldset>
 
       <fieldset className="dept-section">

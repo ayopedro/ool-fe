@@ -58,3 +58,4 @@
 .dept-wall-join p { margin: 0; color: #60516d; font-size: .9rem; }
 .dept-wall-join p:empty { display: none; }
 .dept-wall-join .btn { padding: .55rem 1.1rem; font-size: .9rem; }
+.dept-wall-requests:empty { display: none; }

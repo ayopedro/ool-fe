@@ -6,7 +6,8 @@ export const departmentSchema = z.object({
   name: z.string().trim().min(1, 'Enter a name.').max(200),
   tagline: z.string().trim().min(1, 'Enter a tagline.').max(500),
   description: z.string().trim().min(1, 'Enter a description.').max(5000),
-  leaderUserId: z.string().min(1, 'Select a department leader.').uuid('Select a valid department leader.'),
+  /** Empty to choose a leader from the department's members later. */
+  leaderUserId: z.union([z.literal(''), z.string().uuid('Select a valid department leader.')]),
   activities: z.string().refine((value) => {
     const lines = value.split('\n').map((line) => line.trim()).filter(Boolean)
     return lines.length <= 100 && lines.every((line) => line.length <= 500)
@@ -44,6 +45,7 @@ export function departmentPayload(values: DepartmentValues) {
     activities: values.activities.split('\n').map((line) => line.trim()).filter(Boolean),
     ...(values.image ? { image: values.image } : { image: undefined }),
     ...(values.hue ? { hue: values.hue } : { hue: undefined }),
+    leaderUserId: values.leaderUserId || undefined,
   }
 }
 

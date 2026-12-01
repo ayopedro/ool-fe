@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
-import { Cake, CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, Copy, HandHeart, Heart, House, MapPin, Repeat, Users } from 'lucide-react'
+import { Cake, CalendarDays, Church, CalendarPlus, ChevronLeft, ChevronRight, ClipboardList, Copy, HandHeart, Heart, House, MapPin, Repeat, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import { useConfirmation } from '../components/Confirmation'
@@ -11,9 +11,10 @@ import type { CalendarItem } from './api'
 import { addMonths, dayTitle, isMonth, localToday, monthGrid, monthTitle, WEEKDAY_HEADINGS } from './month'
 import './ChurchCalendar.css'
 
-type Category = 'church' | 'outreach' | 'teams' | 'fellowship' | 'celebrations'
+type Category = 'services' | 'church' | 'outreach' | 'teams' | 'fellowship' | 'celebrations'
 
 const CATEGORIES: { key: Category; label: string; icon: LucideIcon; membersOnly?: boolean }[] = [
+  { key: 'services', label: 'Services', icon: Church },
   { key: 'church', label: 'Church events', icon: CalendarDays },
   { key: 'outreach', label: 'Outreach', icon: HandHeart },
   { key: 'teams', label: 'Departments & groups', icon: Users },
@@ -24,8 +25,10 @@ const CATEGORIES: { key: Category; label: string; icon: LucideIcon; membersOnly?
 function categoryOf(item: CalendarItem): Category {
   if (item.kind === 'fellowship') return 'fellowship'
   if (item.kind === 'birthday' || item.kind === 'anniversary') return 'celebrations'
+  if (item.kind === 'duty') return 'teams'
   if (item.isCsr) return 'outreach'
-  return item.host ? 'teams' : 'church'
+  if (item.host) return 'teams'
+  return item.repeats || item.replaces ? 'services' : 'church'
 }
 
 /** "9am" or "7:30pm" from HH:mm. */
@@ -37,6 +40,7 @@ function shortTime(time: string) {
 
 function iconFor(item: CalendarItem) {
   if (item.kind === 'anniversary') return Heart
+  if (item.kind === 'duty') return ClipboardList
   return CATEGORIES.find((category) => category.key === categoryOf(item))?.icon ?? CalendarDays
 }
 
@@ -70,12 +74,14 @@ export function ChurchCalendar({ variant }: { variant: 'public' | 'portal' }) {
   }, [grid.from, grid.to, key])
 
   const loading = state.key !== key
-  const categories = CATEGORIES.filter((category) => signedIn || !category.membersOnly)
+  const counts = new Map<Category, number>()
+  for (const item of state.items ?? []) if (item.date >= grid.first && item.date <= grid.last) counts.set(categoryOf(item), (counts.get(categoryOf(item)) ?? 0) + 1)
+  // Visitors only see the kinds of entry there are this month, so an empty "Departments & groups"
+  // filter doesn't suggest private events exist.
+  const categories = CATEGORIES.filter((category) => signedIn ? true : !category.membersOnly && (category.key === 'services' || category.key === 'church' || counts.get(category.key)))
   const visible = (state.items ?? []).filter((item) => !hidden.has(categoryOf(item)) && (!mineOnly || item.mine))
   const byDay = new Map<string, CalendarItem[]>()
   for (const item of visible) byDay.set(item.date, [...(byDay.get(item.date) ?? []), item])
-  const counts = new Map<Category, number>()
-  for (const item of state.items ?? []) if (item.date >= grid.first && item.date <= grid.last) counts.set(categoryOf(item), (counts.get(categoryOf(item)) ?? 0) + 1)
   const monthDays = [...byDay.keys()].filter((day) => day >= grid.first && day <= grid.last).sort()
   const focusDay = selected && selected.startsWith(month) ? selected : today.startsWith(month) ? today : monthDays[0] ?? grid.first
 
@@ -101,8 +107,8 @@ export function ChurchCalendar({ variant }: { variant: 'public' | 'portal' }) {
         <h2 aria-live="polite">{monthTitle(month)}</h2>
         <button type="button" className="calendar-icon-button" aria-label="Next month" onClick={() => go(1)}><ChevronRight size={18} aria-hidden="true" /></button>
         {!today.startsWith(month) && <button type="button" className="calendar-today" onClick={goToday}>Today</button>}
+        <Subscribe portal={signedIn} />
       </div>
-      <Subscribe portal={signedIn} />
     </div>
 
     <div className="calendar-filters" role="group" aria-label="Show on the calendar">
@@ -208,7 +214,7 @@ function Subscribe({ portal }: { portal: boolean }) {
   }
 
   return <div className="calendar-subscribe">
-    <button type="button" className="btn btn-small" aria-expanded={open} onClick={() => setOpen(!open)}><CalendarPlus size={16} aria-hidden="true" />Add to my calendar</button>
+    <button type="button" className="btn btn-small" aria-expanded={open} aria-label="Add to my calendar" onClick={() => setOpen(!open)}><CalendarPlus size={16} aria-hidden="true" /><span className="calendar-subscribe-full">Add to my calendar</span><span className="calendar-subscribe-short" aria-hidden="true">Add</span></button>
     {open && <div className="calendar-subscribe-panel">
       <p>{portal ? 'Your private calendar has church events plus your departments, groups and fellowship. It updates by itself.' : 'Subscribe once and church events appear in your calendar app, kept up to date.'}</p>
       {error ? <p role="alert">{error}</p> : !links ? <Loading>Getting your link…</Loading> : <>
