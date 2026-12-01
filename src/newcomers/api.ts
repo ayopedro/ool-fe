@@ -1,4 +1,5 @@
 import { apiRequest } from '../auth/api'
+import { PAGE_SIZE } from '../components/pageSize'
 import { authenticatedRequest, optionalAuthRequest } from '../auth/session'
 
 export const INTERESTS = [
@@ -64,7 +65,7 @@ export function submitNewcomer(details: NewcomerDetails & { consent: boolean; we
 }
 
 export function listNewcomers(params: { status?: NewcomerStatus; search?: string; mine?: boolean; page?: number }) {
-  const query = new URLSearchParams({ page: String(params.page ?? 1), pageSize: '20' })
+  const query = new URLSearchParams({ page: String(params.page ?? 1), pageSize: String(PAGE_SIZE) })
   if (params.status) query.set('status', params.status)
   if (params.search) query.set('search', params.search)
   if (params.mine) query.set('mine', 'true')

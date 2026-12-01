@@ -81,7 +81,7 @@
 .calendar-items .is-celebrations .calendar-item-icon { background: var(--cal-celebrations-bg); color: var(--cal-celebrations); }
 .calendar-items li > div { min-width: 0; }
 .calendar-item-title { color: #1f0f3e; font-weight: 800; text-decoration: none; }
-.calendar-item-title:hover { text-decoration: underline; }
+a.calendar-item-title:hover { text-decoration: underline; }
 .calendar-item-meta { display: flex; flex-wrap: wrap; gap: .2rem .65rem; margin: .2rem 0 0; color: #6e6377; font-size: .82rem; }
 .calendar-item-meta span { display: inline-flex; align-items: center; gap: .25rem; }
 .calendar-private { padding: 0 .45rem; border-radius: 999px; background: #efe7f7; color: #4a1a85; font-weight: 700; }

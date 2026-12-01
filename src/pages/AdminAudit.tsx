@@ -4,10 +4,12 @@ import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
 import './AdminDashboard.css'
 import { AdminPageHeader } from '../components/AdminPageHeader'
+import { Pagination } from '../components/Pagination'
+import { PAGE_SIZE } from '../components/pageSize'
 
 type AuditEvent = { id: string; action: string; actor?: string; createdAt: string }
 type ActionCount = { action: string; count: number }
-const limit = 50
+const limit = PAGE_SIZE
 
 /** Plain-English names for recorded actions. Anything not listed is shown tidied up. */
 const ACTION_LABELS: Record<string, string> = {
@@ -131,7 +133,7 @@ export function AdminAudit() {
           <td>{event.actor ?? 'Unknown'}</td>
         </tr>)}</tbody></table></div>
         {!events.length && <p>{action ? 'No events of this kind on this page.' : 'No audit events on this page.'}</p>}
-        <div className="cms-actions"><button className="admin-outline-button" type="button" disabled={offset === 0} onClick={() => { setEvents(null); setOffset((n) => Math.max(0, n - limit)) }}>Previous</button><button className="admin-outline-button" type="button" disabled={events.length < limit} onClick={() => { setEvents(null); setOffset((n) => n + limit) }}>Next</button></div></>}
+        <Pagination page={offset / limit + 1} hasNext={events.length === limit} label="Audit log pages" onPage={(next) => { setEvents(null); setOffset((next - 1) * limit) }} /></>}
     </>}
   </div>
 }

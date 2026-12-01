@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { PAGE_SIZE } from '../components/pageSize'
 import { Loading } from '../components/Loading'
 import { DepartmentRequests } from '../departments/DepartmentRequests'
 import { toast } from 'sonner'
@@ -145,7 +146,7 @@ function DepartmentMembers({ department }: { department: Department }) {
   useEffect(() => {
     if (search === null) return
     let active = true
-    request<{ data: { id: string; name: string }[]; totalPages: number }>(`members?${new URLSearchParams({ search, page: String(page), pageSize: '20' })}`)
+    request<{ data: { id: string; name: string }[]; totalPages: number }>(`members?${new URLSearchParams({ search, page: String(page), pageSize: String(PAGE_SIZE) })}`)
       .then((data) => { if (active) { setResults(data.data); setTotalPages(data.totalPages); setSearchError(null) } })
       .catch((failure: unknown) => { if (active) setSearchError(failure instanceof Error ? failure.message : 'Could not search members.') })
     return () => { active = false }

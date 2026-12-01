@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { PAGE_SIZE } from '../components/pageSize'
 import { authenticatedRequest } from '../auth/session'
 
 const accountPageSchema = z.object({
@@ -8,7 +9,7 @@ const accountPageSchema = z.object({
 })
 
 export async function searchAccessAccounts(search: string, page: number) {
-  const query = new URLSearchParams(search.trim() ? { search: search.trim(), page: String(page), pageSize: '20' } : { page: String(page), pageSize: '20' })
+  const query = new URLSearchParams(search.trim() ? { search: search.trim(), page: String(page), pageSize: String(PAGE_SIZE) } : { page: String(page), pageSize: String(PAGE_SIZE) })
   const result = accountPageSchema.parse(await authenticatedRequest<unknown>(`access/users?${query}`))
   return {
     accounts: result.data.map((account) => ({

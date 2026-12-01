@@ -24,6 +24,11 @@ export function getCalendar(from: string, to: string) {
   return optionalAuthRequest<CalendarItem[]>(`calendar?${new URLSearchParams({ from, to })}`)
 }
 
+/** One department's or group's own calendar: its events and rota. */
+export function getTeamCalendar(team: { kind: 'department' | 'group'; id: string }, from: string, to: string) {
+  return authenticatedRequest<CalendarItem[]>(`calendar?${new URLSearchParams({ from, to, [team.kind]: team.id })}`)
+}
+
 export function getFeedToken() {
   return authenticatedRequest<{ token: string }>('calendar/feed')
 }

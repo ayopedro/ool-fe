@@ -3,7 +3,7 @@ import { Loading } from '../components/Loading'
 import type { FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
-import { ArrowLeft, MessageCircle, Send, Trash2, Users } from 'lucide-react'
+import { ArrowLeft, CalendarDays, ClipboardList, HandHeart, MessageCircle, Send, Trash2, Users } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import { useConfirmation } from '../components/Confirmation'
 import { GroupCover } from '../components/GroupCard'
@@ -17,6 +17,9 @@ import { DepartmentRequests } from '../departments/DepartmentRequests'
 import { DepartmentEvents } from '../departments/DepartmentEvents'
 import { DepartmentRoster } from '../departments/DepartmentRoster'
 import { TeamActions, type TeamAction } from '../departments/TeamActions'
+import { ChurchCalendar } from '../calendar/ChurchCalendar'
+import { hasAdminScope } from '../auth/permissions'
+import { listGroupMembers } from '../groups/api'
 import './DepartmentWall.css'
 
 function message(failure: unknown, fallback: string) {
@@ -96,6 +99,7 @@ export type WallInfo = { id: string; name: string; tagline: string; image: strin
 export function CommunityWall({ target, access, info, backTo }: { target: WallTarget; access: WallAccess; info?: WallInfo; backTo?: string }) {
   const department = target
   const confirm = useConfirmation()
+  const { user } = useAuth()
   const [detail, setDetail] = useState<DepartmentDetail | null>(null)
   const [threads, setThreads] = useState<WallThread[] | null>(null)
   const [nextCursor, setNextCursor] = useState<string | null>(null)
@@ -159,9 +163,19 @@ export function CommunityWall({ target, access, info, backTo }: { target: WallTa
   const tagline = detail?.tagline ?? info?.tagline ?? ''
   const leaderName = detail?.leaderName ?? info?.leaderName ?? null
   const isIntercessors = !isGroup && (detail?.slug ?? target.ref).toLowerCase() === 'intercessors'
-  const [tab, setTab] = useState<'wall' | 'prayer'>('wall')
+  const [tab, setTab] = useState<TeamTab>('wall')
   const [action, setAction] = useState<TeamAction | null>(null)
-  const actions: TeamAction[] = isGroup ? ['event'] : ['event', 'rota']
+  const teamId = isGroup ? target.ref : detail?.id
+  // Leaders and team admins plan the rota; admins who manage events can also add events here.
+  const canManageEvents = access.canModerate || hasAdminScope(user, 'events:write')
+  const actions: TeamAction[] = [...(canManageEvents ? ['event' as const] : []), ...(access.canModerate ? ['rota' as const] : [])]
+  const groupMembers = useGroupMembers(isGroup && tab === 'rota' ? target.ref : null)
+  const tabs: { key: TeamTab; label: string; icon: typeof Users }[] = [
+    { key: 'wall', label: isGroup ? 'Group wall' : 'Department wall', icon: MessageCircle },
+    ...(isIntercessors ? [{ key: 'prayer' as const, label: 'Prayer wall', icon: HandHeart }] : []),
+    { key: 'calendar', label: 'Calendar', icon: CalendarDays },
+    { key: 'rota', label: 'Rota', icon: ClipboardList },
+  ]
   return <div className="dept-wall">
     <Link className="directory-back" to={backTo ?? `/portal/${target.kind}`}><ArrowLeft size={15} aria-hidden="true" />All {target.kind}</Link>
     <header className="dept-wall-hero">
@@ -178,22 +192,30 @@ export function CommunityWall({ target, access, info, backTo }: { target: WallTa
           ? joinMode(info?.joinAccess) !== 'none' && <div className="dept-wall-join"><GroupMembership id={target.ref} access={joinMode(info?.joinAccess) === 'open' ? 'open' : 'closed'} returnTo={`/portal/groups/${encodeURIComponent(info?.id ?? target.ref)}`} /></div>
           : detail && <div className="dept-wall-join"><DepartmentMembership id={detail.id} returnTo={`/portal/departments/${encodeURIComponent(detail.slug)}`} /></div>)}
       </div>
-      {access.canModerate && <TeamActions actions={actions} onChoose={(choice) => { if (choice === 'rota') setTab('wall'); setAction(choice) }} />}
+      {actions.length > 0 && <TeamActions actions={actions} onChoose={(choice) => { if (choice === 'rota') setTab('rota'); setAction(choice) }} />}
     </header>
 
-    {!isGroup && detail && <DepartmentEvents id={detail.id} canManage={access.canModerate} adding={action === 'event'} onAddingChange={(open) => setAction(open ? 'event' : null)} />}
-    {isGroup && <DepartmentEvents kind="groups" id={target.ref} canManage={access.canModerate} adding={action === 'event'} onAddingChange={(open) => setAction(open ? 'event' : null)} />}
-    {!isGroup && detail && <DepartmentRoster departmentId={detail.id} members={detail.members} canManage={access.canModerate} editing={action === 'rota'} onEditingChange={(open) => setAction(open ? 'rota' : null)} />}
+    {teamId && <DepartmentEvents kind={target.kind} id={teamId} canManage={canManageEvents} adding={action === 'event'} onAddingChange={(open) => setAction(open ? 'event' : null)} />}
 
-    {isIntercessors && <div className="dept-wall-tabs" role="tablist" aria-label="Intercessors">
-      <button type="button" role="tab" aria-selected={tab === 'wall'} onClick={() => setTab('wall')}>Department wall</button>
-      <button type="button" role="tab" aria-selected={tab === 'prayer'} onClick={() => setTab('prayer')}>Prayer wall</button>
-    </div>}
+    <div className="dept-wall-tabs" role="tablist" aria-label={name}>
+      {tabs.map((item) => {
+        const Icon = item.icon
+        return <button key={item.key} type="button" role="tab" id={`team-tab-${item.key}`} aria-controls="team-panel" aria-selected={tab === item.key} onClick={() => { setTab(item.key); if (item.key !== 'rota' && action === 'rota') setAction(null) }}><Icon size={15} aria-hidden="true" />{item.label}</button>
+      })}
+    </div>
 
-    {isIntercessors && tab === 'prayer' ? <section className="dept-wall-feed" aria-label="Prayer wall"><PrayerWall embedded /></section> : <section className="dept-wall-feed" aria-labelledby="dept-wall-title">
+    {tab === 'prayer' ? <section className="dept-wall-feed" id="team-panel" role="tabpanel" aria-labelledby="team-tab-prayer"><PrayerWall embedded /></section>
+      : tab === 'calendar' ? <section className="dept-wall-panel" id="team-panel" role="tabpanel" aria-labelledby="team-tab-calendar">
+        {teamId ? <ChurchCalendar variant="portal" team={{ kind: isGroup ? 'group' : 'department', id: teamId }} /> : <Loading>Loading the calendar…</Loading>}
+      </section>
+      : tab === 'rota' ? <section className="dept-wall-panel" id="team-panel" role="tabpanel" aria-labelledby="team-tab-rota">
+        {!teamId || (isGroup && !groupMembers) ? <Loading>Loading the rota…</Loading>
+          : <DepartmentRoster team={{ kind: target.kind, id: teamId }} members={isGroup ? groupMembers ?? [] : detail?.members ?? []} canManage={access.canModerate} editing={action === 'rota'} onEditingChange={(open) => setAction(open ? 'rota' : null)} />}
+      </section>
+      : <section className="dept-wall-feed" id="team-panel" role="tabpanel" aria-labelledby="team-tab-wall">
       {!isGroup && access.canModerate && detail && <div className="dept-wall-requests"><DepartmentRequests departmentId={detail.id} /></div>}
       {isGroup && access.canModerate && <div className="dept-wall-requests"><DepartmentRequests kind="groups" departmentId={target.ref} /></div>}
-      <h2 id="dept-wall-title">{isGroup ? 'Group wall' : 'Department wall'}</h2>
+      <h2 id="dept-wall-title" className="sr-only">{isGroup ? 'Group wall' : 'Department wall'}</h2>
       <p className="dept-wall-note">Only members of this {noun} can see these posts.</p>
       {access.canPost ? <form className="dept-wall-composer" onSubmit={(event) => { void share(event) }}>
         <label className="sr-only" htmlFor="dept-wall-post">Share with your {noun}</label>
@@ -210,6 +232,21 @@ export function CommunityWall({ target, access, info, backTo }: { target: WallTa
       {threads && nextCursor && <button className="dept-wall-more" type="button" disabled={busy === 'more'} onClick={() => { void loadMore() }}>{busy === 'more' ? 'Loading…' : 'Load more posts'}</button>}
     </section>}
   </div>
+}
+
+type TeamTab = 'wall' | 'prayer' | 'calendar' | 'rota'
+
+/** A group's members, for putting them on its rota. Departments include theirs in their details. */
+function useGroupMembers(groupId: string | null) {
+  const [state, setState] = useState<{ id: string; members: { id: string; firstName: string; lastName: string }[] } | null>(null)
+  useEffect(() => {
+    if (!groupId) return
+    let active = true
+    listGroupMembers(groupId).then((people) => { if (active) setState({ id: groupId, members: people.map((person) => person.member) }) })
+      .catch(() => { if (active) setState({ id: groupId, members: [] }) })
+    return () => { active = false }
+  }, [groupId])
+  return groupId && state?.id === groupId ? state.members : null
 }
 
 function PostBody({ post, busy, onDelete }: { post: WallPost; busy: string | null; onDelete: (post: WallPost) => void }) {

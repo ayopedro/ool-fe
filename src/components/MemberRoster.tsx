@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react'
+import { Pagination } from './Pagination'
+import { Search } from 'lucide-react'
 import './MemberRoster.css'
 
 /** A titled block in a member-management modal, with an optional count badge. */
@@ -40,12 +41,7 @@ export function RosterSearch({ label, value, onChange, onSubmit, busy }: { label
 }
 
 export function RosterPager({ page, totalPages, onPage }: { page: number; totalPages: number; onPage: (page: number) => void }) {
-  if (totalPages <= 1) return null
-  return <div className="roster-pager">
-    <button type="button" aria-label="Previous page" disabled={page <= 1} onClick={() => onPage(page - 1)}><ChevronLeft size={16} aria-hidden="true" /></button>
-    <span>Page {page} of {totalPages}</span>
-    <button type="button" aria-label="Next page" disabled={page >= totalPages} onClick={() => onPage(page + 1)}><ChevronRight size={16} aria-hidden="true" /></button>
-  </div>
+  return <Pagination page={page} totalPages={totalPages} label="Search result pages" onPage={onPage} />
 }
 
 /** Round icon button used for add / remove / approve / reject. */

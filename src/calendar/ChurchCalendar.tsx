@@ -6,7 +6,7 @@ import type { LucideIcon } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import { useConfirmation } from '../components/Confirmation'
 import { Loading } from '../components/Loading'
-import { feedLinks, getCalendar, getFeedToken, personalFeedPath, publicFeedPath, resetFeedToken } from './api'
+import { feedLinks, getCalendar, getFeedToken, getTeamCalendar, personalFeedPath, publicFeedPath, resetFeedToken } from './api'
 import type { CalendarItem } from './api'
 import { addMonths, dayTitle, isMonth, localToday, monthGrid, monthTitle, WEEKDAY_HEADINGS } from './month'
 import './ChurchCalendar.css'
@@ -47,12 +47,13 @@ function iconFor(item: CalendarItem) {
 /**
  * The church calendar. On the website it shows church events and those departments and groups
  * shared; in Oasis Connect it adds the member's own departments, groups, fellowship and
- * celebrations, with a "Just mine" filter.
+ * celebrations, with a "Just mine" filter. On a department's or group's page (`team`) it shows
+ * just that team's events and rota.
  */
-export function ChurchCalendar({ variant }: { variant: 'public' | 'portal' }) {
+export function ChurchCalendar({ variant, team }: { variant: 'public' | 'portal'; team?: { kind: 'department' | 'group'; id: string } }) {
   const portal = variant === 'portal'
   const { user } = useAuth()
-  const signedIn = portal && Boolean(user)
+  const signedIn = portal && Boolean(user) && !team
   const [params, setParams] = useSearchParams()
   const today = localToday()
   const requested = params.get('month')
@@ -63,15 +64,18 @@ export function ChurchCalendar({ variant }: { variant: 'public' | 'portal' }) {
   const [hidden, setHidden] = useState<Set<Category>>(new Set())
   const [mineOnly, setMineOnly] = useState(false)
   const [selected, setSelected] = useState<string | null>(null)
-  const key = `${grid.from}:${grid.to}:${user?.id ?? ''}:${attempt}`
+  const key = `${team?.id ?? ''}:${grid.from}:${grid.to}:${user?.id ?? ''}:${attempt}`
 
+  const teamKind = team?.kind
+  const teamId = team?.id
   useEffect(() => {
     let active = true
-    getCalendar(grid.from, grid.to)
+    const load = teamKind && teamId ? getTeamCalendar({ kind: teamKind, id: teamId }, grid.from, grid.to) : getCalendar(grid.from, grid.to)
+    load
       .then((items) => { if (active) setState({ key, items, error: null }) })
       .catch((failure: unknown) => { if (active) setState({ key, items: null, error: failure instanceof Error ? failure.message : 'The calendar could not be loaded.' }) })
     return () => { active = false }
-  }, [grid.from, grid.to, key])
+  }, [grid.from, grid.to, key, teamKind, teamId])
 
   const loading = state.key !== key
   const counts = new Map<Category, number>()
@@ -100,18 +104,18 @@ export function ChurchCalendar({ variant }: { variant: 'public' | 'portal' }) {
     return next
   })
 
-  return <div className={`church-calendar${portal ? ' is-portal' : ''}`}>
+  return <div className={`church-calendar${portal ? ' is-portal' : ''}${team ? ' is-team' : ''}`}>
     <div className="calendar-toolbar">
       <div className="calendar-nav">
         <button type="button" className="calendar-icon-button" aria-label="Previous month" onClick={() => go(-1)}><ChevronLeft size={18} aria-hidden="true" /></button>
         <h2 aria-live="polite">{monthTitle(month)}</h2>
         <button type="button" className="calendar-icon-button" aria-label="Next month" onClick={() => go(1)}><ChevronRight size={18} aria-hidden="true" /></button>
         {!today.startsWith(month) && <button type="button" className="calendar-today" onClick={goToday}>Today</button>}
-        <Subscribe portal={signedIn} />
+        {!team && <Subscribe portal={signedIn} />}
       </div>
     </div>
 
-    <div className="calendar-filters" role="group" aria-label="Show on the calendar">
+    {!team && <div className="calendar-filters" role="group" aria-label="Show on the calendar">
       {signedIn && <button type="button" className="calendar-mine" aria-pressed={mineOnly} onClick={() => setMineOnly(!mineOnly)}>Just mine</button>}
       {categories.map((category) => {
         const Icon = category.icon
@@ -119,7 +123,7 @@ export function ChurchCalendar({ variant }: { variant: 'public' | 'portal' }) {
           <span className="calendar-swatch" aria-hidden="true"><Icon size={13} /></span>{category.label}{counts.get(category.key) ? <span className="calendar-count">{counts.get(category.key)}</span> : null}
         </button>
       })}
-    </div>
+    </div>}
 
     {state.error && !loading ? <p className="calendar-error" role="alert">{state.error} <button type="button" className="btn btn-small btn-ghost" onClick={() => setAttempt((n) => n + 1)}>Try again</button></p> : <>
       <div className="calendar-layout">
@@ -169,7 +173,7 @@ function Agenda({ items, empty }: { items: CalendarItem[]; empty: string }) {
     return <li key={item.id} className={`is-${categoryOf(item)}`}>
       <span className="calendar-item-icon" aria-hidden="true"><Icon size={15} /></span>
       <div>
-        <Link className="calendar-item-title" to={item.path}>{item.title}</Link>
+        {item.path ? <Link className="calendar-item-title" to={item.path}>{item.title}</Link> : <span className="calendar-item-title">{item.title}</span>}
         <p className="calendar-item-meta">
           <span>{item.time ?? 'All day'}</span>
           {item.location && <span><MapPin size={12} aria-hidden="true" />{item.location}</span>}

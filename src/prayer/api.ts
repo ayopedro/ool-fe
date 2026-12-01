@@ -1,4 +1,5 @@
 import { authenticatedRequest, optionalAuthRequest } from '../auth/session'
+import { PAGE_SIZE } from '../components/pageSize'
 
 export type PrayerAccess = { canView: boolean; canManage: boolean }
 export type PrayerWallItem = {
@@ -24,7 +25,7 @@ export function getPrayerAccess() {
 export type PrayerWallStatus = 'open' | 'prayed'
 
 export function getPrayerWall(status: PrayerWallStatus, offset = 0) {
-  const query = new URLSearchParams({ status, offset: String(offset), limit: '20' })
+  const query = new URLSearchParams({ status, offset: String(offset), limit: String(PAGE_SIZE) })
   return authenticatedRequest<PrayerWallPage>(`prayer-requests?${query}`)
 }
 

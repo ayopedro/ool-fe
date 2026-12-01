@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { PAGE_SIZE } from '../components/pageSize'
 import { apiRequest } from '../auth/api'
 import { optionalAuthRequest } from '../auth/session'
 
@@ -69,7 +70,7 @@ export type FeedbackPage = z.infer<ReturnType<typeof pageSchema<typeof feedbackS
 export async function searchRecognitionRecipients(query: string, offset = 0, type: RecipientType = 'MEMBER') {
   const search = query.trim()
   if (search.length < 2) throw new Error('Enter at least two characters to search.')
-  const params = new URLSearchParams({ q: search, offset: String(offset), limit: '20' })
+  const params = new URLSearchParams({ q: search, offset: String(offset), limit: String(PAGE_SIZE) })
   if (type !== 'MEMBER') params.set('type', type)
   const result = await optionalAuthRequest<unknown>(`recognitions/recipients?${params}`)
   return pageSchema(recipientSchema).parse(result)
@@ -81,7 +82,7 @@ export async function getRecognitionGroups(signal?: AbortSignal): Promise<Recogn
 }
 
 export async function getRecognitions(offset = 0, signal?: AbortSignal): Promise<RecognitionPage> {
-  const params = new URLSearchParams({ offset: String(offset), limit: '20' })
+  const params = new URLSearchParams({ offset: String(offset), limit: String(PAGE_SIZE) })
   const result = await apiRequest<unknown>(`recognitions?${params}`, { signal })
   return pageSchema(recognitionSchema).parse(result)
 }
@@ -104,7 +105,7 @@ export async function submitFeedback(values: z.input<typeof feedbackSubmissionSc
 }
 
 export async function getFeedback(request: <T>(path: string, method: 'GET' | 'POST' | 'PATCH', body?: object) => Promise<T>, offset = 0): Promise<FeedbackPage> {
-  const params = new URLSearchParams({ offset: String(offset), limit: '20' })
+  const params = new URLSearchParams({ offset: String(offset), limit: String(PAGE_SIZE) })
   const result = await request<unknown>(`feedback?${params}`, 'GET')
   return pageSchema(feedbackSchema).parse(result)
 }
