@@ -47,7 +47,16 @@ const sections = [
 export function SiteNavigation() {
   const { user, loading } = useAuth()
   const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const header = useRef<HTMLElement>(null)
+
+  // The bar stays at the top; once the page moves it slims down and casts a shadow.
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 8)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [])
   const toggle = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -71,7 +80,7 @@ export function SiteNavigation() {
 
   const close = () => setOpen(false)
   return (
-    <header className="site-nav" ref={header} onBlur={(event) => {
+    <header className={`site-nav${scrolled ? ' is-scrolled' : ''}`} ref={header} onBlur={(event) => {
       if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
     }}>
       <div className="site-nav-bar">
