@@ -40,6 +40,8 @@ import { AdminEmailSettings } from './pages/AdminEmailSettings'
 import { AdminLivestream } from './pages/AdminLivestream'
 import { AdminHomepage } from './pages/AdminHomepage'
 import { BibleReader } from './pages/BibleReader'
+import { Trivia } from './pages/Trivia'
+import { AdminTrivia } from './pages/AdminTrivia'
 import { AdminDepartments } from './pages/AdminDepartments'
 import { AdminFellowships } from './pages/AdminFellowships'
 import { AdminNewMembers } from './pages/AdminNewMembers'
@@ -175,6 +177,7 @@ function routeElements() {
             <Route path="fellowships/:id" element={<FellowshipDetail />} />
             <Route path="bible" element={<BibleReader />} />
             <Route path="bible/:passageId" element={<BibleReader />} />
+            <Route path="trivia" element={<Trivia />} />
           </Route>
           <Route path="admin" element={<RequireAuth admin><AdminLayout /></RequireAuth>}>
             <Route index element={<AdminOverview />} />
@@ -197,6 +200,7 @@ function routeElements() {
             <Route path="testimonies" element={<AdminTestimonies />} />
             <Route path="sunday-school/manual" element={<AdminFellowshipManual key="school" kind="sunday-school" />} />
             <Route path="fellowship-manual" element={<AdminFellowshipManual key="fellowship" />} />
+            <Route path="trivia" element={<AdminTrivia />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </>

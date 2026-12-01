@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { TriviaProfileSummary } from '../trivia/TriviaWidgets'
 import { Loading } from '../components/Loading'
 import type { ReactNode } from 'react'
 import { Bell, Cake, ChevronDown, KeyRound, UserRound } from 'lucide-react'
@@ -91,6 +92,7 @@ export function LiveProfile() {
     <Link to="/portal" className="link">← Back to the community</Link>
     <h1>Profile & settings</h1>
     <p>Manage your account details, privacy and the special days you share.</p>
+    {user?.profile && <TriviaProfileSummary />}
     {loading ? <Loading>Loading your profile…</Loading> : !user ? null : fetching ? <Loading>Loading your profile…</Loading> : <>
       {error && <p className="profile-notice" role="alert">{error}{loadFailed && <> <button className="btn btn-small" type="button" onClick={() => { setError(null); setLoadFailed(false); setFetching(true); setAttempt((value) => value + 1) }}>Try again</button></>}</p>}
       {notice && <p className="profile-notice" role="status">{notice}</p>}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { TriviaNudge } from '../trivia/TriviaWidgets'
 import type { FormEvent, MouseEvent } from 'react'
 import { Award, MessageCircle, Send, SmilePlus, Trash2, Users } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -369,6 +370,7 @@ export function MemberFeed() {
   return <div className="member-feed">
     <FeedGreeting firstName={firstName} />
     {ownCelebrations.today && <OwnCelebrationBanner celebration={ownCelebrations.today} firstName={firstName} />}
+    {hasProfile && <TriviaNudge />}
     <div className="member-feed-layout">
       <div className="member-feed-main">
         <form className="member-feed-composer" onSubmit={share}>

@@ -1,4 +1,4 @@
-import { BookOpen, Building2, Church, HandHeart, CalendarDays, ClipboardList, GraduationCap, House, LayoutDashboard, Mail, Megaphone, MessageSquareQuote, Newspaper, Radio, Settings, ShieldCheck, UserPlus, Users, UsersRound } from 'lucide-react'
+import { BookOpen, BookOpenCheck, Building2, Church, HandHeart, CalendarDays, ClipboardList, GraduationCap, House, LayoutDashboard, Mail, Megaphone, MessageSquareQuote, Newspaper, Radio, Settings, ShieldCheck, UserPlus, Users, UsersRound } from 'lucide-react'
 import type { AuthUser } from '../auth/api'
 import { canSeeAdminLink } from '../auth/navigationAccess'
 
@@ -26,6 +26,7 @@ export const moduleLinks = [
   { to: '/admin/testimonies', label: 'Testimonies', icon: MessageSquareQuote },
   { to: '/admin/sunday-school/manual', label: 'Sunday school manual', icon: GraduationCap },
   { to: '/admin/fellowship-manual', label: 'Fellowship manual', icon: BookOpen },
+  { to: '/admin/trivia', label: 'Bible trivia', icon: BookOpenCheck },
 ]
 
 export function adminLandingPath(user: AuthUser | null): string | undefined {

@@ -10,6 +10,8 @@ export function canSeeAdminLink(path: string, user: AuthUser | null): boolean {
     case '/admin/fellowship-manual':
     case '/admin/sunday-school/manual':
       return hasAdminScope(user, 'manuals:manage')
+    case '/admin/trivia':
+      return hasAdminScope(user, 'trivia:manage')
     case '/admin/newsletter':
       return hasAdminScope(user, 'newsletter:send')
     case '/admin/bulletins':
