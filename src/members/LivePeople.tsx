@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { Pagination } from '../components/Pagination'
+import { PAGE_SIZE } from '../components/pageSize'
 import { Loading } from '../components/Loading'
 import { Link } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
@@ -24,7 +26,7 @@ export function LivePeople() {
     setFetching(true)
     setError(null)
     setResult(null)
-    const params = new URLSearchParams({ page: String(page), pageSize: '20' })
+    const params = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) })
     if (search) params.set('search', search)
     request<MemberPage>(`members?${params}`, 'GET').then((value) => {
       if (active) setResult(value)
@@ -51,11 +53,7 @@ export function LivePeople() {
           <span><strong>{person.name}</strong>{(person.email || person.phone) && <small>{[person.email, person.phone].filter(Boolean).join(' · ')}</small>}</span>
           <ChevronRight size={18} aria-hidden="true" />
         </Link>)}</div> : <p className="people-empty">No members match your search.</p>}
-        {result.totalPages > 1 && <div className="directory-pagination">
-          <button className="btn btn-small" type="button" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>Previous</button>
-          <span>Page {result.page} of {result.totalPages}</span>
-          <button className="btn btn-small" type="button" disabled={page >= result.totalPages} onClick={() => setPage((value) => value + 1)}>Next</button>
-        </div>}
+        <Pagination page={result.page} totalPages={result.totalPages} total={result.total} label="Member pages" onPage={setPage} />
       </>}
     </>}
   </div>

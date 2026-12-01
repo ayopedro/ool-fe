@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Pagination } from '../components/Pagination'
 import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { HandHeart, Mail, MapPin, MessageSquare, Phone, Plus, Search, Send, UserCheck } from 'lucide-react'
@@ -84,11 +85,7 @@ export function AdminNewMembers() {
                 </span>
               </button>
             </li>)}</ul>}
-      {current.value && current.value.totalPages > 1 && <div className="access-pagination">
-        <button className="admin-outline-button" type="button" disabled={page <= 1} onClick={() => setPage((n) => n - 1)}>Previous</button>
-        <span>Page {current.value.page} of {current.value.totalPages}</span>
-        <button className="admin-outline-button" type="button" disabled={page >= current.value.totalPages} onClick={() => setPage((n) => n + 1)}>Next</button>
-      </div>}
+      {current.value && <Pagination page={current.value.page} totalPages={current.value.totalPages} total={current.value.total} label="New member pages" onPage={setPage} />}
     </>}
     {adding && <AddNewMember onClose={() => setAdding(false)} onAdded={(person) => { setAdding(false); setAttempt((n) => n + 1); open(person.id) }} />}
     {openId && allowed && <NewMemberDetail key={openId} id={openId} onClose={() => open(null)} onChanged={() => setAttempt((n) => n + 1)} />}

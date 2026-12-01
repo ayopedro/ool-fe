@@ -1,0 +1,27 @@
+.pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; margin-top: 1.25rem; font-family: var(--sans); }
+.pagination-summary { color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.pagination-controls { display: flex; align-items: center; gap: .35rem; margin-left: auto; padding: .3rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; box-shadow: 0 1px 2px rgb(28 22 43 / .05); }
+.pagination-pages { display: flex; align-items: center; gap: .2rem; margin: 0; padding: 0; list-style: none; }
+.pagination-step, .pagination-page { display: inline-flex; align-items: center; justify-content: center; gap: .3rem; min-width: 2.25rem; height: 2.25rem; padding: 0 .75rem; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: 600 .88rem/1 var(--sans); font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+.pagination-page { padding: 0 .5rem; }
+.pagination-step:hover:not(:disabled), .pagination-page:hover:not(:disabled):not([aria-current]) { background: #f1edf4; }
+.pagination-page[aria-current='page'] { background: var(--gold); color: #fff; cursor: default; }
+.pagination-step:disabled { color: #b3a9ba; cursor: not-allowed; }
+.pagination-page:disabled:not([aria-current]) { opacity: .55; cursor: wait; }
+.pagination-gap { min-width: 1.5rem; color: var(--muted); text-align: center; }
+.pagination-current { padding: 0 .6rem; color: var(--muted); font-size: .88rem; font-weight: 600; white-space: nowrap; }
+.pagination-compact { display: none; padding: 0 .5rem; color: var(--muted); font-size: .88rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 560px) {
+  .pagination { justify-content: center; }
+  .pagination-controls { margin-left: 0; }
+  .pagination-step span { display: none; }
+  .pagination-step { padding: 0; }
+  .pagination-pages { display: none; }
+  .pagination-compact { display: inline; }
+  .pagination-summary { width: 100%; text-align: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pagination-step, .pagination-page { transition: none; }
+}

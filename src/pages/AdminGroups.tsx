@@ -90,6 +90,7 @@ function GroupManager({ canWrite, canReadMembers, canWriteMembers }: { canWrite:
         <div className="cms-row-main"><h2>{group.name}</h2><p>{group.tagline}</p></div>
         <div className="cms-actions">
           {(canReadMembers || canWriteMembers) && <button className="admin-outline-button" type="button" disabled={busy} onClick={() => setSelected(group)}>Manage members</button>}
+          {canReadMembers && <Link className="admin-outline-button" to={`/portal/groups/${encodeURIComponent(group.slug ?? group.id)}`} title="Open the group’s page to add events, plan its rota and see its calendar">Events &amp; rota</Link>}
           {canWrite && <><button className="admin-outline-button" type="button" disabled={busy} onClick={() => setEditing(group)}>Edit</button><button className="admin-outline-button" type="button" disabled={busy} onClick={() => { void archive(group) }}>Archive</button></>}
         </div>
       </article>)}

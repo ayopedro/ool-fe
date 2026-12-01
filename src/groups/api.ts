@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { PAGE_SIZE } from '../components/pageSize'
 import { authenticatedRequest } from '../auth/session'
 
 const groupValuesSchema = z.object({
@@ -85,7 +86,7 @@ export async function listGroupRequests(id: string) {
 }
 
 export async function searchMembers(search: string, page: number) {
-  const query = new URLSearchParams({ page: String(page), pageSize: '20', search })
+  const query = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE), search })
   return memberPageSchema.parse(await authenticatedRequest<unknown>(`members?${query}`))
 }
 

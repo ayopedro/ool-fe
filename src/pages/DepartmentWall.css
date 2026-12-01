@@ -48,8 +48,11 @@
 }
 
 /* Intercessors: department wall | prayer wall */
-.dept-wall-tabs { display: inline-flex; width: fit-content; justify-self: start; gap: .25rem; margin-top: 1.25rem; padding: .25rem; border: 1px solid #e5dfe9; border-radius: 999px; background: #fff; }
-.dept-wall-tabs button { padding: .5rem 1rem; border: 0; border-radius: 999px; background: transparent; color: #60516d; font: 700 .9rem var(--sans); cursor: pointer; }
+.dept-wall-tabs { display: inline-flex; width: fit-content; max-width: 100%; justify-self: start; gap: .25rem; margin-top: 1.25rem; padding: .25rem; overflow-x: auto; border: 1px solid #e5dfe9; border-radius: 999px; background: #fff; scrollbar-width: none; }
+.dept-wall-tabs::-webkit-scrollbar { display: none; }
+.dept-wall-tabs button { display: inline-flex; align-items: center; gap: .4rem; flex: none; padding: .5rem 1rem; border: 0; border-radius: 999px; background: transparent; color: #60516d; font: 700 .9rem var(--sans); white-space: nowrap; cursor: pointer; }
+.dept-wall-panel { margin-top: 1.25rem; }
+.dept-wall-panel > .dept-roster { margin-top: 0; }
 .dept-wall-tabs button[aria-selected="true"] { background: #3c1076; color: #fff; }
 .dept-wall-tabs button:not([aria-selected="true"]):hover { background: #f2eef5; color: #3c1076; }
 .dept-wall-requests { margin-bottom: 1.5rem; padding: 1rem 1.1rem; border: 1px solid #f1d9a7; border-radius: .9rem; background: #fffaf0; }

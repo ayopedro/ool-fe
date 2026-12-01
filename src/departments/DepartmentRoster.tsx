@@ -6,7 +6,7 @@ import { useConfirmation } from '../components/Confirmation'
 import { Loading } from '../components/Loading'
 import { addMonths, localToday, monthTitle } from '../calendar/month'
 import { deleteRoster, getRoster, saveRoster } from './roster'
-import type { Roster, RosterAssignment } from './roster'
+import type { Roster, RosterAssignment, RosterTeam } from './roster'
 import './DepartmentRoster.css'
 
 type Member = { id: string; firstName: string; lastName: string }
@@ -18,11 +18,11 @@ function shortDate(date: string) {
 const cell = (date: string, role: string) => `${date}|${role}`
 
 /**
- * A department's monthly duty rota: dates down the side, roles across the top, a person in
- * each slot. Members see it (their own duties highlighted); the leader plans it.
+ * A department's or group's monthly duty rota: dates down the side, roles across the top, a
+ * person in each slot. Members see it (their own duties highlighted); the leader plans it.
  */
-export function DepartmentRoster({ departmentId, members, canManage, editing, onEditingChange }: {
-  departmentId: string
+export function DepartmentRoster({ team, members, canManage, editing, onEditingChange }: {
+  team: RosterTeam
   members: Member[]
   canManage: boolean
   editing: boolean
@@ -33,15 +33,16 @@ export function DepartmentRoster({ departmentId, members, canManage, editing, on
   const [month, setMonth] = useState(localToday().slice(0, 7))
   const [state, setState] = useState<{ key: string; roster: Roster | null; error: string | null }>({ key: '', roster: null, error: null })
   const [attempt, setAttempt] = useState(0)
-  const key = `${departmentId}:${month}:${attempt}`
+  const { kind, id } = team
+  const key = `${kind}:${id}:${month}:${attempt}`
   const section = useRef<HTMLElement>(null)
 
   useEffect(() => {
     let active = true
-    getRoster(departmentId, month).then((roster) => { if (active) setState({ key, roster, error: null }) })
+    getRoster({ kind, id }, month).then((roster) => { if (active) setState({ key, roster, error: null }) })
       .catch((failure: unknown) => { if (active) setState({ key, roster: null, error: failure instanceof Error ? failure.message : 'The rota could not be loaded.' }) })
     return () => { active = false }
-  }, [departmentId, month, key])
+  }, [kind, id, month, key])
 
   useEffect(() => { if (editing) section.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, [editing])
 
@@ -60,7 +61,7 @@ export function DepartmentRoster({ departmentId, members, canManage, editing, on
     </div>
     {state.error && !loading ? <p className="dept-roster-empty" role="alert">{state.error} <button type="button" className="dept-roster-link" onClick={() => setAttempt((n) => n + 1)}>Try again</button></p>
       : loading || !roster ? <Loading>Loading the rota…</Loading>
-        : editing ? <RosterEditor key={`${month}:${roster.updatedAt ?? 'new'}`} departmentId={departmentId} roster={roster} members={members}
+        : editing ? <RosterEditor key={`${month}:${roster.updatedAt ?? 'new'}`} team={team} roster={roster} members={members}
           onClose={() => onEditingChange(false)} onSaved={(saved) => { setState({ key, roster: saved, error: null }); onEditingChange(false) }}
           onDeleted={() => { onEditingChange(false); setAttempt((n) => n + 1) }} />
           : roster.exists ? <RosterTable roster={roster} myMemberId={myMemberId} />
@@ -89,8 +90,8 @@ function RosterTable({ roster, myMemberId }: { roster: Roster; myMemberId?: stri
   </>
 }
 
-function RosterEditor({ departmentId, roster, members, onClose, onSaved, onDeleted }: {
-  departmentId: string
+function RosterEditor({ team, roster, members, onClose, onSaved, onDeleted }: {
+  team: RosterTeam
   roster: Roster
   members: Member[]
   onClose: () => void
@@ -133,7 +134,7 @@ function RosterEditor({ departmentId, roster, members, onClose, onSaved, onDelet
     }
     setBusy(true)
     try {
-      const saved = await saveRoster(departmentId, roster.month, { roles, dates, assignments, notes: notes.trim() || null, notify })
+      const saved = await saveRoster(team, roster.month, { roles, dates, assignments, notes: notes.trim() || null, notify })
       toast.success(notify && assignments.length ? 'Rota saved. Everyone on it has been told their duties.' : 'Rota saved.')
       onSaved(saved)
     } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'The rota could not be saved.') } finally { setBusy(false) }
@@ -142,7 +143,7 @@ function RosterEditor({ departmentId, roster, members, onClose, onSaved, onDelet
   async function remove() {
     if (busy || !await confirm({ message: `Delete the rota for ${monthTitle(roster.month)}?`, confirmLabel: 'Delete rota' })) return
     setBusy(true)
-    try { await deleteRoster(departmentId, roster.month); toast.success('Rota deleted.'); onDeleted() } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'The rota could not be deleted.') } finally { setBusy(false) }
+    try { await deleteRoster(team, roster.month); toast.success('Rota deleted.'); onDeleted() } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'The rota could not be deleted.') } finally { setBusy(false) }
   }
 
   return <div className="dept-roster-editor">
@@ -179,7 +180,7 @@ function RosterEditor({ departmentId, roster, members, onClose, onSaved, onDelet
         </tr>)}</tbody>
       </table>
     </div>}
-    {!members.length && <p className="dept-roster-empty">Add members to the department first, then put them on the rota.</p>}
+    {!members.length && <p className="dept-roster-empty">Add members to the {team.kind === 'groups' ? 'group' : 'department'} first, then put them on the rota.</p>}
     <label className="dept-roster-notes-field">Notes <span>Optional</span><textarea rows={2} maxLength={1000} value={notes} placeholder="e.g. Arrive 30 minutes before the service for a sound check." onChange={(event) => setNotes(event.target.value)} /></label>
     <label className="dept-roster-check"><input type="checkbox" checked={notify} onChange={(event) => setNotify(event.target.checked)} /> Tell everyone on the rota about their duties</label>
     <div className="dept-roster-actions">

@@ -11,16 +11,19 @@ export type Roster = {
   updatedAt: string | null
 }
 
-const path = (departmentId: string, month: string) => `departments/${encodeURIComponent(departmentId)}/rosters/${encodeURIComponent(month)}`
+/** The department or group a rota belongs to. */
+export type RosterTeam = { kind: 'departments' | 'groups'; id: string }
 
-export function getRoster(departmentId: string, month: string) {
-  return authenticatedRequest<Roster>(path(departmentId, month))
+const path = (team: RosterTeam, month: string) => `${team.kind}/${encodeURIComponent(team.id)}/rosters/${encodeURIComponent(month)}`
+
+export function getRoster(team: RosterTeam, month: string) {
+  return authenticatedRequest<Roster>(path(team, month))
 }
 
-export function saveRoster(departmentId: string, month: string, body: { roles: string[]; dates: string[]; assignments: RosterAssignment[]; notes: string | null; notify: boolean }) {
-  return authenticatedRequest<Roster>(path(departmentId, month), 'PUT', body)
+export function saveRoster(team: RosterTeam, month: string, body: { roles: string[]; dates: string[]; assignments: RosterAssignment[]; notes: string | null; notify: boolean }) {
+  return authenticatedRequest<Roster>(path(team, month), 'PUT', body)
 }
 
-export function deleteRoster(departmentId: string, month: string) {
-  return authenticatedRequest<null>(path(departmentId, month), 'DELETE')
+export function deleteRoster(team: RosterTeam, month: string) {
+  return authenticatedRequest<null>(path(team, month), 'DELETE')
 }

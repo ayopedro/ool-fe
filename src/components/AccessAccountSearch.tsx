@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
+import { Pagination } from './Pagination'
 import { Loading } from './Loading'
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react'
+import { ChevronRight, Search } from 'lucide-react'
 import { initials } from '../access/initials'
 
 export type AccessAccount = { id: string; name: string; email: string; role?: string; permissionProfile?: string | null }
@@ -60,10 +61,6 @@ export function AccessAccountSearch({ searchAccounts, onSelect, disabled }: {
           </button>
         </li>)}
       </ul>)}
-    {results && results.totalPages > 1 && <div className="access-pagination">
-      <button className="admin-outline-button" type="button" disabled={page <= 1 || disabled} onClick={() => { setResults(null); setPage((n) => n - 1) }}><ChevronLeft size={16} aria-hidden="true" />Previous</button>
-      <span>Page {results.page} of {results.totalPages}</span>
-      <button className="admin-outline-button" type="button" disabled={page >= results.totalPages || disabled} onClick={() => { setResults(null); setPage((n) => n + 1) }}>Next<ChevronRight size={16} aria-hidden="true" /></button>
-    </div>}
+    {results && <Pagination page={results.page} totalPages={results.totalPages} disabled={disabled} label="Account pages" onPage={(next) => { setResults(null); setPage(next) }} />}
   </div>
 }

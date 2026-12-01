@@ -1,4 +1,5 @@
 import { useContext, useEffect, useRef, useState } from 'react'
+import { Pagination } from '../components/Pagination'
 import { Loading } from '../components/Loading'
 import { toast } from 'sonner'
 import { useForm, useWatch } from 'react-hook-form'
@@ -394,10 +395,7 @@ function FeedbackList() {
           <div className="feedback-item-meta"><strong>{item.authorName ?? 'Anonymous'}</strong><time dateTime={item.createdAt}>{dateLabel(item.createdAt)}</time></div>
           <p>{item.content}</p>
         </li>)}</ul>}
-    {page && <div className="feedback-pagination">
-      {history.length > 0 && <button className="btn btn-ghost btn-small" type="button" onClick={() => navigate(history[history.length - 1], history.slice(0, -1))}>Previous</button>}
-      {page.nextOffset !== null && <button className="btn btn-ghost btn-small" type="button" onClick={() => navigate(page.nextOffset!, [...history, offset])}>Next</button>}
-    </div>}
+    {page && <Pagination page={history.length + 1} hasNext={page.nextOffset !== null} onPage={(next) => next > history.length + 1 ? navigate(page.nextOffset!, [...history, offset]) : navigate(history[history.length - 1], history.slice(0, -1))} />}
   </section>
 }
 

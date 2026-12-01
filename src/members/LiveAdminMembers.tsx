@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { Pagination } from '../components/Pagination'
+import { PAGE_SIZE } from '../components/pageSize'
 import { Loading } from '../components/Loading'
 import { formatDateTime } from '../lib/dates'
 import { toast } from 'sonner'
@@ -159,7 +161,7 @@ export function LiveAdminDirectory() {
   const [status, setStatus] = useState('')
   const [sort, setSort] = useState('last-name')
   const [page, setPage] = useState(1)
-  const params = new URLSearchParams({ page: String(page), pageSize: '20' })
+  const params = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) })
   if (search) params.set('search', search)
   if (status) params.set('status', status)
   if (sort !== 'last-name') params.set('sort', sort)
@@ -181,7 +183,7 @@ export function LiveAdminDirectory() {
       </form>
       <LoadState state={state} />
       {state.data && <><p className="admin-members-count" role="status">{state.data.total} {state.data.total === 1 ? 'member' : 'members'} found</p><MemberRows members={state.data.data} canEdit={hasAdminScope(state.user, 'member:edit') || hasAdminScope(state.user, 'member:manage')} canSuspend={hasAdminScope(state.user, 'member:suspend') || hasAdminScope(state.user, 'member:manage')} onChanged={state.retry} />
-        {state.data.totalPages > 1 && <div className="directory-pagination"><button className="admin-outline-button" type="button" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>Previous</button><span>Page {state.data.page} of {state.data.totalPages}</span><button className="admin-outline-button" type="button" disabled={page >= state.data.totalPages} onClick={() => setPage((value) => value + 1)}>Next</button></div>}
+        <Pagination page={state.data.page} totalPages={state.data.totalPages} total={state.data.total} label="Member pages" onPage={setPage} />
       </>}
     </section>
   </div>
