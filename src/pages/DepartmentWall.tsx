@@ -171,12 +171,15 @@ export function CommunityWall({ target, access, info, backTo }: { target: WallTa
   const rotaEnabled = !isGroup || Boolean(info?.allowRota)
   const activeTab = tab === 'rota' && !rotaEnabled ? 'wall' : tab
   const actions: TeamAction[] = [...(canManageEvents ? ['event' as const] : []), ...(access.canModerate && rotaEnabled ? ['rota' as const] : [])]
-  const groupMembers = useGroupMembers(isGroup && activeTab === 'rota' ? target.ref : null)
+  // Only people in the team (and its leader or admins who run it) see who else is in it.
+  const canSeeMembers = access.isMember !== false || access.canModerate
+  const groupMembers = useGroupMembers(isGroup && (activeTab === 'rota' || (activeTab === 'members' && canSeeMembers)) ? target.ref : null)
   const tabs: { key: TeamTab; label: string; icon: typeof Users }[] = [
     { key: 'wall', label: isGroup ? 'Group wall' : 'Department wall', icon: MessageCircle },
     ...(isIntercessors ? [{ key: 'prayer' as const, label: 'Prayer wall', icon: HandHeart }] : []),
     { key: 'calendar', label: 'Calendar', icon: CalendarDays },
     ...(rotaEnabled ? [{ key: 'rota' as const, label: 'Rota', icon: ClipboardList }] : []),
+    ...(canSeeMembers ? [{ key: 'members' as const, label: 'Members', icon: Users }] : []),
   ]
   return <div className="dept-wall">
     <Link className="directory-back" to={backTo ?? `/portal/${target.kind}`}><ArrowLeft size={15} aria-hidden="true" />All {target.kind}</Link>
@@ -210,6 +213,9 @@ export function CommunityWall({ target, access, info, backTo }: { target: WallTa
       : activeTab === 'calendar' ? <section className="dept-wall-panel" id="team-panel" role="tabpanel" aria-labelledby="team-tab-calendar">
         {teamId ? <ChurchCalendar variant="portal" team={{ kind: isGroup ? 'group' : 'department', id: teamId }} /> : <Loading>Loading the calendar…</Loading>}
       </section>
+      : activeTab === 'members' && canSeeMembers ? <section className="dept-wall-panel" id="team-panel" role="tabpanel" aria-labelledby="team-tab-members">
+        {isGroup && !groupMembers ? <Loading>Loading members…</Loading> : <TeamMembers members={isGroup ? groupMembers ?? [] : members} leaderName={leaderName} noun={noun} />}
+      </section>
       : activeTab === 'rota' ? <section className="dept-wall-panel" id="team-panel" role="tabpanel" aria-labelledby="team-tab-rota">
         {!teamId || (isGroup && !groupMembers) ? <Loading>Loading the rota…</Loading>
           : <DepartmentRoster team={{ kind: target.kind, id: teamId }} members={isGroup ? groupMembers ?? [] : detail?.members ?? []} canManage={access.canModerate} editing={action === 'rota'} onEditingChange={(open) => setAction(open ? 'rota' : null)} />}
@@ -236,7 +242,23 @@ export function CommunityWall({ target, access, info, backTo }: { target: WallTa
   </div>
 }
 
-type TeamTab = 'wall' | 'prayer' | 'calendar' | 'rota'
+/** Everyone in the team, for its members to see. Each name opens their profile. */
+function TeamMembers({ members, leaderName, noun }: { members: { id: string; firstName: string; lastName: string }[]; leaderName: string | null; noun: string }) {
+  const sorted = [...members].sort((a, b) => `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`))
+  if (!sorted.length) return <p className="dept-wall-note">No one is in this {noun} yet.</p>
+  return <div className="team-members">
+    <p className="dept-wall-note">{sorted.length} {sorted.length === 1 ? 'member' : 'members'}. Only people in this {noun} can see this list.</p>
+    <ul className="team-members-list">{sorted.map((member) => {
+      const name = `${member.firstName} ${member.lastName}`
+      return <li key={member.id}><Link to={`/portal/people/${encodeURIComponent(member.id)}`}>
+        <span className="dept-wall-avatar" aria-hidden="true">{initials(name)}</span>
+        <span><strong>{name}</strong>{leaderName && leaderName.trim().toLowerCase() === name.toLowerCase() && <small>Leader</small>}</span>
+      </Link></li>
+    })}</ul>
+  </div>
+}
+
+type TeamTab = 'wall' | 'prayer' | 'calendar' | 'rota' | 'members'
 
 /** A group's members, for putting them on its rota. Departments include theirs in their details. */
 function useGroupMembers(groupId: string | null) {
