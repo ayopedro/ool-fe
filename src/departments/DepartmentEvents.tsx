@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { BellRing, Clock, Globe, MapPin, Repeat as RepeatIcon, Trash2 } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import { useConfirmation } from '../components/Confirmation'
+import { Modal } from '../components/Modal'
 import type { CommunityEvent } from '../content/community'
 import { formatEventDate } from '../content/events'
 import { eventStart } from '../content/eventStart'
@@ -51,8 +52,6 @@ export function DepartmentEvents({ kind = 'departments', id, canManage, adding, 
     return () => { active = false }
   }, [request, base])
 
-  useEffect(() => { if (adding) section.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, [adding])
-
   async function add(event: FormEvent) {
     event.preventDefault()
     if (busy) return
@@ -88,29 +87,13 @@ export function DepartmentEvents({ kind = 'departments', id, canManage, adding, 
     } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'The event could not be deleted.') } finally { setBusy(false) }
   }
 
-  if (!events || (!events.length && !adding)) return null
-  return <section className="dept-events" ref={section} aria-labelledby="dept-events-title">
+  if (!events) return null
+  const closeForm = () => { if (!busy) { setAdding(false); setRepeat(noRepeat) } }
+  return <>
+    {events.length > 0 && <section className="dept-events" ref={section} aria-labelledby="dept-events-title">
     <div className="dept-events-head">
-      <h2 id="dept-events-title">{adding ? 'Add an event' : 'Coming up'}</h2>
+      <h2 id="dept-events-title">Coming up</h2>
     </div>
-    {adding && <form className="dept-events-form" onSubmit={(event) => { void add(event) }}>
-      <label className="is-wide">What’s happening<input value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} maxLength={200} placeholder={kind === 'groups' ? 'e.g. Monthly meet-up' : 'e.g. Choir rehearsal'} required /></label>
-      <label>{repeat.repeat ? 'First date' : 'Date'}<input type="date" value={form.date} onChange={(event) => setForm({ ...form, date: event.target.value })} required /></label>
-      <label>Starts<input type="time" value={form.time} onChange={(event) => setForm({ ...form, time: event.target.value })} required /></label>
-      <label>How long <span className="dept-events-optional">Optional</span>
-        <select value={form.duration} onChange={(event) => setForm({ ...form, duration: event.target.value })}>{DURATIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
-      </label>
-      <label>Where <span className="dept-events-optional">Optional</span><input value={form.location} onChange={(event) => setForm({ ...form, location: event.target.value })} maxLength={500} placeholder="e.g. Main hall" /></label>
-      <div className="is-wide"><RepeatFields idPrefix={`${kind}-event`} date={form.date} value={repeat} onChange={setRepeat} /></div>
-      <label className="is-wide">Details <span className="dept-events-optional">Optional</span><textarea rows={2} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} maxLength={5000} /></label>
-      {!repeat.repeat && <label className="dept-events-check is-wide"><input type="checkbox" checked={form.sendReminder} onChange={(event) => setForm({ ...form, sendReminder: event.target.checked })} /> Send members a reminder the day before</label>}
-      <label className="dept-events-check is-wide"><input type="checkbox" checked={form.showOnWebsite} onChange={(event) => setForm({ ...form, showOnWebsite: event.target.checked })} /> Share on the church website <span className="dept-events-optional">Listed on the public events page and calendar for everyone to see</span></label>
-      {form.showOnWebsite && <label className="dept-events-check is-wide"><input type="checkbox" checked={form.isCsr} onChange={(event) => setForm({ ...form, isCsr: event.target.checked })} /> Community outreach (CSR) event <span className="dept-events-optional">Also shown on the outreach page</span></label>}
-      <div className="dept-events-actions is-wide">
-        <button className="btn btn-ghost btn-small" type="button" disabled={busy} onClick={() => { setAdding(false); setRepeat(noRepeat) }}>Cancel</button>
-        <button className="btn btn-small" type="submit" disabled={busy}>{busy ? 'Adding…' : 'Add event'}</button>
-      </div>
-    </form>}
     {events.length > 0 && <ul className="dept-events-list">{events.map((item) => {
         const next = item.nextDate ?? item.date
         return <li key={item.id}>
@@ -130,5 +113,26 @@ export function DepartmentEvents({ kind = 'departments', id, canManage, adding, 
         </li>
       })}</ul>}
     {canManage && events.length > 0 && <p className="dept-events-note">Members see these on their calendar in Oasis Connect. Only this {noun}’s members can see them unless you share them on the website.</p>}
-  </section>
+  </section>}
+    <Modal open={adding} size="large" title="Add an event" onClose={closeForm}>
+    <form className="dept-events-form" onSubmit={(event) => { void add(event) }}>
+      <label className="is-wide">What’s happening<input value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} maxLength={200} placeholder={kind === 'groups' ? 'e.g. Monthly meet-up' : 'e.g. Choir rehearsal'} required /></label>
+      <label>{repeat.repeat ? 'First date' : 'Date'}<input type="date" value={form.date} onChange={(event) => setForm({ ...form, date: event.target.value })} required /></label>
+      <label>Starts<input type="time" value={form.time} onChange={(event) => setForm({ ...form, time: event.target.value })} required /></label>
+      <label>How long <span className="dept-events-optional">Optional</span>
+        <select value={form.duration} onChange={(event) => setForm({ ...form, duration: event.target.value })}>{DURATIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
+      </label>
+      <label>Where <span className="dept-events-optional">Optional</span><input value={form.location} onChange={(event) => setForm({ ...form, location: event.target.value })} maxLength={500} placeholder="e.g. Main hall" /></label>
+      <div className="is-wide"><RepeatFields idPrefix={`${kind}-event`} date={form.date} value={repeat} onChange={setRepeat} /></div>
+      <label className="is-wide">Details <span className="dept-events-optional">Optional</span><textarea rows={2} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} maxLength={5000} /></label>
+      {!repeat.repeat && <label className="dept-events-check is-wide"><input type="checkbox" checked={form.sendReminder} onChange={(event) => setForm({ ...form, sendReminder: event.target.checked })} /> Send members a reminder the day before</label>}
+      <label className="dept-events-check is-wide"><input type="checkbox" checked={form.showOnWebsite} onChange={(event) => setForm({ ...form, showOnWebsite: event.target.checked })} /> Share on the church website <span className="dept-events-optional">Listed on the public events page and calendar for everyone to see</span></label>
+      {form.showOnWebsite && <label className="dept-events-check is-wide"><input type="checkbox" checked={form.isCsr} onChange={(event) => setForm({ ...form, isCsr: event.target.checked })} /> Community outreach (CSR) event <span className="dept-events-optional">Also shown on the outreach page</span></label>}
+      <div className="dept-events-actions is-wide">
+        <button className="btn btn-ghost btn-small" type="button" disabled={busy} onClick={() => { closeForm() }}>Cancel</button>
+        <button className="btn btn-small" type="submit" disabled={busy}>{busy ? 'Adding…' : 'Add event'}</button>
+      </div>
+    </form>
+    </Modal>
+  </>
 }

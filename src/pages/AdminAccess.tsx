@@ -16,7 +16,7 @@ import './AdminDashboard.css'
 import './AdminAccess.css'
 
 type Profile = { id: string; name: string; description: string | null; scopes: Scope[] }
-type UserAccess = { id: string; role: string; isSuperAdmin: boolean; permissionProfile: { id: string; name: string } | null }
+type UserAccess = { id: string; role: string; roles?: string[]; isSuperAdmin: boolean; permissionProfile: { id: string; name: string } | null }
 
 function message(failure: unknown, fallback: string) {
   return failure instanceof Error ? failure.message : fallback
@@ -264,6 +264,9 @@ function RoleEditorModal({ profile, scopes, onClose, onSaved }: { profile: Profi
   </Modal>
 }
 
+type AccessRole = 'member' | 'admin'
+const accessRoles = (access: UserAccess): AccessRole[] => (access.roles ?? [access.role]).filter((item): item is AccessRole => item === 'member' || item === 'admin')
+
 function AssignAccessModal({ profiles, canManage, onClose }: { profiles: Profile[]; canManage: boolean; onClose: () => void }) {
   const { request } = useAuth()
   const confirm = useConfirmation()
@@ -272,7 +275,7 @@ function AssignAccessModal({ profiles, canManage, onClose }: { profiles: Profile
   const [userId, setUserId] = useState('')
   const [account, setAccount] = useState<AccessAccount | null>(null)
   const [target, setTarget] = useState<UserAccess | null>(null)
-  const [role, setRole] = useState<'member' | 'admin'>('member')
+  const [roles, setRoles] = useState<AccessRole[]>(['member'])
   const [profileId, setProfileId] = useState('')
 
   async function findUser(id: string, selected: AccessAccount | null = null) {
@@ -281,25 +284,27 @@ function AssignAccessModal({ profiles, canManage, onClose }: { profiles: Profile
     try {
       const result = await request<UserAccess>(`access/users/${encodeURIComponent(id)}`)
       setAccount(selected); setTarget(result)
-      setRole(result.role === 'admin' ? 'admin' : 'member'); setProfileId(result.permissionProfile?.id ?? '')
+      setRoles(accessRoles(result)); setProfileId(result.permissionProfile?.id ?? '')
     } catch (failure) { setLookupError(message(failure, 'Could not find this user.')) } finally { setBusy(false) }
   }
 
   function reset() { setTarget(null); setAccount(null); setLookupError(null) }
 
-  const currentRole = target?.role === 'admin' ? 'admin' : 'member'
-  const unchanged = target !== null && role === currentRole && (role === 'member' || profileId === (target.permissionProfile?.id ?? ''))
+  const currentRoles = target ? accessRoles(target) : []
+  const isAdminTarget = roles.includes('admin')
+  const unchanged = target !== null && roles.length === currentRoles.length && roles.every((item) => currentRoles.includes(item)) && (!isAdminTarget || profileId === (target.permissionProfile?.id ?? ''))
+  const toggleRole = (item: AccessRole, on: boolean) => setRoles((current) => on ? [...current.filter((name) => name !== item), item] : current.filter((name) => name !== item))
   const displayName = account?.name ?? (target ? `User ${target.id}` : '')
 
   async function assign(event: React.FormEvent) {
     event.preventDefault()
-    if (!target || busy || unchanged || (role === 'admin' && !profileId)) return
+    if (!target || busy || unchanged || roles.length === 0 || (isAdminTarget && !profileId)) return
     const profile = profiles.find((item) => item.id === profileId)
-    const summary = role === 'admin' ? `admin with the “${profile?.name ?? 'selected'}” role` : 'a member'
+    const summary = isAdminTarget ? `${roles.includes('member') ? 'a member and ' : ''}admin with the “${profile?.name ?? 'selected'}” role` : 'a member'
     if (!await confirm({ message: `Make ${account ? `${account.name} (${account.email})` : `user ${target.id}`} ${summary}?`, confirmLabel: 'Change access' })) return
     setBusy(true)
     try {
-      await request<UserAccess>(`access/users/${encodeURIComponent(target.id)}/role`, 'PATCH', role === 'admin' ? { role, permissionProfileId: profileId } : { role })
+      await request<UserAccess>(`access/users/${encodeURIComponent(target.id)}/role`, 'PATCH', isAdminTarget ? { roles, permissionProfileId: profileId } : { roles })
       toast.success(`Access updated for ${displayName}.`)
       onClose()
     } catch (failure) { toast.error(message(failure, 'Could not change user access.')) } finally { setBusy(false) }
@@ -309,7 +314,7 @@ function AssignAccessModal({ profiles, canManage, onClose }: { profiles: Profile
   return <Modal open title={canManage ? 'Assign access' : 'Look up user'} description={target ? undefined : canManage ? 'Find a person, then choose what they can access.' : 'Check the role and permissions someone has.'} onClose={onClose}
     footer={editing ? <>
       <button className="btn btn-ghost btn-small" type="button" onClick={onClose}>Cancel</button>
-      <button className="btn btn-small" type="submit" form="access-assign-form" disabled={busy || unchanged || (role === 'admin' && !profileId)}>{busy ? 'Saving…' : 'Save access'}</button>
+      <button className="btn btn-small" type="submit" form="access-assign-form" disabled={busy || unchanged || roles.length === 0 || (isAdminTarget && !profileId)}>{busy ? 'Saving…' : 'Save access'}</button>
     </> : target ? <button className="btn btn-ghost btn-small" type="button" onClick={onClose}>Done</button> : undefined}>
     {!target && <>
       {canManage
@@ -329,7 +334,7 @@ function AssignAccessModal({ profiles, canManage, onClose }: { profiles: Profile
           <strong>{displayName}</strong>
           {account && <span>{account.email}</span>}
           <span className="access-badges">
-            <span className={`access-badge ${currentRole}`}>{currentRole === 'admin' ? 'Admin' : 'Member'}</span>
+            {currentRoles.map((item) => <span key={item} className={`access-badge ${item}`}>{item === 'admin' ? 'Admin' : 'Member'}</span>)}
             {target.permissionProfile && <span className="access-badge">{target.permissionProfile.name}</span>}
             {target.isSuperAdmin && <span className="access-badge super">Super admin</span>}
           </span>
@@ -339,22 +344,22 @@ function AssignAccessModal({ profiles, canManage, onClose }: { profiles: Profile
 
       {editing && <form id="access-assign-form" className="access-form" onSubmit={(event) => { void assign(event) }}>
         <fieldset className="access-option-group">
-          <legend>Account type</legend>
+          <legend>Account types</legend>
           <div className="access-option-grid">
             <label className="access-option">
-              <input type="radio" name="access-role" value="member" checked={role === 'member'} onChange={() => setRole('member')} />
+              <input type="checkbox" name="access-role" value="member" checked={roles.includes('member')} onChange={(event) => toggleRole('member', event.target.checked)} />
               <span className="access-option-icon" aria-hidden="true"><User size={18} /></span>
               <span><strong>Member</strong><small>Uses Oasis Connect only.</small></span>
             </label>
             <label className="access-option">
-              <input type="radio" name="access-role" value="admin" checked={role === 'admin'} onChange={() => setRole('admin')} />
+              <input type="checkbox" name="access-role" value="admin" checked={isAdminTarget} onChange={(event) => toggleRole('admin', event.target.checked)} />
               <span className="access-option-icon" aria-hidden="true"><KeyRound size={18} /></span>
               <span><strong>Admin</strong><small>Can use admin tools allowed by their role.</small></span>
             </label>
           </div>
         </fieldset>
 
-        {role === 'admin' && <fieldset className="access-option-group">
+        {isAdminTarget && <fieldset className="access-option-group">
           <legend>Role</legend>
           {profiles.length === 0
             ? <p className="access-muted">Create a role first, then come back to assign it.</p>

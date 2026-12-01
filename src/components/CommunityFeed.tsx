@@ -120,7 +120,7 @@ export function CommunityFeed({ filter, onFilter }: { filter: WallFilter; onFilt
               </button>
             </div>
             <h3>{item.title}</h3>
-            <p>{item.text}</p>
+            <p className="wall-update-text">{item.text}</p>
             {item.imageUrl && isStreamUrl(item.imageUrl) && <img className="wall-announcement-image" src={item.imageUrl} alt={item.imageAlt ?? ''} loading="lazy" />}
             {item.link && <Link className="wall-update-link" to={item.link.to}>{item.link.label}</Link>}
             {item.people && <div className="wall-person-links">{item.people.map((person) => <Link key={person.id} to={`/portal/members/${person.id}`}>Write on {person.name}’s wall →</Link>)}</div>}

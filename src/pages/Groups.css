@@ -106,3 +106,6 @@
 .group-card-action { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: .75rem 1rem; border: 1px solid var(--line, #e5dfe9); border-top: 0; border-radius: 0 0 1.1rem 1.1rem; background: #fbfafc; }
 .group-card-action .btn { margin-left: auto; }
 .group-card-pending { display: inline-flex; align-items: center; gap: .35rem; color: #8a5a00; font-size: .85rem; font-weight: 700; }
+
+.directory-page, .group-detail { min-width: 0; overflow-wrap: anywhere; }
+.group-hero-copy, .group-detail-copy, .group-join-card { min-width: 0; }

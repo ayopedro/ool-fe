@@ -1,7 +1,9 @@
 export type AuthUser = {
   id: string
   email: string
+  /** Primary role (admin first); `roles` holds every role the user has. */
   role: string
+  roles?: string[]
   scopes: string[]
   isSuperAdmin?: boolean
   /** `id` is the member id (absent from older API versions). */

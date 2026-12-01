@@ -19,7 +19,7 @@ export function canSeeAdminLink(path: string, user: AuthUser | null): boolean {
     case '/admin/testimonies':
       return hasAdminScope(user, 'testimonies:moderate')
     case '/admin/events':
-      return hasAdminScope(user, 'events:write')
+      return hasAdminScope(user, 'events:write') || hasAdminScope(user, 'content:publish')
     case '/admin/departments':
       return ['departments:create', 'departments:view', 'departments:edit', 'departments:archive', 'departments:manage-members'].some((scope) => hasAdminScope(user, scope))
     case '/admin/fellowships':
@@ -35,7 +35,7 @@ export function canSeeAdminLink(path: string, user: AuthUser | null): boolean {
     case '/admin/groups':
       return hasAdminScope(user, 'groups:write') || hasAdminScope(user, 'groups:members:read') || hasAdminScope(user, 'groups:members:write')
     case '/admin/announcements':
-      return hasAdminScope(user, 'announcements:write')
+      return hasAdminScope(user, 'announcements:write') || hasAdminScope(user, 'content:publish')
     case '/admin/email-settings':
       return hasAdminScope(user, 'email-settings:manage')
     case '/admin/livestream':

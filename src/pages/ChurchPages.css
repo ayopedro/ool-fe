@@ -33,7 +33,8 @@
 .announcement-row > div { min-width: 0; overflow-wrap: anywhere; }
 .announcement-preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .announcement-details-link { display: inline-block; margin-top: .75rem; }
-.announcement-body { overflow-wrap: anywhere; }
+.announcement-body { overflow-wrap: anywhere; white-space: pre-wrap; line-height: 1.7; max-width: 68ch; }
+.announcement-preview { line-height: 1.55; }
 .event-page > .link { display: inline-block; margin-top: 2rem; }
 .event-detail { max-width: 900px; }
 .event-detail h1 { margin: 2rem 0 1rem; }

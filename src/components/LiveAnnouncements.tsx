@@ -7,6 +7,7 @@ import { formErrorMessage } from '../auth/formErrors'
 import { useContent } from '../content/ContentContext'
 import type { Announcement } from '../content/community'
 import { isStreamUrl } from '../content/livestream'
+import { Modal } from './Modal'
 import { AnnouncementEditor, type AnnouncementEdit } from './AnnouncementEditor'
 import { useConfirmation } from './Confirmation'
 
@@ -24,6 +25,8 @@ export function LiveAnnouncements() {
   const [error, setError] = useState<string | null>(null)
   const [saveFailure, setSaveFailure] = useState<unknown>(null)
   const canWrite = hasAdminScope(user, 'announcements:write')
+  const canPublish = hasAdminScope(user, 'content:publish')
+  const [queue, setQueue] = useState<'all' | 'DRAFT' | 'PENDING_APPROVAL'>('all')
 
   const getDrafts = useCallback(async () => {
     const items = await request<Announcement[]>('announcements/drafts', 'GET')
@@ -88,15 +91,19 @@ export function LiveAnnouncements() {
 
   async function publish(draft: Announcement) {
     if (busy || !await confirm({ message: `Publish "${draft.title}" for everyone to see?`, confirmLabel: 'Publish' })) return
+    await move(draft, 'publish', 'Announcement published.', 'Could not publish the announcement.')
+    retryCommunity()
+  }
+
+  async function move(draft: Announcement, action: 'publish' | 'submit' | 'reject', success: string, fallback: string) {
     setBusy(true)
     setError(null)
     try {
-      await request(`announcements/${encodeURIComponent(draft.id)}/publish`, 'POST')
-      toast.success('Announcement published.')
+      await request(`announcements/${encodeURIComponent(draft.id)}/${action}`, 'POST')
+      toast.success(success)
       await loadDrafts()
-      retryCommunity()
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'Could not publish the announcement.')
+      toast.error(failure instanceof Error ? failure.message : fallback)
     } finally { setBusy(false) }
   }
 
@@ -105,7 +112,7 @@ export function LiveAnnouncements() {
     setBusy(true)
     try {
       await request(`announcements/${encodeURIComponent(announcement.id)}`, 'DELETE')
-      if (announcement.status === 'DRAFT') setDrafts((previous) => previous.filter((item) => item.id !== announcement.id))
+      if (announcement.status !== 'PUBLISHED') setDrafts((previous) => previous.filter((item) => item.id !== announcement.id))
       else retryCommunity()
       toast.success('Announcement deleted.')
     } catch (failure) {
@@ -113,23 +120,30 @@ export function LiveAnnouncements() {
     } finally { setBusy(false) }
   }
 
+  const shownDrafts = queue === 'all' ? drafts : drafts.filter((item) => item.status === queue)
+
   return <div className="admin-page">
     <div className="admin-page-heading"><div><p className="admin-overline">COMMUNICATIONS</p><h1>Announcements</h1><p>Review drafts and share updates with your community.</p></div>
-      {canWrite && !editing && <button className="admin-outline-button admin-add-event" type="button" onClick={() => { setError(null); setSaveFailure(null); setEditing('new') }}>Add announcement</button>}
+      {canWrite && <button className="admin-outline-button admin-add-event" type="button" onClick={() => { setError(null); setSaveFailure(null); setEditing('new') }}>Add announcement</button>}
     </div>
-    {!canWrite && <p className="admin-access-notice">You need announcement management access to create or publish announcements.</p>}
-    {canWrite && editing && <section className="admin-panel admin-event-editor"><AnnouncementEditor key={editing === 'new' ? 'new' : editing.id} initial={editing === 'new' ? emptyDraft : editing} saving={busy} error={error} failure={saveFailure} onSave={(values) => { void save(values) }} onCancel={() => { setEditing(null); setError(null); setSaveFailure(null) }} /></section>}
+    {!canWrite && !canPublish && <p className="admin-access-notice">You need announcement management access to create or publish announcements.</p>}
+    {canWrite && editing && <Modal open size="large" title={editing === 'new' ? 'New announcement' : 'Edit announcement'} onClose={() => { if (!busy) { setEditing(null); setError(null); setSaveFailure(null) } }}><AnnouncementEditor key={editing === 'new' ? 'new' : editing.id} initial={editing === 'new' ? emptyDraft : editing} saving={busy} error={error} failure={saveFailure} onSave={(values) => { void save(values) }} onCancel={() => { setEditing(null); setError(null); setSaveFailure(null) }} /></Modal>}
     {!editing && loadError && <p role="alert">{loadError} <button className="admin-outline-button" type="button" onClick={() => { setLoading(true); void loadDrafts() }}>Try again</button></p>}
     <div className="admin-announcement-sections">
-    {canWrite && <section className="admin-panel">
-      <div className="admin-panel-heading"><div><h2>Drafts</h2><p>Drafts are private until published.</p></div></div>
-      {loading ? <Loading className="admin-empty">Loading drafts…</Loading> : loadError ? null : drafts.length === 0 ? <p className="admin-empty">No drafts yet.</p> :
+    {(canWrite || canPublish) && <section className="admin-panel">
+      <div className="admin-panel-heading"><div><h2>Drafts and approvals</h2><p>Drafts are private until published. {canPublish ? 'Approve or reject pending ones.' : 'Submit drafts for approval to have them published.'}</p></div>
+        <label className="admin-filter">Show <select value={queue} onChange={(event) => setQueue(event.target.value as typeof queue)}>
+          <option value="all">All</option><option value="DRAFT">Drafts</option><option value="PENDING_APPROVAL">Pending approval ({drafts.filter((item) => item.status === 'PENDING_APPROVAL').length})</option>
+        </select></label></div>
+      {loading ? <Loading className="admin-empty">Loading drafts…</Loading> : loadError ? null : shownDrafts.length === 0 ? <p className="admin-empty">{queue === 'PENDING_APPROVAL' ? 'Nothing is waiting for approval.' : 'No drafts yet.'}</p> :
         <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Announcement drafts">
-          <table className="admin-table"><thead><tr><th scope="col">Title</th><th scope="col">Message</th><th scope="col">Actions</th></tr></thead><tbody>
-            {drafts.map((draft) => <tr key={draft.id}><th scope="row">{draft.title}</th><td>{draft.body}</td><td><div className="cms-actions">
-              <button className="admin-outline-button" type="button" disabled={busy} onClick={() => { setError(null); setSaveFailure(null); setEditing(draft) }}>Edit</button>
-              <button className="admin-outline-button" type="button" disabled={busy} onClick={() => { void publish(draft) }}>Publish</button>
-              <button className="admin-outline-button" type="button" disabled={busy || Boolean(editing)} aria-label={`Delete ${draft.title}`} onClick={() => { void remove(draft) }}>Delete</button>
+          <table className="admin-table"><thead><tr><th scope="col">Title</th><th scope="col">Message</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody>
+            {shownDrafts.map((draft) => <tr key={draft.id}><th scope="row">{draft.title}</th><td><span className="admin-clamp">{draft.body}</span></td><td>{draft.status === 'PENDING_APPROVAL' ? 'Pending approval' : 'Draft'}</td><td><div className="cms-actions">
+              {canWrite && draft.status === 'DRAFT' && <button className="admin-outline-button" type="button" disabled={busy} onClick={() => { setError(null); setSaveFailure(null); setEditing(draft) }}>Edit</button>}
+              {canPublish && <button className="admin-outline-button" type="button" disabled={busy} onClick={() => { void publish(draft) }}>{draft.status === 'PENDING_APPROVAL' ? 'Approve' : 'Publish'}</button>}
+              {canPublish && draft.status === 'PENDING_APPROVAL' && <button className="admin-outline-button" type="button" disabled={busy} aria-label={`Reject ${draft.title}`} onClick={() => { void move(draft, 'reject', 'Announcement sent back to draft.', 'Could not reject the announcement.') }}>Reject</button>}
+              {!canPublish && canWrite && draft.status === 'DRAFT' && <button className="admin-outline-button" type="button" disabled={busy} onClick={() => { void move(draft, 'submit', 'Submitted for approval.', 'Could not submit the announcement.') }}>Submit for approval</button>}
+              {canWrite && <button className="admin-outline-button" type="button" disabled={busy || Boolean(editing)} aria-label={`Delete ${draft.title}`} onClick={() => { void remove(draft) }}>Delete</button>}
             </div></td></tr>)}
           </tbody></table>
         </div>}
@@ -140,7 +154,7 @@ export function LiveAnnouncements() {
         <p className="admin-empty" role="alert">Could not load published announcements. <button className="admin-outline-button" type="button" onClick={retryCommunity}>Try again</button></p> :
         announcements.length === 0 ? <p className="admin-empty">No published announcements.</p> :
           <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Published announcements"><table className="admin-table">
-            <thead><tr><th scope="col">Title</th><th scope="col">Message</th>{canWrite && <th scope="col">Actions</th>}</tr></thead><tbody>{announcements.map((item) => <tr key={item.id}><th scope="row">{item.title}</th><td>{item.body}</td>{canWrite && <td><button className="admin-outline-button" type="button" disabled={busy || Boolean(editing)} aria-label={`Delete ${item.title}`} onClick={() => { void remove(item) }}>Delete</button></td>}</tr>)}</tbody>
+            <thead><tr><th scope="col">Title</th><th scope="col">Message</th>{canWrite && <th scope="col">Actions</th>}</tr></thead><tbody>{announcements.map((item) => <tr key={item.id}><th scope="row">{item.title}</th><td><span className="admin-clamp">{item.body}</span></td>{canWrite && <td><button className="admin-outline-button" type="button" disabled={busy || Boolean(editing)} aria-label={`Delete ${item.title}`} onClick={() => { void remove(item) }}>Delete</button></td>}</tr>)}</tbody>
           </table></div>}
     </section>
     </div>

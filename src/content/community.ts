@@ -36,7 +36,7 @@ export type Announcement = {
   imageUrl: string | null
   imageAlt: string | null
   eventId: string | null
-  status: 'DRAFT' | 'PUBLISHED'
+  status: 'DRAFT' | 'PENDING_APPROVAL' | 'PUBLISHED'
 }
 
 export function eventEntry(event: CommunityEvent) {

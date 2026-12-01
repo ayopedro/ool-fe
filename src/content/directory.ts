@@ -16,6 +16,7 @@ const groupSchema = z.object({
   audience: z.string().nullable(),
   hue: z.string().nullable(),
   access: z.string(),
+  allowRota: z.boolean().optional(),
 })
 
 const departmentSchema = z.object({
@@ -45,6 +46,7 @@ export async function fetchDirectory(kind: DirectoryKind, signal: AbortSignal): 
       audience: group.audience ?? '',
       hue: group.hue ?? '',
       access: group.access,
+      allowRota: group.allowRota ? 'true' : '',
     }))
   }
   return z.array(departmentSchema).parse(result).map((department) => ({

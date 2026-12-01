@@ -60,7 +60,7 @@
 .trivia-summary-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
 .trivia-summary-head h2 { display: flex; align-items: center; gap: .5rem; margin: 0; font-size: 1.15rem; }
 .trivia-summary .trivia-stats dd { font-size: 1.35rem; }
-.trivia-nudge { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; padding: 1rem 1.15rem; border: 1px solid #e3d6ef; border-radius: .9rem; background: linear-gradient(120deg, #f6f0fb, #fff); }
+.trivia-nudge { display: flex; margin: 1rem 0; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; padding: 1rem 1.15rem; border: 1px solid #e3d6ef; border-radius: .9rem; background: linear-gradient(120deg, #f6f0fb, #fff); }
 .trivia-nudge-icon { display: grid; flex: none; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: .7rem; background: var(--gold); color: #fff; }
 .trivia-nudge div { flex: 1 1 14rem; }
 .trivia-nudge strong { display: block; }

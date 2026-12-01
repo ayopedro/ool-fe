@@ -28,7 +28,7 @@ test('group management preserves legacy fields and uses authenticated API routes
     return new Response(JSON.stringify({ data }), { status: 200 })
   }
   assert.deepEqual(await api.listGroups(), [group])
-  const values = { name: 'Group', tagline: 'Together', description: 'Community', leader: '', activities: '', access: '', image: '', audience: '', hue: '' }
+  const values = { name: 'Group', tagline: 'Together', description: 'Community', leader: '', activities: '', access: '', image: '', audience: '', hue: '', allowRota: false }
   assert.equal(api.groupFormSchema(group).safeParse(values).success, true)
   assert.equal(api.groupFormSchema(null).safeParse(values).success, false)
   await api.saveGroup({ ...values, tagline: 'New' }, group)

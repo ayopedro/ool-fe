@@ -86,3 +86,4 @@
   .wall-save { width: 2.75rem; padding: .5rem; }
   .wall-update-byline .wall-save span { display: none; }
 }
+.wall-update-text { white-space: pre-wrap; line-height: 1.65; overflow-wrap: anywhere; }

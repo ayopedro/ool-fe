@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from './useAuth'
+import { isAdmin } from './permissions'
 
 const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim()
 export const googleSignInEnabled = import.meta.env.VITE_GOOGLE_SIGN_IN_ENABLED === 'true' && Boolean(clientId)
@@ -56,7 +57,7 @@ export function GoogleSignIn({ returnTo }: { returnTo?: string }) {
           setBusy(true)
           setError(null)
           loginRef.current(response.credential).then((user) => {
-            if (active) { toast.success('Signed in successfully.'); navigate(returnTo ?? (user.role === 'admin' ? '/admin' : '/portal')) }
+            if (active) { toast.success('Signed in successfully.'); navigate(returnTo ?? (isAdmin(user) ? '/admin' : '/portal')) }
           }).catch((failure: unknown) => {
             if (active) toast.error(failure instanceof Error ? failure.message : 'Google sign-in failed. Please try again.')
           }).finally(() => { if (active) setBusy(false) })
