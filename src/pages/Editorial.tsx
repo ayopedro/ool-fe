@@ -62,7 +62,8 @@ export function EditorialDetail({ kind }: { kind: EditorialKind }) {
       <h1>{entry.title}</h1>
       <time className="muted" dateTime={entry.date}>{formatEventDate(entry.date)}</time>
       {entry.image && <img src={entry.image} alt={entry.imageAlt || ''} />}
-      <p className="editorial-summary">{entry.excerpt}</p>
+      {/* A summary made from the opening would just repeat the first paragraph. */}
+      {entry.excerpt && !entry.autoExcerpt && <p className="editorial-summary">{entry.excerpt}</p>}
       {entry.body && <div className="editorial-body">{entry.body}</div>}
       {body && <RichArticle value={body} />}
       {entry.url && <p><a className="link" href={entry.url} target="_blank" rel="noopener noreferrer">Read the original article <NewTabIndicator /></a></p>}
