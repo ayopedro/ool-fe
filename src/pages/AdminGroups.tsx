@@ -11,7 +11,7 @@ import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
 import { useContent } from '../content/ContentContext'
 import { useConfirmation } from '../components/Confirmation'
 import { FormError } from '../components/FormError'
-import { addGroupMember, archiveGroup, groupFormSchema, listGroupMembers, listGroupRequests, listGroups, removeGroupMember, resolveGroupRequest, saveGroup, searchMembers, setGroupLeader } from '../groups/api'
+import { addGroupMember, archiveGroup, deleteGroup, groupFormSchema, listGroupMembers, listGroupRequests, listGroups, removeGroupMember, resolveGroupRequest, saveGroup, searchMembers, setGroupLeader } from '../groups/api'
 import type { Group, GroupPerson, GroupValues } from '../groups/api'
 import './AdminContent.css'
 import './Newsletter.css'
@@ -27,18 +27,19 @@ const message = (error: unknown) => error instanceof Error ? error.message : 'So
 export function AdminGroups() {
   const { user, loading } = useAuth()
   const canWrite = hasAdminScope(user, 'groups:write')
+  const canDelete = hasAdminScope(user, 'groups:delete')
   const canReadMembers = hasAdminScope(user, 'groups:members:read')
   const canWriteMembers = hasAdminScope(user, 'groups:members:write')
-  const allowed = canWrite || canReadMembers || canWriteMembers
+  const allowed = canWrite || canDelete || canReadMembers || canWriteMembers
   return <div className="admin-page">
     <AdminPageHeader eyebrow="COMMUNITY" title="Groups" description="Manage the groups in the church directory and their members." />
     {loading && <Loading>Checking your access…</Loading>}
     {!loading && !allowed && <p className="newsletter-feedback">An administrator account with a group management permission is required.</p>}
-    {!loading && allowed && user && <GroupManager key={user.id} canWrite={canWrite} canReadMembers={canReadMembers} canWriteMembers={canWriteMembers} />}
+    {!loading && allowed && user && <GroupManager key={user.id} canWrite={canWrite} canDelete={canDelete} canReadMembers={canReadMembers} canWriteMembers={canWriteMembers} />}
   </div>
 }
 
-function GroupManager({ canWrite, canReadMembers, canWriteMembers }: { canWrite: boolean; canReadMembers: boolean; canWriteMembers: boolean }) {
+function GroupManager({ canWrite, canDelete, canReadMembers, canWriteMembers }: { canWrite: boolean; canDelete: boolean; canReadMembers: boolean; canWriteMembers: boolean }) {
   const confirm = useConfirmation()
   const { retryDirectory } = useContent()
   const [groups, setGroups] = useState<Group[] | null>(null)
@@ -69,6 +70,20 @@ function GroupManager({ canWrite, canReadMembers, canWriteMembers }: { canWrite:
     } catch (failure) { toast.error(message(failure)) } finally { setBusy(false) }
   }
 
+  async function remove(group: Group) {
+    if (busy || !await confirm({ message: `Permanently delete “${group.name}”? Its posts, members, requests and rotas will be removed. This cannot be undone.`, confirmLabel: 'Delete group' })) return
+    setBusy(true)
+    setError(null)
+    try {
+      await deleteGroup(group.id)
+      setGroups((previous) => previous?.filter((item) => item.id !== group.id) ?? null)
+      if (selected?.id === group.id) setSelected(null)
+      if (editing !== 'new' && editing?.id === group.id) setEditing(null)
+      toast.success('Group deleted.')
+      retryDirectory('groups')
+    } catch (failure) { toast.error(message(failure)) } finally { setBusy(false) }
+  }
+
   return <div className="admin-groups">
     <div className="admin-toolbar">
       <p className="admin-toolbar-count">{groups ? `${groups.length} group${groups.length === 1 ? '' : 's'}` : ''}</p>
@@ -92,6 +107,7 @@ function GroupManager({ canWrite, canReadMembers, canWriteMembers }: { canWrite:
           {(canReadMembers || canWriteMembers) && <button className="admin-outline-button" type="button" disabled={busy} onClick={() => setSelected(group)}>Manage members</button>}
           {canReadMembers && <Link className="admin-outline-button" to={`/portal/groups/${encodeURIComponent(group.slug ?? group.id)}`} title="Open the group’s page to add events, plan its rota and see its calendar">Events &amp; rota</Link>}
           {canWrite && <><button className="admin-outline-button" type="button" disabled={busy} onClick={() => setEditing(group)}>Edit</button><button className="admin-outline-button" type="button" disabled={busy} onClick={() => { void archive(group) }}>Archive</button></>}
+          {canDelete && <button className="admin-outline-button admin-danger-button" type="button" disabled={busy} onClick={() => { void remove(group) }}>Delete</button>}
         </div>
       </article>)}
     </div>}
