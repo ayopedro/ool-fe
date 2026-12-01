@@ -6,8 +6,8 @@ export const departmentSchema = z.object({
   name: z.string().trim().min(1, 'Enter a name.').max(200),
   tagline: z.string().trim().min(1, 'Enter a tagline.').max(500),
   description: z.string().trim().min(1, 'Enter a description.').max(5000),
-  /** Empty to choose a leader from the department's members later. */
-  leaderUserId: z.union([z.literal(''), z.string().uuid('Select a valid department leader.')]),
+  /** Any member to lead it, or empty for no leader yet. */
+  leaderMemberId: z.union([z.literal(''), z.string().uuid('Choose a member to lead it.')]),
   activities: z.string().refine((value) => {
     const lines = value.split('\n').map((line) => line.trim()).filter(Boolean)
     return lines.length <= 100 && lines.every((line) => line.length <= 500)
@@ -27,25 +27,13 @@ export function slugify(value: string) {
 
 export type DepartmentValues = z.infer<typeof departmentSchema>
 
-const eligibleLeadersSchema = z.array(z.object({
-  id: z.string().uuid(),
-  name: z.string().trim().min(1),
-}))
-
-export async function getEligibleLeaders() {
-  const result = await authenticatedRequest<unknown>('departments/eligible-leaders')
-  const parsed = eligibleLeadersSchema.safeParse(result)
-  if (!parsed.success) throw new Error('Could not load department leaders. The server returned an unexpected response.')
-  return parsed.data
-}
-
 export function departmentPayload(values: DepartmentValues) {
   return {
     ...values,
     activities: values.activities.split('\n').map((line) => line.trim()).filter(Boolean),
     ...(values.image ? { image: values.image } : { image: undefined }),
     ...(values.hue ? { hue: values.hue } : { hue: undefined }),
-    leaderUserId: values.leaderUserId || undefined,
+    leaderMemberId: values.leaderMemberId || undefined,
   }
 }
 

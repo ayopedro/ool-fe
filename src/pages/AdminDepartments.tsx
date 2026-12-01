@@ -16,6 +16,8 @@ import './AdminGroups.css'
 import { AdminPageHeader } from '../components/AdminPageHeader'
 import { Modal } from '../components/Modal'
 import { RosterButton, RosterList, RosterPager, RosterSearch, RosterSection } from '../components/MemberRoster'
+import { MemberSelect } from '../components/MemberSelect'
+import type { MemberOption } from '../components/MemberSelect'
 import { DepartmentCreateModal } from '../components/DepartmentCreateModal'
 
 
@@ -92,37 +94,34 @@ function DepartmentManager({ canCreate, canView, canEdit, canArchive, canDelete,
 
 function DepartmentEditor({ department, onClose, onSaved }: { department: Department; onClose: () => void; onSaved: () => void }) {
   const { request } = useAuth()
-  const [values, setValues] = useState({ slug: department.slug, name: department.name, tagline: department.tagline, description: department.description, leaderName: department.leaderName, activities: department.activities.join('\n'), image: department.image ?? '', hue: department.hue ?? '', isPublic: department.isPublic })
-  const [members, setMembers] = useState<DepartmentMember[] | null>(null)
-  const [leader, setLeader] = useState('keep')
-  const [membersError, setMembersError] = useState<string | null>(null)
-  const [membersAttempt, setMembersAttempt] = useState(0)
+  const [values, setValues] = useState({ slug: department.slug, name: department.name, tagline: department.tagline, description: department.description, activities: department.activities.join('\n'), image: department.image ?? '', hue: department.hue ?? '', isPublic: department.isPublic })
+  // The current leader, if they're a member; a name-only leader shows as their name until changed.
+  const current = department.leaderMemberId ? { id: department.leaderMemberId, name: department.leaderName || 'Current leader' } : null
+  const [leader, setLeader] = useState<MemberOption | null>(current)
+  const [leaderTouched, setLeaderTouched] = useState(false)
+  // Only send the leader when someone chose one, so other edits never clear a name-only leader.
+  const leaderChanged = leaderTouched && ((leader?.id ?? null) !== (current?.id ?? null) || (!leader && Boolean(department.leaderName)))
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  useEffect(() => {
-    let active = true
-    request<{ members: DepartmentMember[] }>(`departments/${encodeURIComponent(department.id)}`).then((data) => { if (active) { setMembers(data.members); setMembersError(null) } })
-      .catch((failure: unknown) => { if (active) setMembersError(failure instanceof Error ? failure.message : 'Could not load department members.') })
-    return () => { active = false }
-  }, [department.id, request, membersAttempt])
   async function save(event: React.FormEvent) {
     event.preventDefault()
     if (busy) return
-    const parsed = departmentSchema.omit({ leaderUserId: true }).safeParse(values)
+    const parsed = departmentSchema.omit({ leaderMemberId: true }).safeParse(values)
     if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? 'Check the department details.'); return }
-    if (!values.leaderName.trim() || values.leaderName.length > 200) { setError('Enter a leader name of at most 200 characters.'); return }
     setBusy(true); setError(null)
     try {
-      await request(`departments/${encodeURIComponent(department.id)}`, 'PATCH', { ...parsed.data, leaderName: values.leaderName.trim(), ...(leader !== 'keep' ? { leaderMemberId: leader === 'unlink' ? null : leader } : {}), activities: parsed.data.activities.split('\n').map((line) => line.trim()).filter(Boolean), image: parsed.data.image || null, hue: parsed.data.hue || null })
+      await request(`departments/${encodeURIComponent(department.id)}`, 'PATCH', { ...parsed.data, ...(leaderChanged ? { leaderMemberId: leader?.id ?? null } : {}), activities: parsed.data.activities.split('\n').map((line) => line.trim()).filter(Boolean), image: parsed.data.image || null, hue: parsed.data.hue || null })
       toast.success('Department saved.')
       onSaved()
     } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not save the department.') } finally { setBusy(false) }
   }
   return <form className="cms-editor newsletter-form admin-modal-form" onSubmit={(event) => { void save(event) }}>
-    {(['name', 'slug', 'tagline', 'leaderName', 'image', 'hue'] as const).map((field) => <label key={field}>{({ name: 'Name', slug: 'Slug', tagline: 'Tagline', leaderName: 'Leader name', image: 'Image URL', hue: 'Hue' })[field]}<input value={values[field]} required={['name', 'slug', 'tagline', 'leaderName'].includes(field)} onChange={(event) => setValues({ ...values, [field]: event.target.value })} /></label>)}
-    <label>Linked leader<select value={leader} onChange={(event) => setLeader(event.target.value)}><option value="keep">Keep current leader</option><option value="unlink">Use leader name only</option>{members?.map((member) => <option key={member.id} value={member.id}>{member.firstName} {member.lastName}</option>)}</select></label>
-    {!members && !membersError && <Loading>Loading department members…</Loading>}
-    {membersError && <p role="alert">{membersError} <button type="button" onClick={() => { setMembersError(null); setMembersAttempt((n) => n + 1) }}>Try again</button></p>}
+    {(['name', 'slug', 'tagline', 'image', 'hue'] as const).map((field) => <label key={field}>{({ name: 'Name', slug: 'Slug', tagline: 'Tagline', image: 'Image URL', hue: 'Hue' })[field]}<input value={values[field]} required={['name', 'slug', 'tagline'].includes(field)} onChange={(event) => setValues({ ...values, [field]: event.target.value })} /></label>)}
+    <div className="dept-leader-field">
+      <span id={`leader-${department.id}`} className="dept-leader-label">Leader</span>
+      <MemberSelect value={leader} onChange={(next) => { setLeader(next); setLeaderTouched(true) }} clearLabel="No leader" labelledBy={`leader-${department.id}`} describedBy={`leader-hint-${department.id}`} />
+      <small id={`leader-hint-${department.id}`} className="dept-leader-hint">{!current && department.leaderName && !leaderChanged ? `Currently “${department.leaderName}”, not linked to a member. Choose a member to link them, or No leader.` : 'Any member. They join the department and can moderate its wall, add events, plan the rota and approve requests.'}</small>
+    </div>
     <label>Description<textarea required value={values.description} onChange={(event) => setValues({ ...values, description: event.target.value })} /></label>
     <label>Activities (one per line)<textarea value={values.activities} onChange={(event) => setValues({ ...values, activities: event.target.value })} /></label>
     <label className="cms-checkbox"><input type="checkbox" checked={values.isPublic} onChange={(event) => setValues({ ...values, isPublic: event.target.checked })} /> Show in the public directory</label>
