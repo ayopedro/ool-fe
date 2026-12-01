@@ -11,7 +11,7 @@ import { usePortalPath } from '../hooks/usePortalPath'
 import { GroupCard, GroupCover } from '../components/GroupCard'
 import { ExploreHeading, YourMemberships } from '../components/YourMemberships'
 import { useMyMemberships } from '../community/memberships'
-import { ArrowLeft, ArrowRight, CheckCircle2, Clock, HandHelping, House, Phone, Search, Send, UserPlus, Users } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CheckCircle2, Clock, HandHelping, House, Phone, Search, Users } from 'lucide-react'
 import { getGroupAccess, joinMode } from '../content/groupAccess'
 import type { DirectoryKind } from '../content/directory'
 import type { Entry } from '../content/schema'
@@ -82,7 +82,7 @@ export function Groups({ kind = 'groups' }: { kind?: DirectoryKind }) {
               ? <GroupCard key={g.id} group={g} to={portalPath(`/${kind}/${encodeURIComponent(g.id)}`)} label={departments ? 'View department' : 'View group'} />
               : <div className="group-card-with-action" key={g.id}>
                 <GroupCard group={g} to={portalPath(`/${kind}/${encodeURIComponent(g.id)}`)} label={departments ? 'View department' : 'View group'} />
-                {g.backendId && <JoinAction kind={kind} id={g.backendId} access={g.access} pending={Boolean(mine.items?.some((item) => item.pending && item.id === g.backendId))} onChanged={mine.retry} />}
+                {g.backendId && mine.items?.some((item) => item.pending && item.id === g.backendId) && <div className="group-card-action"><span className="group-card-pending"><Clock size={14} aria-hidden="true" />Request pending</span></div>}
               </div>)}
           </div>}
           {items.length === 0 && <div className="directory-empty"><h2>No {kind} are listed yet.</h2><p>Please check back soon or contact the church to find out more.</p></div>}
@@ -244,30 +244,3 @@ export function DepartmentMembership({ id, returnTo }: { id: string; returnTo: s
   </div>
 }
 
-/**
- * Join straight from a portal card: open groups join at once, closed groups and departments send
- * a request to the leader. Pending requests can be cancelled.
- */
-function JoinAction({ kind, id, access, pending, onChanged }: { kind: DirectoryKind; id: string; access?: string; pending: boolean; onChanged: () => void }) {
-  const { request } = useAuth()
-  const [busy, setBusy] = useState(false)
-  if (kind === 'groups' && joinMode(access) === 'none') return null
-  const opensAtOnce = kind === 'groups' && joinMode(access) === 'open'
-  const label = pending ? 'Cancel request' : opensAtOnce ? 'Join group' : kind === 'groups' ? 'Request to join' : 'Ask to join'
-  async function act() {
-    if (busy) return
-    setBusy(true)
-    try {
-      const path = `${kind}/${encodeURIComponent(id)}/join`
-      await request(path, pending ? 'DELETE' : 'POST')
-      toast.success(pending ? 'Your request was cancelled.' : opensAtOnce ? 'You joined the group. Welcome!' : kind === 'groups' ? 'Your request was sent to the group leader.' : 'Your request was sent to the department leader.')
-      onChanged()
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'That didn’t work. Please try again.') } finally { setBusy(false) }
-  }
-  return <div className="group-card-action">
-    {pending && <span className="group-card-pending"><Clock size={14} aria-hidden="true" />Request pending</span>}
-    <button className={pending ? 'btn btn-ghost btn-small' : 'btn btn-small'} type="button" disabled={busy} onClick={() => { void act() }}>
-      {pending ? null : opensAtOnce ? <UserPlus size={15} aria-hidden="true" /> : <Send size={15} aria-hidden="true" />}{busy ? 'One moment…' : label}
-    </button>
-  </div>
-}
