@@ -7,7 +7,7 @@ const pages: Record<string, [string, string]> = {
   '/': ['Oasis of Life · RCCG church in Southampton', DEFAULT_DESCRIPTION],
   '/about': ['About us', 'Who we are: a parish of the Redeemed Christian Church of God in Southampton, our story, beliefs and pastors.'],
   '/visit': ['Plan your visit', 'Service times, directions to 118–120 Lodge Road, parking and what to expect on your first Sunday at Oasis of Life.'],
-  '/live': ['Watch live', 'Join our services online. Livestream every Sunday, Wednesday midweek service and Friday prayer hour, or on Zoom (ID 612 910 0568).'],
+  '/live': ['Watch live', 'Join our services online. Livestream every Sunday, Wednesday midweek service and Friday prayer hour.'],
   '/events': ['Events', 'What’s coming up at Oasis of Life: special services, conferences, outreach and fellowship events in Southampton.'],
   '/messages': ['Messages and media', 'Sermons, recordings and teaching from Oasis of Life.'],
   '/pastors': ['Our pastors', 'Meet the pastors who lead Oasis of Life.'],

@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { Loading } from '../components/Loading'
 import { ChurchPhoneLink } from '../settings/ChurchPhone'
-import { Clock, MapPin, MonitorPlay, Video } from 'lucide-react'
+import { Clock, MapPin, MonitorPlay } from 'lucide-react'
 import { church } from '../data/site'
 import { useContent } from '../content/ContentContext'
 import { announcementPreview, eventTiming, formatEventDate, upcomingEvents } from '../content/events'
@@ -55,7 +55,7 @@ export function Visit() {
             {service.exception && <p className="muted">{service.exception}</p>}
             {(service.where || service.online) && <div className="service-tile-where">
               {service.where && <p><MapPin size={16} aria-hidden="true" />{service.where}</p>}
-              {service.online?.split('\n').filter(Boolean).map((line) => <p key={line}>{/zoom/i.test(line) ? <Video size={16} aria-hidden="true" /> : <MonitorPlay size={16} aria-hidden="true" />}{line}</p>)}
+              {service.online?.split('\n').filter((line) => line && !/zoom/i.test(line)).map((line) => <p key={line}><MonitorPlay size={16} aria-hidden="true" />{line}</p>)}
             </div>}
           </article>)}
         </div>

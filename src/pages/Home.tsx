@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Loading } from '../components/Loading'
 import { Link } from 'react-router-dom'
-import { ArrowRight, CalendarDays, Church, Clock, MapPin, MonitorPlay, PlayCircle, Video } from 'lucide-react'
+import { ArrowRight, CalendarDays, Church, Clock, MapPin, MonitorPlay, PlayCircle } from 'lucide-react'
 import { gsap } from 'gsap'
 import { communityPhoto, churchLogo } from '../data/homeContent'
 import { useContent } from '../content/ContentContext'
@@ -52,8 +52,8 @@ export function Home() {
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap
           .timeline({ defaults: { ease: 'power4.out' } })
-          .from('.hero-affiliation', { y: 20, opacity: 0, duration: 0.6 })
-          .from('.hero-word', { yPercent: 110, duration: 1, stagger: 0.12 }, '-=0.3')
+          .from('.hero-word', { yPercent: 110, duration: 1, stagger: 0.12 })
+          .from('.hero-o', { rotate: -120, scale: 0.6, duration: 0.9, ease: 'back.out(1.6)' }, '-=0.6')
           .from('.hero-sub, .hero-cta', { y: 24, opacity: 0, duration: 0.8, stagger: 0.12 }, '-=0.5')
           .from('.hero-schedule', { x: 30, opacity: 0, duration: 0.9 }, '-=0.7')
       })
@@ -68,13 +68,11 @@ export function Home() {
         <span className="hero-glow" aria-hidden="true" />
         <div className="hero-inner">
           <div className="hero-content">
-            <p className="hero-affiliation"><img src={churchLogo} alt="" width="40" height="40" /><span><strong>The Redeemed Christian Church of God</strong>Oasis of Life Parish · Southampton</span></p>
             <h1>
-              {['A place to', 'belong, believe', '& become.'].map((w) => (
-                <span className="hero-line" key={w}>
-                  <span className="hero-word">{w}</span>
-                </span>
-              ))}
+              <span className="hero-line"><span className="hero-word">A place to</span></span>
+              <span className="hero-line"><span className="hero-word">belong, believe</span></span>
+              {/* The church's logo stands in for the "o" in "become"; screen readers still hear the word. */}
+              <span className="hero-line"><span className="hero-word"><span className="hero-gradient">&amp; bec</span><span className="hero-o-wrap"><img className="hero-o" src={churchLogo} alt="" aria-hidden="true" width="64" height="64" /><span className="sr-only">o</span></span><span className="hero-gradient">me.</span></span></span>
             </h1>
             <p className="hero-sub">
               An international, multicultural family where the undiluted word of God is preached.
@@ -99,7 +97,7 @@ export function Home() {
                 </li>
               ))}
             </ul>
-            <p className="hero-schedule-footnote"><MapPin size={15} aria-hidden="true" />118-120 Lodge Road · Livestream & Zoom (ID 612 910 0568)</p>
+            <div className="hero-schedule-footnote"><p><MapPin size={15} aria-hidden="true" />Church premises · Livestream on our website</p></div>
           </aside>
         </div>
       </section>
@@ -122,7 +120,7 @@ export function Home() {
               </ul>
               {(s.where || s.online) && <div className="service-tile-where">
                 {s.where && <p><MapPin size={16} aria-hidden="true" />{s.where}</p>}
-                {s.online?.split('\n').filter(Boolean).map((line) => <p key={line}>{/zoom/i.test(line) ? <Video size={16} aria-hidden="true" /> : <MonitorPlay size={16} aria-hidden="true" />}{line}</p>)}
+                {s.online?.split('\n').filter((line) => line && !/zoom/i.test(line)).map((line) => <p key={line}><MonitorPlay size={16} aria-hidden="true" />{line}</p>)}
               </div>}
             </article>
           ))}
