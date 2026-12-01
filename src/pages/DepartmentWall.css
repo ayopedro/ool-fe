@@ -80,3 +80,9 @@
 .dept-wall-intro :is(h1, p, span) { overflow-wrap: anywhere; }
 .dept-wall-feed, .dept-wall-thread, .dept-wall-requests { min-width: 0; overflow-wrap: anywhere; }
 .dept-roster-scroll { max-width: 100%; }
+.team-members { display: grid; gap: .75rem; }
+.team-members-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: .6rem; margin: 0; padding: 0; list-style: none; }
+.team-members-list a { display: flex; align-items: center; gap: .75rem; padding: .75rem .9rem; border: 1px solid #e5dfe9; border-radius: .8rem; background: #fff; color: inherit; }
+.team-members-list a:hover { border-color: #c9b8d6; background: #faf7fc; }
+.team-members-list strong { display: block; line-height: 1.25; }
+.team-members-list small { display: inline-block; margin-top: .15rem; padding: .05rem .45rem; border-radius: 999px; background: #f1eaf8; color: #4b2a6b; font-size: .72rem; font-weight: 800; }

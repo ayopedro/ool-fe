@@ -42,6 +42,10 @@ import { AdminHomepage } from './pages/AdminHomepage'
 import { BibleReader } from './pages/BibleReader'
 import { Trivia } from './pages/Trivia'
 import { AdminTrivia } from './pages/AdminTrivia'
+import { AdminQuizzes } from './pages/AdminQuizzes'
+import { QuizPage } from './pages/QuizPage'
+import { AskQuestion } from './pages/AskQuestion'
+import { QuestionBank } from './pages/QuestionBank'
 import { AdminDepartments } from './pages/AdminDepartments'
 import { AdminFellowships } from './pages/AdminFellowships'
 import { AdminNewMembers } from './pages/AdminNewMembers'
@@ -106,6 +110,8 @@ function routeElements() {
             <Route path="about" element={<About />} />
             <Route path="live" element={<WatchLive />} />
             <Route path="events" element={<Events />} />
+            <Route path="quiz/:code" element={<QuizPage />} />
+            <Route path="ask" element={<AskQuestion />} />
             <Route path="events/:id" element={<EventDetail />} />
             <Route path="calendar" element={<Calendar />} />
             <Route path="announcements/:id" element={<AnnouncementDetail />} />
@@ -178,6 +184,8 @@ function routeElements() {
             <Route path="bible" element={<BibleReader />} />
             <Route path="bible/:passageId" element={<BibleReader />} />
             <Route path="trivia" element={<Trivia />} />
+            <Route path="ask" element={<AskQuestion variant="portal" />} />
+            <Route path="question-bank" element={<QuestionBank variant="portal" />} />
           </Route>
           <Route path="admin" element={<RequireAuth admin><AdminLayout /></RequireAuth>}>
             <Route index element={<AdminOverview />} />
@@ -201,6 +209,8 @@ function routeElements() {
             <Route path="sunday-school/manual" element={<AdminFellowshipManual key="school" kind="sunday-school" />} />
             <Route path="fellowship-manual" element={<AdminFellowshipManual key="fellowship" />} />
             <Route path="trivia" element={<AdminTrivia />} />
+            <Route path="quizzes" element={<AdminQuizzes />} />
+            <Route path="question-bank" element={<QuestionBank />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </>

@@ -32,6 +32,9 @@ export function NotificationTarget({ target, type, onOpen }: { target: Notificat
     return <Link onClick={onOpen} to={`/fellowships/${encodeURIComponent(target.fellowshipId)}`}>Visit fellowship wall →</Link>
   }
   if (!target.id) return null
+  if (target.kind === 'QUESTION') return type === 'QUESTION_ASKED'
+    ? <Link onClick={onOpen} to="/portal/question-bank">Open the question bank →</Link>
+    : <Link onClick={onOpen} to="/portal/ask">See the answer →</Link>
   if (target.kind === 'EVENT') return <Link onClick={onOpen} to={`/events/${encodeURIComponent(target.id)}`}>View event →</Link>
   if (target.kind === 'ANNOUNCEMENT') return <Link onClick={onOpen} to={`/announcements/${encodeURIComponent(target.id)}`}>View announcement →</Link>
   if (target.kind === 'GROUP') return <Link onClick={onOpen} to={`/portal/groups/${encodeURIComponent(target.id)}`}>View group →</Link>
