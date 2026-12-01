@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { toast } from 'sonner'
-import { BellRing, CalendarPlus, Clock, Globe, MapPin, Repeat as RepeatIcon, Trash2 } from 'lucide-react'
+import { BellRing, Clock, Globe, MapPin, Repeat as RepeatIcon, Trash2 } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import { useConfirmation } from '../components/Confirmation'
 import type { CommunityEvent } from '../content/community'
@@ -26,13 +26,21 @@ const emptyForm = { title: '', date: '', time: '', duration: '', location: '', d
  * A department's or group's upcoming events, including regular meetings that repeat.
  * Leaders and admins who manage it can add and remove them.
  */
-export function DepartmentEvents({ kind = 'departments', id, canManage }: { kind?: 'departments' | 'groups'; id: string; canManage: boolean }) {
+export function DepartmentEvents({ kind = 'departments', id, canManage, adding, onAddingChange }: {
+  kind?: 'departments' | 'groups'
+  id: string
+  canManage: boolean
+  /** Whether the add form is open; it's opened from the page's Actions menu. */
+  adding: boolean
+  onAddingChange: (adding: boolean) => void
+}) {
   const { request } = useAuth()
   const confirm = useConfirmation()
   const base = `${kind}/${encodeURIComponent(id)}/events`
   const noun = kind === 'groups' ? 'group' : 'department'
   const [events, setEvents] = useState<CommunityEvent[] | null>(null)
-  const [adding, setAdding] = useState(false)
+  const setAdding = onAddingChange
+  const section = useRef<HTMLElement>(null)
   const [busy, setBusy] = useState(false)
   const [form, setForm] = useState(emptyForm)
   const [repeat, setRepeat] = useState<RepeatSettings>(noRepeat)
@@ -42,6 +50,8 @@ export function DepartmentEvents({ kind = 'departments', id, canManage }: { kind
     request<CommunityEvent[]>(base).then((value) => { if (active) setEvents(value) }).catch(() => { if (active) setEvents([]) })
     return () => { active = false }
   }, [request, base])
+
+  useEffect(() => { if (adding) section.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, [adding])
 
   async function add(event: FormEvent) {
     event.preventDefault()
@@ -78,11 +88,10 @@ export function DepartmentEvents({ kind = 'departments', id, canManage }: { kind
     } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'The event could not be deleted.') } finally { setBusy(false) }
   }
 
-  if (!events || (!events.length && !canManage)) return null
-  return <section className="dept-events" aria-labelledby="dept-events-title">
+  if (!events || (!events.length && !adding)) return null
+  return <section className="dept-events" ref={section} aria-labelledby="dept-events-title">
     <div className="dept-events-head">
-      <h2 id="dept-events-title">Coming up</h2>
-      {canManage && !adding && <button className="btn btn-small btn-ghost" type="button" onClick={() => setAdding(true)}><CalendarPlus size={15} aria-hidden="true" />Add event</button>}
+      <h2 id="dept-events-title">{adding ? 'Add an event' : 'Coming up'}</h2>
     </div>
     {adding && <form className="dept-events-form" onSubmit={(event) => { void add(event) }}>
       <label className="is-wide">What’s happening<input value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} maxLength={200} placeholder={kind === 'groups' ? 'e.g. Monthly meet-up' : 'e.g. Choir rehearsal'} required /></label>
@@ -102,8 +111,7 @@ export function DepartmentEvents({ kind = 'departments', id, canManage }: { kind
         <button className="btn btn-small" type="submit" disabled={busy}>{busy ? 'Adding…' : 'Add event'}</button>
       </div>
     </form>}
-    {events.length === 0 ? !adding && <p className="dept-events-empty">No events yet. Add rehearsals, meetings or outings so they show on members’ calendars.</p>
-      : <ul className="dept-events-list">{events.map((item) => {
+    {events.length > 0 && <ul className="dept-events-list">{events.map((item) => {
         const next = item.nextDate ?? item.date
         return <li key={item.id}>
           <span className="dept-events-date" aria-hidden="true"><strong>{new Date(`${next}T12:00:00`).getDate()}</strong>{new Intl.DateTimeFormat('en-GB', { month: 'short' }).format(new Date(`${next}T12:00:00`))}</span>
@@ -121,6 +129,6 @@ export function DepartmentEvents({ kind = 'departments', id, canManage }: { kind
           {canManage && <button className="dept-events-delete" type="button" aria-label={`Delete ${item.title}`} disabled={busy} onClick={() => { void remove(item) }}><Trash2 size={15} aria-hidden="true" /></button>}
         </li>
       })}</ul>}
-    {canManage && <p className="dept-events-note">Members see these on their calendar in Oasis Connect. Only this {noun}’s members can see them unless you share them on the website.</p>}
+    {canManage && events.length > 0 && <p className="dept-events-note">Members see these on their calendar in Oasis Connect. Only this {noun}’s members can see them unless you share them on the website.</p>}
   </section>
 }

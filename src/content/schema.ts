@@ -42,6 +42,8 @@ export const sections: Record<Section, { label: string; singular: string; fields
       { key: 'description', label: 'About it', type: 'textarea', optional: true },
       { key: 'when', label: 'When it happens', optional: true },
       { key: 'howToHelp', label: 'How people can help', type: 'textarea', optional: true },
+      { key: 'link', label: 'Website', type: 'url', optional: true, hint: 'Its own website, if it has one.' },
+      { key: 'linkLabel', label: 'Website button text', optional: true },
     ],
   },
   pastorDesk: { label: 'Pastor’s desk', singular: 'pastor’s message', fields: articleFields },

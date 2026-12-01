@@ -1,4 +1,5 @@
 .church-calendar {
+  --cal-services: #1f0f3e; --cal-services-bg: #e8e4f0;
   --cal-church: #4a1a85; --cal-church-bg: #efe7f7;
   --cal-outreach: #b3283c; --cal-outreach-bg: #fbe8ea;
   --cal-teams: #a0236a; --cal-teams-bg: #f9e6f1;
@@ -6,9 +7,11 @@
   --cal-celebrations: #8a5300; --cal-celebrations-bg: #fbefd9;
   display: grid; gap: 1rem;
 }
-.calendar-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; }
-.calendar-nav { display: flex; align-items: center; gap: .4rem; }
-.calendar-nav h2 { min-width: 11ch; margin: 0 .25rem; color: #1f0f3e; font: 800 clamp(1.35rem, 2.4vw, 1.75rem) var(--sans); letter-spacing: -.02em; text-align: center; }
+.calendar-toolbar { display: flex; align-items: center; gap: .75rem 1rem; }
+.calendar-nav { display: flex; flex: 1; align-items: center; gap: .4rem; min-width: 0; }
+.calendar-nav .calendar-subscribe { margin-left: auto; }
+.calendar-subscribe-short { display: none; }
+.calendar-nav h2 { min-width: 0; margin: 0 .25rem; color: #1f0f3e; font: 800 clamp(1.35rem, 2.4vw, 1.75rem) var(--sans); letter-spacing: -.02em; text-align: center; }
 .calendar-icon-button { display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; padding: 0; border: 1px solid #e5dfe9; border-radius: .7rem; background: #fff; color: #3c1076; cursor: pointer; }
 .calendar-icon-button:hover { background: #f3ecf8; }
 .calendar-today { padding: .5rem .9rem; border: 1px solid #e5dfe9; border-radius: 999px; background: #fff; color: #3c1076; font: 700 .88rem var(--sans); cursor: pointer; }
@@ -21,6 +24,7 @@
 .calendar-filter[aria-pressed='false'] .calendar-swatch { background: #e9e4ed; color: #a59aab; }
 .calendar-swatch { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; }
 .calendar-count { padding: 0 .4rem; border-radius: 999px; background: #f3eff6; color: #5b4d6b; font-size: .75rem; }
+.is-services .calendar-swatch { background: var(--cal-services-bg); color: var(--cal-services); }
 .is-church .calendar-swatch { background: var(--cal-church-bg); color: var(--cal-church); }
 .is-outreach .calendar-swatch { background: var(--cal-outreach-bg); color: var(--cal-outreach); }
 .is-teams .calendar-swatch { background: var(--cal-teams-bg); color: var(--cal-teams); }
@@ -45,6 +49,7 @@
 .calendar-chips { display: grid; gap: .2rem; min-width: 0; }
 .calendar-chip { overflow: hidden; padding: .15rem .35rem; border-left: 3px solid; border-radius: .3rem; font-size: .72rem; font-weight: 600; line-height: 1.35; white-space: nowrap; text-overflow: ellipsis; }
 .calendar-chip b { margin-right: .25rem; font-weight: 800; }
+.calendar-chip.is-services { border-color: var(--cal-services); background: var(--cal-services-bg); color: #1f0f3e; }
 .calendar-chip.is-church { border-color: var(--cal-church); background: var(--cal-church-bg); color: #2f1257; }
 .calendar-chip.is-outreach { border-color: var(--cal-outreach); background: var(--cal-outreach-bg); color: #6f1724; }
 .calendar-chip.is-teams { border-color: var(--cal-teams); background: var(--cal-teams-bg); color: #651545; }
@@ -53,6 +58,7 @@
 .calendar-more { padding-left: .35rem; color: #6e6377; font-size: .72rem; font-weight: 700; }
 .calendar-dots { display: none; gap: .2rem; justify-content: center; }
 .calendar-dots i { width: .4rem; height: .4rem; border-radius: 50%; }
+.calendar-dots .is-services { background: var(--cal-services); }
 .calendar-dots .is-church { background: var(--cal-church); }
 .calendar-dots .is-outreach { background: var(--cal-outreach); }
 .calendar-dots .is-teams { background: var(--cal-teams); }
@@ -67,6 +73,7 @@
 .calendar-items { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; }
 .calendar-items li { display: flex; gap: .65rem; padding: .6rem .65rem; border-radius: .75rem; background: #faf8fb; }
 .calendar-item-icon { display: grid; place-items: center; flex-shrink: 0; width: 2rem; height: 2rem; border-radius: .6rem; }
+.calendar-items .is-services .calendar-item-icon { background: var(--cal-services-bg); color: var(--cal-services); }
 .calendar-items .is-church .calendar-item-icon { background: var(--cal-church-bg); color: var(--cal-church); }
 .calendar-items .is-outreach .calendar-item-icon { background: var(--cal-outreach-bg); color: var(--cal-outreach); }
 .calendar-items .is-teams .calendar-item-icon { background: var(--cal-teams-bg); color: var(--cal-teams); }
@@ -107,11 +114,18 @@
   .is-portal .calendar-day-panel { position: static; }
 }
 @media (max-width: 720px) {
+  .calendar-nav { gap: .3rem; }
+  .calendar-nav h2 { margin: 0 .1rem; font-size: 1.15rem; white-space: nowrap; }
+  .calendar-icon-button { width: 2.15rem; height: 2.15rem; }
+  .calendar-today { padding: .45rem .65rem; font-size: .8rem; }
+  .calendar-subscribe > .btn { padding: .5rem .7rem; }
+  .calendar-subscribe-full { display: none; }
+  .calendar-subscribe-short { display: inline; }
+  .calendar-subscribe-panel { left: auto; right: 0; }
   .calendar-day { min-height: 3.4rem; align-items: center; padding: .3rem .1rem; }
   .calendar-chips { display: none; }
   .calendar-dots { display: flex; }
   .calendar-weekdays span { padding: .45rem 0; text-align: center; }
-  .calendar-subscribe-panel { left: 0; right: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .calendar-grid { transition: none; } }
 .calendar-special { padding: 0 .45rem; border-radius: 999px; background: #fbe8ea; color: #8a1f30; font-weight: 700; }

@@ -7,10 +7,10 @@ import { RosterButton, RosterList, RosterSection } from '../components/MemberRos
 type JoinRequest = { createdAt: string; member: { id: string; firstName: string; lastName: string } }
 
 /**
- * Requests to join a department, for its leader and admins who manage members. Renders nothing
- * when there are none, or when the viewer isn't allowed to see them.
+ * Requests to join a department or group, for its leader and admins who manage members. Renders
+ * nothing when there are none, or when the viewer isn't allowed to see them.
  */
-export function DepartmentRequests({ departmentId, onResolved, alwaysShow = false }: { departmentId: string; onResolved?: () => void; alwaysShow?: boolean }) {
+export function DepartmentRequests({ departmentId, kind = 'departments', onResolved, alwaysShow = false }: { departmentId: string; kind?: 'departments' | 'groups'; onResolved?: () => void; alwaysShow?: boolean }) {
   const { request } = useAuth()
   const [items, setItems] = useState<JoinRequest[] | null>(null)
   const [hidden, setHidden] = useState(false)
@@ -18,16 +18,16 @@ export function DepartmentRequests({ departmentId, onResolved, alwaysShow = fals
 
   useEffect(() => {
     let active = true
-    request<JoinRequest[]>(`departments/${encodeURIComponent(departmentId)}/requests`).then((value) => { if (active) setItems(value) })
+    request<JoinRequest[]>(`${kind}/${encodeURIComponent(departmentId)}/requests`).then((value) => { if (active) setItems(value) })
       .catch(() => { if (active) setHidden(true) })
     return () => { active = false }
-  }, [request, departmentId])
+  }, [request, departmentId, kind])
 
   async function resolve(memberId: string, name: string, approve: boolean) {
     if (busy) return
     setBusy(true)
     try {
-      const path = `departments/${encodeURIComponent(departmentId)}/requests/${encodeURIComponent(memberId)}`
+      const path = `${kind}/${encodeURIComponent(departmentId)}/requests/${encodeURIComponent(memberId)}`
       await request(approve ? `${path}/approve` : path, approve ? 'POST' : 'DELETE')
       setItems((current) => current?.filter((item) => item.member.id !== memberId) ?? null)
       toast.success(approve ? `${name} has joined.` : 'Request declined.')

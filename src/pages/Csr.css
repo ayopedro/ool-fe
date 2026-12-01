@@ -22,3 +22,4 @@
 .csr-ways span { color: #e6d9ee; font-size: .92rem; }
 @media (max-width: 760px) { .csr-intro { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .csr-ways a { transition: none; } }
+.csr-link { display: inline-flex; align-items: center; gap: .35rem; margin-top: .75rem; }

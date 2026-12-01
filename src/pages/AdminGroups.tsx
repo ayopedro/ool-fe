@@ -4,14 +4,14 @@ import { toast } from 'sonner'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from 'react-router-dom'
-import { Check, Plus, UserMinus, UserPlus, X } from 'lucide-react'
+import { Check, Crown, Plus, UserMinus, UserPlus, X } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
 import { useContent } from '../content/ContentContext'
 import { useConfirmation } from '../components/Confirmation'
 import { FormError } from '../components/FormError'
-import { addGroupMember, archiveGroup, groupFormSchema, listGroupMembers, listGroupRequests, listGroups, removeGroupMember, resolveGroupRequest, saveGroup, searchMembers } from '../groups/api'
+import { addGroupMember, archiveGroup, groupFormSchema, listGroupMembers, listGroupRequests, listGroups, removeGroupMember, resolveGroupRequest, saveGroup, searchMembers, setGroupLeader } from '../groups/api'
 import type { Group, GroupPerson, GroupValues } from '../groups/api'
 import './AdminContent.css'
 import './Newsletter.css'
@@ -114,7 +114,7 @@ function GroupEditor({ group, onCancel, onSaved }: { group: Group | null; onCanc
     <label>Name<input {...register('name')} maxLength={200} required aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'group-name-error' : undefined} /><FormError id="group-name-error" message={errors.name?.message} /></label>
     <label>Tagline<input {...register('tagline')} maxLength={500} required aria-invalid={Boolean(errors.tagline)} aria-describedby={errors.tagline ? 'group-tagline-error' : undefined} /><FormError id="group-tagline-error" message={errors.tagline?.message} /></label>
     <label>Description<textarea {...register('description')} maxLength={10000} rows={4} required aria-invalid={Boolean(errors.description)} aria-describedby={errors.description ? 'group-description-error' : undefined} /><FormError id="group-description-error" message={errors.description?.message} /></label>
-    <label>Leader<input {...register('leader')} maxLength={200} required aria-invalid={Boolean(errors.leader)} aria-describedby={errors.leader ? 'group-leader-error' : undefined} /><FormError id="group-leader-error" message={errors.leader?.message} /></label>
+    <label>Leader<span className="small">The name shown on the group. To give someone access to run the group, make them its leader under Manage members.</span><input {...register('leader')} maxLength={200} required aria-invalid={Boolean(errors.leader)} aria-describedby={errors.leader ? 'group-leader-error' : undefined} /><FormError id="group-leader-error" message={errors.leader?.message} /></label>
     <label>Activities<textarea {...register('activities')} maxLength={10000} rows={3} required aria-invalid={Boolean(errors.activities)} aria-describedby={errors.activities ? 'group-activities-hint group-activities-error' : 'group-activities-hint'} /><span className="small" id="group-activities-hint">Enter one activity per line.</span><FormError id="group-activities-error" message={errors.activities?.message} /></label>
     <label>Who is it for? (optional)<input {...register('audience')} maxLength={500} aria-invalid={Boolean(errors.audience)} aria-describedby={errors.audience ? 'group-audience-error' : undefined} /><FormError id="group-audience-error" message={errors.audience?.message} /></label>
     <label>Image URL (optional)<input {...register('image')} type="url" maxLength={2048} aria-invalid={Boolean(errors.image)} aria-describedby={errors.image ? 'group-image-error' : undefined} /><FormError id="group-image-error" message={errors.image?.message} /></label>
@@ -137,6 +137,7 @@ function GroupMembers({ group, canRead, canWrite }: { group: Group; canRead: boo
   const [page, setPage] = useState(1)
   const [results, setResults] = useState<Awaited<ReturnType<typeof searchMembers>> | null>(null)
   const [searchError, setSearchError] = useState<string | null>(null)
+  const [leaderId, setLeaderId] = useState(group.leaderMemberId ?? null)
 
   useEffect(() => {
     let active = true
@@ -171,8 +172,12 @@ function GroupMembers({ group, canRead, canWrite }: { group: Group; canRead: boo
     </RosterSection>}
     {canRead && <RosterSection title="Members" count={members?.length}>
       {!members && !loadError ? <Loading className="roster-status">Loading members…</Loading>
-        : members && <RosterList label="Current members" empty="No members yet." people={members.map((person) => ({ id: person.member.id, name: name(person) }))}
-          actions={canWrite ? (person) => <RosterButton label={`Remove ${person.name}`} tone="danger" disabled={busy} onClick={() => { void change(() => removeGroupMember(group.id, person.id), `Remove ${person.name} from ${group.name}?`) }}><UserMinus size={17} aria-hidden="true" /></RosterButton> : undefined} />}
+        : members && <RosterList label="Current members" empty="No members yet." people={members.map((person) => ({ id: person.member.id, name: name(person), note: person.member.id === leaderId ? 'Group leader · moderates, approves requests and manages events' : undefined }))}
+          actions={canWrite ? (person) => <>
+            {person.id !== leaderId && <RosterButton label={`Make ${person.name} the group leader`} tone="add" disabled={busy} onClick={() => { void change(async () => { await setGroupLeader(group.id, person.id); setLeaderId(person.id); return null }, `Make ${person.name} the leader of ${group.name}? They’ll be able to moderate its wall, approve join requests and manage its events.`) }}><Crown size={17} aria-hidden="true" /></RosterButton>}
+            {person.id === leaderId && <RosterButton label={`Stop ${person.name} leading the group`} tone="danger" disabled={busy} onClick={() => { void change(async () => { await setGroupLeader(group.id, null); setLeaderId(null); return null }, `Stop ${person.name} leading ${group.name}?`) }}><Crown size={17} aria-hidden="true" /></RosterButton>}
+            <RosterButton label={`Remove ${person.name}`} tone="danger" disabled={busy || person.id === leaderId} onClick={() => { void change(() => removeGroupMember(group.id, person.id), `Remove ${person.name} from ${group.name}?`) }}><UserMinus size={17} aria-hidden="true" /></RosterButton>
+          </> : undefined} />}
     </RosterSection>}
     {canWrite && group.access !== 'information-only' && <RosterSection title="Add a member">
       <RosterSearch label="Search active members" value={query} onChange={setQuery} onSubmit={() => { setResults(null); setSearchError(null); setPage(1); setSearch(query.trim()); setSearchAttempt((n) => n + 1) }} />

@@ -15,6 +15,8 @@ import type { DepartmentDetail, WallAccess, WallPost, WallTarget, WallThread } f
 import { PrayerWall } from './PrayerWall'
 import { DepartmentRequests } from '../departments/DepartmentRequests'
 import { DepartmentEvents } from '../departments/DepartmentEvents'
+import { DepartmentRoster } from '../departments/DepartmentRoster'
+import { TeamActions, type TeamAction } from '../departments/TeamActions'
 import './DepartmentWall.css'
 
 function message(failure: unknown, fallback: string) {
@@ -158,6 +160,8 @@ export function CommunityWall({ target, access, info, backTo }: { target: WallTa
   const leaderName = detail?.leaderName ?? info?.leaderName ?? null
   const isIntercessors = !isGroup && (detail?.slug ?? target.ref).toLowerCase() === 'intercessors'
   const [tab, setTab] = useState<'wall' | 'prayer'>('wall')
+  const [action, setAction] = useState<TeamAction | null>(null)
+  const actions: TeamAction[] = isGroup ? ['event'] : ['event', 'rota']
   return <div className="dept-wall">
     <Link className="directory-back" to={backTo ?? `/portal/${target.kind}`}><ArrowLeft size={15} aria-hidden="true" />All {target.kind}</Link>
     <header className="dept-wall-hero">
@@ -174,10 +178,12 @@ export function CommunityWall({ target, access, info, backTo }: { target: WallTa
           ? joinMode(info?.joinAccess) !== 'none' && <div className="dept-wall-join"><GroupMembership id={target.ref} access={joinMode(info?.joinAccess) === 'open' ? 'open' : 'closed'} returnTo={`/portal/groups/${encodeURIComponent(info?.id ?? target.ref)}`} /></div>
           : detail && <div className="dept-wall-join"><DepartmentMembership id={detail.id} returnTo={`/portal/departments/${encodeURIComponent(detail.slug)}`} /></div>)}
       </div>
+      {access.canModerate && <TeamActions actions={actions} onChoose={(choice) => { if (choice === 'rota') setTab('wall'); setAction(choice) }} />}
     </header>
 
-    {!isGroup && detail && <DepartmentEvents id={detail.id} canManage={access.canModerate} />}
-    {isGroup && <DepartmentEvents kind="groups" id={target.ref} canManage={access.canModerate} />}
+    {!isGroup && detail && <DepartmentEvents id={detail.id} canManage={access.canModerate} adding={action === 'event'} onAddingChange={(open) => setAction(open ? 'event' : null)} />}
+    {isGroup && <DepartmentEvents kind="groups" id={target.ref} canManage={access.canModerate} adding={action === 'event'} onAddingChange={(open) => setAction(open ? 'event' : null)} />}
+    {!isGroup && detail && <DepartmentRoster departmentId={detail.id} members={detail.members} canManage={access.canModerate} editing={action === 'rota'} onEditingChange={(open) => setAction(open ? 'rota' : null)} />}
 
     {isIntercessors && <div className="dept-wall-tabs" role="tablist" aria-label="Intercessors">
       <button type="button" role="tab" aria-selected={tab === 'wall'} onClick={() => setTab('wall')}>Department wall</button>
@@ -186,6 +192,7 @@ export function CommunityWall({ target, access, info, backTo }: { target: WallTa
 
     {isIntercessors && tab === 'prayer' ? <section className="dept-wall-feed" aria-label="Prayer wall"><PrayerWall embedded /></section> : <section className="dept-wall-feed" aria-labelledby="dept-wall-title">
       {!isGroup && access.canModerate && detail && <div className="dept-wall-requests"><DepartmentRequests departmentId={detail.id} /></div>}
+      {isGroup && access.canModerate && <div className="dept-wall-requests"><DepartmentRequests kind="groups" departmentId={target.ref} /></div>}
       <h2 id="dept-wall-title">{isGroup ? 'Group wall' : 'Department wall'}</h2>
       <p className="dept-wall-note">Only members of this {noun} can see these posts.</p>
       {access.canPost ? <form className="dept-wall-composer" onSubmit={(event) => { void share(event) }}>

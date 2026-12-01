@@ -29,6 +29,7 @@ const groupSchema = z.object({
   audience: z.string().nullable(),
   hue: z.string().nullable(),
   access: z.enum(['', 'open', 'closed', 'information-only']),
+  leaderMemberId: z.string().nullable().optional(),
 })
 export type Group = z.infer<typeof groupSchema>
 export function groupFormSchema(group: Group | null) {
@@ -64,6 +65,11 @@ export async function saveGroup(values: GroupValues, group?: Group) {
     }
   }
   return groupSchema.parse(await authenticatedRequest<unknown>(group ? groupPath(group.id) : 'groups', group ? 'PATCH' : 'POST', body))
+}
+
+/** Makes a member the group's leader (they join it if needed), or clears the leader. */
+export async function setGroupLeader(id: string, memberId: string | null) {
+  return groupSchema.parse(await authenticatedRequest<unknown>(groupPath(id), 'PATCH', { leaderMemberId: memberId }))
 }
 
 export function archiveGroup(id: string) {
