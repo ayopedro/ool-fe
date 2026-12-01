@@ -4,7 +4,8 @@ import { Loading } from './Loading'
 import { ChevronRight, Search } from 'lucide-react'
 import { initials } from '../access/initials'
 
-export type AccessAccount = { id: string; name: string; email: string; role?: string; permissionProfile?: string | null }
+export type AccessAccount = { id: string; name: string; email: string; role?: string; roles?: string[]; permissionProfile?: string | null }
+const accountIsAdmin = (account: AccessAccount) => account.roles ? account.roles.includes('admin') : account.role === 'admin'
 export type AccessAccountPage = { accounts: AccessAccount[]; page: number; totalPages: number }
 
 /** Lists members straight away, then narrows the list as you type a name or email. */
@@ -56,7 +57,7 @@ export function AccessAccountSearch({ searchAccounts, onSelect, disabled }: {
           <button type="button" disabled={disabled} aria-label={`Manage access for ${account.name}, ${account.email}`} onClick={() => onSelect(account)}>
             <span className="access-avatar" aria-hidden="true">{initials(account.name)}</span>
             <span className="access-account-text"><strong>{account.name}</strong><span>{account.email}</span></span>
-            {account.role && <span className={`access-badge ${account.role === 'admin' ? 'admin' : ''}`}>{account.role === 'admin' ? account.permissionProfile ?? 'Admin' : 'Member'}</span>}
+            {account.role && <span className={`access-badge ${accountIsAdmin(account) ? 'admin' : ''}`}>{accountIsAdmin(account) ? account.permissionProfile ?? 'Admin' : 'Member'}</span>}
             <ChevronRight size={18} aria-hidden="true" />
           </button>
         </li>)}

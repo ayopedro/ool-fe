@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, ClipboardList, Plus, Trash2, X } from 'lucid
 import { useAuth } from '../auth/useAuth'
 import { useConfirmation } from '../components/Confirmation'
 import { Loading } from '../components/Loading'
+import { Modal } from '../components/Modal'
 import { addMonths, localToday, monthTitle } from '../calendar/month'
 import { deleteRoster, getRoster, saveRoster } from './roster'
 import type { Roster, RosterAssignment, RosterTeam } from './roster'
@@ -44,8 +45,6 @@ export function DepartmentRoster({ team, members, canManage, editing, onEditingC
     return () => { active = false }
   }, [kind, id, month, key])
 
-  useEffect(() => { if (editing) section.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, [editing])
-
   const roster = state.key === key ? state.roster : null
   const loading = state.key !== key
   if (!canManage && !loading && roster && !roster.exists && !editing) return null
@@ -61,11 +60,13 @@ export function DepartmentRoster({ team, members, canManage, editing, onEditingC
     </div>
     {state.error && !loading ? <p className="dept-roster-empty" role="alert">{state.error} <button type="button" className="dept-roster-link" onClick={() => setAttempt((n) => n + 1)}>Try again</button></p>
       : loading || !roster ? <Loading>Loading the rota…</Loading>
-        : editing ? <RosterEditor key={`${month}:${roster.updatedAt ?? 'new'}`} team={team} roster={roster} members={members}
-          onClose={() => onEditingChange(false)} onSaved={(saved) => { setState({ key, roster: saved, error: null }); onEditingChange(false) }}
-          onDeleted={() => { onEditingChange(false); setAttempt((n) => n + 1) }} />
-          : roster.exists ? <RosterTable roster={roster} myMemberId={myMemberId} />
-            : <p className="dept-roster-empty">No rota for {monthTitle(month)} yet.{canManage && <> <button type="button" className="dept-roster-link" onClick={() => onEditingChange(true)}>Plan it now</button></>}</p>}
+        : roster.exists ? <RosterTable roster={roster} myMemberId={myMemberId} />
+            : <div className="dept-wall-empty"><h3>No rota for {monthTitle(month)} yet</h3><p>{canManage ? 'Plan who serves when for this month.' : 'The rota will appear here once it has been planned.'}</p>{canManage && <button className="btn btn-small" type="button" onClick={() => onEditingChange(true)}>Plan it now</button>}</div>}
+    {roster && <Modal open={editing} size="large" title={`Plan the rota for ${monthTitle(month)}`} onClose={() => onEditingChange(false)}>
+      <RosterEditor key={`${month}:${roster.updatedAt ?? 'new'}`} team={team} roster={roster} members={members}
+        onClose={() => onEditingChange(false)} onSaved={(saved) => { setState({ key, roster: saved, error: null }); onEditingChange(false) }}
+        onDeleted={() => { onEditingChange(false); setAttempt((n) => n + 1) }} />
+    </Modal>}
   </section>
 }
 

@@ -20,8 +20,8 @@ import { AdminPageHeader } from '../components/AdminPageHeader'
 import { Modal } from '../components/Modal'
 import { RosterButton, RosterList, RosterPager, RosterSearch, RosterSection } from '../components/MemberRoster'
 
-const empty: GroupValues = { name: '', tagline: '', description: '', leader: '', activities: '', image: '', audience: '', hue: '', access: 'open' }
-const fields = ['name', 'tagline', 'description', 'leader', 'activities', 'image', 'audience', 'hue', 'access'] as const
+const empty: GroupValues = { name: '', tagline: '', description: '', leader: '', activities: '', image: '', audience: '', hue: '', access: 'open', allowRota: false }
+const fields = ['name', 'tagline', 'description', 'leader', 'activities', 'image', 'audience', 'hue', 'access', 'allowRota'] as const
 const message = (error: unknown) => error instanceof Error ? error.message : 'Something went wrong. Please try again.'
 
 export function AdminGroups() {
@@ -100,7 +100,7 @@ function GroupManager({ canWrite, canReadMembers, canWriteMembers }: { canWrite:
 }
 
 function GroupEditor({ group, onCancel, onSaved }: { group: Group | null; onCancel: () => void; onSaved: (group: Group) => void }) {
-  const defaults: GroupValues = group ? { name: group.name, tagline: group.tagline, description: group.description, leader: group.leader, activities: group.activities, image: group.image ?? '', audience: group.audience ?? '', hue: group.hue ?? '', access: group.access } : empty
+  const defaults: GroupValues = group ? { name: group.name, tagline: group.tagline, description: group.description, leader: group.leader, activities: group.activities, image: group.image ?? '', audience: group.audience ?? '', hue: group.hue ?? '', access: group.access, allowRota: Boolean(group.allowRota) } : empty
   const { register, handleSubmit, setError: setFieldError, formState: { errors } } = useForm<GroupValues>({ resolver: zodResolver(groupFormSchema(group)), defaultValues: defaults })
   const [busy, setBusy] = useState(false)
   async function submit(values: GroupValues) {
@@ -121,6 +121,7 @@ function GroupEditor({ group, onCancel, onSaved }: { group: Group | null; onCanc
     <label>Image URL (optional)<input {...register('image')} type="url" maxLength={2048} aria-invalid={Boolean(errors.image)} aria-describedby={errors.image ? 'group-image-error' : undefined} /><FormError id="group-image-error" message={errors.image?.message} /></label>
     <label>Hue (optional)<input {...register('hue')} maxLength={20} aria-invalid={Boolean(errors.hue)} aria-describedby={errors.hue ? 'group-hue-error' : undefined} /><FormError id="group-hue-error" message={errors.hue?.message} /></label>
     <label>Membership<select {...register('access')} aria-invalid={Boolean(errors.access)} aria-describedby={errors.access ? 'group-access-error' : undefined}>{group?.access === '' && <option value="">Contact the church</option>}<option value="open">Open to join</option><option value="closed">Requires approval</option><option value="information-only">Information only</option></select><FormError id="group-access-error" message={errors.access?.message} /></label>
+    <label className="cms-checkbox"><input type="checkbox" {...register('allowRota')} /><span>Allow rota <span className="small">(lets the group plan a monthly rota of who serves when)</span></span></label>
     <div className="cms-actions"><button className="btn btn-small" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save group'}</button><button className="admin-outline-button" type="button" disabled={busy} onClick={onCancel}>Cancel</button></div>
   </form>
 }

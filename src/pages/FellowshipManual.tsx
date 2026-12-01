@@ -14,6 +14,7 @@ import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
 import { FormError } from '../components/FormError'
 import { useConfirmation } from '../components/Confirmation'
 import { LessonQuiz } from '../components/LessonQuiz'
+import { Modal } from '../components/Modal'
 import { QuizEditorModal } from '../components/QuizEditorModal'
 import { useQuizSummary } from '../sunday-school/useQuizSummary'
 import type { QuizSummary } from '../sunday-school/quizApi'
@@ -203,6 +204,11 @@ export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKi
     setFormOpen(true)
   }
 
+  async function closeEditor() {
+    if (busy) return
+    if (!dirty || await confirm({ message: discardMessage, confirmLabel: 'Discard' })) setFormOpen(false)
+  }
+
   async function submit(values: ManualForm) {
     if (busy) return
     const input: ManualLessonInput = { title: values.title.trim(), content: values.content.trim(), startYear: Number(values.startYear), position: Number(values.position) }
@@ -247,18 +253,14 @@ export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKi
     {authError && <p className="fellowship-error" role="alert">{authError}</p>}
     {!authLoading && !authError && user && !canManage && <p className="manual-access">An administrator account with the {manual.scope} permission is required to manage lessons.</p>}
     {canManage && <>
-      <button className="btn btn-small" type="button" disabled={busy} onClick={async () => {
-        if (!formOpen) await startEditing()
-        else if (!dirty || await confirm({ message: discardMessage, confirmLabel: 'Discard' })) setFormOpen(false)
-      }}>{formOpen ? 'Close editor' : 'Add lesson'}</button>
-      {formOpen && <form className="fellowship-form manual-editor" onSubmit={handleSubmit(submit)} noValidate>
-        <h2>{editing ? 'Edit lesson' : 'Add lesson'}</h2>
+      <button className="btn btn-small" type="button" disabled={busy} onClick={() => { void startEditing() }}>Add lesson</button>
+      {formOpen && <Modal open size="large" title={editing ? 'Edit lesson' : 'Add lesson'} onClose={() => { void closeEditor() }}><form className="fellowship-form manual-editor" onSubmit={handleSubmit(submit)} noValidate>
         <label>Title<input {...register('title')} aria-invalid={Boolean(errors.title)} aria-describedby={errors.title ? 'manual-title-error' : undefined} maxLength={200} required /><FormError id="manual-title-error" message={errors.title?.message} /></label>
         <label>Lesson content<textarea {...register('content')} aria-invalid={Boolean(errors.content)} aria-describedby={errors.content ? 'manual-content-error' : undefined} rows={12} maxLength={50000} required /><FormError id="manual-content-error" message={errors.content?.message} /></label>
         <label>Ministry year start <span className="fellowship-field-hint">The year starts in September and ends in August of the following year.</span><input {...register('startYear')} aria-invalid={Boolean(errors.startYear)} aria-describedby={errors.startYear ? 'manual-year-error' : undefined} type="number" min="1" max="9998" step="1" required /><FormError id="manual-year-error" message={errors.startYear?.message} /></label>
         <label>Position <span className="fellowship-field-hint">Lessons are shown in ascending order.</span><input {...register('position')} aria-invalid={Boolean(errors.position)} aria-describedby={errors.position ? 'manual-position-error' : undefined} type="number" min="0" max="2147483647" step="1" required /><FormError id="manual-position-error" message={errors.position?.message} /></label>
         <button className="btn" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save lesson'}</button>
-      </form>}
+      </form></Modal>}
       {actionError && <p className="fellowship-error manual-feedback" role="alert">{actionError}</p>}
       {loading && <Loading className="manual-feedback">Loading lessons…</Loading>}
       {error && <ManualLoadError error={error} retry={retry} />}

@@ -3,7 +3,7 @@ import { authenticatedRequest } from '../auth/session'
 export type WallKind = 'departments' | 'groups'
 /** Which wall: a department or a group, by id or slug. */
 export type WallTarget = { kind: WallKind; ref: string }
-export type WallAccess = { departmentId?: string; groupId?: string; isMember?: boolean; canView: boolean; canPost: boolean; canModerate: boolean }
+export type WallAccess = { departmentId?: string; groupId?: string; isMember?: boolean; isOpen?: boolean; canView: boolean; canPost: boolean; canModerate: boolean }
 export type WallPost = {
   id: string
   parentId: string | null

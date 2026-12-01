@@ -62,3 +62,11 @@
 .dept-wall-join p:empty { display: none; }
 .dept-wall-join .btn { padding: .55rem 1.1rem; font-size: .9rem; }
 .dept-wall-requests:empty { display: none; }
+
+/* Keep wide children (the rota table, long names) from stretching the page on phones. */
+.dept-wall > * { min-width: 0; max-width: 100%; }
+.dept-wall-hero, .dept-wall-intro, .dept-wall-panel, .dept-roster, .dept-events { min-width: 0; }
+.dept-wall-intro { min-width: min(14rem, 100%); }
+.dept-wall-intro :is(h1, p, span) { overflow-wrap: anywhere; }
+.dept-wall-feed, .dept-wall-thread, .dept-wall-requests { min-width: 0; overflow-wrap: anywhere; }
+.dept-roster-scroll { max-width: 100%; }

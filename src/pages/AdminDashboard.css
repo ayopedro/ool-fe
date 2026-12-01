@@ -33,6 +33,7 @@
 .admin-demographics-overview-grid li strong { color: #2b1f40; }
 .admin-table-scroll { width: 100%; overflow-x: auto; }
 .admin-table { width: 100%; min-width: 35rem; border-collapse: collapse; text-align: left; font-size: .9rem; }
+.admin-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-width: 36rem; overflow-wrap: anywhere; }
 .admin-table-detailed { min-width: 70rem; }
 .admin-table th, .admin-table td { padding: .9rem 1.4rem; border-top: 1px solid #eeebf0; vertical-align: middle; }
 .admin-table thead th { background: #f9f8fa; color: #72647c; font-size: .75rem; font-weight: 700; }

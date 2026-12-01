@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Loading } from './Loading'
 import { toast } from 'sonner'
 import { useForm } from 'react-hook-form'
@@ -15,6 +15,7 @@ import { AmbiguousEventStart, eventStart, localEventStart } from '../content/eve
 import type { Entry } from '../content/schema'
 import { applyServerErrors, formErrorMessage, serverFieldMessage } from '../auth/formErrors'
 import { FormError } from './FormError'
+import { Modal } from './Modal'
 import { RepeatFields } from '../calendar/RepeatFields'
 import { DURATIONS, noRepeat, occursOn, repeatBody, repeatLabel, type Repeat, type RepeatSettings } from '../calendar/repeat'
 
@@ -31,6 +32,7 @@ const schema = z.object({
   imageAlt: z.string().max(500), calendarUrl: optionalUrl, registrationUrl: optionalUrl,
 })
 type EventForm = z.infer<typeof schema>
+type PendingEvent = { id: string; title: string; date: string; times: string; status: 'DRAFT' | 'PENDING_APPROVAL' }
 
 export function LiveEvents() {
   const { user, loading, request } = useAuth()
@@ -60,6 +62,29 @@ export function LiveEvents() {
   const [notice, setNotice] = useState<string | null>(null)
   const canWrite = hasAdminScope(user, 'events:write')
   const canAnnounce = hasAdminScope(user, 'announcements:write')
+  const canPublish = hasAdminScope(user, 'content:publish')
+  const [pending, setPending] = useState<PendingEvent[]>([])
+
+  const loadPending = useCallback(async () => {
+    try {
+      const items = await request<PendingEvent[]>('events/pending', 'GET')
+      setPending(Array.isArray(items) ? items : [])
+    } catch { setPending([]) }
+  }, [request])
+  useEffect(() => { if (canWrite || canPublish) void loadPending() }, [canWrite, canPublish, loadPending])
+
+  async function move(item: PendingEvent, action: 'publish' | 'submit' | 'reject', success: string) {
+    if (busy) return
+    setBusy(true)
+    try {
+      await request(`events/${encodeURIComponent(item.id)}/${action}`, 'POST')
+      toast.success(success)
+      await loadPending()
+      retryCommunity()
+    } catch (failure) {
+      toast.error(failure instanceof Error ? failure.message : 'Could not update the event.')
+    } finally { setBusy(false) }
+  }
 
   function edit(entry: Entry | 'new') {
     setEditing(entry)
@@ -120,7 +145,8 @@ export function LiveEvents() {
         : startAction === 'none' ? { startsAt: null, startTimezone: null } : {}
       if (editing === 'new') {
         const result = await request<{ event: CommunityEvent; announcement: Announcement | null }>('events', 'POST', { ...body, ...start, createAnnouncement })
-        toast.success(result.announcement ? 'Event created. Its announcement is ready to review in Drafts.' : 'Event created.')
+        toast.success(result.announcement ? 'Event created. Its announcement is ready to review in Drafts.' : canPublish ? 'Event created.' : 'Event submitted for approval.')
+        void loadPending()
         setNotice(result.announcement ? 'announcement' : null)
       } else {
         await request(`events/${encodeURIComponent(editing.id)}`, 'PATCH', { ...body, ...start })
@@ -140,12 +166,11 @@ export function LiveEvents() {
 
   return <div className="admin-page">
     <div className="admin-page-heading"><div><p className="admin-overline">CONTENT</p><h1>Events</h1><p>Gatherings for the church community.</p></div>
-      {canWrite && !editing && <button className="admin-outline-button admin-add-event" type="button" onClick={() => edit('new')}>Add event</button>}
+      {canWrite && <button className="admin-outline-button admin-add-event" type="button" onClick={() => edit('new')}>Add event</button>}
     </div>
-    {!canWrite && <p className="admin-access-notice">You need event management access to create or edit events.</p>}
+    {!canWrite && !canPublish && <p className="admin-access-notice">You need event management access to create or edit events.</p>}
     {notice && canSeeAdminLink('/admin/announcements', loading ? null : user) && <p><Link className="link" to="/admin/announcements">Review announcement drafts</Link></p>}
-    {canWrite && editing && <section className="admin-panel admin-event-editor"><form className="cms-editor" onSubmit={handleSubmit(save)} noValidate>
-      <h2>{editing === 'new' ? 'New event' : 'Edit event'}</h2>
+    {canWrite && editing && <Modal open size="large" title={editing === 'new' ? 'New event' : 'Edit event'} onClose={() => { if (!busy) setEditing(null) }}><form className="cms-editor admin-modal-form" onSubmit={handleSubmit(save)} noValidate>
       <label>Title<input {...register('title')} aria-invalid={Boolean(errors.title)} aria-describedby={errors.title ? 'event-title-error' : undefined} required maxLength={200} /><FormError id="event-title-error" message={errors.title?.message} /></label>
       <label>Date<input {...register('date', { onChange: (e) => {
         setAmbiguity(null); setOccurrence(''); setDate(e.target.value)
@@ -210,7 +235,14 @@ export function LiveEvents() {
       {editing === 'new' && !canAnnounce && <p className="small">Announcement management access is required to create a draft with this event.</p>}
       {error && <p role="alert" className="error">{error}</p>}
       <div className="cms-actions"><button className="btn btn-small" disabled={busy} type="submit">{busy ? 'Saving…' : 'Save event'}</button><button className="btn btn-ghost btn-small" disabled={busy} type="button" onClick={() => setEditing(null)}>Cancel</button></div>
-    </form></section>}
+    </form></Modal>}
+    {(canWrite || canPublish) && pending.length > 0 && <section className="admin-panel"><div className="admin-panel-heading"><div><h2>Awaiting approval</h2><p>These events are not visible until published.</p></div></div>
+      <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Events awaiting approval"><table className="admin-table"><thead><tr><th scope="col">Event</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+        <tbody>{pending.map((item) => <tr key={item.id}><th scope="row">{item.title}</th><td>{formatEventDate(item.date)}</td><td>{item.status === 'PENDING_APPROVAL' ? 'Pending approval' : 'Draft'}</td><td><div className="cms-actions">
+          {canPublish && <button className="admin-outline-button" type="button" disabled={busy} onClick={() => { void move(item, 'publish', 'Event published.') }}>{item.status === 'PENDING_APPROVAL' ? 'Approve' : 'Publish'}</button>}
+          {canPublish && item.status === 'PENDING_APPROVAL' && <button className="admin-outline-button" type="button" disabled={busy} aria-label={`Reject ${item.title}`} onClick={() => { void move(item, 'reject', 'Event sent back to draft.') }}>Reject</button>}
+          {!canPublish && item.status === 'DRAFT' && <button className="admin-outline-button" type="button" disabled={busy} onClick={() => { void move(item, 'submit', 'Submitted for approval.') }}>Submit for approval</button>}
+        </div></td></tr>)}</tbody></table></div></section>}
     <section className="admin-panel"><div className="admin-panel-heading"><div><h2>Events directory</h2><p>Events are visible to everyone.</p></div></div>
       {eventsStatus === 'loading' ? <Loading className="admin-empty">Loading events…</Loading> : eventsStatus === 'error' ?
         <p className="admin-empty" role="alert">Could not load events. <button className="admin-outline-button" type="button" onClick={retryCommunity}>Try again</button></p> : events.length === 0 ?

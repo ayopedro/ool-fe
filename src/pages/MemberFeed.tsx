@@ -222,7 +222,7 @@ export function MemberFeed() {
   async function share(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const content = draft.trim()
-    if (!content || content.length > 5000 || busy || loading || error) return
+    if (!content || busy || loading || error) return
     const current = version.current
     setBusy('share')
     setActionError(null)
@@ -377,10 +377,10 @@ export function MemberFeed() {
           <span className="member-feed-avatar" aria-hidden="true" style={avatarStyle(firstName ?? 'You')}>{initial(firstName ?? 'You')}</span>
           <div className="member-feed-composer-body">
             <label htmlFor="feed-post" className="sr-only">Share with the community</label>
-            <MentionTextarea textareaRef={composer} id="feed-post" value={draft} onValueChange={setDraft} mentions={draftMentions} onMentionsChange={setDraftMentions} rows={draft ? 3 : 2} maxLength={5000} aria-describedby="feed-post-help" placeholder={firstName ? `What’s on your heart, ${firstName}?` : 'Share an update or encouragement…'} disabled={composerDisabled} />
+            <MentionTextarea textareaRef={composer} id="feed-post" value={draft} onValueChange={setDraft} mentions={draftMentions} onMentionsChange={setDraftMentions} rows={draft ? 3 : 2} aria-describedby="feed-post-help" placeholder={firstName ? `What’s on your heart, ${firstName}?` : 'Share an update or encouragement…'} disabled={composerDisabled} />
             {!hasProfile && <p>Complete your <Link to="/portal/profile">profile</Link> to read and share updates.</p>}
             <div className="member-feed-composer-footer">
-              <p id="feed-post-help"><Users size={14} aria-hidden="true" />Visible to signed-in members · type @ to mention someone{draft.length > 4500 ? ` · ${5000 - draft.length} characters left` : ''}</p>
+              <p id="feed-post-help"><Users size={14} aria-hidden="true" />Visible to signed-in members · type @ to mention someone</p>
               <button className="btn btn-small" type="submit" disabled={!user?.profile || loading || Boolean(error) || !draft.trim() || Boolean(busy)}><Send size={15} aria-hidden="true" />{busy === 'share' ? 'Sharing…' : 'Share post'}</button>
             </div>
           </div>

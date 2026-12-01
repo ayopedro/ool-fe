@@ -3,7 +3,7 @@ import { PAGE_SIZE } from '../components/pageSize'
 import { authenticatedRequest } from '../auth/session'
 
 const accountPageSchema = z.object({
-  data: z.array(z.object({ id: z.string().uuid(), email: z.string(), firstName: z.string().nullable(), lastName: z.string().nullable(), role: z.string().optional(), permissionProfile: z.string().nullable().optional() })),
+  data: z.array(z.object({ id: z.string().uuid(), email: z.string(), firstName: z.string().nullable(), lastName: z.string().nullable(), role: z.string().optional(), roles: z.array(z.string()).optional(), permissionProfile: z.string().nullable().optional() })),
   page: z.number().int().positive(),
   totalPages: z.number().int().nonnegative(),
 })
@@ -16,7 +16,7 @@ export async function searchAccessAccounts(search: string, page: number) {
       id: account.id,
       email: account.email,
       name: [account.firstName, account.lastName].filter(Boolean).join(' ') || 'Name not provided',
-      ...(account.role ? { role: account.role, permissionProfile: account.permissionProfile ?? null } : {}),
+      ...(account.role ? { role: account.role, ...(account.roles ? { roles: account.roles } : {}), permissionProfile: account.permissionProfile ?? null } : {}),
     })),
     page: result.page,
     totalPages: result.totalPages,

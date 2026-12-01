@@ -1,5 +1,9 @@
 import type { AuthUser } from './api'
 
+export function isAdmin(user: Pick<AuthUser, 'role' | 'roles'> | null): user is Pick<AuthUser, 'role' | 'roles'> {
+  return user !== null && (user.roles ? user.roles.includes('admin') : user.role === 'admin')
+}
+
 export function hasAdminScope(user: AuthUser | null, scope: string): boolean {
-  return user?.role === 'admin' && (user.scopes.includes(scope) || user.isSuperAdmin === true)
+  return user !== null && isAdmin(user) && (user.scopes.includes(scope) || user.isSuperAdmin === true)
 }

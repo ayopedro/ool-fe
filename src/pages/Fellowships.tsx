@@ -58,7 +58,7 @@ function safeMeetingUrl(value: string | null | undefined) {
   }
 }
 
-const postSchema = z.object({ content: z.string().trim().min(1, 'Write a message before sharing.').max(5000) })
+const postSchema = z.object({ content: z.string().trim().min(1, 'Write a message before sharing.') })
 type PostValues = z.infer<typeof postSchema>
 
 function PostComposer({ id, draft, onDraftChange, onShare, busy, reply = false }: {
@@ -83,7 +83,7 @@ function PostComposer({ id, draft, onDraftChange, onShare, busy, reply = false }
   const errorId = `${id}-error`
   return <form className={`fellowship-composer ${reply ? 'fellowship-reply-form' : 'fellowship-main-composer'}`} onSubmit={handleSubmit(submit)} noValidate>
     <label className={reply ? 'sr-only' : undefined} htmlFor={id}>{reply ? 'Write a reply' : 'Share with the fellowship'}</label>
-    <textarea {...register('content', { onChange: (event) => onDraftChange(event.target.value) })} id={id} aria-invalid={Boolean(errors.content)} aria-describedby={errors.content ? errorId : undefined} rows={reply ? 2 : 3} maxLength={5000} required placeholder={reply ? 'Write a thoughtful reply…' : 'Share an update or start a conversation…'} />
+    <textarea {...register('content', { onChange: (event) => onDraftChange(event.target.value) })} id={id} aria-invalid={Boolean(errors.content)} aria-describedby={errors.content ? errorId : undefined} rows={reply ? 2 : 3} required placeholder={reply ? 'Write a thoughtful reply…' : 'Share an update or start a conversation…'} />
     <FormError id={errorId} message={errors.content?.message} />
     <button className={`btn${reply ? ' btn-small' : ''}`} type="submit" disabled={busy || !draft.trim()}>{busy ? 'Sharing…' : reply ? 'Share reply' : 'Share post'}</button>
   </form>
@@ -506,12 +506,12 @@ export function FellowshipDetail() {
       </section>
       <p className="fellowship-manual-link"><Link className="link" to="/fellowship-manual">Read the shared fellowship manual</Link></p>
 
-      {canReviewRequests && <section className="fellowship-requests" aria-labelledby="fellowship-requests-title">
-        <h2 id="fellowship-requests-title">Membership requests</h2>
+      {canReviewRequests && (requests.length > 0 || requestsLoading || requestsError) && <section className="fellowship-requests" aria-labelledby="fellowship-requests-title">
+        <h2 id="fellowship-requests-title">Membership requests{requests.length > 0 && <span className="fellowship-request-count">{requests.length}</span>}</h2>
         {!isLeader && <p className="muted">You can review these because you manage fellowships.</p>}
         {requestsLoading && <Loading>Loading membership requests…</Loading>}
         {requestsError && <p className="fellowship-error" role="alert">{requestsError}</p>}
-        {requests.length === 0 && !requestsError && !requestsLoading ? <p className="muted">No requests waiting for approval.</p> : requests.map((request) => <article className="fellowship-request" key={request.member.id}>
+        {requests.map((request) => <article className="fellowship-request" key={request.member.id}>
           <div><strong>{request.member.firstName} {request.member.lastName}</strong><time dateTime={request.createdAt}>Requested {new Date(request.createdAt).toLocaleDateString()}</time></div>
           <div className="fellowship-request-actions">
             <button type="button" className="btn btn-small" disabled={busyMemberId !== null} onClick={() => reviewRequest(request.member.id, true)}>Approve</button>

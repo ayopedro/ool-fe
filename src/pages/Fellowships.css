@@ -137,3 +137,8 @@
 .admin-fellowship-facts span { display: inline-flex; align-items: center; gap: .3rem; }
 .fellowship-result-meta .fellowship-fact { display: flex; align-items: center; gap: .45rem; }
 .fellowship-result-meta .fellowship-fact svg { flex-shrink: 0; color: #3c1076; }
+
+.fellowship-request > div, .fellowship-detail-heading > div { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .fellowship-detail-heading { flex-direction: column; align-items: stretch; gap: 1rem; } }
+.fellowship-requests h2 { display: flex; align-items: center; gap: .6rem; }
+.fellowship-request-count { display: inline-grid; flex: none; place-items: center; min-width: 1.6rem; height: 1.6rem; padding: 0 .45rem; border-radius: 999px; background: #f0e8f4; color: #3c1076; font: 800 .8rem var(--sans); letter-spacing: 0; }

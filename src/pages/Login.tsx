@@ -8,6 +8,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Eye, EyeOff, LockKeyhole, Mail, UsersRound } from 'lucide-react'
 import { gsap } from 'gsap'
 import { useAuth } from '../auth/useAuth'
+import { isAdmin } from '../auth/permissions'
 import { GoogleSignIn, googleSignInEnabled } from '../auth/GoogleSignIn'
 import { emailField, PASSWORD_CHANGED_NOTICE } from '../auth/formSchemas'
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
@@ -46,7 +47,7 @@ export function Login() {
       const signedIn = await login(email.trim(), password)
       resetField('password')
       toast.success('Signed in successfully.')
-      navigate(returnTo ?? (signedIn.role === 'admin' ? '/admin' : '/portal'))
+      navigate(returnTo ?? (isAdmin(signedIn) ? '/admin' : '/portal'))
     } catch (failure) {
       applyServerErrors(failure, ['email', 'password'], setFieldError)
       toast.error(formErrorMessage(failure, 'Could not sign in. Please try again.', ['email', 'password']))
@@ -90,7 +91,7 @@ export function Login() {
         {notice && !user && <p className="auth-notice auth-notice-success" role="status">{notice}</p>}
         {loading ? <Loading>Checking your session…</Loading> : user ? <>
           <p>Signed in as {user.email}.</p>
-          <Link className="btn" to={returnTo ?? (user.role === 'admin' ? '/admin' : '/portal')}>{returnTo ? 'Continue' : 'Continue to your workspace'}</Link>
+          <Link className="btn" to={returnTo ?? (isAdmin(user) ? '/admin' : '/portal')}>{returnTo ? 'Continue' : 'Continue to your workspace'}</Link>
           <button type="button" className="auth-google" disabled={busy} onClick={signOut}>{busy ? 'Signing out…' : 'Sign out'}</button>
         </> : <>
         <label>Email address<span className="auth-input"><Mail size={18} aria-hidden="true" /><input {...register('email')} type="email" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'login-email-error' : undefined} required maxLength={320} autoComplete="email" placeholder="you@example.com" /></span><FormError id="login-email-error" message={errors.email?.message} /></label>

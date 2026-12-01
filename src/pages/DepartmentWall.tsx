@@ -89,11 +89,11 @@ export function GroupPage() {
   if (access.key !== key) return <Loading>Loading the group…</Loading>
   if (!access.value?.canView) return <GroupDetail />
   return <CommunityWall key={ref} target={{ kind: 'groups', ref }} access={access.value}
-    info={{ id: entry.id, name: entry.name, tagline: entry.tagline ?? '', image: entry.image || null, hue: entry.hue || null, leaderName: entry.leader || null, joinAccess: entry.access }} />
+    info={{ id: entry.id, name: entry.name, tagline: entry.tagline ?? '', image: entry.image || null, hue: entry.hue || null, leaderName: entry.leader || null, joinAccess: entry.access, allowRota: entry.allowRota === 'true' }} />
 }
 
 /** Header details for walls whose details come from elsewhere (groups). */
-export type WallInfo = { id: string; name: string; tagline: string; image: string | null; hue: string | null; leaderName: string | null; memberCount?: number; joinAccess?: string }
+export type WallInfo = { id: string; name: string; tagline: string; image: string | null; hue: string | null; leaderName: string | null; memberCount?: number; joinAccess?: string; allowRota?: boolean }
 
 /** The private wall of a department or group. The Intercessors department also gets its prayer wall as a tab. */
 export function CommunityWall({ target, access, info, backTo }: { target: WallTarget; access: WallAccess; info?: WallInfo; backTo?: string }) {
@@ -168,13 +168,14 @@ export function CommunityWall({ target, access, info, backTo }: { target: WallTa
   const teamId = isGroup ? target.ref : detail?.id
   // Leaders and team admins plan the rota; admins who manage events can also add events here.
   const canManageEvents = access.canModerate || hasAdminScope(user, 'events:write')
-  const actions: TeamAction[] = [...(canManageEvents ? ['event' as const] : []), ...(access.canModerate ? ['rota' as const] : [])]
+  const rotaEnabled = !isGroup || Boolean(info?.allowRota)
+  const actions: TeamAction[] = [...(canManageEvents ? ['event' as const] : []), ...(access.canModerate && rotaEnabled ? ['rota' as const] : [])]
   const groupMembers = useGroupMembers(isGroup && tab === 'rota' ? target.ref : null)
   const tabs: { key: TeamTab; label: string; icon: typeof Users }[] = [
     { key: 'wall', label: isGroup ? 'Group wall' : 'Department wall', icon: MessageCircle },
     ...(isIntercessors ? [{ key: 'prayer' as const, label: 'Prayer wall', icon: HandHeart }] : []),
     { key: 'calendar', label: 'Calendar', icon: CalendarDays },
-    { key: 'rota', label: 'Rota', icon: ClipboardList },
+    { key: 'rota' as const, label: 'Rota', icon: ClipboardList },
   ]
   return <div className="dept-wall">
     <Link className="directory-back" to={backTo ?? `/portal/${target.kind}`}><ArrowLeft size={15} aria-hidden="true" />All {target.kind}</Link>
@@ -209,19 +210,20 @@ export function CommunityWall({ target, access, info, backTo }: { target: WallTa
         {teamId ? <ChurchCalendar variant="portal" team={{ kind: isGroup ? 'group' : 'department', id: teamId }} /> : <Loading>Loading the calendar…</Loading>}
       </section>
       : tab === 'rota' ? <section className="dept-wall-panel" id="team-panel" role="tabpanel" aria-labelledby="team-tab-rota">
-        {!teamId || (isGroup && !groupMembers) ? <Loading>Loading the rota…</Loading>
+        {!rotaEnabled ? <div className="dept-wall-empty"><h3>No rota for this group</h3><p>This group doesn't use a rota. An admin can turn it on from the group's settings.</p></div>
+          : !teamId || (isGroup && !groupMembers) ? <Loading>Loading the rota…</Loading>
           : <DepartmentRoster team={{ kind: target.kind, id: teamId }} members={isGroup ? groupMembers ?? [] : detail?.members ?? []} canManage={access.canModerate} editing={action === 'rota'} onEditingChange={(open) => setAction(open ? 'rota' : null)} />}
       </section>
       : <section className="dept-wall-feed" id="team-panel" role="tabpanel" aria-labelledby="team-tab-wall">
       {!isGroup && access.canModerate && detail && <div className="dept-wall-requests"><DepartmentRequests departmentId={detail.id} /></div>}
       {isGroup && access.canModerate && <div className="dept-wall-requests"><DepartmentRequests kind="groups" departmentId={target.ref} /></div>}
       <h2 id="dept-wall-title" className="sr-only">{isGroup ? 'Group wall' : 'Department wall'}</h2>
-      <p className="dept-wall-note">Only members of this {noun} can see these posts.</p>
+      <p className="dept-wall-note">{isGroup && access.isOpen ? `This is an open group, so anyone in the church can read these posts. Only members can post.` : `Only members of this ${noun} can see these posts.`}</p>
       {access.canPost ? <form className="dept-wall-composer" onSubmit={(event) => { void share(event) }}>
         <label className="sr-only" htmlFor="dept-wall-post">Share with your {noun}</label>
-        <textarea id="dept-wall-post" rows={draft ? 3 : 2} maxLength={5000} value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={isGroup ? 'Share an update or encouragement with the group…' : 'Share an update, rota change or encouragement with the team…'} />
+        <textarea id="dept-wall-post" rows={draft ? 3 : 2} value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={isGroup ? 'Share an update or encouragement with the group…' : 'Share an update, rota change or encouragement with the team…'} />
         <button className="btn btn-small" type="submit" disabled={!draft.trim() || busy === 'post'}><Send size={15} aria-hidden="true" />{busy === 'post' ? 'Posting…' : 'Post'}</button>
-      </form> : <p className="dept-wall-note">You can read this wall. Only {noun} members can post.</p>}
+      </form> : <p className="dept-wall-note">You can read this wall. {isGroup ? 'Join the group to post.' : 'Only department members can post.'}</p>}
 
       {error ? <div className="dept-wall-empty" role="alert"><p>{error}</p><button className="btn btn-small" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></div>
         : !threads ? <Loading>Loading posts…</Loading>
@@ -304,7 +306,7 @@ function WallThreadItem({ department, thread, canPost, busy, onDelete, onChange 
     {canPost && (replying
       ? <form className="dept-wall-reply-form" onSubmit={(event) => { void send(event) }}>
         <label className="sr-only" htmlFor={`reply-${thread.id}`}>Reply to {thread.author.name}</label>
-        <textarea id={`reply-${thread.id}`} rows={1} maxLength={5000} value={draft} autoFocus placeholder="Write a reply…" onChange={(event) => setDraft(event.target.value)}
+        <textarea id={`reply-${thread.id}`} rows={1} value={draft} autoFocus placeholder="Write a reply…" onChange={(event) => setDraft(event.target.value)}
           onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); event.currentTarget.form?.requestSubmit() } }} />
         <button type="submit" aria-label="Send reply" disabled={!draft.trim() || sending}><Send size={15} aria-hidden="true" /></button>
       </form>
