@@ -55,6 +55,16 @@
 .dept-wall-panel > .dept-roster { margin-top: 0; }
 .dept-wall-tabs button[aria-selected="true"] { background: #3c1076; color: #fff; }
 .dept-wall-tabs button:not([aria-selected="true"]):hover { background: #f2eef5; color: #3c1076; }
+/* On phones only the open tab keeps its label, so the tabs never overlap or scroll. */
+@media (max-width: 560px) {
+  .dept-wall-tabs { justify-self: stretch; width: 100%; justify-content: space-between; }
+  .dept-wall-tabs button { padding: .5rem .85rem; }
+  .dept-wall-tabs button:not([aria-selected="true"]) { padding: .5rem .8rem; }
+  .dept-wall-tabs button:not([aria-selected="true"]) .dept-wall-tab-label { display: none; }
+}
+@media (max-width: 380px) {
+  .dept-wall-tabs button .dept-wall-tab-label { display: none; }
+}
 .dept-wall-requests { margin-bottom: 1.5rem; padding: 1rem 1.1rem; border: 1px solid #f1d9a7; border-radius: .9rem; background: #fffaf0; }
 .dept-wall-join { margin-top: .9rem; }
 .dept-wall-join > div { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
