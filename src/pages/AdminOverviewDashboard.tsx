@@ -2,13 +2,15 @@ import { useEffect, useState } from 'react'
 import { Loading } from '../components/Loading'
 import { eventTiming } from '../content/events'
 import { Link } from 'react-router-dom'
-import { AlertCircle, ArrowRight, Cake, CalendarDays, CheckCircle2, Heart, Megaphone, MessageSquareText, Sparkles, UserCheck, Users } from 'lucide-react'
+import { Activity, AlertCircle, ArrowRight, BookOpenCheck, Cake, CalendarDays, CheckCircle2, Heart, Sparkles, TrendingUp, UserCheck, Users } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import { getAdminDashboard } from '../admin/dashboard'
 import type { AdminDashboard } from '../admin/dashboard'
 import { BarList, SegmentedBar, StackedColumns } from '../components/Charts'
 import { greetingFor } from '../feed/celebrations'
 import { canSeeAdminLink } from '../auth/navigationAccess'
+import { ActivityFeed } from '../admin/ActivityFeed'
+import type { ActivityItem } from '../admin/ActivityFeed'
 import './AdminDashboard.css'
 import './AdminOverviewDashboard.css'
 
@@ -22,25 +24,27 @@ const ageLabels: Record<string, string> = { UNDER_18: 'Under 18', AGE_18_24: '18
 const genderLabels: Record<string, string> = { FEMALE: 'Female', MALE: 'Male', UNSPECIFIED: 'Not specified' }
 
 const shortDate = (value: string) => new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' }).format(new Date(`${value}T12:00:00`))
-const relative = (value: string) => {
-  const minutes = Math.round((Date.now() - new Date(value).getTime()) / 60000)
-  if (minutes < 1) return 'just now'
-  if (minutes < 60) return `${minutes} min ago`
-  if (minutes < 1440) return `${Math.round(minutes / 60)} h ago`
-  return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' }).format(new Date(value))
-}
-const humanise = (action: string) => {
-  const text = action.replaceAll('_', ' ').replace(/\b(admin|member) /, '')
-  return text.charAt(0).toUpperCase() + text.slice(1)
-}
+const percent = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : 0)
+const dayLabel = (value: string) => new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(`${value}T12:00:00`))
 
-function StatTile({ label, value, note, icon: Icon, hero = false }: { label: string; value: number | string; note?: string; icon: typeof Users; hero?: boolean }) {
+function StatTile({ label, value, note, icon: Icon, hero = false, meter }: { label: string; value: number | string; note?: string; icon: typeof Users; hero?: boolean; meter?: number }) {
   return <article className={`overview-stat${hero ? ' is-hero' : ''}`}>
-    <span className="overview-stat-icon" aria-hidden="true"><Icon size={18} /></span>
-    <span className="overview-stat-label">{label}</span>
+    <span className="overview-stat-top"><span className="overview-stat-icon" aria-hidden="true"><Icon size={18} /></span><span className="overview-stat-label">{label}</span></span>
     <strong>{typeof value === 'number' ? value.toLocaleString() : value}</strong>
+    {meter !== undefined && <span className="overview-meter" aria-hidden="true"><span style={{ width: `${Math.min(100, Math.max(0, meter))}%` }} /></span>}
     {note && <small>{note}</small>}
   </article>
+}
+
+/** A small row of columns for a narrow panel, each with its value and a label underneath. */
+function MiniColumns({ items, label }: { items: { label: string; value: number; title: string }[]; label: string }) {
+  const max = Math.max(1, ...items.map((item) => item.value))
+  return <ol className="mini-columns" aria-label={label}>{items.map((item, index) => <li key={item.label} title={item.title}>
+    <span className="mini-columns-value">{item.value}</span>
+    <span className="mini-columns-bar" aria-hidden="true"><span style={{ height: `${Math.max(item.value ? 6 : 2, (item.value / max) * 100)}%` }} /></span>
+    <span className={`mini-columns-label${index % 2 && index !== items.length - 1 ? ' is-quiet' : ''}`}>{item.label}</span>
+    <span className="sr-only">{item.title}</span>
+  </li>)}</ol>
 }
 
 export function AdminOverviewDashboard() {
@@ -65,6 +69,12 @@ export function AdminOverviewDashboard() {
   const weekTotal = thisWeek ? thisWeek.posts + thisWeek.recognitions + thisWeek.testimonies : 0
   const lastWeekTotal = lastWeek ? lastWeek.posts + lastWeek.recognitions + lastWeek.testimonies : 0
   const delta = weekTotal - lastWeekTotal
+  const engagement = data?.engagement ?? null
+  // Admin activity (with audit access) plus published announcements, newest first.
+  const updates: ActivityItem[] = data ? [
+    ...(data.recentActivity ?? []).map((item) => ({ ...item })),
+    ...data.announcements.filter((item) => item.publishedAt).map((item) => ({ id: `announcement-${item.id}`, action: 'announcement_publish', actor: 'The church', target: item.title, createdAt: item.publishedAt as string, href: `/announcements/${item.id}` })),
+  ].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 12) : []
 
   return <div className="admin-page overview">
     <header className="overview-hero">
@@ -79,17 +89,21 @@ export function AdminOverviewDashboard() {
     {error ? <div className="admin-empty-state" role="alert"><h2>The overview could not be loaded</h2><p>{error}</p><button className="btn btn-small" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></div>
       : !data ? <Loading>Loading the overview…</Loading> : <>
         <section className="overview-stats" aria-label="At a glance">
-          {data.members && <StatTile hero label="Members" value={data.members.total} note={`${data.members.active.toLocaleString()} active`} icon={Users} />}
-          {data.members && <StatTile label="Signed in this week" value={data.members.lastSeen.week} note={data.members.total ? `${Math.round((data.members.lastSeen.week / data.members.total) * 100)}% of members` : undefined} icon={UserCheck} />}
-          <StatTile label="Shared this week" value={weekTotal} note={delta === 0 ? 'Same as last week' : `${delta > 0 ? '+' : '−'}${Math.abs(delta)} vs last week`} icon={Sparkles} />
+          {data.members && <StatTile hero label="Members" value={data.members.total} note={engagement ? `${engagement.joinedThisMonth} started using Oasis Connect this month` : `${data.members.active.toLocaleString()} active`} icon={Users} />}
+          {engagement && <StatTile label="Active today" value={engagement.activeToday} note={`${percent(engagement.activeToday, engagement.members)}% of members`} icon={Activity} meter={percent(engagement.activeToday, engagement.members)} />}
+          {engagement && <StatTile label="Active this week" value={engagement.activeWeek} note={`${percent(engagement.activeWeek, engagement.members)}% of members`} icon={UserCheck} meter={percent(engagement.activeWeek, engagement.members)} />}
+          {engagement && <StatTile label="Monthly active rate" value={`${percent(engagement.activeMonth, engagement.members)}%`} note={`${engagement.activeMonth.toLocaleString()} of ${engagement.members.toLocaleString()} members in 30 days`} icon={TrendingUp} meter={percent(engagement.activeMonth, engagement.members)} />}
+          {!engagement && <StatTile label="Shared this week" value={weekTotal} note={delta === 0 ? 'Same as last week' : `${delta > 0 ? '+' : '−'}${Math.abs(delta)} vs last week`} icon={Sparkles} />}
           <StatTile label="Needs attention" value={attentionTotal} note={attentionTotal ? 'Across your areas' : 'All clear'} icon={attentionTotal ? AlertCircle : CheckCircle2} />
         </section>
 
         <div className="overview-grid">
-          <section className="admin-panel overview-panel overview-span-2" aria-labelledby="activity-title">
-            <div className="overview-panel-head"><div><h2 id="activity-title">Community activity</h2><p>Posts, recognitions and testimonies shared each week</p></div></div>
-            <StackedColumns title="Community activity by week" data={data.activity} series={activitySeries} labelFor={shortDate} />
-          </section>
+          {engagement && <section className="admin-panel overview-panel overview-span-2" aria-labelledby="active-title">
+            <div className="overview-panel-head"><div><h2 id="active-title">Members using Oasis Connect</h2><p>People who signed in or came back each day, last 30 days</p></div><span className="overview-badge">{engagement.activeMonth.toLocaleString()} this month</span></div>
+            <StackedColumns title="Active members per day" data={engagement.daily.map((day) => ({ weekStart: day.date, active: day.active }))}
+              series={[{ key: 'active', label: 'Active members', color: '#6a4ce2' }]} labelFor={shortDate} labelEvery={5} periodLabel="Day" titleFor={dayLabel}
+              notesFor={(index) => [`${engagement.daily[index].signIns} ${engagement.daily[index].signIns === 1 ? 'sign-in' : 'sign-ins'}`]} />
+          </section>}
 
           <section className="admin-panel overview-panel" aria-labelledby="attention-title">
             <div className="overview-panel-head"><div><h2 id="attention-title">Needs attention</h2><p>Waiting on you and your team</p></div></div>
@@ -100,6 +114,29 @@ export function AdminOverviewDashboard() {
                 <ArrowRight size={15} aria-hidden="true" />
               </Link></li>)}
             </ul>}
+          </section>
+
+          <section className="admin-panel overview-panel overview-span-2" aria-labelledby="activity-title">
+            <div className="overview-panel-head"><div><h2 id="activity-title">Community activity</h2><p>Posts, recognitions and testimonies shared each week</p></div></div>
+            <StackedColumns title="Community activity by week" data={data.activity} series={activitySeries} labelFor={shortDate} />
+          </section>
+
+
+          <section className="admin-panel overview-panel" aria-labelledby="engagement-title">
+            <div className="overview-panel-head"><div><h2 id="engagement-title">Engagement</h2><p>New people and Bible trivia</p></div></div>
+            {engagement && <>
+              <div className="overview-pair">
+                <div><span className="overview-pair-value">{engagement.joinedThisMonth}</span><span>new to Oasis Connect this month</span></div>
+                <div><span className="overview-pair-value">{engagement.joinedLastMonth}</span><span>last month</span></div>
+              </div>
+              <h3 className="overview-subhead">First signed in, by week</h3>
+              <MiniColumns label="Members by first day in Oasis Connect, by week" items={engagement.joined.map((week) => ({ label: shortDate(week.weekStart), value: week.count, title: `Week of ${shortDate(week.weekStart)}: ${week.count} new` }))} />
+            </>}
+            <h3 className="overview-subhead"><BookOpenCheck size={14} aria-hidden="true" /> Bible trivia today</h3>
+            <div className="overview-pair">
+              <div><span className="overview-pair-value">{data.trivia.answeredToday}</span><span>answered today{data.trivia.answeredToday ? `, ${percent(data.trivia.correctToday, data.trivia.answeredToday)}% right` : ''}</span></div>
+              <div><span className="overview-pair-value">{data.trivia.playersThisWeek}</span><span>played this week</span></div>
+            </div>
           </section>
 
           {data.members && <section className="admin-panel overview-panel" aria-labelledby="membership-title">
@@ -135,13 +172,9 @@ export function AdminOverviewDashboard() {
             </ul>}
           </section>
 
-          <section className="admin-panel overview-panel" aria-labelledby="updates-title">
-            <div className="overview-panel-head"><div><h2 id="updates-title">Latest updates</h2><p>{data.recentActivity ? 'Announcements and admin activity' : 'Recent announcements'}</p></div>{data.recentActivity && <Link to="/admin/audit">Audit log</Link>}</div>
-            <ul className="overview-feed">
-              {data.announcements.map((item) => <li key={item.id}><span className="overview-feed-icon is-announcement" aria-hidden="true"><Megaphone size={16} /></span><div><strong>{item.title}</strong><span>Announcement{item.publishedAt ? ` · ${relative(item.publishedAt)}` : ''}</span></div></li>)}
-              {data.recentActivity?.map((item) => <li key={item.id}><span className="overview-feed-icon" aria-hidden="true"><MessageSquareText size={16} /></span><div><strong>{humanise(item.action)}</strong><span>{item.actor} · {relative(item.createdAt)}</span></div></li>)}
-              {!data.announcements.length && !data.recentActivity?.length && <li className="chart-empty">No recent updates.</li>}
-            </ul>
+          <section className="admin-panel overview-panel overview-span-3" aria-labelledby="updates-title">
+            <div className="overview-panel-head"><div><h2 id="updates-title">Latest updates</h2><p>{data.recentActivity ? 'What people have been doing across the church workspace' : 'Recent announcements'}</p></div>{data.recentActivity && <Link to="/admin/audit">Full audit log</Link>}</div>
+            <ActivityFeed items={updates} empty="No recent updates." />
           </section>
         </div>
       </>}

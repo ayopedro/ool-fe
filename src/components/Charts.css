@@ -40,3 +40,4 @@
 .segmented-part.ink-light { color: #fff; }
 .segmented-part.ink-dark { color: #10302a; }
 @media (max-width: 520px) { .bar-list li { grid-template-columns: minmax(5rem, 6.5rem) minmax(0, 1fr) 2.25rem; } }
+.chart-tooltip .chart-tooltip-note { margin-top: .15rem; color: #6a7e73; font-size: .75rem; }

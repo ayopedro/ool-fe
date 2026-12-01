@@ -38,3 +38,23 @@
 .overview-feed-icon.is-announcement { background: #f0e8f4; color: #3c1076; }
 @media (max-width: 1100px) { .overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 720px) { .overview-grid { grid-template-columns: 1fr; } .overview-span-2 { grid-column: auto; } }
+.overview-span-3 { grid-column: 1 / -1; }
+.overview-stat-top { display: flex; align-items: center; gap: .6rem; }
+.overview-stat-top .overview-stat-icon { margin-bottom: 0; }
+.overview-stat strong { margin-top: .5rem; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.overview-meter { display: block; height: .35rem; margin: .35rem 0 .1rem; overflow: hidden; border-radius: 999px; background: #efe9f3; }
+.overview-meter span { display: block; height: 100%; border-radius: inherit; background: #6a4ce2; }
+.overview-badge { flex-shrink: 0; padding: .25rem .6rem; border-radius: 999px; background: #efeafd; color: #4a35a8; font-size: .78rem; font-weight: 800; }
+.overview-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.overview-pair > div { display: grid; gap: .1rem; padding: .75rem .85rem; border-radius: .75rem; background: #f8f6fa; }
+.overview-pair-value { color: #190e32; font: 700 1.5rem/1.1 var(--sans); font-variant-numeric: tabular-nums; }
+.overview-pair span:not(.overview-pair-value) { color: #766980; font-size: .8rem; }
+.admin-main .overview-subhead { display: flex; align-items: center; gap: .35rem; }
+.overview-stats { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+.mini-columns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.mini-columns li { display: grid; grid-template-rows: auto 4.5rem auto; justify-items: center; gap: .25rem; }
+.mini-columns-value { color: #281d3d; font-size: .75rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.mini-columns-bar { display: flex; align-items: flex-end; width: 100%; max-width: 1.4rem; height: 100%; }
+.mini-columns-bar span { display: block; width: 100%; border-radius: 4px 4px 0 0; background: #0f8a6a; }
+.mini-columns-label { color: #766980; font-size: .68rem; white-space: nowrap; }
+.mini-columns-label.is-quiet { visibility: hidden; }

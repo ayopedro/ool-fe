@@ -14,8 +14,21 @@ export type AdminDashboard = {
   attention: { key: string; label: string; count: number; href: string }[]
   upcomingEvents: { id: string; title: string; date: string; startsAt: string | null; location: string | null }[]
   celebrations: { memberId: string; name: string; type: 'BIRTHDAY' | 'WEDDING_ANNIVERSARY'; date: string; daysAway: number }[]
-  recentActivity: { id: string; action: string; actor: string; createdAt: string }[] | null
+  recentActivity: { id: string; action: string; actor: string; target: string | null; createdAt: string }[] | null
   announcements: { id: string; title: string; publishedAt: string | null }[]
+  /** Members using Oasis Connect, by UK day. Null without member:read. */
+  engagement: {
+    members: number
+    activeToday: number
+    activeWeek: number
+    activeMonth: number
+    daily: { date: string; active: number; signIns: number }[]
+    /** Members by their first day in the app. */
+    joined: { weekStart: string; count: number }[]
+    joinedThisMonth: number
+    joinedLastMonth: number
+  } | null
+  trivia: { answeredToday: number; correctToday: number; playersThisWeek: number }
 }
 
 export const getAdminDashboard = () => authenticatedRequest<AdminDashboard>('dashboard/admin')
