@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Compass, House, MapPin } from 'lucide-react'
+import { ArrowLeft, House, MapPin } from 'lucide-react'
 import { churchLogo, churchLogoAlt } from '../data/homeContent'
 import './NotFound.css'
 
@@ -14,7 +14,7 @@ export function NotFound() {
     </Link>
     <section className="not-found-card" aria-labelledby="not-found-title">
       <div className="not-found-code" aria-hidden="true">
-        <span>4</span><span className="not-found-compass"><Compass size={64} strokeWidth={1.5} /></span><span>4</span>
+        <span>4</span><span className="not-found-logo"><img src={churchLogo} alt="" width="100" height="100" /></span><span>4</span>
       </div>
       <p className="not-found-eyebrow">Page not found</p>
       <h1 id="not-found-title">Jesus came to seek the lost.<br /><em>This page, though, is just missing.</em></h1>
