@@ -6,7 +6,7 @@ export function canSeeAdminLink(path: string, user: AuthUser | null): boolean {
   switch (path) {
     case '/admin':
     case '/admin/members':
-      return hasAdminScope(user, 'member:read') || hasAdminScope(user, 'member:manage')
+      return hasAdminScope(user, 'member:read') || hasAdminScope(user, 'member:manage') || hasAdminScope(user, 'member:delete')
     case '/admin/fellowship-manual':
     case '/admin/sunday-school/manual':
       return hasAdminScope(user, 'manuals:manage')
