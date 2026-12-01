@@ -7,7 +7,7 @@ import { AdminPageHeader } from '../components/AdminPageHeader'
 import { Pagination } from '../components/Pagination'
 import { PAGE_SIZE } from '../components/pageSize'
 
-type AuditEvent = { id: string; action: string; actor?: string; createdAt: string }
+type AuditEvent = { id: string; action: string; actor?: string; targetLabel?: string | null; targetId?: string | null; createdAt: string }
 type ActionCount = { action: string; count: number }
 const limit = PAGE_SIZE
 
@@ -27,6 +27,7 @@ const ACTION_LABELS: Record<string, string> = {
   group_create: 'Created a group',
   group_update: 'Updated a group',
   group_archive: 'Archived a group',
+  group_delete: 'Deleted a group',
   group_join: 'Joined a group',
   group_leave: 'Left a group',
   group_member_add: 'Added a group member',
@@ -37,6 +38,7 @@ const ACTION_LABELS: Record<string, string> = {
   department_create: 'Created a department',
   department_update: 'Updated a department',
   department_archive: 'Archived a department',
+  department_delete: 'Deleted a department',
   department_restore: 'Restored a department',
   department_member_add: 'Added a department member',
   department_member_remove: 'Removed a department member',
@@ -126,10 +128,11 @@ export function AdminAudit() {
       </div>
       {error && <p role="alert">{error} <button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></p>}
       {!events && !error && <Loading>Loading audit events…</Loading>}
-      {events && <><div className="admin-table-scroll" role="region" aria-label="Audit events" tabIndex={0}><table className="admin-table"><thead><tr><th scope="col">Date</th><th scope="col">Action</th><th scope="col">Who</th></tr></thead>
+      {events && <><div className="admin-table-scroll" role="region" aria-label="Audit events" tabIndex={0}><table className="admin-table"><thead><tr><th scope="col">Date</th><th scope="col">Action</th><th scope="col">What</th><th scope="col">Who</th></tr></thead>
         <tbody>{events.map((event) => <tr key={event.id}>
           <td>{new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date(event.createdAt))}</td>
           <th scope="row">{actionLabel(event.action)}</th>
+          <td>{event.targetLabel ?? (event.targetId ? <span className="small" title={event.targetId}>ID {event.targetId.slice(0, 8)}</span> : '—')}</td>
           <td>{event.actor ?? 'Unknown'}</td>
         </tr>)}</tbody></table></div>
         {!events.length && <p>{action ? 'No events of this kind on this page.' : 'No audit events on this page.'}</p>}
