@@ -169,13 +169,14 @@ export function CommunityWall({ target, access, info, backTo }: { target: WallTa
   // Leaders and team admins plan the rota; admins who manage events can also add events here.
   const canManageEvents = access.canModerate || hasAdminScope(user, 'events:write')
   const rotaEnabled = !isGroup || Boolean(info?.allowRota)
+  const activeTab = tab === 'rota' && !rotaEnabled ? 'wall' : tab
   const actions: TeamAction[] = [...(canManageEvents ? ['event' as const] : []), ...(access.canModerate && rotaEnabled ? ['rota' as const] : [])]
-  const groupMembers = useGroupMembers(isGroup && tab === 'rota' ? target.ref : null)
+  const groupMembers = useGroupMembers(isGroup && activeTab === 'rota' ? target.ref : null)
   const tabs: { key: TeamTab; label: string; icon: typeof Users }[] = [
     { key: 'wall', label: isGroup ? 'Group wall' : 'Department wall', icon: MessageCircle },
     ...(isIntercessors ? [{ key: 'prayer' as const, label: 'Prayer wall', icon: HandHeart }] : []),
     { key: 'calendar', label: 'Calendar', icon: CalendarDays },
-    { key: 'rota' as const, label: 'Rota', icon: ClipboardList },
+    ...(rotaEnabled ? [{ key: 'rota' as const, label: 'Rota', icon: ClipboardList }] : []),
   ]
   return <div className="dept-wall">
     <Link className="directory-back" to={backTo ?? `/portal/${target.kind}`}><ArrowLeft size={15} aria-hidden="true" />All {target.kind}</Link>
@@ -201,17 +202,16 @@ export function CommunityWall({ target, access, info, backTo }: { target: WallTa
     <div className="dept-wall-tabs" role="tablist" aria-label={name}>
       {tabs.map((item) => {
         const Icon = item.icon
-        return <button key={item.key} type="button" role="tab" id={`team-tab-${item.key}`} aria-controls="team-panel" aria-selected={tab === item.key} onClick={() => { setTab(item.key); if (item.key !== 'rota' && action === 'rota') setAction(null) }}><Icon size={15} aria-hidden="true" />{item.label}</button>
+        return <button key={item.key} type="button" role="tab" id={`team-tab-${item.key}`} aria-controls="team-panel" aria-selected={activeTab === item.key} onClick={() => { setTab(item.key); if (item.key !== 'rota' && action === 'rota') setAction(null) }}><Icon size={15} aria-hidden="true" />{item.label}</button>
       })}
     </div>
 
-    {tab === 'prayer' ? <section className="dept-wall-feed" id="team-panel" role="tabpanel" aria-labelledby="team-tab-prayer"><PrayerWall embedded /></section>
-      : tab === 'calendar' ? <section className="dept-wall-panel" id="team-panel" role="tabpanel" aria-labelledby="team-tab-calendar">
+    {activeTab === 'prayer' ? <section className="dept-wall-feed" id="team-panel" role="tabpanel" aria-labelledby="team-tab-prayer"><PrayerWall embedded /></section>
+      : activeTab === 'calendar' ? <section className="dept-wall-panel" id="team-panel" role="tabpanel" aria-labelledby="team-tab-calendar">
         {teamId ? <ChurchCalendar variant="portal" team={{ kind: isGroup ? 'group' : 'department', id: teamId }} /> : <Loading>Loading the calendar…</Loading>}
       </section>
-      : tab === 'rota' ? <section className="dept-wall-panel" id="team-panel" role="tabpanel" aria-labelledby="team-tab-rota">
-        {!rotaEnabled ? <div className="dept-wall-empty"><h3>No rota for this group</h3><p>This group doesn't use a rota. An admin can turn it on from the group's settings.</p></div>
-          : !teamId || (isGroup && !groupMembers) ? <Loading>Loading the rota…</Loading>
+      : activeTab === 'rota' ? <section className="dept-wall-panel" id="team-panel" role="tabpanel" aria-labelledby="team-tab-rota">
+        {!teamId || (isGroup && !groupMembers) ? <Loading>Loading the rota…</Loading>
           : <DepartmentRoster team={{ kind: target.kind, id: teamId }} members={isGroup ? groupMembers ?? [] : detail?.members ?? []} canManage={access.canModerate} editing={action === 'rota'} onEditingChange={(open) => setAction(open ? 'rota' : null)} />}
       </section>
       : <section className="dept-wall-feed" id="team-panel" role="tabpanel" aria-labelledby="team-tab-wall">
