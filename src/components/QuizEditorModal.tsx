@@ -1,15 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Loading } from './Loading'
 import { toast } from 'sonner'
-import { ArrowDown, ArrowUp, Check, Plus, Trash2, X } from 'lucide-react'
 import { editorProblems, getAdminQuiz, getQuizResults, saveQuiz } from '../sunday-school/quizApi'
 import type { EditableQuestion, QuizResult } from '../sunday-school/quizApi'
 import { Modal } from './Modal'
 import { useConfirmation } from './Confirmation'
+import { QuestionsEditor } from './QuestionsEditor'
+import { blankQuestion } from '../sunday-school/quizApi'
 import './QuizEditorModal.css'
 
-const blank = (): EditableQuestion => ({ prompt: '', options: ['', ''], correctIndex: 0, explanation: '' })
-const MAX_OPTIONS = 6
 const MAX_QUESTIONS = 30
 
 export function QuizEditorModal({ lessonId, lessonTitle, onClose, onSaved }: { lessonId: string; lessonTitle: string; onClose: () => void; onSaved?: (count: number) => void }) {
@@ -24,7 +23,7 @@ export function QuizEditorModal({ lessonId, lessonTitle, onClose, onSaved }: { l
   useEffect(() => {
     let active = true
     getAdminQuiz(lessonId).then((quiz) => {
-      if (active) setQuestions(quiz.questions.length ? quiz.questions.map(({ prompt, options, correctIndex, explanation }) => ({ prompt, options, correctIndex, explanation: explanation ?? '' })) : [blank()])
+      if (active) setQuestions(quiz.questions.length ? quiz.questions.map(({ prompt, options, correctIndex, explanation }) => ({ prompt, options, correctIndex, explanation: explanation ?? '' })) : [blankQuestion()])
     }).catch((failure: unknown) => { if (active) setError(failure instanceof Error ? failure.message : 'The quiz could not be loaded.') })
     return () => { active = false }
   }, [lessonId])
@@ -35,22 +34,6 @@ export function QuizEditorModal({ lessonId, lessonTitle, onClose, onSaved }: { l
     getQuizResults(lessonId).then((value) => { if (active) setResults(value) }).catch((failure: unknown) => { if (active) toast.error(failure instanceof Error ? failure.message : 'Results could not be loaded.') })
     return () => { active = false }
   }, [tab, results, lessonId])
-
-  function update(index: number, change: (question: EditableQuestion) => EditableQuestion) {
-    setDirty(true)
-    setQuestions((current) => current?.map((question, position) => position === index ? change(question) : question) ?? null)
-  }
-
-  function move(index: number, by: number) {
-    setDirty(true)
-    setQuestions((current) => {
-      if (!current) return current
-      const next = [...current]
-      const [item] = next.splice(index, 1)
-      next.splice(index + by, 0, item)
-      return next
-    })
-  }
 
   async function save() {
     if (!questions || busy) return
@@ -95,31 +78,6 @@ export function QuizEditorModal({ lessonId, lessonTitle, onClose, onSaved }: { l
             </tr>)}</tbody>
           </table></div>)
         : !questions ? <Loading>Loading the quiz…</Loading>
-          : <div className="quiz-editor">
-            <p className="quiz-editor-intro">Members answer these after reading the lesson. Choose the correct answer with the tick. Leave every question empty and save to remove the quiz.</p>
-            {questions.map((question, index) => <fieldset key={index} className="quiz-editor-question">
-              <legend>Question {index + 1}</legend>
-              <div className="quiz-editor-tools">
-                <button type="button" aria-label={`Move question ${index + 1} up`} disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp size={15} /></button>
-                <button type="button" aria-label={`Move question ${index + 1} down`} disabled={index === questions.length - 1} onClick={() => move(index, 1)}><ArrowDown size={15} /></button>
-                <button type="button" aria-label={`Delete question ${index + 1}`} className="danger" onClick={() => { setDirty(true); setQuestions((current) => current && current.length > 1 ? current.filter((_, position) => position !== index) : [blank()]) }}><Trash2 size={15} /></button>
-              </div>
-              <label className="quiz-editor-prompt">Question<input value={question.prompt} maxLength={500} onChange={(event) => update(index, (item) => ({ ...item, prompt: event.target.value }))} placeholder="e.g. Who did God call to build the ark?" /></label>
-              <div className="quiz-editor-options" role="radiogroup" aria-label={`Answers for question ${index + 1}`}>
-                {question.options.map((option, optionIndex) => <div key={optionIndex} className={`quiz-editor-option${question.correctIndex === optionIndex ? ' is-correct' : ''}`}>
-                  <label className="quiz-editor-correct" title="Mark as the correct answer">
-                    <input type="radio" name={`correct-${index}`} checked={question.correctIndex === optionIndex} onChange={() => update(index, (item) => ({ ...item, correctIndex: optionIndex }))} />
-                    <Check size={15} aria-hidden="true" />
-                    <span className="sr-only">Correct answer</span>
-                  </label>
-                  <input aria-label={`Answer ${String.fromCharCode(65 + optionIndex)}`} value={option} maxLength={200} placeholder={`Answer ${String.fromCharCode(65 + optionIndex)}`} onChange={(event) => update(index, (item) => ({ ...item, options: item.options.map((value, position) => position === optionIndex ? event.target.value : value) }))} />
-                  {question.options.length > 2 && <button type="button" aria-label={`Remove answer ${String.fromCharCode(65 + optionIndex)}`} onClick={() => update(index, (item) => ({ ...item, options: item.options.filter((_, position) => position !== optionIndex), correctIndex: item.correctIndex === optionIndex ? 0 : item.correctIndex > optionIndex ? item.correctIndex - 1 : item.correctIndex }))}><X size={15} /></button>}
-                </div>)}
-                {question.options.length < MAX_OPTIONS && <button className="quiz-editor-add-option" type="button" onClick={() => update(index, (item) => ({ ...item, options: [...item.options, ''] }))}><Plus size={14} aria-hidden="true" />Add an answer</button>}
-              </div>
-              <label>Explanation <span className="dept-optional">Optional, shown after answering</span><input value={question.explanation ?? ''} maxLength={500} onChange={(event) => update(index, (item) => ({ ...item, explanation: event.target.value }))} placeholder="e.g. Genesis 6:14 — God told Noah to make an ark." /></label>
-            </fieldset>)}
-            {questions.length < MAX_QUESTIONS && <button className="quiz-editor-add" type="button" onClick={() => { setDirty(true); setQuestions((current) => [...(current ?? []), blank()]) }}><Plus size={16} aria-hidden="true" />Add a question</button>}
-          </div>}
+          : <QuestionsEditor questions={questions} max={MAX_QUESTIONS} intro="Members answer these after reading the lesson. Choose the correct answer with the tick. Leave every question empty and save to remove the quiz." onChange={(next) => { setDirty(true); setQuestions(next) }} />}
   </Modal>
 }

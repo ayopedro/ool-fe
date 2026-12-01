@@ -36,6 +36,8 @@ export const saveQuiz = (lessonId: string, questions: EditableQuestion[]) => aut
 export const getQuizResults = (lessonId: string) => authenticatedRequest<QuizResult[]>(`${lessonPath(lessonId)}/results`)
 
 /** Client-side checks that mirror the server before saving. */
+export const blankQuestion = (): EditableQuestion => ({ prompt: '', options: ['', ''], correctIndex: 0, explanation: '' })
+
 export function editorProblems(questions: EditableQuestion[]) {
   const problems: string[] = []
   questions.forEach((question, index) => {

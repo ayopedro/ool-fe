@@ -42,6 +42,8 @@ import { AdminHomepage } from './pages/AdminHomepage'
 import { BibleReader } from './pages/BibleReader'
 import { Trivia } from './pages/Trivia'
 import { AdminTrivia } from './pages/AdminTrivia'
+import { AdminQuizzes } from './pages/AdminQuizzes'
+import { QuizPage } from './pages/QuizPage'
 import { AdminDepartments } from './pages/AdminDepartments'
 import { AdminFellowships } from './pages/AdminFellowships'
 import { AdminNewMembers } from './pages/AdminNewMembers'
@@ -106,6 +108,7 @@ function routeElements() {
             <Route path="about" element={<About />} />
             <Route path="live" element={<WatchLive />} />
             <Route path="events" element={<Events />} />
+            <Route path="quiz/:code" element={<QuizPage />} />
             <Route path="events/:id" element={<EventDetail />} />
             <Route path="calendar" element={<Calendar />} />
             <Route path="announcements/:id" element={<AnnouncementDetail />} />
@@ -201,6 +204,7 @@ function routeElements() {
             <Route path="sunday-school/manual" element={<AdminFellowshipManual key="school" kind="sunday-school" />} />
             <Route path="fellowship-manual" element={<AdminFellowshipManual key="fellowship" />} />
             <Route path="trivia" element={<AdminTrivia />} />
+            <Route path="quizzes" element={<AdminQuizzes />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </>
