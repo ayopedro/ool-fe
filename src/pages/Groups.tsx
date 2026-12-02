@@ -241,7 +241,8 @@ export function DepartmentMembership({ id, returnTo }: { id: string; returnTo: s
     {!status && !error && <Loading>Checking membership…</Loading>}
     {status === 'member' && <p>You serve in this department.</p>}
     {status === 'pending' && <p>Your request is with the department leader.</p>}
-    {status === 'none' && !isWorker(user) ? <p>Only workers can request to join a department.</p> : status && status !== 'member' && <button className="btn" type="button" disabled={busy} onClick={() => { void change() }}>{status === 'pending' ? 'Cancel request' : 'Ask to join'}</button>}
+    {status === 'none' && !isWorker(user) && <p>Serve in this department? Ask to join and the leader will confirm you.</p>}
+    {status && status !== 'member' && <button className="btn" type="button" disabled={busy} onClick={() => { void change() }}>{status === 'pending' ? 'Cancel request' : 'Ask to join'}</button>}
   </div>
 }
 
