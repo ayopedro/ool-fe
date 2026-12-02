@@ -19,3 +19,9 @@
 .admin-group-icon:hover:not(:disabled) { background: #f3edf6; }
 .admin-group-icon:disabled { opacity: .55; cursor: not-allowed; }
 .admin-group-icon:focus-visible { outline: 2px solid #3c1076; outline-offset: 3px; }
+/* The choice under "Men only or women only". */
+.group-gender { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; margin: -.25rem 0 0 1.9rem; padding: .7rem .9rem; border: 1px solid #e5dfe9; border-radius: .6rem; background: #faf7fc; }
+.group-gender legend { float: left; margin-right: .5rem; padding: 0; font-size: .85rem; font-weight: 700; }
+.group-gender label { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; }
+.group-gender input { width: 1.05rem; height: 1.05rem; accent-color: #3c1076; }
+.group-gender .form-error, .group-gender [id$='-error'] { flex-basis: 100%; }

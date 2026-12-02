@@ -81,8 +81,9 @@ export function LiveProfile() {
     try {
       const saved = await request<OwnMember>('members/me', 'PATCH', {
         firstName: form.firstName.trim(), lastName: form.lastName.trim(), phone: form.phone.trim() || null,
-        gender: form.gender, dateOfBirth: form.dateOfBirth || null,
-        weddingDate: form.weddingDate || null, celebrationsVisible: form.celebrationsVisible,
+        // Locked dates are left out: they can't change once set (an admin corrects them).
+        gender: form.gender, dateOfBirth: lockedDates.dateOfBirth ? undefined : form.dateOfBirth || null,
+        weddingDate: lockedDates.weddingDate ? undefined : form.weddingDate || null, celebrationsVisible: form.celebrationsVisible,
         emailVisible: form.emailVisible, phoneVisible: form.phoneVisible,
       })
       reset(toForm(saved))
@@ -121,8 +122,8 @@ export function LiveProfile() {
         </ProfileSection>
         <ProfileSection icon={Cake} title="Special days & privacy" summary="Birthday, wedding anniversary and what you share">
           <div className="profile-fields">
-            <label>Date of birth <span>(optional)</span><input {...register('dateOfBirth')} readOnly={lockedDates.dateOfBirth} aria-invalid={Boolean(errors.dateOfBirth)} aria-describedby={errors.dateOfBirth ? 'profile-birth-error' : undefined} type="date" /><FormError id="profile-birth-error" message={errors.dateOfBirth?.message} /></label>
-            <label>Wedding date <span>(optional)</span><input {...register('weddingDate')} readOnly={lockedDates.weddingDate} aria-invalid={Boolean(errors.weddingDate)} aria-describedby={errors.weddingDate ? 'profile-wedding-error' : undefined} type="date" /><FormError id="profile-wedding-error" message={errors.weddingDate?.message} /></label>
+            <label>Date of birth <span>(optional)</span><input {...register('dateOfBirth', { disabled: lockedDates.dateOfBirth })} title={lockedDates.dateOfBirth ? 'Set. Contact an admin to correct it.' : undefined} aria-invalid={Boolean(errors.dateOfBirth)} aria-describedby={errors.dateOfBirth ? 'profile-birth-error' : undefined} type="date" /><FormError id="profile-birth-error" message={errors.dateOfBirth?.message} /></label>
+            <label>Wedding date <span>(optional)</span><input {...register('weddingDate', { disabled: lockedDates.weddingDate })} title={lockedDates.weddingDate ? 'Set. Contact an admin to correct it.' : undefined} aria-invalid={Boolean(errors.weddingDate)} aria-describedby={errors.weddingDate ? 'profile-wedding-error' : undefined} type="date" /><FormError id="profile-wedding-error" message={errors.weddingDate?.message} /></label>
           </div>
           <p className="profile-hint">Please check these dates before saving. Once set, contact an admin if you need a correction.</p>
           <p className="profile-hint">Your date of birth is private. The church uses it for birthday celebrations (if you share them below) and anonymous age statistics, never to show your age to other members.</p>
