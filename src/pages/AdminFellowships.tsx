@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Loading } from '../components/Loading'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { CalendarClock, MapPin, Plus, Users } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
@@ -17,7 +17,6 @@ const modes = { ONLINE: 'Online', IN_PERSON: 'In person', HYBRID: 'Online and in
 
 export function AdminFellowships() {
   const { user, loading } = useAuth()
-  const navigate = useNavigate()
   const canCreate = hasAdminScope(user, 'fellowships:create')
   const canManage = hasAdminScope(user, 'fellowships:manage')
   const [items, setItems] = useState<Fellowship[] | null>(null)
@@ -70,7 +69,10 @@ export function AdminFellowships() {
       {cursor && <button className="admin-outline-button" type="button" disabled={busy} onClick={() => { void loadMore() }}>{busy ? 'Loading…' : 'Load more'}</button>}
     </>}
     {creating && <Modal open size="large" title="Start a house fellowship" description="Members ask to join; the leader or a fellowship administrator approves them. Each member belongs to one house fellowship." onClose={() => setCreating(false)}>
-      <CreateFellowshipForm onCancel={() => setCreating(false)} onCreated={(fellowship) => { setCreating(false); setAttempt((n) => n + 1); navigate(`/portal/fellowships/${encodeURIComponent(fellowship.id)}`) }} />
+      <CreateFellowshipForm onCancel={() => setCreating(false)} onCreated={(fellowship) => {
+        setCreating(false)
+        setItems((current) => [...(current ?? []).filter((item) => item.id !== fellowship.id), fellowship].sort((a, b) => a.name.localeCompare(b.name)))
+      }} />
     </Modal>}
     {editing && <Modal open size="large" title={`Edit ${editing.name}`} description="Update the fellowship’s details and leader." onClose={() => setEditing(null)}>
       <EditFellowship fellowship={editing} onCancel={() => setEditing(null)} onSaved={() => { setEditing(null); setAttempt((n) => n + 1) }} />
