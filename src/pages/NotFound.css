@@ -25,3 +25,4 @@
 .not-found-help a { color: #3c1076; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
 @media (prefers-reduced-motion: reduce) { .not-found-logo { animation: none; } }
 @media (max-width: 480px) { .not-found-actions .btn { width: 100%; } }
+.no-entry-note { margin-top: 1.25rem; font-weight: 600; color: #3c1076; }
