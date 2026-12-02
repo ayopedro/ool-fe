@@ -158,3 +158,9 @@
 .access-account-initials { display: grid; flex: none; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: #efe7f6; color: #3c1076; font-size: .75rem; font-weight: 800; }
 .access-account-pages { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: .75rem; color: #766980; font-size: .85rem; }
 @media (prefers-reduced-motion: reduce) { .access-account-card { transition: none; } .access-account-card:hover { transform: none; } }
+.access-account-search { position: relative; display: block; margin-bottom: 1rem; }
+.access-account-search svg { position: absolute; top: 50%; left: .85rem; color: #867a8d; transform: translateY(-50%); pointer-events: none; }
+.access-account-search input { width: 100%; min-height: 2.75rem; padding: .55rem .9rem .55rem 2.4rem; border: 1px solid #d9d1df; border-radius: .65rem; background: #fff; font: inherit; }
+.access-account-search input:focus-visible { outline: 3px solid #6d28a5; outline-offset: 1px; }
+.access-account-matches { margin: -.4rem 0 .75rem; color: #6b5d78; font-size: .85rem; }
+.access-account-email { color: #6b5d78; overflow-wrap: anywhere; }

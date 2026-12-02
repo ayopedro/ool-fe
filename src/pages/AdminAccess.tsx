@@ -20,7 +20,7 @@ type Profile = { id: string; name: string; description: string | null; scopes: S
 type UserAccess = { id: string; role: string; roles?: string[]; isSuperAdmin: boolean; permissionProfiles: { id: string; name: string }[] }
 type AccountType = 'member' | 'worker' | 'admin'
 type AccountTypeCounts = Record<AccountType, number>
-type AccountTypePage = { data: { id: string; name: string; permissionProfiles: string[] }[]; page: number; totalPages: number }
+type AccountTypePage = { data: { id: string; name: string; email?: string; permissionProfiles: string[] }[]; page: number; totalPages: number; total?: number }
 
 /** The three kinds of account. There are only ever these three. */
 const ACCOUNT_TYPES: { type: AccountType; label: string; description: string; icon: LucideIcon }[] = [
@@ -160,18 +160,31 @@ function AccountTypeModal({ type, label, description, count, request, onClose }:
   onClose: () => void
 }) {
   const [page, setPage] = useState(1)
-  const [state, setState] = useState<{ page: number; result: AccountTypePage | null; error: string | null }>({ page: 0, result: null, error: null })
+  const [typed, setTyped] = useState('')
+  // What's searched: what was typed, once they pause.
+  const [search, setSearch] = useState('')
+  const [state, setState] = useState<{ key: string; result: AccountTypePage | null; error: string | null }>({ key: '', result: null, error: null })
+  const key = `${page}:${search}`
+
+  useEffect(() => {
+    const next = typed.trim()
+    if (next === search) return
+    const timer = setTimeout(() => { setPage(1); setSearch(next) }, 300)
+    return () => clearTimeout(timer)
+  }, [typed, search])
 
   useEffect(() => {
     let active = true
-    request<AccountTypePage>(`access/account-types/${type}/users?page=${page}`)
-      .then((result) => { if (active) setState({ page, result, error: null }) })
-      .catch((failure: unknown) => { if (active) setState({ page, result: null, error: message(failure, `Could not load ${label.toLowerCase()}.`) }) })
+    const query = new URLSearchParams({ page: String(page) })
+    if (search) query.set('search', search)
+    request<AccountTypePage>(`access/account-types/${type}/users?${query}`)
+      .then((result) => { if (active) setState({ key, result, error: null }) })
+      .catch((failure: unknown) => { if (active) setState({ key, result: null, error: message(failure, `Could not load ${label.toLowerCase()}.`) }) })
     return () => { active = false }
-  }, [label, page, request, type])
+  }, [key, label, page, request, search, type])
 
-  const result = state.page === page ? state.result : null
-  const error = state.page === page ? state.error : null
+  const result = state.key === key ? state.result : null
+  const error = state.key === key ? state.error : null
   const showRoles = type === 'admin'
   return <Modal open size="large" title={`${label} (${count.toLocaleString('en-GB')})`} description={description} onClose={onClose}
     footer={result && result.totalPages > 1 ? <div className="access-account-pages">
@@ -179,14 +192,21 @@ function AccountTypeModal({ type, label, description, count, request, onClose }:
       <span>Page {result.page} of {result.totalPages}</span>
       <button className="admin-outline-button" type="button" disabled={page >= result.totalPages} onClick={() => setPage((value) => value + 1)}>Next</button>
     </div> : undefined}>
+    <label className="access-account-search">
+      <span className="sr-only">Search {label.toLowerCase()}</span>
+      <Search size={16} aria-hidden="true" />
+      <input type="search" value={typed} maxLength={100} placeholder="Search by name or email" autoComplete="off" onChange={(event) => setTyped(event.target.value)} />
+    </label>
+    {search && result && <p className="access-account-matches" role="status">{result.total ?? result.data.length} {(result.total ?? result.data.length) === 1 ? 'match' : 'matches'} for “{search}”</p>}
     {error ? <p className="access-notice error" role="alert">{error}</p>
-      : !result ? <Loading>Loading {label.toLowerCase()}…</Loading>
-        : !result.data.length ? <p className="access-muted">No {label.toLowerCase()} yet.</p>
+      : !result ? <Loading>{search ? 'Searching…' : `Loading ${label.toLowerCase()}…`}</Loading>
+        : !result.data.length ? <p className="access-muted">{search ? `No ${label.toLowerCase()} match “${search}”.` : `No ${label.toLowerCase()} yet.`}</p>
           : <div className="admin-table-scroll" tabIndex={0} role="region" aria-label={label}>
             <table className="admin-table access-account-table">
-              <thead><tr><th scope="col">Name</th>{showRoles && <th scope="col">Roles</th>}</tr></thead>
+              <thead><tr><th scope="col">Name</th><th scope="col">Email</th>{showRoles && <th scope="col">Roles</th>}</tr></thead>
               <tbody>{result.data.map((account) => <tr key={account.id}>
                 <th scope="row"><span className="access-account-person"><span className="access-account-initials" aria-hidden="true">{initials(account.name)}</span>{account.name}</span></th>
+                <td className="access-account-email">{account.email ?? ''}</td>
                 {showRoles && <td>{account.permissionProfiles.length
                   ? <span className="access-badges">{account.permissionProfiles.map((profile) => <span className="access-badge" key={profile}>{profile}</span>)}</span>
                   : <span className="access-muted">No roles</span>}</td>}
