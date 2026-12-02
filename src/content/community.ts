@@ -20,6 +20,9 @@ export type CommunityEvent = {
   repeatUntil?: string | null
   skipDates?: string[]
   durationMinutes?: number | null
+  /** Last day of an event over several days. */
+  endDate?: string | null
+  level?: string
   replacesEventId?: string | null
   replaces?: { id: string; title: string } | null
   /** The next date it happens on (its own date for one-off events); null once a repeating event has ended. */
@@ -56,6 +59,8 @@ export function eventEntry(event: CommunityEvent) {
     repeatUntil: event.repeatUntil ?? '',
     skipDates: (event.skipDates ?? []).join(','),
     durationMinutes: event.durationMinutes ? String(event.durationMinutes) : '',
+    endDate: event.endDate ?? '',
+    level: event.level ?? 'PARISH',
     replacesEventId: event.replacesEventId ?? '',
     replacesTitle: event.replaces?.title ?? '',
     nextDate: event.nextDate === undefined ? event.date : event.nextDate ?? '',

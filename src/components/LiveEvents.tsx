@@ -12,14 +12,16 @@ import { canSeeAdminLink } from '../auth/navigationAccess'
 import { useContent } from '../content/ContentContext'
 import type { Announcement, CommunityEvent } from '../content/community'
 import { formatEventDate } from '../content/events'
-import { AmbiguousEventStart, eventStart, localEventStart } from '../content/eventStart'
-import { timesLabel } from '../content/eventTime'
+import { AmbiguousEventStart, eventStart } from '../content/eventStart'
+import { EVENT_LEVELS, LEVEL_LABELS, emptyWhen, isEventLevel, resolveWhen, spanLabel, whenLabel, type EventLevel, type When } from '../content/eventSpan'
+import { EventWhenFields } from '../calendar/EventWhenFields'
+import { whenFromEvent } from '../content/eventWhen'
 import type { Entry } from '../content/schema'
 import { applyServerErrors, formErrorMessage, serverFieldMessage } from '../auth/formErrors'
 import { FormError } from './FormError'
 import { Modal } from './Modal'
 import { RepeatFields } from '../calendar/RepeatFields'
-import { DURATIONS, noRepeat, occursOn, repeatBody, repeatLabel, type Repeat, type RepeatSettings } from '../calendar/repeat'
+import { noRepeat, occursOn, repeatBody, repeatLabel, type Repeat, type RepeatSettings } from '../calendar/repeat'
 
 const empty = { title: '', location: '', description: '', image: '', imageAlt: '', calendarUrl: '', registrationUrl: '' }
 const optionalUrl = z.string().max(2048).refine((value) => {
@@ -46,11 +48,11 @@ export function LiveEvents() {
   const [sendReminder, setSendReminder] = useState(true)
   const [isCsr, setIsCsr] = useState(false)
   const [repeat, setRepeat] = useState<RepeatSettings>(noRepeat)
-  const [duration, setDuration] = useState('')
-  // One picker for the day and time ("2026-12-24T18:00", UK time unless the event used another zone).
-  const [starts, setStarts] = useState('')
-  const date = starts.slice(0, 10)
-  // How the time reads on the website; empty means "work it out from the start and length".
+  // When it starts and ends (UK time unless the event used another zone). Times are optional.
+  const [when, setWhen] = useState<When>(emptyWhen)
+  const date = when.startDate
+  const [level, setLevel] = useState<EventLevel>('PARISH')
+  // How the time reads on the website; empty means "work it out from the start and end".
   const [shownAs, setShownAs] = useState('')
   const [replaces, setReplaces] = useState('')
   const editingId = editing && editing !== 'new' ? editing.id : null
@@ -100,34 +102,27 @@ export function LiveEvents() {
     setSendReminder(entry === 'new' || entry.sendReminder !== 'no')
     setIsCsr(entry !== 'new' && entry.isCsr === 'yes')
     setRepeat(entry === 'new' ? noRepeat : { repeat: (entry.repeat || '') as Repeat, repeatUntil: entry.repeatUntil || '', skipDates: entry.skipDates ? entry.skipDates.split(',') : [] })
-    setDuration(entry === 'new' ? '' : entry.durationMinutes || '')
+    setLevel(entry !== 'new' && isEventLevel(entry.level) ? entry.level : 'PARISH')
     setReplaces(entry === 'new' ? '' : entry.replacesEventId || '')
     setAmbiguity(null)
     setOccurrence('')
     setError(null)
     setStartTimezone(entry !== 'new' && entry.startTimezone ? entry.startTimezone : 'Europe/London')
-    let start = ''
-    if (entry !== 'new' && entry.startsAt && entry.startTimezone) {
-      try {
-        const local = localEventStart(entry.startsAt, entry.startTimezone)
-        start = `${local.date}T${local.time}`
-      } catch {
-        start = ''
-      }
-    }
-    // Older events without an exact start keep their day; the time is picked again.
-    setStarts(start || (entry !== 'new' ? `${entry.date}T` : ''))
-    const worked = start ? timesLabel(start.slice(11), entry !== 'new' && entry.durationMinutes ? Number(entry.durationMinutes) : null) : ''
+    const loaded = entry === 'new' ? emptyWhen : whenFromEvent({ ...entry, date: entry.date ?? '' })
+    setWhen(loaded)
+    const resolved = resolveWhen(loaded, Boolean(entry !== 'new' && entry.repeat))
+    const worked = 'error' in resolved ? '' : whenLabel(resolved)
     setShownAs(entry !== 'new' && entry.times && entry.times !== worked ? entry.times : '')
     setNotice(null)
   }
 
   async function save(values: EventForm) {
     if (!editing || busy) return
-    const startTime = starts.slice(11, 16)
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(startTime)) { setError('Choose the day and time the event starts.'); return }
-    if (ambiguity && !occurrence) { setError('The clocks go back that night: choose which occurrence of that time you mean.'); return }
-    const times = shownAs.trim() || timesLabel(startTime, duration ? Number(duration) : null)
+    const resolved = resolveWhen(when, Boolean(repeat.repeat))
+    if ('error' in resolved) { setError(resolved.error); return }
+    const { startTime } = resolved
+    if (startTime && ambiguity && !occurrence) { setError('The clocks go back that night: choose which occurrence of that time you mean.'); return }
+    const times = shownAs.trim() || whenLabel(resolved)
     setBusy(true)
     setError(null)
     const body = {
@@ -135,11 +130,13 @@ export function LiveEvents() {
       description: values.description.trim() || null, imageUrl: values.image.trim() || null, imageAlt: values.imageAlt.trim() || null,
       calendarUrl: values.calendarUrl.trim() || null, registrationUrl: values.registrationUrl.trim() || null,
       sendReminder: sendReminder && !repeat.repeat, isCsr,
-      ...repeatBody(repeat), durationMinutes: duration ? Number(duration) : null,
+      ...repeatBody(repeat), durationMinutes: resolved.durationMinutes, endDate: resolved.endDate, level,
       replacesEventId: !repeat.repeat && candidates.some((item) => item.id === replaces) ? replaces : null,
     }
     try {
-      const start = { startsAt: eventStart(date, startTime, startTimezone, occurrence || undefined), startTimezone }
+      const start = startTime
+        ? { startsAt: eventStart(date, startTime, startTimezone, occurrence || undefined), startTimezone }
+        : { startsAt: null, startTimezone: null }
       if (editing === 'new') {
         const result = await request<{ event: CommunityEvent; announcement: Announcement | null }>('events', 'POST', { ...body, ...start, createAnnouncement })
         toast.success(result.announcement ? 'Event created. Its announcement is ready to review in Drafts.' : canPublish ? 'Event created.' : 'Event submitted for approval.')
@@ -169,14 +166,17 @@ export function LiveEvents() {
     {notice && canSeeAdminLink('/admin/announcements', loading ? null : user) && <p><Link className="link" to="/admin/announcements">Review announcement drafts</Link></p>}
     {canWrite && editing && <Modal open size="large" title={editing === 'new' ? 'New event' : 'Edit event'} onClose={() => { if (!busy) setEditing(null) }}><form className="cms-editor admin-modal-form" onSubmit={handleSubmit(save)} noValidate>
       <label>Title<input {...register('title')} aria-invalid={Boolean(errors.title)} aria-describedby={errors.title ? 'event-title-error' : undefined} required maxLength={200} /><FormError id="event-title-error" message={errors.title?.message} /></label>
-      <label>Starts<input type="datetime-local" required value={starts} aria-describedby="event-starts-hint" onChange={(e) => {
-        const next = e.target.value
+      <EventWhenFields idPrefix="event" value={when} repeating={Boolean(repeat.repeat)} timezone={startTimezone} onChange={(next) => {
         setAmbiguity(null); setOccurrence('')
         // A special event on a service day usually takes the service's place.
-        if (next.slice(0, 10) !== date) setReplaces(regulars(next.slice(0, 10))[0]?.id ?? '')
-        setStarts(next)
+        if (next.startDate !== date) setReplaces(regulars(next.startDate)[0]?.id ?? '')
+        setWhen(next)
       }} />
-        <span className="small" id="event-starts-hint">{startTimezone === 'Europe/London' ? 'UK time.' : `In ${startTimezone}.`} Used for reminders and people’s calendars.</span>
+      <label>Level
+        <select value={level} onChange={(e) => { if (isEventLevel(e.target.value)) setLevel(e.target.value) }}>
+          {EVENT_LEVELS.map((item) => <option key={item} value={item}>{LEVEL_LABELS[item]}{item === 'PARISH' ? ' (our own)' : ''}</option>)}
+        </select>
+        <span className="small">Whose programme it is. Anything other than Parish is labelled on the website, e.g. a national convention.</span>
       </label>
       {ambiguity && <label>Which occurrence?
         <select required value={occurrence} onChange={(e) => {
@@ -188,12 +188,8 @@ export function LiveEvents() {
           <option value="later">Second time round (UTC{ambiguity.later})</option>
         </select>
       </label>}
-      <label>How long it lasts (optional)
-        <select value={duration} onChange={(e) => setDuration(e.target.value)}>{DURATIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
-        <span className="small">Used when people add it to their calendar. Without it, calendars show an hour.</span>
-      </label>
-      <label>Time as shown (optional)<input value={shownAs} maxLength={200} placeholder={/^\d{2}:\d{2}$/.test(starts.slice(11, 16)) ? timesLabel(starts.slice(11, 16), duration ? Number(duration) : null) : 'e.g. 9am & 11am'} onChange={(e) => setShownAs(e.target.value)} />
-        <span className="small">Leave empty to show it from the start time and length. Fill it in for something like two sittings.</span>
+      <label>Time as shown (optional)<input value={shownAs} maxLength={200} placeholder={(() => { const resolved = resolveWhen(when, Boolean(repeat.repeat)); return 'error' in resolved ? 'e.g. 9am & 11am' : whenLabel(resolved) })()} onChange={(e) => setShownAs(e.target.value)} />
+        <span className="small">Leave empty to show it from the start and end. Fill it in for something like two sittings.</span>
       </label>
       <RepeatFields idPrefix="event" date={date} value={repeat} onChange={setRepeat} />
       {candidates.length > 0 && <label>Replaces a regular event?
@@ -203,7 +199,7 @@ export function LiveEvents() {
         </select>
         <span className="small">Replaced events are left off the calendar that day, for example a special service instead of the usual Sunday service.</span>
       </label>}
-      {!repeat.repeat && <label className="cms-checkbox"><input type="checkbox" checked={sendReminder} onChange={(e) => setSendReminder(e.target.checked)} /> Send a reminder the day before</label>}
+      {!repeat.repeat && <label className="cms-checkbox"><input type="checkbox" checked={sendReminder} onChange={(e) => setSendReminder(e.target.checked)} /> Send a reminder the day before{when.startTime ? '' : ' (the evening before, without a start time)'}</label>}
       <label className="cms-checkbox"><input type="checkbox" checked={isCsr} onChange={(e) => setIsCsr(e.target.checked)} /> Christian social responsibility (CSR) event, also shown on the CSR page</label>
       <label>Location (optional)<input {...register('location')} aria-invalid={Boolean(errors.location)} aria-describedby={errors.location ? 'event-location-error' : undefined} maxLength={500} /><FormError id="event-location-error" message={errors.location?.message} /></label>
       <label>Details (optional)<textarea {...register('description')} aria-invalid={Boolean(errors.description)} aria-describedby={errors.description ? 'event-description-error' : undefined} maxLength={5000} /><FormError id="event-description-error" message={errors.description?.message} /></label>
@@ -218,7 +214,7 @@ export function LiveEvents() {
     </form></Modal>}
     {(canWrite || canPublish) && pending.length > 0 && <section className="admin-panel"><div className="admin-panel-heading"><div><h2>Awaiting approval</h2><p>These events are not visible until published.</p></div></div>
       <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Events awaiting approval"><table className="admin-table"><thead><tr><th scope="col">Event</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
-        <tbody>{pending.map((item) => <tr key={item.id}><th scope="row">{item.title}</th><td>{formatEventDate(item.date)}</td><td>{item.status === 'PENDING_APPROVAL' ? 'Pending approval' : 'Draft'}</td><td><div className="cms-actions">
+        <tbody>{pending.map((item) => <tr key={item.id}><th scope="row">{item.title}</th><td>{spanLabel(item.date)}</td><td>{item.status === 'PENDING_APPROVAL' ? 'Pending approval' : 'Draft'}</td><td><div className="cms-actions">
           {canPublish && <button className="admin-outline-button" type="button" disabled={busy} onClick={() => { void move(item, 'publish', 'Event published.') }}>{item.status === 'PENDING_APPROVAL' ? 'Approve' : 'Publish'}</button>}
           {canPublish && item.status === 'PENDING_APPROVAL' && <button className="admin-outline-button" type="button" disabled={busy} aria-label={`Reject ${item.title}`} onClick={() => { void move(item, 'reject', 'Event sent back to draft.') }}>Reject</button>}
           {!canPublish && item.status === 'DRAFT' && <button className="admin-outline-button" type="button" disabled={busy} onClick={() => { void move(item, 'submit', 'Submitted for approval.') }}>Submit for approval</button>}
@@ -227,7 +223,7 @@ export function LiveEvents() {
       {eventsStatus === 'loading' ? <Loading className="admin-empty">Loading events…</Loading> : eventsStatus === 'error' ?
         <p className="admin-empty" role="alert">Could not load events. <button className="admin-outline-button" type="button" onClick={retryCommunity}>Try again</button></p> : events.length === 0 ?
           <p className="admin-empty">No events yet.</p> : <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Events table"><table className="admin-table"><thead><tr><th scope="col">Event</th><th scope="col">Date</th><th scope="col">Time</th>{canWrite && <th scope="col">Actions</th>}</tr></thead>
-            <tbody>{events.map((item) => <tr key={item.id}><th scope="row">{item.title}{item.hostName && <small className="admin-event-host"> · {item.hostName}</small>}{item.replacesTitle && <small className="admin-event-host"> · instead of {item.replacesTitle}</small>}</th><td>{item.repeat ? <>{repeatLabel(item.repeat, item.date)}{item.nextDate ? <small className="admin-event-host"> · next {formatEventDate(item.nextDate)}</small> : <small className="admin-event-host"> · ended</small>}</> : formatEventDate(item.date)}</td><td>{item.times}</td>            {canWrite && <td><button className="admin-outline-button" type="button" disabled={busy} onClick={() => edit(item)}>Edit</button></td>}</tr>)}</tbody>
+            <tbody>{events.map((item) => <tr key={item.id}><th scope="row">{item.title}{item.hostName && <small className="admin-event-host"> · {item.hostName}</small>}{item.replacesTitle && <small className="admin-event-host"> · instead of {item.replacesTitle}</small>}</th><td>{item.repeat ? <>{repeatLabel(item.repeat, item.date)}{item.nextDate ? <small className="admin-event-host"> · next {formatEventDate(item.nextDate)}</small> : <small className="admin-event-host"> · ended</small>}</> : spanLabel(item.date, item.endDate)}{item.level && item.level !== 'PARISH' && <small className="admin-event-host"> · {LEVEL_LABELS[item.level as EventLevel] ?? item.level}</small>}</td><td>{item.times}</td>            {canWrite && <td><button className="admin-outline-button" type="button" disabled={busy} onClick={() => edit(item)}>Edit</button></td>}</tr>)}</tbody>
           </table></div>}
     </section>
   </div>

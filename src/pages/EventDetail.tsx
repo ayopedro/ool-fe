@@ -3,6 +3,7 @@ import { Loading } from '../components/Loading'
 import { ChurchPhoneLink } from '../settings/ChurchPhone'
 import { useContent } from '../content/ContentContext'
 import { eventTiming, formatEventDate } from '../content/events'
+import { levelLabel, spanLabel } from '../content/eventSpan'
 import { isStreamUrl } from '../content/livestream'
 import { NewTabIndicator } from '../components/NewTabIndicator'
 import { repeatLabel } from '../calendar/repeat'
@@ -18,11 +19,12 @@ export function EventDetail() {
   return (
     <article className="section page-top event-detail">
       <Link className="link" to="/events">All events</Link>
+      {levelLabel(event.level) && <p className="event-level">{levelLabel(event.level)} event</p>}
       <h1>{event.title}</h1>
-      {eventTiming(event.nextDate || event.date).today && <p className="event-today-label">Happening today</p>}
+      {eventTiming(event.nextDate || event.date, undefined, event.endDate).today && <p className="event-today-label">{eventTiming(event.nextDate || event.date, undefined, event.endDate).label}</p>}
       {event.repeat
         ? <p className="event-detail-date">{repeatLabel(event.repeat, event.date)} · {event.times}{event.nextDate ? <> · Next on <time dateTime={event.nextDate}>{formatEventDate(event.nextDate)}</time></> : ' · This has now ended'}</p>
-        : <p className="event-detail-date"><time dateTime={event.date}>{formatEventDate(event.date)}</time> · {event.times}</p>}
+        : <p className="event-detail-date"><time dateTime={event.date}>{spanLabel(event.date, event.endDate)}</time> · {event.times}</p>}
       {event.location && <p>{event.location}</p>}
       {event.replacesTitle && <p className="event-host">A special service, instead of the usual {event.replacesTitle}</p>}
       {event.hostName && <p className="event-host">Hosted by {event.hostPath ? <Link className="link" to={event.hostPath}>{event.hostName}</Link> : event.hostName}</p>}

@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom'
 import { ArrowUpRight, Baby, BookOpen, CalendarDays, Gift, HandHeart, HeartHandshake, MapPin, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useContent } from '../content/ContentContext'
-import { formatEventDate, upcomingEvents } from '../content/events'
+import { upcomingEvents } from '../content/events'
+import { spanLabel } from '../content/eventSpan'
 import type { Entry } from '../content/schema'
 import './ChurchPages.css'
 import './Csr.css'
@@ -53,7 +54,7 @@ export function Csr() {
       {csrEvents.length === 0 ? <p className="muted">New outreach dates will appear here. Follow our <Link className="link" to="/events">events</Link> for everything coming up.</p>
         : <div className="csr-event-list">{csrEvents.map((event) => <Link className="csr-event" key={event.id} to={`/events/${encodeURIComponent(event.id)}`}>
           <span className="csr-event-date" aria-hidden="true"><strong>{new Date(`${event.date}T12:00:00`).getDate()}</strong>{new Intl.DateTimeFormat('en-GB', { month: 'short' }).format(new Date(`${event.date}T12:00:00`))}</span>
-          <span><strong>{event.title}</strong><small>{formatEventDate(event.date)} · {event.times}{event.location ? <> · <MapPin size={12} aria-hidden="true" />{event.location}</> : null}</small></span>
+          <span><strong>{event.title}</strong><small>{spanLabel(event.date, event.endDate)} · {event.times}{event.location ? <> · <MapPin size={12} aria-hidden="true" />{event.location}</> : null}</small></span>
         </Link>)}</div>}
     </section>
     <section className="section csr-involved" aria-labelledby="csr-involved">

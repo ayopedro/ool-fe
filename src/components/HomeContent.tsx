@@ -4,7 +4,8 @@ import { worshipPhoto } from '../data/homeContent'
 import { useContent } from '../content/ContentContext'
 import { EditorialStatus } from './EditorialStatus'
 import { RichArticle } from './RichArticle'
-import { eventTiming, formatEventDate, upcomingEvents } from '../content/events'
+import { eventTiming, upcomingEvents } from '../content/events'
+import { levelLabel, spanLabel } from '../content/eventSpan'
 import './HomeContent.css'
 
 export function HomeContent() {
@@ -35,9 +36,9 @@ export function HomeContent() {
             {upcoming.slice(0, 1).map((event) => (
               <article className="event-feature" data-reveal key={event.id}>
                 <div>
-                  <p className={eventTiming(event.date).today ? 'event-today-label' : 'muted'}>{eventTiming(event.date).label}</p>
+                  <p className={eventTiming(event.date, undefined, event.endDate).today ? 'event-today-label' : 'muted'}>{eventTiming(event.date, undefined, event.endDate).label}{levelLabel(event.level) && <span className="event-level">{levelLabel(event.level)}</span>}</p>
                   <h3>{event.title}</h3>
-                  <p><time dateTime={event.date}>{formatEventDate(event.date)}</time></p>
+                  <p><time dateTime={event.date}>{spanLabel(event.date, event.endDate)}</time></p>
                   <p>{event.times}</p>
                   {event.description && <p className="muted">{event.description}</p>}
                   <Link className="link" to="/events">All upcoming events</Link>

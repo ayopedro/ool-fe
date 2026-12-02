@@ -104,3 +104,11 @@ cite { display: block; font: 700 .9rem var(--sans); color: #3c1076; margin-top: 
 .event-today-badge { display: block; width: fit-content; margin-top: .35rem; padding: .1rem .5rem; border-radius: 999px; background: #fbeeed; color: #a8322d; font-size: .72rem; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; }
 @keyframes event-today-pulse { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .event-today-label::before { animation: none; } }
+/* Events from the wider church: zone, region, national, global… */
+.event-level { display: inline-block; width: fit-content; margin: 0 0 .35rem; padding: .1rem .55rem; border-radius: 999px; background: #efe7f6; color: #4a1a85; font-size: .72rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+p > .event-level { margin: 0 0 0 .5rem; vertical-align: middle; }
+.event-scope { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1.25rem; }
+.event-scope button { min-height: 2.5rem; padding: .4rem .95rem; border: 1px solid #dcd3e2; border-radius: 999px; background: #fff; color: #493a5c; font: 700 .85rem var(--sans); cursor: pointer; }
+.event-scope button:hover { border-color: #b19dbd; }
+.event-scope button[aria-pressed='true'] { border-color: #3c1076; background: #3c1076; color: #fff; }
+.event-scope button:focus-visible { outline: 3px solid #6d28a5; outline-offset: 2px; }
