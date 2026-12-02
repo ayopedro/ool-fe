@@ -1,13 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
-import { Search, UserRound, X } from 'lucide-react'
-import { authenticatedRequest } from '../auth/session'
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
 import { FormError } from '../components/FormError'
-import { createFellowship } from './api'
+import { MemberSelect, type MemberOption } from '../components/MemberSelect'
+import { createFellowship, updateFellowship } from './api'
 import type { CreateFellowshipInput, Fellowship } from './api'
 
 const meetingDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
@@ -39,51 +38,18 @@ const createSchema = z.object({
   }
 })
 type CreateValues = z.infer<typeof createSchema>
-type Person = { id: string; name: string }
-
-/** Pick who leads the fellowship; defaults to the admin creating it. */
-function LeaderPicker({ value, onChange }: { value: Person | null; onChange: (person: Person | null) => void }) {
-  const [query, setQuery] = useState('')
-  const [results, setResults] = useState<{ query: string; items: Person[] } | null>(null)
-  const term = query.trim()
-  useEffect(() => {
-    if (term.length < 2) return
-    let active = true
-    const timer = setTimeout(() => {
-      authenticatedRequest<{ data: Person[] }>(`members?${new URLSearchParams({ search: term, page: '1', pageSize: '6' })}`)
-        .then((page) => { if (active) setResults({ query: term, items: page.data.map(({ id, name }) => ({ id, name })) }) })
-        .catch(() => { if (active) setResults({ query: term, items: [] }) })
-    }, 200)
-    return () => { active = false; clearTimeout(timer) }
-  }, [term])
-  const shown = results?.query === term && term.length >= 2 ? results.items : []
-
-  if (value) return <div className="fellowship-leader-chosen">
-    <span aria-hidden="true"><UserRound size={16} /></span><strong>{value.name}</strong>
-    <button type="button" aria-label={`Choose someone other than ${value.name}`} onClick={() => onChange(null)}><X size={15} aria-hidden="true" /></button>
-  </div>
-  return <div className="fellowship-leader-search">
-    <label className="fellowship-leader-input"><Search size={16} aria-hidden="true" /><span className="sr-only">Search members</span>
-      <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search for a member, or leave empty to lead it yourself" />
-    </label>
-    {shown.length > 0 && <ul className="fellowship-leader-results">{shown.map((person) => <li key={person.id}><button type="button" onClick={() => { onChange(person); setQuery('') }}>{person.name}</button></li>)}</ul>}
-    {results?.query === term && term.length >= 2 && shown.length === 0 && <p className="fellowship-field-hint">No members match “{term}”.</p>}
-  </div>
-}
-
-/** Admin form for starting a house fellowship. */
-export function CreateFellowshipForm({ onCreated, onCancel }: { onCreated: (fellowship: Fellowship) => void; onCancel?: () => void }) {
+export function CreateFellowshipForm({ onCreated, onCancel, fellowship, address }: { onCreated: (fellowship: Fellowship) => void; onCancel?: () => void; fellowship?: Fellowship; address?: string | null }) {
   const [creating, setCreating] = useState(false)
-  const [leader, setLeader] = useState<Person | null>(null)
+  const [leader, setLeader] = useState<MemberOption | null>(fellowship?.leader ? { id: fellowship.leader.memberId, name: fellowship.leader.displayName } : null)
   const { register, handleSubmit, control, setError: setFieldError, formState: { errors } } = useForm<CreateValues>({
     resolver: zodResolver(createSchema),
-    defaultValues: { name: '', description: '', area: '', meetingDayOfWeek: 5, meetingStartTime: '19:00', timezone: currentTimezone, meetingMode: 'IN_PERSON', onlineMeetingUrl: '', venueName: '', address: '' },
+    defaultValues: fellowship ? { name: fellowship.name, description: fellowship.description, area: fellowship.area, meetingDayOfWeek: fellowship.meetingDayOfWeek, meetingStartTime: fellowship.meetingStartTime, timezone: fellowship.timezone, meetingMode: fellowship.meetingMode, onlineMeetingUrl: fellowship.onlineMeetingUrl ?? '', venueName: fellowship.venueName ?? '', address: address ?? '' } : { name: '', description: '', area: '', meetingDayOfWeek: 5, meetingStartTime: '19:00', timezone: currentTimezone, meetingMode: 'IN_PERSON', onlineMeetingUrl: '', venueName: '', address: '' },
   })
   const mode = useWatch({ control, name: 'meetingMode' })
 
   async function submit(form: CreateValues) {
     if (creating) return
-    const input: CreateFellowshipInput & { leaderMemberId?: string } = {
+    const input: CreateFellowshipInput = {
       name: form.name.trim(),
       description: form.description.trim(),
       area: form.area.trim(),
@@ -94,17 +60,17 @@ export function CreateFellowshipForm({ onCreated, onCancel }: { onCreated: (fell
       ...(mode !== 'IN_PERSON' && form.onlineMeetingUrl.trim() ? { onlineMeetingUrl: form.onlineMeetingUrl.trim() } : {}),
       ...(mode !== 'ONLINE' && form.address.trim() ? { address: form.address.trim() } : {}),
       ...(mode !== 'ONLINE' && form.venueName.trim() ? { venueName: form.venueName.trim() } : {}),
-      ...(leader ? { leaderMemberId: leader.id } : {}),
+      leaderMemberId: leader?.id ?? null,
     }
     setCreating(true)
     try {
-      const fellowship = await createFellowship(input)
-      toast.success('Fellowship created.')
-      onCreated(fellowship)
+      const saved = fellowship ? await updateFellowship(fellowship.id, input) : await createFellowship(input)
+      toast.success(fellowship ? 'Fellowship updated.' : 'Fellowship created.')
+      onCreated(saved)
     } catch (failure) {
       const fields: (keyof CreateValues)[] = ['name', 'description', 'area', 'meetingDayOfWeek', 'meetingStartTime', 'timezone', 'meetingMode', ...(mode !== 'IN_PERSON' ? ['onlineMeetingUrl' as const] : []), ...(mode !== 'ONLINE' ? ['address' as const, 'venueName' as const] : [])]
       applyServerErrors(failure, fields, setFieldError)
-      toast.error(formErrorMessage(failure, 'The fellowship could not be created.', fields))
+      toast.error(formErrorMessage(failure, 'The fellowship could not be saved.', fields))
     } finally {
       setCreating(false)
     }
@@ -114,7 +80,7 @@ export function CreateFellowshipForm({ onCreated, onCancel }: { onCreated: (fell
     <label>Fellowship name<input {...register('name')} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'fellowship-name-error' : undefined} required maxLength={200} placeholder="e.g. Portswood House Fellowship" /><FormError id="fellowship-name-error" message={errors.name?.message} /></label>
     <label>Area<input {...register('area')} aria-invalid={Boolean(errors.area)} aria-describedby={errors.area ? 'fellowship-area-error' : undefined} required maxLength={120} placeholder="Neighbourhood or town" /><FormError id="fellowship-area-error" message={errors.area?.message} /></label>
     <label>About this fellowship<textarea {...register('description')} aria-invalid={Boolean(errors.description)} aria-describedby={errors.description ? 'fellowship-description-error' : undefined} rows={3} required maxLength={10000} /><FormError id="fellowship-description-error" message={errors.description?.message} /></label>
-    <div className="fellowship-leader-field"><span className="fellowship-leader-label">Leader</span><LeaderPicker value={leader} onChange={setLeader} /></div>
+    <div className="fellowship-leader-field"><span id="fellowship-leader-label" className="fellowship-leader-label">Leader <span className="fellowship-field-hint">Optional</span></span><MemberSelect value={leader} onChange={setLeader} labelledBy="fellowship-leader-label" clearLabel="No leader" disabled={creating} />{fellowship && <span className="fellowship-field-hint">Changing the leader does not remove the previous leader from the fellowship.</span>}</div>
     <div className="fellowship-form-row">
       <label>Meeting day<select {...register('meetingDayOfWeek', { valueAsNumber: true })}>{meetingDays.map((day, index) => <option value={index} key={day}>{day}</option>)}</select></label>
       <label>Start time<input {...register('meetingStartTime')} aria-invalid={Boolean(errors.meetingStartTime)} type="time" required /><FormError id="fellowship-time-error" message={errors.meetingStartTime?.message} /></label>
@@ -132,7 +98,7 @@ export function CreateFellowshipForm({ onCreated, onCancel }: { onCreated: (fell
     </>}
     <div className="cms-actions">
       {onCancel && <button className="btn btn-ghost btn-small" type="button" onClick={onCancel}>Cancel</button>}
-      <button className="btn btn-small" type="submit" disabled={creating}>{creating ? 'Creating…' : 'Create fellowship'}</button>
+      <button className="btn btn-small" type="submit" disabled={creating}>{creating ? 'Saving…' : fellowship ? 'Save changes' : 'Create fellowship'}</button>
     </div>
   </form>
 }

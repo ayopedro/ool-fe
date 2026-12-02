@@ -72,6 +72,21 @@ test('member actions use bearer credentials, correct routes and content payloads
   assert.equal(requests[5].method, 'DELETE')
 })
 
+test('fellowship edits use the authenticated update endpoint and preserve an empty leader', async () => {
+  const requests = []
+  globalThis.fetch = async (url, options) => {
+    requests.push({ url, ...options })
+    return new Response(JSON.stringify({ data: null }), { status: 200 })
+  }
+  token = 'admin-access'
+  const input = { name: 'Fellowship', leaderMemberId: null }
+  await api.updateFellowship('group/1', input)
+  assert.equal(requests[0].url, 'http://localhost:3000/fellowships/group%2F1')
+  assert.equal(requests[0].method, 'PUT')
+  assert.equal(requests[0].headers.Authorization, 'Bearer admin-access')
+  assert.deepEqual(JSON.parse(requests[0].body), input)
+})
+
 test('API failures remain errors rather than successful member actions', async () => {
   globalThis.fetch = async () => new Response(JSON.stringify({ error: { message: 'Members only' } }), { status: 403 })
   await assert.rejects(api.createFellowshipPost('group', 'Hello'), { status: 403, message: 'Members only' })

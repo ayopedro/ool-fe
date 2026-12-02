@@ -46,6 +46,7 @@ const ACTION_LABELS: Record<string, string> = {
   department_member_remove: 'Removed a department member',
   department_post_delete: 'Deleted a department post',
   fellowship_create: 'Created a house fellowship',
+  fellowship_update: 'Updated a house fellowship',
   fellowship_membership_request: 'Asked to join a fellowship',
   fellowship_membership_approve: 'Approved a fellowship request',
   fellowship_membership_reject: 'Declined a fellowship request',
