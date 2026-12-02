@@ -110,7 +110,7 @@ function AccessManager({ canManage, canDelete }: { canManage: boolean; canDelete
     {accountCounts && <section aria-labelledby="access-account-types-title">
       <div className="access-section-heading">
         <h2 id="access-account-types-title">Account types</h2>
-        <span className="access-count">{Object.values(accountCounts).reduce((total, count) => total + count, 0)}</span>
+        <span className="access-count">{ACCOUNT_TYPES.length}</span>
       </div>
       <ul className="access-account-types">
         {ACCOUNT_TYPES.map((item) => {
