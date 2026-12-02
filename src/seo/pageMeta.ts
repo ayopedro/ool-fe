@@ -1,7 +1,7 @@
 export type RouteMetaInfo = { title: string; description: string; private?: boolean }
 
 const SITE = 'Oasis of Life'
-const DEFAULT_DESCRIPTION = 'RCCG Oasis of Life is a welcoming church family in Southampton. Join us on Sundays at 9am and 11am, Wednesday midweek service and Friday prayer hour, in person on Lodge Road or online.'
+const DEFAULT_DESCRIPTION = 'RCCG Oasis of Life is a welcoming church family in Southampton. Join us on Sundays at 9am and 11am, Wednesday midweek service and Friday prayer hour, in person or online.'
 
 const pages: Record<string, [string, string]> = {
   '/': ['Oasis of Life · RCCG church in Southampton', DEFAULT_DESCRIPTION],
