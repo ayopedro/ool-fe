@@ -15,7 +15,7 @@ function seo(siteUrl: string, apiUrl: string | undefined): Plugin {
   // The homepage hero, cropped for link previews by the API, so it follows the photo admins choose.
   // Without an API, the default hero photo.
   const api = apiUrl?.trim().replace(/\/+$/, '')
-  const shareImage = api?.startsWith('https://') ? `${api}/settings/homepage/share-image.jpg` : `${base}/og-image.jpg?v=4`
+  const shareImage = api?.startsWith('https://') ? `${api}/settings/homepage/share-image.jpg` : `${base}/og-image.jpg?v=5`
   return {
     name: 'ool-seo',
     transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', base).replaceAll('%SHARE_IMAGE_URL%', shareImage),
