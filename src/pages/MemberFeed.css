@@ -160,3 +160,13 @@
 .member-feed-author:hover, .comment-meta strong a:hover { text-decoration: underline; }
 .feed-celebration-today button.is-sent { display: inline-flex; align-items: center; gap: .3rem; border: 1px solid #e2c98f; background: #fff8e8; color: #8a5a00; cursor: default; }
 .feed-celebration-today button.is-sent:hover { background: #fff8e8; }
+.feed-events-list { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.feed-events-list a { display: grid; grid-template-columns: 4.25rem minmax(0, 1fr); align-items: center; gap: .75rem; padding: .35rem; border-radius: .7rem; color: inherit; text-decoration: none; }
+.feed-events-list a:hover { background: #f6f3f8; }
+.feed-events-list img, .feed-events-date { width: 4.25rem; height: 3.25rem; border-radius: .55rem; object-fit: cover; }
+.feed-events-date { display: grid; place-content: center; justify-items: center; background: #f0e8f4; color: #3c1076; font-size: .7rem; font-weight: 700; text-transform: uppercase; }
+.feed-events-date strong { font: 700 1.15rem/1 var(--serif); }
+.feed-events-text { display: grid; min-width: 0; }
+.feed-events-text strong { overflow: hidden; color: #281d3d; font-size: .9rem; text-overflow: ellipsis; white-space: nowrap; }
+.feed-events-text small { color: #766980; font-size: .78rem; }
+.member-feed-image { display: block; width: 100%; max-height: 22rem; margin: .5rem 0 .25rem; border-radius: .8rem; object-fit: cover; background: #f1edf4; }

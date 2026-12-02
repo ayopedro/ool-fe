@@ -55,6 +55,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     clearSession()
   }
 
+  function updateProfile(changes: Partial<NonNullable<AuthUser['profile']>>) {
+    setUser((current) => current?.profile ? { ...current, profile: { ...current.profile, ...changes } } : current)
+  }
+
   function clearSession() {
     changeSession()
     removeTokens()
@@ -62,5 +66,5 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setError(null)
   }
 
-  return <AuthContext.Provider value={{ user, loading, error, login, googleLogin, logout, clearSession, request: authenticatedRequest }}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={{ user, loading, error, login, googleLogin, logout, clearSession, updateProfile, request: authenticatedRequest }}>{children}</AuthContext.Provider>
 }

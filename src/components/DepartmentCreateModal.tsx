@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import { ImageUpload } from './ImageUpload'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
-import { Globe, ImageOff } from 'lucide-react'
+import { Globe } from 'lucide-react'
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
 import { useContent } from '../content/ContentContext'
 import { createDepartment, departmentSchema, slugify } from '../departments/create'
@@ -120,14 +121,10 @@ export function DepartmentCreateModal({ onClose, onCreated }: { onClose: () => v
             </label>)}
           </div>
         </div>
-        <label><span>Image link <span className="dept-optional">Optional</span></span>
-          <span className="dept-image">
-            <input {...register('image')} type="url" maxLength={2048} placeholder="https://…" onBlur={() => setImageFailed(false)} aria-invalid={Boolean(errors.image)} aria-describedby={errors.image ? 'dept-image-error' : 'dept-image-hint'} />
-            {values.image?.trim() && (imageFailed ? <span className="dept-image-thumb is-broken" title="This image could not be loaded"><ImageOff size={16} /></span> : <img className="dept-image-thumb" src={values.image.trim()} alt="" onError={() => setImageFailed(true)} />)}
-          </span>
-          <span className="dept-hint" id="dept-image-hint">Leave empty to use the colour above.</span>
+        <div>
+          <ImageUpload label="Banner picture (optional)" folder="departments" value={values.image ?? ''} disabled={busy} hint="Shown on the department’s card and page. Without one, the colour above is used." onChange={(url) => { setImageFailed(false); setValue('image', url, { shouldDirty: true, shouldValidate: true }) }} />
           <FormError id="dept-image-error" message={errors.image?.message} />
-        </label>
+        </div>
       </fieldset>
     </form>
   </Modal>

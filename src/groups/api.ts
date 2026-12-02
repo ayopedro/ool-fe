@@ -44,7 +44,7 @@ export function groupFormSchema(group: Group | null) {
     }
   })
 }
-const personSchema = z.object({ id: z.string(), firstName: z.string(), lastName: z.string() })
+const personSchema = z.object({ id: z.string(), firstName: z.string(), lastName: z.string(), photoUrl: z.string().nullable().optional() })
 const groupPersonSchema = z.object({ member: personSchema })
 export type GroupPerson = z.infer<typeof groupPersonSchema>
 const memberPageSchema = z.object({

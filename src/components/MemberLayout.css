@@ -38,3 +38,4 @@
   .member-topbar p { display: none; }
   .member-topbar .portal-sign-in { padding: .6rem .7rem; }
 }
+.member-topbar-photo { display: block; width: 1.75rem; height: 1.75rem; border-radius: 50%; object-fit: cover; }

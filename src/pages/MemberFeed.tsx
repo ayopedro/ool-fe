@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Avatar } from '../components/Avatar'
 import { TriviaNudge } from '../trivia/TriviaWidgets'
 import type { FormEvent, MouseEvent } from 'react'
 import { Award, MessageCircle, Send, SmilePlus, Trash2, Users } from 'lucide-react'
@@ -11,6 +12,7 @@ import { deleteFellowshipPost } from '../fellowships/api'
 import { VerseOfTheDay } from '../bible/VerseOfTheDay'
 import type { FeedItem, FeedReaction } from '../feed/api'
 import { FeedCelebrations, FeedGreeting, OwnCelebrationBanner } from '../feed/FeedHighlights'
+import { FeedEvents } from '../feed/FeedEvents'
 import { useOwnCelebrations } from '../feed/ownCelebrations'
 import { CommentThread } from '../feed/Comments'
 import { Modal } from '../components/Modal'
@@ -326,7 +328,7 @@ export function MemberFeed() {
     const long = !inModal && isLongPost(plainMentions(item.text))
     return <>
       <div className="member-feed-item-header">
-        <span className="member-feed-avatar" aria-hidden="true" style={avatarStyle(author)}>{initial(author)}</span>
+        <Avatar className="member-feed-avatar" name={author} photoUrl={item.author?.photoUrl} style={avatarStyle(author)} initials={initial(author)} />
         <div className="member-feed-meta">
           <strong>{item.author?.memberId ? <Link className="member-feed-author" to={`/portal/people/${encodeURIComponent(item.author.memberId)}`}>{author}</Link> : author}</strong>
           <span className="member-feed-meta-line">
@@ -337,6 +339,7 @@ export function MemberFeed() {
         {!inModal && canDelete(item) && <button className="member-feed-delete" type="button" aria-label={owned(item) ? 'Delete post' : `Remove post by ${author}`} title={owned(item) ? 'Delete post' : 'Remove post'} aria-expanded={confirmDelete === item.id} disabled={Boolean(busy)} onClick={() => setConfirmDelete(confirmDelete === item.id ? null : item.id)}><Trash2 size={18} aria-hidden="true" /></button>}
       </div>
       {item.title && <h3>{item.title}</h3>}
+      {item.imageUrl && <img className="member-feed-image" src={item.imageUrl} alt={item.imageAlt || ''} loading="lazy" decoding="async" />}
       {item.type === 'RECOGNITION' && item.recipientName && <p className="member-feed-recipient"><Award size={16} aria-hidden="true" />Celebrating {item.recipientName}</p>}
       <p className={`member-feed-text${item.type === 'ANNOUNCEMENT' ? ' member-feed-announcement-text' : ''}${long ? ' member-feed-text-clamped' : ''}`}><MentionText text={item.text} /></p>
       {long && <button className="member-feed-see-more" type="button" onClick={() => showPost(item)}>See more</button>}
@@ -374,7 +377,7 @@ export function MemberFeed() {
     <div className="member-feed-layout">
       <div className="member-feed-main">
         <form className="member-feed-composer" onSubmit={share}>
-          <span className="member-feed-avatar" aria-hidden="true" style={avatarStyle(firstName ?? 'You')}>{initial(firstName ?? 'You')}</span>
+          <Avatar className="member-feed-avatar" name={firstName ?? 'You'} photoUrl={user?.profile?.photoUrl} style={avatarStyle(firstName ?? 'You')} initials={initial(firstName ?? 'You')} />
           <div className="member-feed-composer-body">
             <label htmlFor="feed-post" className="sr-only">Share with the community</label>
             <MentionTextarea textareaRef={composer} id="feed-post" value={draft} onValueChange={setDraft} mentions={draftMentions} onMentionsChange={setDraftMentions} rows={draft ? 3 : 2} aria-describedby="feed-post-help" placeholder={firstName ? `What’s on your heart, ${firstName}?` : 'Share an update or encouragement…'} disabled={composerDisabled} />
@@ -410,6 +413,7 @@ export function MemberFeed() {
         <article className="member-feed-item member-feed-post-detail">{renderPost(openPost, true)}</article>
       </Modal>}
       <aside className="member-feed-aside" aria-label="Community highlights">
+        <FeedEvents />
         <VerseOfTheDay />
         <FeedCelebrations enabled={hasProfile} sharing={ownCelebrations.sharing} selfMemberId={user?.profile?.id} wishedIds={wishedIds} onSendWishes={(message, mention) => {
           setDraft(message)

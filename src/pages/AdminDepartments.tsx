@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { ImageUpload } from '../components/ImageUpload'
 import { PAGE_SIZE } from '../components/pageSize'
 import { Loading } from '../components/Loading'
 import { DepartmentRequests } from '../departments/DepartmentRequests'
@@ -116,7 +117,8 @@ function DepartmentEditor({ department, onClose, onSaved }: { department: Depart
     } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not save the department.') } finally { setBusy(false) }
   }
   return <form className="cms-editor newsletter-form admin-modal-form" onSubmit={(event) => { void save(event) }}>
-    {(['name', 'slug', 'tagline', 'image', 'hue'] as const).map((field) => <label key={field}>{({ name: 'Name', slug: 'Slug', tagline: 'Tagline', image: 'Image URL', hue: 'Hue' })[field]}<input value={values[field]} required={['name', 'slug', 'tagline'].includes(field)} onChange={(event) => setValues({ ...values, [field]: event.target.value })} /></label>)}
+    {(['name', 'slug', 'tagline', 'hue'] as const).map((field) => <label key={field}>{({ name: 'Name', slug: 'Slug', tagline: 'Tagline', hue: 'Hue' })[field]}<input value={values[field]} required={['name', 'slug', 'tagline'].includes(field)} onChange={(event) => setValues({ ...values, [field]: event.target.value })} /></label>)}
+    <ImageUpload label="Banner picture (optional)" folder="departments" value={values.image} disabled={busy} hint="Shown on the department’s card and page. Without one, the hue is used." onChange={(url) => setValues((current) => ({ ...current, image: url }))} />
     <div className="dept-leader-field">
       <span id={`leader-${department.id}`} className="dept-leader-label">Leader</span>
       <MemberSelect value={leader} onChange={(next) => { setLeader(next); setLeaderTouched(true) }} clearLabel="No leader" labelledBy={`leader-${department.id}`} describedBy={`leader-hint-${department.id}`} />
