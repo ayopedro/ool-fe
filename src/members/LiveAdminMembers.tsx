@@ -4,7 +4,7 @@ import { PAGE_SIZE } from '../components/pageSize'
 import { Loading } from '../components/Loading'
 import { formatDateTime } from '../lib/dates'
 import { toast } from 'sonner'
-import { Ban, Eye, Pencil, RotateCcw, Trash2 } from 'lucide-react'
+import { Ban, CalendarDays, Eye, Pencil, RotateCcw, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
@@ -65,17 +65,35 @@ function StatusBadge({ status }: { status: AdminMember['status'] }) {
 }
 
 /** Everyone with access can view a member; editing and suspending need their own permissions. */
-function MemberRows({ members, canEdit, canSuspend, canDelete, onChanged }: { members: AdminMember[]; canEdit: boolean; canSuspend: boolean; canDelete: boolean; onChanged: () => void }) {
+function MemberRows({ members, canEdit, canEditDates, canSuspend, canDelete, onChanged }: { members: AdminMember[]; canEdit: boolean; canEditDates: boolean; canSuspend: boolean; canDelete: boolean; onChanged: () => void }) {
   const [viewing, setViewing] = useState<AdminMember | null>(null)
   const { request } = useAuth()
   const confirm = useConfirmation()
   const [editing, setEditing] = useState<AdminMember | null>(null)
+  const [editingDates, setEditingDates] = useState<AdminMember | null>(null)
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [phone, setPhone] = useState('')
   const [gender, setGender] = useState<Member['gender']>('UNSPECIFIED')
+  const [dateOfBirth, setDateOfBirth] = useState('')
+  const [weddingDate, setWeddingDate] = useState('')
+  const [originalDates, setOriginalDates] = useState({ dateOfBirth: '', weddingDate: '' })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  function edit(member: AdminMember) {
+    setViewing(null); setEditing(member); setFirstName(member.firstName); setLastName(member.lastName)
+    setPhone(member.phone ?? ''); setGender(member.gender); setError(null)
+  }
+  async function editDates(member: AdminMember) {
+    if (busy) return
+    setBusy(true); setError(null)
+    try {
+      const dates = await request<{ dateOfBirth: string | null; weddingDate: string | null }>(`members/admin/${encodeURIComponent(member.id)}/dates`, 'GET')
+      setViewing(null); setEditingDates(member)
+      setDateOfBirth(dates.dateOfBirth ?? ''); setWeddingDate(dates.weddingDate ?? '')
+      setOriginalDates({ dateOfBirth: dates.dateOfBirth ?? '', weddingDate: dates.weddingDate ?? '' })
+    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not load member dates.') } finally { setBusy(false) }
+  }
   async function save(event: React.FormEvent) {
     event.preventDefault()
     if (!editing || busy) return
@@ -86,6 +104,15 @@ function MemberRows({ members, canEdit, canSuspend, canDelete, onChanged }: { me
       await request(`members/admin/${encodeURIComponent(editing.id)}`, 'PATCH', { firstName: firstName.trim(), lastName: lastName.trim(), phone: phone.trim() || null, gender })
       setEditing(null); toast.success('Member saved.'); onChanged()
     } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not save this member.') } finally { setBusy(false) }
+  }
+  async function saveDates(event: React.FormEvent) {
+    event.preventDefault()
+    if (!editingDates || busy) return
+    setBusy(true)
+    try {
+      await request(`members/admin/${encodeURIComponent(editingDates.id)}/dates`, 'PATCH', { ...(dateOfBirth !== originalDates.dateOfBirth ? { dateOfBirth: dateOfBirth || null } : {}), ...(weddingDate !== originalDates.weddingDate ? { weddingDate: weddingDate || null } : {}) })
+      setEditingDates(null); toast.success('Profile dates saved.'); onChanged()
+    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not save profile dates.') } finally { setBusy(false) }
   }
   async function remove(member: AdminMember) {
     if (busy || !await confirm({ message: `Permanently delete ${member.name}'s account? Their details and memberships are removed and their posts stay as a deactivated account. This is destructive and cannot be undone.`, confirmLabel: 'Delete member' })) return
@@ -103,7 +130,7 @@ function MemberRows({ members, canEdit, canSuspend, canDelete, onChanged }: { me
   return <>
     {error && !editing && <p role="alert" className="error">{error}</p>}
     {viewing && <Modal open title={viewing.name} description={viewing.email} onClose={() => setViewing(null)}
-      footer={<><Link className="admin-outline-button" to={`/portal/people/${encodeURIComponent(viewing.id)}`}>Open member profile</Link>{canEdit && <button className="btn btn-small" type="button" onClick={() => { const member = viewing; setViewing(null); setEditing(member); setFirstName(member.firstName); setLastName(member.lastName); setPhone(member.phone ?? ''); setGender(member.gender); setError(null) }}><Pencil size={15} aria-hidden="true" />Edit</button>}</>}>
+      footer={<><Link className="admin-outline-button" to={`/portal/people/${encodeURIComponent(viewing.id)}`}>Open member profile</Link>{canEditDates && <button className="btn btn-small" type="button" disabled={busy} onClick={() => { void editDates(viewing) }}><CalendarDays size={15} aria-hidden="true" />Correct dates</button>}{canEdit && <button className="btn btn-small" type="button" disabled={busy} onClick={() => edit(viewing)}><Pencil size={15} aria-hidden="true" />Edit</button>}</>}>
       <dl className="admin-member-view">
         <div><dt>First name</dt><dd>{viewing.firstName}</dd></div>
         <div><dt>Last name</dt><dd>{viewing.lastName}</dd></div>
@@ -126,6 +153,13 @@ function MemberRows({ members, canEdit, canSuspend, canDelete, onChanged }: { me
         {error && <p role="alert" className="error">{error}</p>}
       </form>
     </Modal>}
+    {editingDates && <Modal open title={`Correct dates for ${editingDates.name}`} description="Only change these dates when a correction is needed." onClose={() => { if (!busy) setEditingDates(null) }}
+      footer={<><button className="btn btn-ghost btn-small" type="button" disabled={busy} onClick={() => setEditingDates(null)}>Cancel</button><button className="btn btn-small" type="submit" form="admin-member-dates-form" disabled={busy}>{busy ? 'Saving…' : 'Save dates'}</button></>}>
+      <form id="admin-member-dates-form" className="cms-editor admin-modal-form" onSubmit={(event) => { void saveDates(event) }}>
+        <label>Date of birth<input type="date" value={dateOfBirth} onChange={(event) => setDateOfBirth(event.target.value)} /></label>
+        <label>Wedding date<input type="date" value={weddingDate} onChange={(event) => setWeddingDate(event.target.value)} /></label>
+      </form>
+    </Modal>}
     <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Member directory">
     <table className="admin-table admin-table-detailed">
       <thead><tr><th>Member</th><th>Email</th><th>Phone</th><th>Status</th><th>Last login</th><th>Actions</th></tr></thead>
@@ -134,7 +168,8 @@ function MemberRows({ members, canEdit, canSuspend, canDelete, onChanged }: { me
         <td data-label="Status"><StatusBadge status={member.status} /></td><td data-label="Last login">{member.lastLogin ? formatDateTime(member.lastLogin) : 'Not available'}</td>
         <td data-label="Actions"><div className="admin-group-actions">
           <button className="admin-group-icon" type="button" aria-label={`View ${member.name}`} title="View member" onClick={() => setViewing(member)}><Eye size={18} aria-hidden="true" /></button>
-          {canEdit && <button className="admin-group-icon" type="button" aria-label={`Edit ${member.name}`} title="Edit member" disabled={busy} onClick={() => { setEditing(member); setFirstName(member.firstName); setLastName(member.lastName); setPhone(member.phone ?? ''); setGender(member.gender); setError(null) }}><Pencil size={18} aria-hidden="true" /></button>}
+          {canEdit && <button className="admin-group-icon" type="button" aria-label={`Edit ${member.name}`} title="Edit member" disabled={busy} onClick={() => edit(member)}><Pencil size={18} aria-hidden="true" /></button>}
+          {canEditDates && <button className="admin-group-icon" type="button" aria-label={`Correct dates for ${member.name}`} title="Correct profile dates" disabled={busy} onClick={() => { void editDates(member) }}><CalendarDays size={18} aria-hidden="true" /></button>}
           {canDelete && <button className="admin-group-icon" type="button" aria-label={`Delete ${member.name}`} title="Delete member" disabled={busy} onClick={() => { void remove(member) }}><Trash2 size={18} aria-hidden="true" /></button>}
           {canSuspend && <button className="admin-group-icon" type="button" aria-label={`${member.status === 'SUSPENDED' ? 'Restore' : 'Suspend'} ${member.name}`} title={member.status === 'SUSPENDED' ? 'Restore account' : 'Suspend account'} disabled={busy} onClick={() => { void suspend(member) }}>{member.status === 'SUSPENDED' ? <RotateCcw size={18} aria-hidden="true" /> : <Ban size={18} aria-hidden="true" />}</button>}
         </div></td>
@@ -189,7 +224,7 @@ export function LiveAdminDirectory() {
         <button className="admin-outline-button" type="submit">Search</button>
       </form>
       <LoadState state={state} />
-      {state.data && <><p className="admin-members-count" role="status">{state.data.total} {state.data.total === 1 ? 'member' : 'members'} found</p><MemberRows members={state.data.data} canEdit={hasAdminScope(state.user, 'member:edit') || hasAdminScope(state.user, 'member:manage')} canSuspend={hasAdminScope(state.user, 'member:suspend') || hasAdminScope(state.user, 'member:manage')} canDelete={hasAdminScope(state.user, 'member:delete')} onChanged={state.retry} />
+      {state.data && <><p className="admin-members-count" role="status">{state.data.total} {state.data.total === 1 ? 'member' : 'members'} found</p><MemberRows members={state.data.data} canEdit={hasAdminScope(state.user, 'member:edit') || hasAdminScope(state.user, 'member:manage')} canEditDates={hasAdminScope(state.user, 'member:dates:edit')} canSuspend={hasAdminScope(state.user, 'member:suspend') || hasAdminScope(state.user, 'member:manage')} canDelete={hasAdminScope(state.user, 'member:delete')} onChanged={state.retry} />
         <Pagination page={state.data.page} totalPages={state.data.totalPages} total={state.data.total} label="Member pages" onPage={setPage} />
       </>}
     </section>

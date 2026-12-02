@@ -48,6 +48,7 @@ export function LiveProfile() {
   const [notice, setNotice] = useState<string | null>(null)
   const [loadFailed, setLoadFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  const [lockedDates, setLockedDates] = useState({ dateOfBirth: false, weddingDate: false })
   const userId = user?.id
 
   useEffect(() => {
@@ -55,7 +56,10 @@ export function LiveProfile() {
     if (!userId) return
     let active = true
     request<OwnMember>('members/me', 'GET').then((member) => {
-      if (active) reset(toForm(member))
+      if (active) {
+        reset(toForm(member))
+        setLockedDates({ dateOfBirth: Boolean(member.dateOfBirth), weddingDate: Boolean(member.weddingDate) })
+      }
     }).catch((failure: unknown) => {
       if (!active) return
       if (failure instanceof ApiError && failure.status === 404) {
@@ -82,6 +86,7 @@ export function LiveProfile() {
         emailVisible: form.emailVisible, phoneVisible: form.phoneVisible,
       })
       reset(toForm(saved))
+      setLockedDates({ dateOfBirth: Boolean(saved.dateOfBirth), weddingDate: Boolean(saved.weddingDate) })
       toast.success('Your profile was saved.')
     } catch (failure) {
       const fields: (keyof Form)[] = ['firstName', 'lastName', 'phone', 'gender', 'dateOfBirth', 'weddingDate', 'celebrationsVisible', 'emailVisible', 'phoneVisible']
@@ -116,9 +121,10 @@ export function LiveProfile() {
         </ProfileSection>
         <ProfileSection icon={Cake} title="Special days & privacy" summary="Birthday, wedding anniversary and what you share">
           <div className="profile-fields">
-            <label>Date of birth <span>(optional)</span><input {...register('dateOfBirth')} aria-invalid={Boolean(errors.dateOfBirth)} aria-describedby={errors.dateOfBirth ? 'profile-birth-error' : undefined} type="date" /><FormError id="profile-birth-error" message={errors.dateOfBirth?.message} /></label>
-            <label>Wedding date <span>(optional)</span><input {...register('weddingDate')} aria-invalid={Boolean(errors.weddingDate)} aria-describedby={errors.weddingDate ? 'profile-wedding-error' : undefined} type="date" /><FormError id="profile-wedding-error" message={errors.weddingDate?.message} /></label>
+            <label>Date of birth <span>(optional)</span><input {...register('dateOfBirth')} readOnly={lockedDates.dateOfBirth} aria-invalid={Boolean(errors.dateOfBirth)} aria-describedby={errors.dateOfBirth ? 'profile-birth-error' : undefined} type="date" /><FormError id="profile-birth-error" message={errors.dateOfBirth?.message} /></label>
+            <label>Wedding date <span>(optional)</span><input {...register('weddingDate')} readOnly={lockedDates.weddingDate} aria-invalid={Boolean(errors.weddingDate)} aria-describedby={errors.weddingDate ? 'profile-wedding-error' : undefined} type="date" /><FormError id="profile-wedding-error" message={errors.weddingDate?.message} /></label>
           </div>
+          <p className="profile-hint">Please check these dates before saving. Once set, contact an admin if you need a correction.</p>
           <p className="profile-hint">Your date of birth is private. The church uses it for birthday celebrations (if you share them below) and anonymous age statistics, never to show your age to other members.</p>
           <label className="profile-option"><span><strong>Celebrate my special days with the community</strong><small>Members will see your birthday and wedding anniversary on the feed. Only the day and month are shown, never the year or your age.</small><FormError id="profile-celebrations-error" message={errors.celebrationsVisible?.message} /></span><input {...register('celebrationsVisible')} aria-invalid={Boolean(errors.celebrationsVisible)} aria-describedby={errors.celebrationsVisible ? 'profile-celebrations-error' : undefined} type="checkbox" /></label>
           <button className="btn btn-small" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
@@ -126,7 +132,7 @@ export function LiveProfile() {
       </form>}
       <ProfileSection icon={KeyRound} title="Password & security" summary="Change your password"><ChangePassword /></ProfileSection>
       <ProfileSection icon={Bell} title="Notifications" summary="Choose what you’re told about"><NotificationPreferences /></ProfileSection>
-      <ProfileSection icon={Trash2} title="Delete account" summary="Permanently remove your account"><DeleteAccount /></ProfileSection>
+      <ProfileSection icon={Trash2} title="Delete account" summary="Permanently remove your account">{user.isSuperAdmin ? <p>The account owner cannot delete their account.</p> : <DeleteAccount />}</ProfileSection>
     </>}
   </div>
 }
