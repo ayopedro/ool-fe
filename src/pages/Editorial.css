@@ -24,3 +24,4 @@
   .devotional-source { align-items: start; flex-direction: column; }
   .editorial-entry:has(img) { grid-template-columns: 1fr; }
 }
+.rich-article-image { margin: 1.5rem 0; } .rich-article-image img { display: block; width: 100%; border-radius: .75rem; }

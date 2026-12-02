@@ -8,12 +8,13 @@ import { monthlyMessageSchema } from './monthlyMessageSchema'
 import { recordingSchema } from './recordingSchema'
 import { csrInitiativeSchema } from './csrInitiativeSchema'
 import { newsletterSchema } from './newsletterSchema'
+import { manualLessonSchema } from './manualLessonSchema'
 import { useAuth } from '../auth/useAuth'
 import { adminLandingPath } from '../components/adminNavigation'
 import './StudioPage.css'
 
 export default function StudioPage() {
-  const config = defineConfig({ name: 'church-editorial', title: 'Oasis of Life editorial', projectId, dataset, basePath: '/studio', plugins: [structureTool()], schema: { types: [editorialSchema, monthlyMessageSchema, recordingSchema, csrInitiativeSchema, newsletterSchema] } })
+  const config = defineConfig({ name: 'church-editorial', title: 'Oasis of Life editorial', projectId, dataset, basePath: '/studio', plugins: [structureTool()], schema: { types: [editorialSchema, monthlyMessageSchema, manualLessonSchema, recordingSchema, csrInitiativeSchema, newsletterSchema] } })
   return <div className="studio-shell">
     <StudioBar />
     <div className="studio-container"><Studio config={config} /></div>
