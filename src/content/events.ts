@@ -1,13 +1,15 @@
 import type { Entry } from './schema'
+import { isOnNow } from './eventSpan'
 
 /**
- * Events from today on, soonest first. A repeating event appears once, on its next date
- * (`date` is set to that date; `firstDate` keeps the original).
+ * Events from today on, soonest first, including ones over several days that are still running.
+ * A repeating event appears once, on its next date (`date` is set to that date; `firstDate`
+ * keeps the original).
  */
 export function upcomingEvents(events: Entry[], now = new Date()): Entry[] {
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
   return events.map((event) => event.repeat ? { ...event, firstDate: event.date, date: event.nextDate ?? '' } : event)
-    .filter((event) => /^\d{4}-\d{2}-\d{2}$/.test(event.date) && event.date >= today)
+    .filter((event) => /^\d{4}-\d{2}-\d{2}$/.test(event.date) && (event.date >= today || Boolean(event.endDate && event.endDate >= today)))
     .sort((a, b) => a.date.localeCompare(b.date))
 }
 
@@ -15,9 +17,13 @@ function localDay(now: Date) {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 }
 
-/** "Happening today", "Tomorrow" or "Upcoming event", so an event on today's date is never called upcoming. */
-export function eventTiming(date: string, now = new Date()): { label: string; today: boolean } {
+/**
+ * "Happening today", "On now", "Tomorrow" or "Upcoming event", so an event on today's date is
+ * never called upcoming. An event over several days is "On now" until its last day.
+ */
+export function eventTiming(date: string, now = new Date(), endDate?: string | null): { label: string; today: boolean } {
   const today = localDay(now)
+  if (isOnNow(date, endDate, today)) return { label: date === today ? 'Starts today' : 'On now', today: true }
   if (date === today) return { label: 'Happening today', today: true }
   const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
   if (date === localDay(tomorrow)) return { label: 'Tomorrow', today: false }
