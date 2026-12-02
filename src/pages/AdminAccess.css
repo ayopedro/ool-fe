@@ -7,13 +7,6 @@
 .access-section-heading { display: flex; align-items: center; gap: .6rem; margin-bottom: 1rem; }
 .portal-main .access-section-heading h2 { margin: 0; font: 700 1.1rem/1.3 var(--sans); letter-spacing: 0; }
 .access-count { display: inline-grid; place-items: center; min-width: 1.6rem; height: 1.6rem; padding: 0 .45rem; border-radius: 999px; background: var(--access-soft); color: var(--access-accent); font-size: .8rem; font-weight: 700; }
-.access-account-types { display: grid; gap: .75rem; }
-.access-account-type { border: 1px solid var(--access-border, #e5e0e8); border-radius: .75rem; overflow: hidden; }
-.access-account-type-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: .85rem 1rem; border: 0; background: #fff; color: inherit; font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
-.access-account-type-toggle:hover { background: #f8f5fa; }
-.access-account-type-list { display: grid; max-height: 22rem; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
-.access-account-type-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem .75rem; padding: .7rem 1rem; border-top: 1px solid #f1eef2; }
-.access-account-type-pagination { display: flex; justify-content: space-between; align-items: center; padding: .6rem 1rem; border-top: 1px solid #f1eef2; color: #766980; font-size: .85rem; }
 
 .access-role-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1rem; padding: 0; list-style: none; }
 .access-icon-button { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 0; border-radius: .5rem; background: transparent; color: #60546a; cursor: pointer; }
@@ -148,3 +141,20 @@
 .access-role-view li strong { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .4rem; color: #281d3d; font-size: .92rem; }
 .access-role-view li > span:last-child { color: #6e6377; font-size: .85rem; }
 .access-role-view li .access-role-flag { width: fit-content; }
+
+/* Account types: three cards, each opening a table of its people. */
+.access-account-types { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; margin: 0 0 2rem; padding: 0; list-style: none; }
+.access-account-card { --card-accent: #3c1076; --card-soft: #efe7f6; display: grid; grid-template-columns: auto 1fr; grid-template-areas: 'icon count' 'label label' 'text text' 'more more'; grid-template-rows: auto auto 1fr auto; align-items: center; gap: .35rem .85rem; width: 100%; height: 100%; padding: 1.15rem 1.25rem; border: 1px solid var(--access-border, #e5e0e8); border-top: 4px solid var(--card-accent); border-radius: .9rem; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.access-account-card.is-worker { --card-accent: #b5376b; --card-soft: #fbe9f1; }
+.access-account-card.is-admin { --card-accent: #c27a22; --card-soft: #fbf0e1; }
+.access-account-card:hover { box-shadow: 0 10px 24px rgba(28, 22, 43, .08); transform: translateY(-2px); }
+.access-account-card:focus-visible { outline: 3px solid #6d28a5; outline-offset: 2px; }
+.access-account-card-icon { grid-area: icon; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: .7rem; background: var(--card-soft); color: var(--card-accent); }
+.access-account-card-count { grid-area: count; justify-self: end; color: #1c162b; font: 800 2rem/1 var(--sans); font-variant-numeric: tabular-nums; }
+.access-account-card-label { grid-area: label; margin-top: .5rem; color: #1c162b; font-weight: 800; font-size: 1.05rem; }
+.access-account-card-text { grid-area: text; align-self: start; color: #6b5d78; font-size: .88rem; line-height: 1.45; }
+.access-account-card-more { grid-area: more; margin-top: .35rem; color: var(--card-accent); font-size: .85rem; font-weight: 700; }
+.access-account-table .access-account-person { display: inline-flex; align-items: center; gap: .6rem; }
+.access-account-initials { display: grid; flex: none; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: #efe7f6; color: #3c1076; font-size: .75rem; font-weight: 800; }
+.access-account-pages { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: .75rem; color: #766980; font-size: .85rem; }
+@media (prefers-reduced-motion: reduce) { .access-account-card { transition: none; } .access-account-card:hover { transform: none; } }

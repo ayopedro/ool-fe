@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Loading } from '../components/Loading'
 import { toast } from 'sonner'
-import { Eye, Check, KeyRound, Lock, Pencil, Plus, Search, ShieldAlert, ShieldCheck, Trash2, User, UserCog } from 'lucide-react'
+import { Eye, Check, HandHeart, KeyRound, Lock, Pencil, Plus, Search, ShieldAlert, ShieldCheck, Trash2, User, UserCog, UsersRound } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
 import { useConfirmation } from '../components/Confirmation'
@@ -20,6 +21,13 @@ type UserAccess = { id: string; role: string; roles?: string[]; isSuperAdmin: bo
 type AccountType = 'member' | 'worker' | 'admin'
 type AccountTypeCounts = Record<AccountType, number>
 type AccountTypePage = { data: { id: string; name: string; permissionProfiles: string[] }[]; page: number; totalPages: number }
+
+/** The three kinds of account. There are only ever these three. */
+const ACCOUNT_TYPES: { type: AccountType; label: string; description: string; icon: LucideIcon }[] = [
+  { type: 'member', label: 'Members', description: 'Everyone with an Oasis Connect account.', icon: UsersRound },
+  { type: 'worker', label: 'Workers', description: 'Members who serve. They can join departments and private groups, and plan rotas.', icon: HandHeart },
+  { type: 'admin', label: 'Admins', description: 'Can open the church workspace, with the permissions of their roles.', icon: ShieldCheck },
+]
 
 function message(failure: unknown, fallback: string) {
   return failure instanceof Error ? failure.message : fallback
@@ -60,6 +68,7 @@ function AccessManager({ canManage, canDelete }: { canManage: boolean; canDelete
   const [busy, setBusy] = useState(false)
   const [editorProfile, setEditorProfile] = useState<Profile | 'new' | null>(null)
   const [assignOpen, setAssignOpen] = useState(false)
+  const [openType, setOpenType] = useState<(typeof ACCOUNT_TYPES)[number] | null>(null)
 
   useEffect(() => {
     let active = true
@@ -103,13 +112,20 @@ function AccessManager({ canManage, canDelete }: { canManage: boolean; canDelete
         <h2 id="access-account-types-title">Account types</h2>
         <span className="access-count">{Object.values(accountCounts).reduce((total, count) => total + count, 0)}</span>
       </div>
-      <div className="access-account-types">
-        {([
-          ['member', 'Members'],
-          ['worker', 'Workers'],
-          ['admin', 'Admins'],
-        ] as const).map(([type, label]) => <AccountTypeSection key={type} type={type} label={label} count={accountCounts[type]} request={request} />)}
-      </div>
+      <ul className="access-account-types">
+        {ACCOUNT_TYPES.map((item) => {
+          const Icon = item.icon
+          return <li key={item.type}>
+            <button className={`access-account-card is-${item.type}`} type="button" aria-haspopup="dialog" onClick={() => setOpenType(item)}>
+              <span className="access-account-card-icon" aria-hidden="true"><Icon size={20} /></span>
+              <span className="access-account-card-count">{accountCounts[item.type].toLocaleString('en-GB')}</span>
+              <span className="access-account-card-label">{item.label}</span>
+              <span className="access-account-card-text">{item.description}</span>
+              <span className="access-account-card-more">See who<span aria-hidden="true"> →</span></span>
+            </button>
+          </li>
+        })}
+      </ul>
     </section>}
 
     {profiles && <section aria-labelledby="access-roles-title">
@@ -129,50 +145,55 @@ function AccessManager({ canManage, canDelete }: { canManage: boolean; canDelete
 
     {profiles && canManage && editorProfile && <RoleEditorModal key={editorProfile === 'new' ? 'new' : editorProfile.id} profile={editorProfile === 'new' ? null : editorProfile} scopes={scopes}
       onClose={() => setEditorProfile(null)} onSaved={() => { setEditorProfile(null); setAttempt((n) => n + 1) }} />}
+    {openType && <AccountTypeModal key={openType.type} type={openType.type} label={openType.label} description={openType.description} count={accountCounts?.[openType.type] ?? 0} request={request} onClose={() => setOpenType(null)} />}
     {profiles && assignOpen && <AssignAccessModal profiles={profiles} canManage={canManage} onClose={() => setAssignOpen(false)} />}
   </div>
 }
 
-function AccountTypeSection({ type, label, count, request }: {
+/** Everyone with one account type, in a table, a page at a time. */
+function AccountTypeModal({ type, label, description, count, request, onClose }: {
   type: AccountType
   label: string
+  description: string
   count: number
   request: <T>(path: string) => Promise<T>
+  onClose: () => void
 }) {
-  const [expanded, setExpanded] = useState(false)
   const [page, setPage] = useState(1)
-  const [result, setResult] = useState<AccountTypePage | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [state, setState] = useState<{ page: number; result: AccountTypePage | null; error: string | null }>({ page: 0, result: null, error: null })
 
   useEffect(() => {
-    if (!expanded) return
     let active = true
     request<AccountTypePage>(`access/account-types/${type}/users?page=${page}`)
-      .then((value) => { if (active) { setResult(value); setError(null) } })
-      .catch((failure: unknown) => { if (active) setError(message(failure, `Could not load ${label.toLowerCase()}.`)) })
+      .then((result) => { if (active) setState({ page, result, error: null }) })
+      .catch((failure: unknown) => { if (active) setState({ page, result: null, error: message(failure, `Could not load ${label.toLowerCase()}.`) }) })
     return () => { active = false }
-  }, [expanded, label, page, request, type])
+  }, [label, page, request, type])
 
-  return <section className="access-account-type">
-    <button className="access-account-type-toggle" type="button" aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>
-      <span>{label}</span><span className="access-count">{count}</span>
-    </button>
-    {expanded && <>
-      {error && <p className="access-notice error" role="alert">{error}</p>}
-      {!result && !error && <Loading>Loading {label.toLowerCase()}…</Loading>}
-      {result && (result.data.length
-        ? <ul className="access-account-type-list">{result.data.map((account) => <li key={account.id}>
-          <span>{account.name}</span>
-          {account.permissionProfiles.length > 0 && <span className="access-badges">{account.permissionProfiles.map((profile) => <span className="access-badge" key={profile}>{profile}</span>)}</span>}
-        </li>)}</ul>
-        : <p className="access-muted">No {label.toLowerCase()} yet.</p>)}
-      {result && result.totalPages > 1 && <div className="access-account-type-pagination">
-        <button className="access-link-button" type="button" disabled={page <= 1} onClick={() => { setResult(null); setPage((value) => value - 1) }}>Previous</button>
-        <span>Page {result.page} of {result.totalPages}</span>
-        <button className="access-link-button" type="button" disabled={page >= result.totalPages} onClick={() => { setResult(null); setPage((value) => value + 1) }}>Next</button>
-      </div>}
-    </>}
-  </section>
+  const result = state.page === page ? state.result : null
+  const error = state.page === page ? state.error : null
+  const showRoles = type === 'admin'
+  return <Modal open size="large" title={`${label} (${count.toLocaleString('en-GB')})`} description={description} onClose={onClose}
+    footer={result && result.totalPages > 1 ? <div className="access-account-pages">
+      <button className="admin-outline-button" type="button" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>Previous</button>
+      <span>Page {result.page} of {result.totalPages}</span>
+      <button className="admin-outline-button" type="button" disabled={page >= result.totalPages} onClick={() => setPage((value) => value + 1)}>Next</button>
+    </div> : undefined}>
+    {error ? <p className="access-notice error" role="alert">{error}</p>
+      : !result ? <Loading>Loading {label.toLowerCase()}…</Loading>
+        : !result.data.length ? <p className="access-muted">No {label.toLowerCase()} yet.</p>
+          : <div className="admin-table-scroll" tabIndex={0} role="region" aria-label={label}>
+            <table className="admin-table access-account-table">
+              <thead><tr><th scope="col">Name</th>{showRoles && <th scope="col">Roles</th>}</tr></thead>
+              <tbody>{result.data.map((account) => <tr key={account.id}>
+                <th scope="row"><span className="access-account-person"><span className="access-account-initials" aria-hidden="true">{initials(account.name)}</span>{account.name}</span></th>
+                {showRoles && <td>{account.permissionProfiles.length
+                  ? <span className="access-badges">{account.permissionProfiles.map((profile) => <span className="access-badge" key={profile}>{profile}</span>)}</span>
+                  : <span className="access-muted">No roles</span>}</td>}
+              </tr>)}</tbody>
+            </table>
+          </div>}
+  </Modal>
 }
 
 const roleAccents = [
