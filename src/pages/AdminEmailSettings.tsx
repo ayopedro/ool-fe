@@ -15,6 +15,7 @@ import { cancelCampaign } from '../newsletter/api'
 import './Newsletter.css'
 import './AdminEmailSettings.css'
 import { AdminPageHeader } from '../components/AdminPageHeader'
+import { MemberEmailSettings } from '../admin/MemberEmailSettings'
 
 const fields = ['from', 'apiKey', 'provider', 'host', 'port', 'secure', 'username', 'password'] as const
 
@@ -30,11 +31,12 @@ export function AdminEmailSettings() {
   const { user, loading, error } = useAuth()
   const allowed = hasAdminScope(user, 'email-settings:manage')
   return <div className="admin-page admin-page-narrow">
-    <AdminPageHeader eyebrow="ADMINISTRATION" title="Email settings" description="Configure delivery separately for authentication emails and newsletters." />
+    <AdminPageHeader eyebrow="ADMINISTRATION" title="Email settings" description="What members can get by email, and how authentication emails and newsletters are delivered." />
     {loading && <Loading>Checking your access…</Loading>}
     {error && <p className="error" role="alert">{error}</p>}
     {!loading && !error && user && !allowed && <p className="newsletter-feedback">An administrator account with the email-settings:manage permission is required to manage email settings.</p>}
     {!loading && !error && user && allowed && <div key={user.id}>
+      <MemberEmailSettings />
       <EmailSettingsForm
         id="auth"
         title="Authentication emails"

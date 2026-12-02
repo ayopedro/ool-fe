@@ -34,6 +34,7 @@ import { RequireAuth } from './auth/RequireAuth'
 import { FellowshipDetail, FellowshipDirectory } from './pages/Fellowships'
 import { AdminFellowshipManual, FellowshipManual, FellowshipManualLesson } from './pages/FellowshipManual'
 import { AdminNewsletter, Newsletter, NewsletterTokenAction } from './pages/Newsletter'
+import { EmailUnsubscribe } from './pages/EmailUnsubscribe'
 import { AdminTestimonies, SubmitTestimony } from './pages/Testimonies'
 import { FeedbackStaff, RecognitionDetail, RecognitionFeedback, PublicFeedback } from './pages/RecognitionFeedback'
 import { AdminEmailSettings } from './pages/AdminEmailSettings'
@@ -136,6 +137,7 @@ function routeElements() {
             <Route path="bulletins" element={<Bulletins />} />
             <Route path="newsletter/confirm" element={<NewsletterTokenAction key="confirm" action="confirm" />} />
             <Route path="newsletter/unsubscribe" element={<NewsletterTokenAction key="unsubscribe" action="unsubscribe" />} />
+            <Route path="email/unsubscribe" element={<EmailUnsubscribe />} />
             <Route path="sunday-school" element={<Navigate to="/sunday-school/manual" replace />} />
             <Route path="sunday-school/manual" element={<FellowshipManual key="school" kind="sunday-school" />} />
             <Route path="sunday-school/manual/:lessonId" element={<FellowshipManualLesson key="school" kind="sunday-school" />} />

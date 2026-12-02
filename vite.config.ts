@@ -21,7 +21,7 @@ function seo(siteUrl: string, apiUrl: string | undefined): Plugin {
     transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', base).replaceAll('%SHARE_IMAGE_URL%', shareImage),
     generateBundle() {
       const today = new Date().toISOString().slice(0, 10)
-      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\nDisallow: /portal\nDisallow: /admin\nDisallow: /studio\nDisallow: /login\nDisallow: /signup\n\nSitemap: ${base}/sitemap.xml\n` })
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\nDisallow: /portal\nDisallow: /admin\nDisallow: /studio\nDisallow: /login\nDisallow: /signup\nDisallow: /email\n\nSitemap: ${base}/sitemap.xml\n` })
       this.emitFile({
         type: 'asset',
         fileName: 'sitemap.xml',
