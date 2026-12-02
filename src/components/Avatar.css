@@ -1,0 +1,2 @@
+.avatar-photo { overflow: hidden; padding: 0 !important; background: #ece4f3 !important; }
+.avatar-photo img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }

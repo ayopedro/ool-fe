@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
+import { ImageUpload } from '../components/ImageUpload'
 import { Loading } from '../components/Loading'
 import { toast } from 'sonner'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from 'react-router-dom'
 import { Check, Crown, Plus, UserMinus, UserPlus, X } from 'lucide-react'
@@ -117,7 +118,8 @@ function GroupManager({ canWrite, canDelete, canReadMembers, canWriteMembers }: 
 
 function GroupEditor({ group, onCancel, onSaved }: { group: Group | null; onCancel: () => void; onSaved: (group: Group) => void }) {
   const defaults: GroupValues = group ? { name: group.name, tagline: group.tagline, description: group.description, leader: group.leader, activities: group.activities, image: group.image ?? '', audience: group.audience ?? '', hue: group.hue ?? '', access: group.access, allowRota: Boolean(group.allowRota) } : empty
-  const { register, handleSubmit, setError: setFieldError, formState: { errors } } = useForm<GroupValues>({ resolver: zodResolver(groupFormSchema(group)), defaultValues: defaults })
+  const { register, handleSubmit, setValue, control, setError: setFieldError, formState: { errors } } = useForm<GroupValues>({ resolver: zodResolver(groupFormSchema(group)), defaultValues: defaults })
+  const image = useWatch({ control, name: 'image' })
   const [busy, setBusy] = useState(false)
   async function submit(values: GroupValues) {
     if (busy) return
@@ -134,7 +136,7 @@ function GroupEditor({ group, onCancel, onSaved }: { group: Group | null; onCanc
     <label>Leader<span className="small">The name shown on the group. To give someone access to run the group, make them its leader under Manage members.</span><input {...register('leader')} maxLength={200} required aria-invalid={Boolean(errors.leader)} aria-describedby={errors.leader ? 'group-leader-error' : undefined} /><FormError id="group-leader-error" message={errors.leader?.message} /></label>
     <label>Activities<textarea {...register('activities')} maxLength={10000} rows={3} required aria-invalid={Boolean(errors.activities)} aria-describedby={errors.activities ? 'group-activities-hint group-activities-error' : 'group-activities-hint'} /><span className="small" id="group-activities-hint">Enter one activity per line.</span><FormError id="group-activities-error" message={errors.activities?.message} /></label>
     <label>Who is it for? (optional)<input {...register('audience')} maxLength={500} aria-invalid={Boolean(errors.audience)} aria-describedby={errors.audience ? 'group-audience-error' : undefined} /><FormError id="group-audience-error" message={errors.audience?.message} /></label>
-    <label>Image URL (optional)<input {...register('image')} type="url" maxLength={2048} aria-invalid={Boolean(errors.image)} aria-describedby={errors.image ? 'group-image-error' : undefined} /><FormError id="group-image-error" message={errors.image?.message} /></label>
+    <div><ImageUpload label="Banner picture (optional)" folder="groups" value={image ?? ''} disabled={busy} hint="Shown on the group’s card and page. Without one, the colour below is used." onChange={(url) => setValue('image', url, { shouldDirty: true, shouldValidate: true })} /><FormError id="group-image-error" message={errors.image?.message} /></div>
     <label>Hue (optional)<input {...register('hue')} maxLength={20} aria-invalid={Boolean(errors.hue)} aria-describedby={errors.hue ? 'group-hue-error' : undefined} /><FormError id="group-hue-error" message={errors.hue?.message} /></label>
     <label>Membership<select {...register('access')} aria-invalid={Boolean(errors.access)} aria-describedby={errors.access ? 'group-access-error' : undefined}>{group?.access === '' && <option value="">Contact the church</option>}<option value="open">Open to join</option><option value="closed">Requires approval</option><option value="information-only">Information only</option></select><FormError id="group-access-error" message={errors.access?.message} /></label>
     <label className="cms-checkbox"><input type="checkbox" {...register('allowRota')} /><span>Allow rota <span className="small">(lets the group plan a monthly rota of who serves when)</span></span></label>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Avatar } from '../components/Avatar'
 import { Pagination } from '../components/Pagination'
 import { PAGE_SIZE } from '../components/pageSize'
 import { Loading } from '../components/Loading'
@@ -49,7 +50,7 @@ export function LivePeople() {
       {result && <>
         <p role="status">{result.total} {result.total === 1 ? 'person' : 'people'} found</p>
         {result.data.length ? <div className="people-list">{result.data.map((person) => <Link key={person.id} to={`/portal/people/${encodeURIComponent(person.id)}`}>
-          <span className="wall-avatar" aria-hidden="true">{`${person.firstName[0] ?? ''}${person.lastName[0] ?? ''}`}</span>
+          <Avatar className="wall-avatar" name={person.name} photoUrl={person.photoUrl} initials={`${person.firstName[0] ?? ''}${person.lastName[0] ?? ''}`} />
           <span><strong>{person.name}</strong>{(person.email || person.phone) && <small>{[person.email, person.phone].filter(Boolean).join(' · ')}</small>}</span>
           <ChevronRight size={18} aria-hidden="true" />
         </Link>)}</div> : <p className="people-empty">No members match your search.</p>}

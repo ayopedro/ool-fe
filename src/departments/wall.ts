@@ -9,7 +9,7 @@ export type WallPost = {
   parentId: string | null
   content: string
   createdAt: string
-  author: { id: string; name: string }
+  author: { id: string; name: string; photoUrl?: string | null }
   isOwner: boolean
   canDelete: boolean
 }
@@ -24,7 +24,7 @@ export type DepartmentDetail = {
   leaderName: string
   image: string | null
   hue: string | null
-  members: { id: string; firstName: string; lastName: string }[]
+  members: { id: string; firstName: string; lastName: string; photoUrl?: string | null }[]
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
