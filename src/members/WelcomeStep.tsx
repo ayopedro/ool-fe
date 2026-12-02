@@ -5,6 +5,7 @@ import { useAuth } from '../auth/useAuth'
 import { GroupCover } from '../components/GroupCard'
 import { Loading } from '../components/Loading'
 import { ProfilePhoto } from './ProfilePhoto'
+import { saveEmailPreferences } from '../notifications/emails'
 import './WelcomeStep.css'
 
 type Department = { id: string; name: string; tagline: string; image: string | null; hue: string | null }
@@ -19,6 +20,8 @@ export function WelcomeStep() {
   const [failed, setFailed] = useState(false)
   const [chosen, setChosen] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
+  // Asked once here: the weekly summary and event reminders by email (off unless ticked).
+  const [emails, setEmails] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -38,6 +41,7 @@ export function WelcomeStep() {
       const picked = skip ? [] : chosen
       const results = await Promise.allSettled(picked.map((id) => request(`departments/${encodeURIComponent(id)}/join`, 'POST')))
       const missed = picked.filter((_, index) => results[index].status === 'rejected')
+      if (!skip && emails) await saveEmailPreferences({ weeklySummary: true, eventReminders: true }).catch(() => toast.error('Your email choice wasn’t saved. You can turn it on in your profile.'))
       const { onboardedAt } = await request<{ onboardedAt: string }>('members/me/onboarding', 'POST')
       updateProfile({ onboardedAt })
       if (missed.length) {
@@ -79,6 +83,11 @@ export function WelcomeStep() {
             </li>
           })}</ul>}
     </section>
+
+    <label className="welcome-emails">
+      <input type="checkbox" checked={emails} disabled={busy} onChange={(event) => setEmails(event.target.checked)} />
+      <span><strong>Email me a weekly summary and event reminders</strong><small>What’s on each week, and a reminder the day before events. You can change this any time in your profile.</small></span>
+    </label>
 
     <footer className="welcome-step-actions">
       <button className="btn" type="button" disabled={busy} onClick={() => { void finish(false) }}>

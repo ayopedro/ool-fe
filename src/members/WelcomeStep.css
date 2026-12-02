@@ -24,3 +24,7 @@
   .welcome-serve { grid-template-columns: 1fr; padding: 1.1rem; }
   .welcome-step-actions .btn { flex: 1 1 100%; justify-content: center; }
 }
+.welcome-emails { display: flex; align-items: flex-start; gap: .75rem; margin-top: 1.25rem; padding: 1rem 1.25rem; border: 1px solid #e5dfe9; border-radius: .8rem; background: #fff; cursor: pointer; }
+.welcome-emails input { flex: none; width: 1.15rem; height: 1.15rem; margin-top: .2rem; accent-color: #3c1076; }
+.welcome-emails strong, .welcome-emails small { display: block; }
+.welcome-emails small { margin-top: .15rem; color: #61516f; font-size: .88rem; line-height: 1.45; }

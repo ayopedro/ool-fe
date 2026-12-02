@@ -64,6 +64,7 @@ const ACTIONS: Record<string, { named: string; unnamed: string; icon: LucideIcon
   livestream_settings_update: { named: 'changed the livestream settings', unnamed: 'changed the livestream settings', icon: Settings, mark: 'edit' },
   auth_email_settings_update: { named: 'changed the sign-in email settings', unnamed: 'changed the sign-in email settings', icon: Settings, mark: 'edit' },
   newsletter_email_settings_update: { named: 'changed the newsletter email settings', unnamed: 'changed the newsletter email settings', icon: Settings, mark: 'edit' },
+  member_email_settings_update: { named: 'changed when member emails go out', unnamed: 'changed when member emails go out', icon: Settings, mark: 'edit' },
 }
 
 const MARKS: Record<Mark, { icon: LucideIcon; label: string }> = {

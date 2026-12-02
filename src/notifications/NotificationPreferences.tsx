@@ -8,6 +8,7 @@ import {
   setNotificationTypeMuted,
 } from './api'
 import type { NotificationFellowship, NotificationPreferences as Preferences, NotificationType } from './api'
+import { EmailPreferences } from './EmailPreferences'
 import './NotificationPreferences.css'
 
 const types: { type: NotificationType; label: string; description: string }[] = [
@@ -81,6 +82,10 @@ export function NotificationPreferences() {
 
   return (
     <div className="notification-settings">
+      <h3>By email</h3>
+      <p>Choose what the church emails you. Nothing is sent until you turn it on.</p>
+      <EmailPreferences />
+      <h3>In Oasis Connect</h3>
       <p>Mute future notifications by type or fellowship. Notifications you already have stay put.</p>
       {preferencesError && <p className="notifications-error" role="alert">{preferencesError}</p>}
       {!preferences && !preferencesError && <Loading>Loading preferences…</Loading>}
