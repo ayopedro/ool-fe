@@ -17,8 +17,14 @@
 .admin-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .6rem; }
 .admin-toolbar > :first-child { margin-right: auto; }
 .admin-toolbar-count { color: var(--admin-muted); font-size: .9rem; font-weight: 600; }
-.admin-switch { display: inline-flex; align-items: center; gap: .55rem; color: #493a5c; font-size: .9rem; font-weight: 600; cursor: pointer; }
-.admin-switch input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: #3c1076; }
+.admin-switch { display: inline-flex; align-items: center; gap: .6rem; color: #493a5c; font-size: .9rem; font-weight: 600; cursor: pointer; }
+.admin-switch input { appearance: none; position: relative; flex-shrink: 0; width: 2.5rem; height: 1.4rem; margin: 0; border-radius: 999px; background: #c9bdd3; cursor: pointer; transition: background .15s; }
+.admin-switch input::after { content: ''; position: absolute; top: .2rem; left: .2rem; width: 1rem; height: 1rem; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .3); transition: transform .15s; }
+.admin-switch input:checked { background: #3c1076; }
+.admin-switch input:checked::after { transform: translateX(1.1rem); }
+.admin-switch input:focus-visible { outline: 2px solid #3c1076; outline-offset: 2px; }
+.admin-switch input:disabled { opacity: .6; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { .admin-switch input, .admin-switch input::after { transition: none; } }
 
 /* List rows become a single card with dividers */
 .admin-main .cms-list { border: 1px solid var(--admin-border); border-radius: .9rem; background: #fff; overflow: hidden; }
