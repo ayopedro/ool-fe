@@ -124,7 +124,6 @@ function DepartmentEditor({ department, onClose, onSaved }: { department: Depart
     </div>
     <label>Description<textarea required value={values.description} onChange={(event) => setValues({ ...values, description: event.target.value })} /></label>
     <label>Activities (one per line)<textarea value={values.activities} onChange={(event) => setValues({ ...values, activities: event.target.value })} /></label>
-    <label className="cms-checkbox"><input type="checkbox" checked={values.isPublic} onChange={(event) => setValues({ ...values, isPublic: event.target.checked })} /> Show in the public directory</label>
     {error && <p role="alert" className="error">{error}</p>}
     <div className="cms-actions"><button className="btn btn-small" disabled={busy}>Save department</button><button className="admin-outline-button" type="button" disabled={busy} onClick={onClose}>Cancel</button></div>
   </form>

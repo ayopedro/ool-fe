@@ -18,7 +18,7 @@ import { DepartmentEvents } from '../departments/DepartmentEvents'
 import { DepartmentRoster } from '../departments/DepartmentRoster'
 import { TeamActions, type TeamAction } from '../departments/TeamActions'
 import { ChurchCalendar } from '../calendar/ChurchCalendar'
-import { hasAdminScope } from '../auth/permissions'
+import { hasAdminScope, isWorker } from '../auth/permissions'
 import { listGroupMembers } from '../groups/api'
 import './DepartmentWall.css'
 
@@ -168,9 +168,10 @@ export function CommunityWall({ target, access, info, backTo }: { target: WallTa
   const teamId = isGroup ? target.ref : detail?.id
   // Leaders and team admins plan the rota; admins who manage events can also add events here.
   const canManageEvents = access.canModerate || hasAdminScope(user, 'events:write')
+  const canManageRota = access.canModerate || (access.isMember === true && isWorker(user))
   const rotaEnabled = !isGroup || Boolean(info?.allowRota)
   const activeTab = tab === 'rota' && !rotaEnabled ? 'wall' : tab
-  const actions: TeamAction[] = [...(canManageEvents ? ['event' as const] : []), ...(access.canModerate && rotaEnabled ? ['rota' as const] : [])]
+  const actions: TeamAction[] = [...(canManageEvents ? ['event' as const] : []), ...(canManageRota && rotaEnabled ? ['rota' as const] : [])]
   // Only people in the team (and its leader or admins who run it) see who else is in it.
   const canSeeMembers = access.isMember !== false || access.canModerate
   const groupMembers = useGroupMembers(isGroup && (activeTab === 'rota' || (activeTab === 'members' && canSeeMembers)) ? target.ref : null)
@@ -218,7 +219,7 @@ export function CommunityWall({ target, access, info, backTo }: { target: WallTa
       </section>
       : activeTab === 'rota' ? <section className="dept-wall-panel" id="team-panel" role="tabpanel" aria-labelledby="team-tab-rota">
         {!teamId || (isGroup && !groupMembers) ? <Loading>Loading the rota…</Loading>
-          : <DepartmentRoster team={{ kind: target.kind, id: teamId }} members={isGroup ? groupMembers ?? [] : detail?.members ?? []} canManage={access.canModerate} editing={action === 'rota'} onEditingChange={(open) => setAction(open ? 'rota' : null)} />}
+          : <DepartmentRoster team={{ kind: target.kind, id: teamId }} members={isGroup ? groupMembers ?? [] : detail?.members ?? []} canManage={canManageRota} canDelete={access.canModerate} editing={action === 'rota'} onEditingChange={(open) => setAction(open ? 'rota' : null)} />}
       </section>
       : <section className="dept-wall-feed" id="team-panel" role="tabpanel" aria-labelledby="team-tab-wall">
       {!isGroup && access.canModerate && detail && <div className="dept-wall-requests"><DepartmentRequests departmentId={detail.id} /></div>}

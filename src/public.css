@@ -93,7 +93,7 @@ cite { display: block; font: 700 .9rem var(--sans); color: #3c1076; margin-top: 
   .page-top { padding-top: 4rem; }
   .split { grid-template-columns: 1fr; }
   .hero-inner { grid-template-columns: 1fr; padding-block: 3rem 2rem; }
-  .hero::before { background: linear-gradient(180deg, #120928e6 0%, #180d32cc 60%, #120928f2 100%); }
+  .hero::before { background: linear-gradient(180deg, #120928d9 0%, #180d32b8 60%, #120928e6 100%); }
   .section-heading { align-items: start; flex-direction: column; gap: 1rem; }
   .row { flex-wrap: wrap; }
 }
