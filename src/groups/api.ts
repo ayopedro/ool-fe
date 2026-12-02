@@ -16,6 +16,7 @@ const groupValuesSchema = z.object({
   hue: z.string().trim().max(20),
   access: z.enum(['', 'open', 'closed', 'information-only']),
   allowRota: z.boolean(),
+  isPrivate: z.boolean(),
 })
 
 export type GroupValues = z.infer<typeof groupValuesSchema>
@@ -33,6 +34,7 @@ const groupSchema = z.object({
   access: z.enum(['', 'open', 'closed', 'information-only']),
   leaderMemberId: z.string().nullable().optional(),
   allowRota: z.boolean().optional(),
+  isPrivate: z.boolean().optional(),
 })
 export type Group = z.infer<typeof groupSchema>
 export function groupFormSchema(group: Group | null) {
@@ -60,10 +62,14 @@ export async function listGroups() {
   return z.array(groupSchema).parse(await authenticatedRequest<unknown>('groups'))
 }
 
+export async function getGroup(id: string) {
+  return groupSchema.parse(await authenticatedRequest<unknown>(groupPath(id)))
+}
+
 export async function saveGroup(values: GroupValues, group?: Group) {
   const body: Partial<GroupValues> = {}
   for (const field of Object.keys(values) as (keyof GroupValues)[]) {
-    if (!group || values[field] !== (field === 'allowRota' ? Boolean(group.allowRota) : group[field] ?? '')) {
+    if (!group || values[field] !== (field === 'allowRota' || field === 'isPrivate' ? Boolean(group[field]) : group[field] ?? '')) {
       Object.assign(body, { [field]: values[field] })
     }
   }

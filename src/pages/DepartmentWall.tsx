@@ -10,7 +10,6 @@ import { useConfirmation } from '../components/Confirmation'
 import { GroupCover } from '../components/GroupCard'
 import { DepartmentMembership, GroupDetail, GroupMembership } from './Groups'
 import { joinMode } from '../content/groupAccess'
-import { useContent } from '../content/ContentContext'
 import { createWallPost, deleteWallPost, getDepartmentDetail, getWallAccess, getWallPosts, getWallReplies, replyToWallPost } from '../departments/wall'
 import type { DepartmentDetail, WallAccess, WallPost, WallTarget, WallThread } from '../departments/wall'
 import { PrayerWall } from './PrayerWall'
@@ -20,7 +19,8 @@ import { DepartmentRoster } from '../departments/DepartmentRoster'
 import { TeamActions, type TeamAction } from '../departments/TeamActions'
 import { ChurchCalendar } from '../calendar/ChurchCalendar'
 import { hasAdminScope, isWorker } from '../auth/permissions'
-import { listGroupMembers } from '../groups/api'
+import { addGroupMember, getGroup, listGroupMembers, type Group } from '../groups/api'
+import { MemberSelect, type MemberOption } from '../components/MemberSelect'
 import './DepartmentWall.css'
 
 function message(failure: unknown, fallback: string) {
@@ -65,12 +65,9 @@ export const groupMembershipChanged = 'group-membership-changed'
 export function GroupPage() {
   const { slug = '' } = useParams()
   const { user } = useAuth()
-  const { content, directoryStatus } = useContent()
-  const entry = directoryStatus.groups === 'ready' ? content.groups.find((item) => item.id === slug || item.backendId === slug) : undefined
-  const ref = entry?.backendId
   const [attempt, setAttempt] = useState(0)
-  const [access, setAccess] = useState<{ key: string; value: WallAccess | null }>({ key: '', value: null })
-  const key = `${ref ?? ''}:${user?.id ?? ''}:${attempt}`
+  const [state, setState] = useState<{ key: string; group: Group | null; access: WallAccess | null }>({ key: '', group: null, access: null })
+  const key = `${slug}:${user?.id ?? ''}:${attempt}`
 
   useEffect(() => {
     const refresh = () => setAttempt((n) => n + 1)
@@ -79,22 +76,25 @@ export function GroupPage() {
   }, [])
 
   useEffect(() => {
-    if (!user || !ref) return
+    if (!user || !slug) return
     let active = true
-    getWallAccess({ kind: 'groups', ref }).then((value) => { if (active) setAccess({ key, value }) })
-      .catch(() => { if (active) setAccess({ key, value: null }) })
+    getGroup(slug).then(async (group) => {
+      const access = await getWallAccess({ kind: 'groups', ref: group.id })
+      if (active) setState({ key, group, access })
+    }).catch(() => { if (active) setState({ key, group: null, access: null }) })
     return () => { active = false }
-  }, [user, ref, key])
+  }, [user, slug, key])
 
-  if (!entry || !ref || !user) return <GroupDetail />
-  if (access.key !== key) return <Loading>Loading the group…</Loading>
-  if (!access.value?.canView) return <GroupDetail />
-  return <CommunityWall key={ref} target={{ kind: 'groups', ref }} access={access.value}
-    info={{ id: entry.id, name: entry.name, tagline: entry.tagline ?? '', image: entry.image || null, hue: entry.hue || null, leaderName: entry.leader || null, joinAccess: entry.access, allowRota: entry.allowRota === 'true' }} />
+  if (!user) return <GroupDetail />
+  if (state.key !== key) return <Loading>Loading the group…</Loading>
+  if (!state.group || !state.access?.canView) return <GroupDetail />
+  const group = state.group
+  return <CommunityWall key={group.id} target={{ kind: 'groups', ref: group.id }} access={state.access}
+    info={{ id: group.slug ?? group.id, name: group.name, tagline: group.tagline, image: group.image, hue: group.hue, leaderName: group.leader, joinAccess: group.access, allowRota: group.allowRota, isPrivate: group.isPrivate }} />
 }
 
 /** Header details for walls whose details come from elsewhere (groups). */
-export type WallInfo = { id: string; name: string; tagline: string; image: string | null; hue: string | null; leaderName: string | null; memberCount?: number; joinAccess?: string; allowRota?: boolean }
+export type WallInfo = { id: string; name: string; tagline: string; image: string | null; hue: string | null; leaderName: string | null; memberCount?: number; joinAccess?: string; allowRota?: boolean; isPrivate?: boolean }
 
 /** The private wall of a department or group. The Intercessors department also gets its prayer wall as a tab. */
 export function CommunityWall({ target, access, info, backTo }: { target: WallTarget; access: WallAccess; info?: WallInfo; backTo?: string }) {
@@ -175,7 +175,8 @@ export function CommunityWall({ target, access, info, backTo }: { target: WallTa
   const actions: TeamAction[] = [...(canManageEvents ? ['event' as const] : []), ...(canManageRota && rotaEnabled ? ['rota' as const] : [])]
   // Only people in the team (and its leader or admins who run it) see who else is in it.
   const canSeeMembers = access.isMember !== false || access.canModerate
-  const groupMembers = useGroupMembers(isGroup && (activeTab === 'rota' || (activeTab === 'members' && canSeeMembers)) ? target.ref : null)
+  const [membersVersion, setMembersVersion] = useState(0)
+  const groupMembers = useGroupMembers(isGroup && (activeTab === 'rota' || (activeTab === 'members' && canSeeMembers)) ? target.ref : null, membersVersion)
   const tabs: { key: TeamTab; label: string; icon: typeof Users }[] = [
     { key: 'wall', label: isGroup ? 'Group wall' : 'Department wall', icon: MessageCircle },
     ...(isIntercessors ? [{ key: 'prayer' as const, label: 'Prayer wall', icon: HandHeart }] : []),
@@ -195,7 +196,7 @@ export function CommunityWall({ target, access, info, backTo }: { target: WallTa
           {members.length > 0 && <span className="dept-wall-avatars" aria-hidden="true">{members.slice(0, 5).map((member) => <span key={member.id}>{initials(`${member.firstName} ${member.lastName}`)}</span>)}</span>}
           <span><Users size={15} aria-hidden="true" />{memberCount !== undefined ? `${memberCount} ${memberCount === 1 ? 'member' : 'members'}` : 'Members only'}{leaderName ? ` · Led by ${leaderName}` : ''}</span>
         </div>
-        {access.isMember === false && (isGroup
+        {access.isMember === false && !info?.isPrivate && (isGroup
           ? joinMode(info?.joinAccess) !== 'none' && <div className="dept-wall-join"><GroupMembership id={target.ref} access={joinMode(info?.joinAccess) === 'open' ? 'open' : 'closed'} returnTo={`/portal/groups/${encodeURIComponent(info?.id ?? target.ref)}`} /></div>
           : detail && <div className="dept-wall-join"><DepartmentMembership id={detail.id} returnTo={`/portal/departments/${encodeURIComponent(detail.slug)}`} /></div>)}
       </div>
@@ -225,6 +226,7 @@ export function CommunityWall({ target, access, info, backTo }: { target: WallTa
       : <section className="dept-wall-feed" id="team-panel" role="tabpanel" aria-labelledby="team-tab-wall">
       {!isGroup && access.canModerate && detail && <div className="dept-wall-requests"><DepartmentRequests departmentId={detail.id} /></div>}
       {isGroup && access.canModerate && <div className="dept-wall-requests"><DepartmentRequests kind="groups" departmentId={target.ref} /></div>}
+      {isGroup && info?.isPrivate && access.canModerate && <PrivateGroupMemberAdder groupId={target.ref} onAdded={() => setMembersVersion((n) => n + 1)} />}
       <h2 id="dept-wall-title" className="sr-only">{isGroup ? 'Group wall' : 'Department wall'}</h2>
       <p className="dept-wall-note">{isGroup && access.isOpen ? `This is an open group, so anyone in the church can read these posts. Only members can post.` : `Only members of this ${noun} can see these posts.`}</p>
       {access.canPost ? <form className="dept-wall-composer" onSubmit={(event) => { void share(event) }}>
@@ -263,7 +265,7 @@ function TeamMembers({ members, leaderName, noun }: { members: { id: string; fir
 type TeamTab = 'wall' | 'prayer' | 'calendar' | 'rota' | 'members'
 
 /** A group's members, for putting them on its rota. Departments include theirs in their details. */
-function useGroupMembers(groupId: string | null) {
+function useGroupMembers(groupId: string | null, version: number) {
   const [state, setState] = useState<{ id: string; members: { id: string; firstName: string; lastName: string }[] } | null>(null)
   useEffect(() => {
     if (!groupId) return
@@ -271,8 +273,30 @@ function useGroupMembers(groupId: string | null) {
     listGroupMembers(groupId).then((people) => { if (active) setState({ id: groupId, members: people.map((person) => person.member) }) })
       .catch(() => { if (active) setState({ id: groupId, members: [] }) })
     return () => { active = false }
-  }, [groupId])
+  }, [groupId, version])
   return groupId && state?.id === groupId ? state.members : null
+}
+
+function PrivateGroupMemberAdder({ groupId, onAdded }: { groupId: string; onAdded: () => void }) {
+  const [member, setMember] = useState<MemberOption | null>(null)
+  const [busy, setBusy] = useState(false)
+  async function add() {
+    if (!member || busy) return
+    setBusy(true)
+    try {
+      await addGroupMember(groupId, member.id)
+      toast.success(`${member.name} was added to the group.`)
+      setMember(null)
+      onAdded()
+    } catch (failure) {
+      toast.error(message(failure, 'Could not add the member.'))
+    } finally { setBusy(false) }
+  }
+  return <section className="dept-wall-requests" aria-labelledby="private-group-add-label">
+    <h3 id="private-group-add-label">Add a member</h3>
+    <MemberSelect value={member} onChange={setMember} labelledBy="private-group-add-label" disabled={busy} />
+    <button className="btn btn-small" type="button" disabled={!member || busy} onClick={() => { void add() }}>Add member</button>
+  </section>
 }
 
 function PostBody({ post, busy, onDelete }: { post: WallPost; busy: string | null; onDelete: (post: WallPost) => void }) {
