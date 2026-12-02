@@ -197,7 +197,7 @@ export function GroupMembership({ id, access, returnTo }: { id: string; access: 
   return <div>
     {error && <p role="alert">{error} {!status && <button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button>}</p>}
     {!status && !error && <Loading>Checking membership…</Loading>}
-    {status && <><p>{status === 'member' ? 'You are a member.' : status === 'pending' ? 'Your request is pending.' : ''}</p>{status === 'none' && access === 'closed' && !isWorker(user) ? <p>Only workers can request to join this group.</p> : <button className="btn" type="button" disabled={busy} onClick={() => { void change() }}>{status === 'member' ? 'Leave group' : status === 'pending' ? 'Cancel request' : access === 'closed' ? 'Request to join' : 'Join group'}</button>}</>}
+    {status && <><p>{status === 'member' ? 'You are a member.' : status === 'pending' ? 'Your request is pending.' : ''}</p>{status === 'member' && user.isSuperAdmin ? <p>The account owner is a member of every group.</p> : status === 'none' && access === 'closed' && !isWorker(user) ? <p>Only workers can request to join this group.</p> : <button className="btn" type="button" disabled={busy} onClick={() => { void change() }}>{status === 'member' ? 'Leave group' : status === 'pending' ? 'Cancel request' : access === 'closed' ? 'Request to join' : 'Join group'}</button>}</>}
   </div>
 }
 

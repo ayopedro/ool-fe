@@ -142,11 +142,12 @@
 .access-role-view li > span:last-child { color: #6e6377; font-size: .85rem; }
 .access-role-view li .access-role-flag { width: fit-content; }
 
-/* Account types: three cards, each opening a table of its people. */
+/* Account types: each card opens a table of its people. */
 .access-account-types { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; margin: 0 0 2rem; padding: 0; list-style: none; }
 .access-account-card { --card-accent: #3c1076; --card-soft: #efe7f6; display: grid; grid-template-columns: auto 1fr; grid-template-areas: 'icon count' 'label label' 'text text' 'more more'; grid-template-rows: auto auto 1fr auto; align-items: center; gap: .35rem .85rem; width: 100%; height: 100%; padding: 1.15rem 1.25rem; border: 1px solid var(--access-border, #e5e0e8); border-top: 4px solid var(--card-accent); border-radius: .9rem; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; }
 .access-account-card.is-worker { --card-accent: #b5376b; --card-soft: #fbe9f1; }
 .access-account-card.is-admin { --card-accent: #c27a22; --card-soft: #fbf0e1; }
+.access-account-card.is-owner { --card-accent: #0e6471; --card-soft: #e4f4f4; }
 .access-account-card:hover { box-shadow: 0 10px 24px rgba(28, 22, 43, .08); transform: translateY(-2px); }
 .access-account-card:focus-visible { outline: 3px solid #6d28a5; outline-offset: 2px; }
 .access-account-card-icon { grid-area: icon; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: .7rem; background: var(--card-soft); color: var(--card-accent); }

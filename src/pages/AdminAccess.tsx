@@ -18,15 +18,15 @@ import './AdminAccess.css'
 
 type Profile = { id: string; name: string; description: string | null; scopes: Scope[] }
 type UserAccess = { id: string; role: string; roles?: string[]; isSuperAdmin: boolean; permissionProfiles: { id: string; name: string }[] }
-type AccountType = 'member' | 'worker' | 'admin'
+type AccountType = 'member' | 'worker' | 'admin' | 'owner'
 type AccountTypeCounts = Record<AccountType, number>
 type AccountTypePage = { data: { id: string; name: string; email?: string; permissionProfiles: string[] }[]; page: number; totalPages: number; total?: number }
 
-/** The three kinds of account. There are only ever these three. */
 const ACCOUNT_TYPES: { type: AccountType; label: string; description: string; icon: LucideIcon }[] = [
   { type: 'member', label: 'Members', description: 'Everyone with an Oasis Connect account.', icon: UsersRound },
   { type: 'worker', label: 'Workers', description: 'Members who serve. They can join departments and private groups, and plan rotas.', icon: HandHeart },
   { type: 'admin', label: 'Admins', description: 'Can open the church workspace, with the permissions of their roles.', icon: ShieldCheck },
+  { type: 'owner', label: 'Account owner', description: 'Has full administrative access. This account type cannot be assigned here.', icon: ShieldCheck },
 ]
 
 function message(failure: unknown, fallback: string) {
@@ -426,7 +426,7 @@ function AssignAccessModal({ profiles, canManage, onClose }: { profiles: Profile
     } catch (failure) { toast.error(message(failure, 'Could not change user access.')) } finally { setBusy(false) }
   }
 
-  const editing = target && canManage
+  const editing = target && canManage && !target.isSuperAdmin
   return <Modal open title={canManage ? 'Assign access' : 'Look up user'} description={target ? undefined : canManage ? 'Find a person, then choose what they can access.' : 'Check the role and permissions someone has.'} onClose={onClose}
     footer={editing ? <>
       <button className="btn btn-ghost btn-small" type="button" onClick={onClose}>Cancel</button>
@@ -450,9 +450,9 @@ function AssignAccessModal({ profiles, canManage, onClose }: { profiles: Profile
           <strong>{displayName}</strong>
           {account && <span>{account.email}</span>}
           <span className="access-badges">
-            {currentRoles.map((item) => <span key={item} className={`access-badge ${item}`}>{item === 'admin' ? 'Admin' : item === 'worker' ? 'Worker' : 'Member'}</span>)}
+            {!target.isSuperAdmin && currentRoles.map((item) => <span key={item} className={`access-badge ${item}`}>{item === 'admin' ? 'Admin' : item === 'worker' ? 'Worker' : 'Member'}</span>)}
             {target.permissionProfiles.map((profile) => <span key={profile.id} className="access-badge">{profile.name}</span>)}
-            {target.isSuperAdmin && <span className="access-badge super">Super admin</span>}
+            {target.isSuperAdmin && <span className="access-badge super">Account owner</span>}
           </span>
         </div>
         <button className="access-link-button" type="button" onClick={reset}>Change person</button>
