@@ -64,7 +64,7 @@ export function PortalLayout() {
             <p>Community</p>
             <NavLink to="/portal" end onClick={() => setMenuOpen(false)}><House size={19} aria-hidden="true" />My feed</NavLink>
             <NavLink to="/portal/calendar" onClick={() => setMenuOpen(false)}><CalendarDays size={19} aria-hidden="true" />Calendar</NavLink>
-            {(user.role === 'member' || user.role === 'admin') && <NavLink to="/portal/people" onClick={() => setMenuOpen(false)}><Contact size={19} aria-hidden="true" />People</NavLink>}
+            {(user.role === 'member' || user.role === 'worker' || user.role === 'admin') && <NavLink to="/portal/people" onClick={() => setMenuOpen(false)}><Contact size={19} aria-hidden="true" />People</NavLink>}
             <NavLink to="/portal/groups" onClick={() => setMenuOpen(false)}><UsersRound size={19} aria-hidden="true" />Groups</NavLink>
             <NavLink to="/portal/departments" onClick={() => setMenuOpen(false)}><Building2 size={19} aria-hidden="true" />Departments</NavLink>
             <NavLink to="/portal/fellowships" onClick={() => setMenuOpen(false)}><Home size={19} aria-hidden="true" />House fellowships</NavLink>
