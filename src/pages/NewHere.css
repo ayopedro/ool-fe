@@ -13,9 +13,10 @@
 .newcomer-hint { margin: -.5rem 0 0; color: #6e6377; font-size: .85rem; }
 .newcomer-interests { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0; padding: 0; border: 0; }
 .newcomer-interests legend { width: 100%; margin-bottom: .45rem; font-size: .92rem; font-weight: 600; }
-.newcomer-form .newcomer-interests label, .newcomer-team-form .newcomer-interests label { display: inline-flex; align-items: center; padding: .45rem .85rem; border: 1px solid #ded4e3; border-radius: 999px; background: #fff; color: #493a5c; font-size: .88rem; font-weight: 700; cursor: pointer; }
+.newcomer-form .newcomer-interests label, .newcomer-team-form .newcomer-interests label { position: relative; display: inline-flex; align-items: center; padding: .45rem .85rem; border: 1px solid #ded4e3; border-radius: 999px; background: #fff; color: #493a5c; font-size: .88rem; font-weight: 700; cursor: pointer; }
 .newcomer-interests label.is-selected { border-color: #3c1076; background: #ede4f2; color: #2a0b5d; }
-.newcomer-interests input { position: absolute; opacity: 0; pointer-events: none; }
+/* The real checkbox, hidden inside its pill: tiny, so the form's full-width input rule can't push the page sideways. */
+.newcomer-form .newcomer-interests input, .newcomer-team-form .newcomer-interests input { position: absolute; left: 0; top: 0; width: 1px; height: 1px; margin: 0; padding: 0; opacity: 0; pointer-events: none; }
 .newcomer-interests label:has(input:focus-visible) { outline: 3px solid rgb(23 111 94 / .3); outline-offset: 2px; }
 .newcomer-form .newcomer-check, .newcomer-team-form .newcomer-check { display: flex; align-items: flex-start; gap: .7rem; padding: .85rem 1rem; border: 1px solid #e9e3ec; border-radius: .8rem; background: #fbfafc; cursor: pointer; }
 .newcomer-check input { width: 1.15rem; height: 1.15rem; margin-top: .15rem; accent-color: #3c1076; flex-shrink: 0; }

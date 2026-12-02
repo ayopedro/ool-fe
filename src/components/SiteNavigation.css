@@ -66,14 +66,23 @@
 .site-nav-portal-short { display: none; }
 @media (max-width: 900px) { .site-nav-portal-short { display: inline; } }
 @media (max-width: 560px) {
+  /* A smaller gap, so the name and buttons fit without pushing the page sideways. */
+  .site-nav-bar { gap: .75rem; }
   .site-brand { min-width: 0; }
+  .site-brand > span { white-space: nowrap; }
   .site-brand > span { min-width: 0; }
   .site-brand small { display: none; }
   .site-nav-actions { flex-shrink: 0; gap: .4rem; }
   .site-nav-portal { padding: .55rem .8rem; }
   .site-nav-toggle { padding: .55rem .8rem; }
 }
-@media (max-width: 360px) { .site-nav-portal-short { display: none; } .site-nav-portal { padding: .6rem; } }
+@media (max-width: 360px) {
+  .site-nav-portal-short { display: none; }
+  .site-nav-portal { padding: .6rem; }
+  /* Small phones: the menu button keeps its name for screen readers but shows only its icon. */
+  .site-nav-toggle-mobile { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .site-nav-toggle { padding: .6rem .7rem; }
+}
 
 @media (max-width: 900px) {
   .site-nav.is-scrolled .site-nav-bar { min-height: 4rem; }
