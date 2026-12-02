@@ -21,8 +21,8 @@ import { AdminPageHeader } from '../components/AdminPageHeader'
 import { Modal } from '../components/Modal'
 import { RosterButton, RosterList, RosterPager, RosterSearch, RosterSection } from '../components/MemberRoster'
 
-const empty: GroupValues = { name: '', tagline: '', description: '', leader: '', activities: '', image: '', audience: '', hue: '', access: 'open', allowRota: false, isPrivate: false }
-const fields = ['name', 'tagline', 'description', 'leader', 'activities', 'image', 'audience', 'hue', 'access', 'allowRota', 'isPrivate'] as const
+const empty: GroupValues = { name: '', tagline: '', description: '', leader: '', activities: '', image: '', audience: '', hue: '', access: 'open', allowRota: false, isPrivate: false, gender: '' }
+const fields = ['name', 'tagline', 'description', 'leader', 'activities', 'image', 'audience', 'hue', 'access', 'allowRota', 'isPrivate', 'gender'] as const
 const message = (error: unknown) => error instanceof Error ? error.message : 'Something went wrong. Please try again.'
 
 export function AdminGroups() {
@@ -118,13 +118,18 @@ function GroupManager({ canWrite, canDelete, canReadMembers, canWriteMembers }: 
 
 function GroupEditor({ group, onCancel, onSaved }: { group: Group | null; onCancel: () => void; onSaved: (group: Group) => void }) {
   const confirm = useConfirmation()
-  const defaults: GroupValues = group ? { name: group.name, tagline: group.tagline, description: group.description, leader: group.leader, activities: group.activities, image: group.image ?? '', audience: group.audience ?? '', hue: group.hue ?? '', access: group.access, allowRota: Boolean(group.allowRota), isPrivate: Boolean(group.isPrivate) } : empty
+  const defaults: GroupValues = group ? { name: group.name, tagline: group.tagline, description: group.description, leader: group.leader, activities: group.activities, image: group.image ?? '', audience: group.audience ?? '', hue: group.hue ?? '', access: group.access, allowRota: Boolean(group.allowRota), isPrivate: Boolean(group.isPrivate), gender: group.gender ?? '' } : empty
   const { register, handleSubmit, setValue, control, setError: setFieldError, formState: { errors } } = useForm<GroupValues>({ resolver: zodResolver(groupFormSchema(group)), defaultValues: defaults })
   const image = useWatch({ control, name: 'image' })
   const isPrivate = useWatch({ control, name: 'isPrivate' })
+  const gender = useWatch({ control, name: 'gender' })
+  // The switch for a men-only or women-only group; the choice shows when it's on.
+  const [genderOnly, setGenderOnly] = useState(Boolean(defaults.gender))
   const [busy, setBusy] = useState(false)
   async function submit(values: GroupValues) {
     if (busy) return
+    if (genderOnly && !values.gender) { setFieldError('gender', { type: 'manual', message: 'Choose men or women.' }); return }
+    if (!genderOnly) values = { ...values, gender: '' }
     if (group && values.isPrivate && !group.isPrivate && !await confirm({ message: 'Make this group private? It will be hidden from non-members and all pending join requests will be cancelled.', confirmLabel: 'Make private' })) return
     setBusy(true)
     try { onSaved(await saveGroup(values, group ?? undefined)) } catch (failure) {
@@ -143,6 +148,13 @@ function GroupEditor({ group, onCancel, onSaved }: { group: Group | null; onCanc
     <label>Hue (optional)<input {...register('hue')} maxLength={20} aria-invalid={Boolean(errors.hue)} aria-describedby={errors.hue ? 'group-hue-error' : undefined} /><FormError id="group-hue-error" message={errors.hue?.message} /></label>
     {!isPrivate && <label>Membership<select {...register('access')} aria-invalid={Boolean(errors.access)} aria-describedby={errors.access ? 'group-access-error' : undefined}>{group?.access === '' && <option value="">Contact the church</option>}<option value="open">Open to join</option><option value="closed">Requires approval</option><option value="information-only">Information only</option></select><FormError id="group-access-error" message={errors.access?.message} /></label>}
     <label className="cms-checkbox"><input type="checkbox" {...register('isPrivate')} /><span>Private group <span className="small">(hidden from non-members; only its leader or a group admin can add people. Pending requests will be cancelled.)</span></span></label>
+    <label className="cms-checkbox"><input type="checkbox" checked={genderOnly} onChange={(event) => { setGenderOnly(event.target.checked); if (!event.target.checked) setValue('gender', '') }} /><span>Men only or women only <span className="small">(only members whose profile says so can join or ask to join; leaders and admins can still add anyone)</span></span></label>
+    {genderOnly && <fieldset className="group-gender" aria-describedby={errors.gender ? 'group-gender-error' : undefined}>
+      <legend>Who can join</legend>
+      <label><input type="radio" value="MALE" checked={gender === 'MALE'} onChange={() => setValue('gender', 'MALE', { shouldDirty: true, shouldValidate: true })} /> Men</label>
+      <label><input type="radio" value="FEMALE" checked={gender === 'FEMALE'} onChange={() => setValue('gender', 'FEMALE', { shouldDirty: true, shouldValidate: true })} /> Women</label>
+      <FormError id="group-gender-error" message={errors.gender?.message} />
+    </fieldset>}
     <label className="cms-checkbox"><input type="checkbox" {...register('allowRota')} /><span>Allow rota <span className="small">(lets the group plan a monthly rota of who serves when)</span></span></label>
     <div className="cms-actions"><button className="btn btn-small" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save group'}</button><button className="admin-outline-button" type="button" disabled={busy} onClick={onCancel}>Cancel</button></div>
   </form>

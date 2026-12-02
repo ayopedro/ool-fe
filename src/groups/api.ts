@@ -17,6 +17,8 @@ const groupValuesSchema = z.object({
   access: z.enum(['', 'open', 'closed', 'information-only']),
   allowRota: z.boolean(),
   isPrivate: z.boolean(),
+  /** Men only or women only; empty for everyone. */
+  gender: z.enum(['', 'MALE', 'FEMALE']),
 })
 
 export type GroupValues = z.infer<typeof groupValuesSchema>
@@ -35,6 +37,7 @@ const groupSchema = z.object({
   leaderMemberId: z.string().nullable().optional(),
   allowRota: z.boolean().optional(),
   isPrivate: z.boolean().optional(),
+  gender: z.enum(['MALE', 'FEMALE']).nullable().optional(),
 })
 export type Group = z.infer<typeof groupSchema>
 export function groupFormSchema(group: Group | null) {
@@ -70,7 +73,7 @@ export async function saveGroup(values: GroupValues, group?: Group) {
   const body: Partial<GroupValues> = {}
   for (const field of Object.keys(values) as (keyof GroupValues)[]) {
     if (!group || values[field] !== (field === 'allowRota' || field === 'isPrivate' ? Boolean(group[field]) : group[field] ?? '')) {
-      Object.assign(body, { [field]: values[field] })
+      Object.assign(body, { [field]: field === 'gender' ? values.gender || null : values[field] })
     }
   }
   return groupSchema.parse(await authenticatedRequest<unknown>(group ? groupPath(group.id) : 'groups', group ? 'PATCH' : 'POST', body))

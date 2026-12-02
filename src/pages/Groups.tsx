@@ -129,7 +129,8 @@ function DirectoryDetail({ kind, group: g }: { kind: DirectoryKind; group: Entry
         <div className="group-hero-copy">
           <Link to={portalPath(`/${kind}`)} className="directory-back"><ArrowLeft size={15} aria-hidden="true" />All {kind}</Link>
           <h1 data-reveal>{g.name}</h1>
-          {(g.audience || access) && <div className="group-card-tags" data-reveal>
+          {(g.audience || access || g.gender) && <div className="group-card-tags" data-reveal>
+            {g.gender && <span className="group-tag">{g.gender === 'MALE' ? 'Men' : 'Women'}</span>}
             {g.audience && <span className="group-tag">{g.audience}</span>}
             {access && <span className={`group-tag group-tag-${g.access}`}>{access.label}</span>}
           </div>}

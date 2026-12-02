@@ -43,3 +43,5 @@
 .profile-accordion-body { display: grid; gap: 1rem; padding: 1.25rem 1.35rem 1.4rem; }
 .profile-accordion-body > .btn { justify-self: start; }
 @media (prefers-reduced-motion: reduce) { .profile-accordion-chevron { transition: none; } }
+/* Dates that are set and locked: clearly not editable. */
+.profile-fields input:disabled { border-color: #e5dfe9; background: #f4f1f6; color: #6b5d78; cursor: not-allowed; opacity: 1; }
