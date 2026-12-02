@@ -41,7 +41,7 @@ function meetingDay(day: number) {
 }
 
 function leaderName(fellowship: Fellowship) {
-  return fellowship.leader.displayName
+  return fellowship.leader?.displayName ?? 'Not yet assigned'
 }
 
 function meetingLabel(fellowship: Fellowship) {

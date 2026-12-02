@@ -8,23 +8,24 @@ import { hasAdminScope } from '../auth/permissions'
 import { AdminPageHeader } from '../components/AdminPageHeader'
 import { Modal } from '../components/Modal'
 import { CreateFellowshipForm } from '../fellowships/CreateFellowshipForm'
-import { listFellowships } from '../fellowships/api'
+import { getMeetingLocation, listFellowships } from '../fellowships/api'
 import type { Fellowship } from '../fellowships/api'
 import './Fellowships.css'
 
 const days = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays']
 const modes = { ONLINE: 'Online', IN_PERSON: 'In person', HYBRID: 'Online and in person' } as const
 
-/** House fellowships are started here, by admins, and nowhere else. */
 export function AdminFellowships() {
   const { user, loading } = useAuth()
   const navigate = useNavigate()
   const canCreate = hasAdminScope(user, 'fellowships:create')
+  const canManage = hasAdminScope(user, 'fellowships:manage')
   const [items, setItems] = useState<Fellowship[] | null>(null)
   const [cursor, setCursor] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
   const [creating, setCreating] = useState(false)
+  const [editing, setEditing] = useState<Fellowship | null>(null)
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
@@ -45,7 +46,7 @@ export function AdminFellowships() {
   }
 
   return <div className="admin-page">
-    <AdminPageHeader eyebrow="COMMUNITY" title="House fellowships" description="Start house fellowships and choose who leads them. Leaders approve their own members." />
+    <AdminPageHeader eyebrow="COMMUNITY" title="House fellowships" description="Start and manage house fellowships. Leaders and fellowship administrators approve members." />
     {loading ? <Loading>Checking your access…</Loading> : <>
       <div className="admin-toolbar">
         <span className="admin-toolbar-count">{items ? `${items.length}${cursor ? '+' : ''} ${items.length === 1 ? 'fellowship' : 'fellowships'}` : ''}</span>
@@ -61,15 +62,33 @@ export function AdminFellowships() {
           <p className="admin-fellowship-facts">
             <span><MapPin size={14} aria-hidden="true" />{item.area}</span>
             <span><CalendarClock size={14} aria-hidden="true" />{days[item.meetingDayOfWeek] ?? 'Weekly'} at {item.meetingStartTime} · {modes[item.meetingMode]}</span>
-            <span><Users size={14} aria-hidden="true" />{item.memberCount} {item.memberCount === 1 ? 'member' : 'members'} · Led by {item.leader.displayName}</span>
+            <span><Users size={14} aria-hidden="true" />{item.memberCount} {item.memberCount === 1 ? 'member' : 'members'} · {item.leader ? `Led by ${item.leader.displayName}` : 'No leader assigned'}</span>
           </p>
         </div>
-        <div className="cms-actions"><Link className="admin-outline-button" to={`/portal/fellowships/${encodeURIComponent(item.id)}`}>Open</Link></div>
+        <div className="cms-actions">{canManage && <button className="admin-outline-button" type="button" onClick={() => setEditing(item)}>Edit</button>}<Link className="admin-outline-button" to={`/portal/fellowships/${encodeURIComponent(item.id)}`}>Open</Link></div>
       </article>)}</div>}
       {cursor && <button className="admin-outline-button" type="button" disabled={busy} onClick={() => { void loadMore() }}>{busy ? 'Loading…' : 'Load more'}</button>}
     </>}
-    {creating && <Modal open size="large" title="Start a house fellowship" description="Members ask to join, and the leader approves them. Each member belongs to one house fellowship." onClose={() => setCreating(false)}>
+    {creating && <Modal open size="large" title="Start a house fellowship" description="Members ask to join; the leader or a fellowship administrator approves them. Each member belongs to one house fellowship." onClose={() => setCreating(false)}>
       <CreateFellowshipForm onCancel={() => setCreating(false)} onCreated={(fellowship) => { setCreating(false); setAttempt((n) => n + 1); navigate(`/portal/fellowships/${encodeURIComponent(fellowship.id)}`) }} />
     </Modal>}
+    {editing && <Modal open size="large" title={`Edit ${editing.name}`} description="Update the fellowship’s details and leader." onClose={() => setEditing(null)}>
+      <EditFellowship fellowship={editing} onCancel={() => setEditing(null)} onSaved={() => { setEditing(null); setAttempt((n) => n + 1) }} />
+    </Modal>}
   </div>
+}
+
+function EditFellowship({ fellowship, onCancel, onSaved }: { fellowship: Fellowship; onCancel: () => void; onSaved: (fellowship: Fellowship) => void }) {
+  const [location, setLocation] = useState<{ address: string | null } | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => {
+    let active = true
+    getMeetingLocation(fellowship.id).then((value) => { if (active) setLocation(value) })
+      .catch((failure: unknown) => { if (active) setError(failure instanceof Error ? failure.message : 'Meeting location could not be loaded.') })
+    return () => { active = false }
+  }, [fellowship.id, attempt])
+  if (error) return <div role="alert"><p>{error}</p><button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></div>
+  if (!location) return <Loading>Loading fellowship details…</Loading>
+  return <CreateFellowshipForm fellowship={fellowship} address={location.address} onCancel={onCancel} onCreated={onSaved} />
 }

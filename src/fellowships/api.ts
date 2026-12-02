@@ -16,7 +16,7 @@ export type Fellowship = {
   meetingMode: MeetingMode
   onlineMeetingUrl?: string | null
   venueName: string | null
-  leader: { id: string; memberId: string; displayName: string }
+  leader: { id: string; memberId: string; displayName: string } | null
   memberCount: number
   currentUserMembershipState: MembershipStatus | null
 }
@@ -53,9 +53,10 @@ export type CreateFellowshipInput = {
   onlineMeetingUrl?: string
   venueName?: string
   address?: string
+  leaderMemberId: string | null
 }
 
-function request<T>(path: string, method: 'GET' | 'POST' | 'PATCH' | 'DELETE' = 'GET', body?: object, publicOnly = false) {
+function request<T>(path: string, method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' = 'GET', body?: object, publicOnly = false) {
   return publicOnly ? apiRequest<T>(path, { method, body }) : authenticatedRequest<T>(path, method, body)
 }
 
@@ -97,6 +98,10 @@ export function deleteFellowshipPost(id: string, postId: string) {
 
 export function createFellowship(input: CreateFellowshipInput) {
   return request<Fellowship>('fellowships', 'POST', input)
+}
+
+export function updateFellowship(id: string, input: CreateFellowshipInput) {
+  return request<Fellowship>(`fellowships/${encodeURIComponent(id)}`, 'PUT', input)
 }
 
 export function requestFellowshipMembership(id: string) {
