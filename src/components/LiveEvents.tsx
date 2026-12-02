@@ -21,7 +21,15 @@ import { applyServerErrors, formErrorMessage, serverFieldMessage } from '../auth
 import { FormError } from './FormError'
 import { Modal } from './Modal'
 import { RepeatFields } from '../calendar/RepeatFields'
+import '../pages/Groups.css'
+import './LiveEvents.css'
 import { noRepeat, occursOn, repeatBody, repeatLabel, type Repeat, type RepeatSettings } from '../calendar/repeat'
+
+type EventView = 'upcoming' | 'past' | 'all'
+const VIEWS: { value: EventView; label: string }[] = [{ value: 'upcoming', label: 'Upcoming' }, { value: 'past', label: 'Past' }, { value: 'all', label: 'All' }]
+const localToday = () => { const now = new Date(); return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}` }
+/** Over: a one-off event after its last day, or a repeating one with no more dates. */
+const isPast = (item: Entry, today: string) => item.repeat ? !item.nextDate : (item.endDate || item.date) < today
 
 const empty = { title: '', location: '', description: '', image: '', imageAlt: '', calendarUrl: '', registrationUrl: '' }
 const optionalUrl = z.string().max(2048).refine((value) => {
@@ -69,6 +77,14 @@ export function LiveEvents() {
   const canAnnounce = hasAdminScope(user, 'announcements:write')
   const canPublish = hasAdminScope(user, 'content:publish')
   const [pending, setPending] = useState<PendingEvent[]>([])
+  const [view, setView] = useState<EventView>('upcoming')
+  const today = localToday()
+  const counts = { upcoming: events.filter((item) => !isPast(item, today)).length, past: events.filter((item) => isPast(item, today)).length, all: events.length }
+  // Upcoming soonest first; past most recent first.
+  const shown = events.filter((item) => view === 'all' || isPast(item, today) === (view === 'past'))
+    .sort((a, b) => view === 'past'
+      ? (b.endDate || b.date).localeCompare(a.endDate || a.date)
+      : (a.repeat ? a.nextDate || a.date : a.date).localeCompare(b.repeat ? b.nextDate || b.date : b.date))
 
   const loadPending = useCallback(async () => {
     try {
@@ -219,11 +235,13 @@ export function LiveEvents() {
           {canPublish && item.status === 'PENDING_APPROVAL' && <button className="admin-outline-button" type="button" disabled={busy} aria-label={`Reject ${item.title}`} onClick={() => { void move(item, 'reject', 'Event sent back to draft.') }}>Reject</button>}
           {!canPublish && item.status === 'DRAFT' && <button className="admin-outline-button" type="button" disabled={busy} onClick={() => { void move(item, 'submit', 'Submitted for approval.') }}>Submit for approval</button>}
         </div></td></tr>)}</tbody></table></div></section>}
-    <section className="admin-panel"><div className="admin-panel-heading"><div><h2>Events directory</h2><p>Events are visible to everyone.</p></div></div>
+    <section className="admin-panel"><div className="admin-panel-heading"><div><h2>Events directory</h2><p>Events are visible to everyone.</p></div>
+      <div className="directory-filters admin-events-view" role="group" aria-label="Show events">{VIEWS.map((item) => <button key={item.value} type="button" aria-pressed={view === item.value} onClick={() => setView(item.value)}>{item.label}<span className="admin-events-count">{counts[item.value]}</span></button>)}</div>
+    </div>
       {eventsStatus === 'loading' ? <Loading className="admin-empty">Loading events…</Loading> : eventsStatus === 'error' ?
         <p className="admin-empty" role="alert">Could not load events. <button className="admin-outline-button" type="button" onClick={retryCommunity}>Try again</button></p> : events.length === 0 ?
-          <p className="admin-empty">No events yet.</p> : <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Events table"><table className="admin-table"><thead><tr><th scope="col">Event</th><th scope="col">Date</th><th scope="col">Time</th>{canWrite && <th scope="col">Actions</th>}</tr></thead>
-            <tbody>{events.map((item) => <tr key={item.id}><th scope="row">{item.title}{item.hostName && <small className="admin-event-host"> · {item.hostName}</small>}{item.replacesTitle && <small className="admin-event-host"> · instead of {item.replacesTitle}</small>}</th><td>{item.repeat ? <>{repeatLabel(item.repeat, item.date)}{item.nextDate ? <small className="admin-event-host"> · next {formatEventDate(item.nextDate)}</small> : <small className="admin-event-host"> · ended</small>}</> : spanLabel(item.date, item.endDate)}{item.level && item.level !== 'PARISH' && <small className="admin-event-host"> · {LEVEL_LABELS[item.level as EventLevel] ?? item.level}</small>}</td><td>{item.times}</td>            {canWrite && <td><button className="admin-outline-button" type="button" disabled={busy} onClick={() => edit(item)}>Edit</button></td>}</tr>)}</tbody>
+          <p className="admin-empty">No events yet.</p> : shown.length === 0 ? <p className="admin-empty">{view === 'past' ? 'No past events.' : 'Nothing coming up. Add an event, or look at past ones.'}</p> : <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Events table"><table className="admin-table"><thead><tr><th scope="col">Event</th><th scope="col">Date</th><th scope="col">Time</th>{canWrite && <th scope="col">Actions</th>}</tr></thead>
+            <tbody>{shown.map((item) => <tr key={item.id}><th scope="row">{item.title}{item.hostName && <small className="admin-event-host"> · {item.hostName}</small>}{item.replacesTitle && <small className="admin-event-host"> · instead of {item.replacesTitle}</small>}</th><td>{item.repeat ? <>{repeatLabel(item.repeat, item.date)}{item.nextDate ? <small className="admin-event-host"> · next {formatEventDate(item.nextDate)}</small> : <small className="admin-event-host"> · ended</small>}</> : spanLabel(item.date, item.endDate)}{item.level && item.level !== 'PARISH' && <small className="admin-event-host"> · {LEVEL_LABELS[item.level as EventLevel] ?? item.level}</small>}</td><td>{item.times}</td>            {canWrite && <td><button className="admin-outline-button" type="button" disabled={busy} onClick={() => edit(item)}>Edit</button></td>}</tr>)}</tbody>
           </table></div>}
     </section>
   </div>
