@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
-import { Eye, EyeOff, Globe, ImageOff, Lock } from 'lucide-react'
+import { Globe, ImageOff } from 'lucide-react'
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
 import { useContent } from '../content/ContentContext'
 import { createDepartment, departmentSchema, slugify } from '../departments/create'
@@ -14,7 +14,7 @@ import { GroupCover } from './GroupCard'
 import { Modal } from './Modal'
 import './DepartmentCreateModal.css'
 
-const empty: DepartmentValues = { slug: '', name: '', tagline: '', description: '', leaderMemberId: '', activities: '', image: '', hue: '', isPublic: false }
+const empty: DepartmentValues = { slug: '', name: '', tagline: '', description: '', leaderMemberId: '', activities: '', image: '', hue: '', isPublic: true }
 const fields = ['slug', 'name', 'tagline', 'description', 'leaderMemberId', 'activities', 'image', 'hue', 'isPublic'] as const
 const hues = [
   { value: '', label: 'Automatic' },
@@ -45,8 +45,8 @@ export function DepartmentCreateModal({ onClose, onCreated }: { onClose: () => v
     setBusy(true)
     try {
       await createDepartment(form)
-      toast.success(form.isPublic ? 'Department created and shown in the public directory.' : 'Department created. It is internal for now.')
-      if (form.isPublic) retryDirectory('departments')
+      toast.success('Department created and shown in the public directory.')
+      retryDirectory('departments')
       onCreated()
     } catch (failure) {
       applyServerErrors(failure, fields, setFieldError)
@@ -69,7 +69,7 @@ export function DepartmentCreateModal({ onClose, onCreated }: { onClose: () => v
           <span className="dept-preview-label">Preview</span>
           <strong>{preview.name}</strong>
           <span>{preview.tagline}</span>
-          <span className="dept-preview-meta">{values.isPublic ? <><Globe size={13} /> Public</> : <><Lock size={13} /> Internal</>}{leaderName ? ` · Led by ${leaderName}` : ''}</span>
+          <span className="dept-preview-meta"><Globe size={13} /> Public directory{leaderName ? ` · Led by ${leaderName}` : ''}</span>
         </div>
       </div>
 
@@ -127,12 +127,6 @@ export function DepartmentCreateModal({ onClose, onCreated }: { onClose: () => v
           </span>
           <span className="dept-hint" id="dept-image-hint">Leave empty to use the colour above.</span>
           <FormError id="dept-image-error" message={errors.image?.message} />
-        </label>
-        <label className="dept-visibility">
-          <input type="checkbox" {...register('isPublic')} />
-          <span className="dept-visibility-icon" aria-hidden="true">{values.isPublic ? <Eye size={18} /> : <EyeOff size={18} />}</span>
-          <span><strong>Show in the public directory</strong><small>{values.isPublic ? 'Visitors to the website will see this department.' : 'Only admins will see it until you switch this on.'}</small></span>
-          <span className="dept-switch" aria-hidden="true" />
         </label>
       </fieldset>
     </form>

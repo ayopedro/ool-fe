@@ -265,8 +265,8 @@ function RoleEditorModal({ profile, scopes, onClose, onSaved }: { profile: Profi
   </Modal>
 }
 
-type AccessRole = 'member' | 'admin'
-const accessRoles = (access: UserAccess): AccessRole[] => (access.roles ?? [access.role]).filter((item): item is AccessRole => item === 'member' || item === 'admin')
+type AccessRole = 'member' | 'worker' | 'admin'
+const accessRoles = (access: UserAccess): AccessRole[] => (access.roles ?? [access.role]).filter((item): item is AccessRole => item === 'member' || item === 'worker' || item === 'admin')
 
 function AssignAccessModal({ profiles, canManage, onClose }: { profiles: Profile[]; canManage: boolean; onClose: () => void }) {
   const { request } = useAuth()
@@ -294,14 +294,18 @@ function AssignAccessModal({ profiles, canManage, onClose }: { profiles: Profile
   const currentRoles = target ? accessRoles(target) : []
   const isAdminTarget = roles.includes('admin')
   const unchanged = target !== null && roles.length === currentRoles.length && roles.every((item) => currentRoles.includes(item)) && (!isAdminTarget || profileId === (target.permissionProfile?.id ?? ''))
-  const toggleRole = (item: AccessRole, on: boolean) => setRoles((current) => on ? [...current.filter((name) => name !== item), item] : current.filter((name) => name !== item))
+  const toggleRole = (item: AccessRole, on: boolean) => setRoles((current) => {
+    if (item === 'worker' && on) return [...new Set([...current, 'member' as const, 'worker' as const])]
+    if (item === 'member' && !on) return current.filter((name) => name !== 'member' && name !== 'worker')
+    return on ? [...current.filter((name) => name !== item), item] : current.filter((name) => name !== item)
+  })
   const displayName = account?.name ?? (target ? `User ${target.id}` : '')
 
   async function assign(event: React.FormEvent) {
     event.preventDefault()
     if (!target || busy || unchanged || roles.length === 0 || (isAdminTarget && !profileId)) return
     const profile = profiles.find((item) => item.id === profileId)
-    const summary = isAdminTarget ? `${roles.includes('member') ? 'a member and ' : ''}admin with the “${profile?.name ?? 'selected'}” role` : 'a member'
+    const summary = `${roles.join(', ')}${isAdminTarget ? ` with the “${profile?.name ?? 'selected'}” admin role` : ''}`
     if (!await confirm({ message: `Make ${account ? `${account.name} (${account.email})` : `user ${target.id}`} ${summary}?`, confirmLabel: 'Change access' })) return
     setBusy(true)
     try {
@@ -335,7 +339,7 @@ function AssignAccessModal({ profiles, canManage, onClose }: { profiles: Profile
           <strong>{displayName}</strong>
           {account && <span>{account.email}</span>}
           <span className="access-badges">
-            {currentRoles.map((item) => <span key={item} className={`access-badge ${item}`}>{item === 'admin' ? 'Admin' : 'Member'}</span>)}
+            {currentRoles.map((item) => <span key={item} className={`access-badge ${item}`}>{item === 'admin' ? 'Admin' : item === 'worker' ? 'Worker' : 'Member'}</span>)}
             {target.permissionProfile && <span className="access-badge">{target.permissionProfile.name}</span>}
             {target.isSuperAdmin && <span className="access-badge super">Super admin</span>}
           </span>
@@ -351,6 +355,11 @@ function AssignAccessModal({ profiles, canManage, onClose }: { profiles: Profile
               <input type="checkbox" name="access-role" value="member" checked={roles.includes('member')} onChange={(event) => toggleRole('member', event.target.checked)} />
               <span className="access-option-icon" aria-hidden="true"><User size={18} /></span>
               <span><strong>Member</strong><small>Uses Oasis Connect only.</small></span>
+            </label>
+            <label className="access-option">
+              <input type="checkbox" name="access-role" value="worker" checked={roles.includes('worker')} onChange={(event) => toggleRole('worker', event.target.checked)} />
+              <span className="access-option-icon" aria-hidden="true"><User size={18} /></span>
+              <span><strong>Worker</strong><small>Can request to join departments and private groups, and plan rotas for teams they belong to.</small></span>
             </label>
             <label className="access-option">
               <input type="checkbox" name="access-role" value="admin" checked={isAdminTarget} onChange={(event) => toggleRole('admin', event.target.checked)} />

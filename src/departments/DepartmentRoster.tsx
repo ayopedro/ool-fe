@@ -22,10 +22,11 @@ const cell = (date: string, role: string) => `${date}|${role}`
  * A department's or group's monthly duty rota: dates down the side, roles across the top, a
  * person in each slot. Members see it (their own duties highlighted); the leader plans it.
  */
-export function DepartmentRoster({ team, members, canManage, editing, onEditingChange }: {
+export function DepartmentRoster({ team, members, canManage, canDelete, editing, onEditingChange }: {
   team: RosterTeam
   members: Member[]
   canManage: boolean
+  canDelete: boolean
   editing: boolean
   onEditingChange: (editing: boolean) => void
 }) {
@@ -63,7 +64,7 @@ export function DepartmentRoster({ team, members, canManage, editing, onEditingC
         : roster.exists ? <RosterTable roster={roster} myMemberId={myMemberId} />
             : <div className="dept-wall-empty"><h3>No rota for {monthTitle(month)} yet</h3><p>{canManage ? 'Plan who serves when for this month.' : 'The rota will appear here once it has been planned.'}</p>{canManage && <button className="btn btn-small" type="button" onClick={() => onEditingChange(true)}>Plan it now</button>}</div>}
     {roster && <Modal open={editing} size="large" title={`Plan the rota for ${monthTitle(month)}`} onClose={() => onEditingChange(false)}>
-      <RosterEditor key={`${month}:${roster.updatedAt ?? 'new'}`} team={team} roster={roster} members={members}
+      <RosterEditor key={`${month}:${roster.updatedAt ?? 'new'}`} team={team} roster={roster} members={members} canDelete={canDelete}
         onClose={() => onEditingChange(false)} onSaved={(saved) => { setState({ key, roster: saved, error: null }); onEditingChange(false) }}
         onDeleted={() => { onEditingChange(false); setAttempt((n) => n + 1) }} />
     </Modal>}
@@ -91,10 +92,11 @@ function RosterTable({ roster, myMemberId }: { roster: Roster; myMemberId?: stri
   </>
 }
 
-function RosterEditor({ team, roster, members, onClose, onSaved, onDeleted }: {
+function RosterEditor({ team, roster, members, canDelete, onClose, onSaved, onDeleted }: {
   team: RosterTeam
   roster: Roster
   members: Member[]
+  canDelete: boolean
   onClose: () => void
   onSaved: (roster: Roster) => void
   onDeleted: () => void
@@ -185,7 +187,7 @@ function RosterEditor({ team, roster, members, onClose, onSaved, onDeleted }: {
     <label className="dept-roster-notes-field">Notes <span>Optional</span><textarea rows={2} maxLength={1000} value={notes} placeholder="e.g. Arrive 30 minutes before the service for a sound check." onChange={(event) => setNotes(event.target.value)} /></label>
     <label className="dept-roster-check"><input type="checkbox" checked={notify} onChange={(event) => setNotify(event.target.checked)} /> Tell everyone on the rota about their duties</label>
     <div className="dept-roster-actions">
-      {roster.exists && <button type="button" className="btn btn-small btn-ghost dept-roster-delete" disabled={busy} onClick={() => { void remove() }}><Trash2 size={14} aria-hidden="true" />Delete rota</button>}
+      {canDelete && roster.exists && <button type="button" className="btn btn-small btn-ghost dept-roster-delete" disabled={busy} onClick={() => { void remove() }}><Trash2 size={14} aria-hidden="true" />Delete rota</button>}
       <button type="button" className="btn btn-small btn-ghost" disabled={busy} onClick={onClose}>Cancel</button>
       <button type="button" className="btn btn-small" disabled={busy} onClick={() => { void save() }}>{busy ? 'Saving…' : 'Save rota'}</button>
     </div>

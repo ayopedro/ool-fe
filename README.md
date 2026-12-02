@@ -114,8 +114,9 @@ Administrators with `bulletins:write` can upload a PDF of up to 10 MiB for
 each Sunday or replace an existing PDF at `/admin/bulletins`. The backend
 enforces access and the one bulletin per Sunday limit.
 
-The public group and department directories use the backend. Only departments
-explicitly marked public appear in the directory. Seed the backend to populate
+The public group and department directories use the backend. All active
+departments appear in the directory; their walls and member lists remain private.
+Seed the backend to populate
 the existing directory entries and preserve their URLs. Department creation
 requires the backend's eligible-leaders endpoint and an active administrator
 selected as the leader.
@@ -126,8 +127,9 @@ archiving groups requires `groups:write`; viewing members requires
 `groups:members:write`.
 
 The member portal lists group and fellowship memberships and pending requests
-at `/portal/community`. Open and approval-required groups can be joined from
-their public detail pages. Password changes are available in profile settings
+at `/portal/community`. Members can join open groups, while workers can request
+to join departments and approval-required groups and plan rotas for teams they
+belong to. Password changes are available in profile settings
 and require signing in again.
 
 Administrators can use `/admin/access` to manage permission profiles and user
