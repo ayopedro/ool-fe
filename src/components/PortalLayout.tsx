@@ -12,6 +12,7 @@ import { useUnreadNotifications } from '../notifications/useUnreadNotifications'
 import { getPrayerAccess } from '../prayer/api'
 import { getQuestionAccess } from '../questions/api'
 import type { PrayerAccess } from '../prayer/api'
+import { WelcomeStep } from '../members/WelcomeStep'
 import './MemberLayout.css'
 
 export function PortalLayout() {
@@ -105,7 +106,8 @@ export function PortalLayout() {
         <RouteMeta />
         <SiteBanner />
         <main id="main-content" className="portal-main" tabIndex={-1}>
-          <Outlet />
+          {/* Only when the server says so (null): older sessions without the field skip it. */}
+          {user?.profile?.onboardedAt === null ? <WelcomeStep /> : <Outlet />}
         </main>
       </div>
     </div>

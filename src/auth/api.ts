@@ -7,7 +7,7 @@ export type AuthUser = {
   scopes: string[]
   isSuperAdmin?: boolean
   /** `id` is the member id (absent from older API versions). */
-  profile: { id?: string; firstName: string; lastName: string; photoUrl?: string | null } | null
+  profile: { id?: string; firstName: string; lastName: string; photoUrl?: string | null; onboardedAt?: string | null } | null
 }
 
 export type Tokens = { accessToken: string; refreshToken: string }
