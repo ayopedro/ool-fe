@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { useAuth } from '../auth/useAuth'
+import { Avatar } from '../components/Avatar'
 import { Loading } from '../components/Loading'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
@@ -75,6 +77,7 @@ export function CommentThread({ item, autoFocus, viewerInitial, total, onCountCh
   total?: number
   onCountChange: (delta: number) => void
 }) {
+  const { user } = useAuth()
   const confirm = useConfirmation()
   const [comments, setComments] = useState<FeedComment[] | null>(null)
   const [hasEarlier, setHasEarlier] = useState(false)
@@ -140,7 +143,7 @@ export function CommentThread({ item, autoFocus, viewerInitial, total, onCountCh
           {hasEarlier && <button className="comment-earlier" type="button" disabled={busy === 'earlier'} onClick={() => { void loadEarlier() }}>{busy === 'earlier' ? 'Loading…' : earlierLabel}</button>}
           {comments.length > 0 && <ul className="comment-list">
             {comments.map((comment) => <li key={comment.id}>
-              <span className="comment-avatar" aria-hidden="true">{comment.author.displayName.charAt(0).toUpperCase()}</span>
+              <Avatar className="comment-avatar" name={comment.author.displayName} photoUrl={comment.author.photoUrl} initials={comment.author.displayName.charAt(0).toUpperCase()} />
               <div className="comment-bubble">
                 <p className="comment-meta"><strong><Link to={`/portal/people/${encodeURIComponent(comment.author.id)}`}>{comment.author.displayName}</Link></strong><time dateTime={comment.createdAt}>{relative(comment.createdAt)}</time></p>
                 <p className="comment-body"><MentionText text={comment.body} /></p>
@@ -151,7 +154,7 @@ export function CommentThread({ item, autoFocus, viewerInitial, total, onCountCh
           </ul>}
         </>}
     <form className="comment-form" onSubmit={(event) => { void submit(event) }}>
-      <span className="comment-avatar" aria-hidden="true">{viewerInitial}</span>
+      <Avatar className="comment-avatar" name={viewerInitial} photoUrl={user?.profile?.photoUrl} initials={viewerInitial} />
       <label className="sr-only" htmlFor={`comment-${item.type}-${item.sourceId}`}>Write a comment</label>
       <MentionTextarea textareaRef={input} placement="above" wrapperClassName="comment-input" id={`comment-${item.type}-${item.sourceId}`} rows={1} maxLength={COMMENT_MAX_LENGTH} value={draft} mentions={mentions} onMentionsChange={setMentions}
         placeholder={comments?.length ? 'Comment, or @mention someone…' : 'Be the first to comment…'}

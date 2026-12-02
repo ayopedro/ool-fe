@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Avatar } from '../components/Avatar'
 import { Loading } from '../components/Loading'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Cake, Heart, Home, Mail, MessageSquareText, Phone, Users, UsersRound } from 'lucide-react'
@@ -14,6 +15,7 @@ type Profile = {
   name: string
   firstName: string
   lastName: string
+  photoUrl?: string | null
   email: string | null
   phone: string | null
   ageBand: string | null
@@ -58,7 +60,7 @@ export function MemberProfile() {
       : !profile ? <Loading>Loading profile…</Loading>
         : <>
           <header className="member-profile-hero">
-            <span className="member-profile-avatar" aria-hidden="true">{initials}</span>
+            <Avatar className="member-profile-avatar" name={profile.name} photoUrl={profile.photoUrl} initials={initials} />
             <div>
               <h1>{profile.name}{profile.isSelf && <span className="member-profile-you">You</span>}</h1>
               <ul className="member-profile-contact">

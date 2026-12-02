@@ -7,8 +7,11 @@ export type FeedItem = {
   sourceId: string
   text: string
   title: string | null
+  /** Announcements with a picture. */
+  imageUrl?: string | null
+  imageAlt?: string | null
   /** `id` is the author's user id; `memberId` (when present) opens their profile. */
-  author: { id: string; memberId?: string; displayName: string } | null
+  author: { id: string; memberId?: string; displayName: string; photoUrl?: string | null } | null
   fellowshipId?: string
   fellowshipName?: string
   recipientName?: string
@@ -91,7 +94,7 @@ export type FeedComment = {
   body: string
   createdAt: string
   /** `id` is the commenter's member id. */
-  author: { id: string; displayName: string }
+  author: { id: string; displayName: string; photoUrl?: string | null }
   isOwner: boolean
   canDelete: boolean
   reactionCounts?: Record<FeedReaction, number>

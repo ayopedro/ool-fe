@@ -2,6 +2,14 @@ import { PortableText, type PortableTextComponents, type PortableTextProps } fro
 import { NewTabIndicator } from './NewTabIndicator'
 
 const components: PortableTextComponents = {
+  types: {
+    // Pictures inside the text; the query adds each one's address as `url`.
+    image: ({ value }) => {
+      const url = typeof value?.url === 'string' && /^https:\/\//.test(value.url) ? value.url : ''
+      if (!url) return null
+      return <figure className="rich-article-image"><img src={url} alt={typeof value.alt === 'string' ? value.alt : ''} loading="lazy" decoding="async" /></figure>
+    },
+  },
   marks: {
     link: ({ value, children }) => {
       const href = typeof value?.href === 'string' ? value.href : ''

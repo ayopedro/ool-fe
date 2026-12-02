@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { ProfilePhoto } from './ProfilePhoto'
 import { TriviaProfileSummary } from '../trivia/TriviaWidgets'
 import { MyQuizzes } from '../quizzes/MyQuizzes'
 import { Loading } from '../components/Loading'
@@ -93,6 +94,7 @@ export function LiveProfile() {
     <Link to="/portal" className="link">← Back to the community</Link>
     <h1>Profile & settings</h1>
     <p>Manage your account details, privacy and the special days you share.</p>
+    {user?.profile && <ProfilePhoto />}
     {user?.profile && <TriviaProfileSummary />}
     {user?.profile && <MyQuizzes />}
     {loading ? <Loading>Loading your profile…</Loading> : !user ? null : fetching ? <Loading>Loading your profile…</Loading> : <>

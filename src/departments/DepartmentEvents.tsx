@@ -8,20 +8,14 @@ import { Modal } from '../components/Modal'
 import type { CommunityEvent } from '../content/community'
 import { formatEventDate } from '../content/events'
 import { eventStart } from '../content/eventStart'
+import { timesLabel } from '../content/eventTime'
 import { RepeatFields } from '../calendar/RepeatFields'
 import { DURATIONS, noRepeat, repeatBody, repeatLabel, type RepeatSettings } from '../calendar/repeat'
 import './DepartmentEvents.css'
 
 const TIMEZONE = 'Europe/London'
 
-function timeLabel(time: string) {
-  const [hours, minutes] = time.split(':').map(Number)
-  const suffix = hours >= 12 ? 'pm' : 'am'
-  const hour = hours % 12 || 12
-  return minutes ? `${hour}:${String(minutes).padStart(2, '0')}${suffix}` : `${hour}${suffix}`
-}
-
-const emptyForm = { title: '', date: '', time: '', duration: '', location: '', description: '', sendReminder: true, showOnWebsite: false, isCsr: false }
+const emptyForm = { title: '', starts: '', duration: '', location: '', description: '', sendReminder: true, showOnWebsite: false, isCsr: false }
 
 /**
  * A department's or group's upcoming events, including regular meetings that repeat.
@@ -55,12 +49,14 @@ export function DepartmentEvents({ kind = 'departments', id, canManage, adding, 
   async function add(event: FormEvent) {
     event.preventDefault()
     if (busy) return
-    if (!form.title.trim() || !form.date || !form.time) { toast.error('Add a title, date and start time.'); return }
+    const date = form.starts.slice(0, 10)
+    const time = form.starts.slice(11, 16)
+    if (!form.title.trim() || !date || !time) { toast.error('Add a title and when it starts.'); return }
     setBusy(true)
     try {
       const created = await request<CommunityEvent>(base, 'POST', {
-        title: form.title.trim(), date: form.date, times: timeLabel(form.time),
-        startsAt: eventStart(form.date, form.time, TIMEZONE), startTimezone: TIMEZONE,
+        title: form.title.trim(), date, times: timesLabel(time, form.duration ? Number(form.duration) : null),
+        startsAt: eventStart(date, time, TIMEZONE), startTimezone: TIMEZONE,
         location: form.location.trim() || null, description: form.description.trim() || null,
         sendReminder: form.sendReminder && !repeat.repeat,
         showOnWebsite: form.showOnWebsite, isCsr: form.showOnWebsite && form.isCsr,
@@ -117,13 +113,12 @@ export function DepartmentEvents({ kind = 'departments', id, canManage, adding, 
     <Modal open={adding} size="large" title="Add an event" onClose={closeForm}>
     <form className="dept-events-form" onSubmit={(event) => { void add(event) }}>
       <label className="is-wide">What’s happening<input value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} maxLength={200} placeholder={kind === 'groups' ? 'e.g. Monthly meet-up' : 'e.g. Choir rehearsal'} required /></label>
-      <label>{repeat.repeat ? 'First date' : 'Date'}<input type="date" value={form.date} onChange={(event) => setForm({ ...form, date: event.target.value })} required /></label>
-      <label>Starts<input type="time" value={form.time} onChange={(event) => setForm({ ...form, time: event.target.value })} required /></label>
+      <label>{repeat.repeat ? 'First time it starts' : 'Starts'}<input type="datetime-local" value={form.starts} onChange={(event) => setForm({ ...form, starts: event.target.value })} required /></label>
       <label>How long <span className="dept-events-optional">Optional</span>
         <select value={form.duration} onChange={(event) => setForm({ ...form, duration: event.target.value })}>{DURATIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
       </label>
       <label>Where <span className="dept-events-optional">Optional</span><input value={form.location} onChange={(event) => setForm({ ...form, location: event.target.value })} maxLength={500} placeholder="e.g. Main hall" /></label>
-      <div className="is-wide"><RepeatFields idPrefix={`${kind}-event`} date={form.date} value={repeat} onChange={setRepeat} /></div>
+      <div className="is-wide"><RepeatFields idPrefix={`${kind}-event`} date={form.starts.slice(0, 10)} value={repeat} onChange={setRepeat} /></div>
       <label className="is-wide">Details <span className="dept-events-optional">Optional</span><textarea rows={2} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} maxLength={5000} /></label>
       {!repeat.repeat && <label className="dept-events-check is-wide"><input type="checkbox" checked={form.sendReminder} onChange={(event) => setForm({ ...form, sendReminder: event.target.checked })} /> Send members a reminder the day before</label>}
       <label className="dept-events-check is-wide"><input type="checkbox" checked={form.showOnWebsite} onChange={(event) => setForm({ ...form, showOnWebsite: event.target.checked })} /> Share on the church website <span className="dept-events-optional">Listed on the public events page and calendar for everyone to see</span></label>

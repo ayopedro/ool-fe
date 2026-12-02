@@ -142,3 +142,6 @@
 @media (max-width: 640px) { .fellowship-detail-heading { flex-direction: column; align-items: stretch; gap: 1rem; } }
 .fellowship-requests h2 { display: flex; align-items: center; gap: .6rem; }
 .fellowship-request-count { display: inline-grid; flex: none; place-items: center; min-width: 1.6rem; height: 1.6rem; padding: 0 .45rem; border-radius: 999px; background: #f0e8f4; color: #3c1076; font: 800 .8rem var(--sans); letter-spacing: 0; }
+.manual-editor-note { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin: 1rem 0; }
+.manual-editor-note span { color: var(--muted); font-size: .9rem; }
+.manual-waiting { padding: .75rem 1rem; border-radius: .6rem; background: #fff7e8; color: #6b4708; }

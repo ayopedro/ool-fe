@@ -9,6 +9,8 @@ export type Member = {
   phone: string | null
   gender: Gender
   ageBand: string | null
+  /** Their profile photo, if they've added one. */
+  photoUrl?: string | null
 }
 
 export type OwnMember = Member & {

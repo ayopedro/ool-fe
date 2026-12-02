@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Avatar } from '../components/Avatar'
 import { Loading } from '../components/Loading'
 import type { FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -246,7 +247,7 @@ export function CommunityWall({ target, access, info, backTo }: { target: WallTa
 }
 
 /** Everyone in the team, for its members to see. Each name opens their profile. */
-function TeamMembers({ members, leaderName, noun }: { members: { id: string; firstName: string; lastName: string }[]; leaderName: string | null; noun: string }) {
+function TeamMembers({ members, leaderName, noun }: { members: { id: string; firstName: string; lastName: string; photoUrl?: string | null }[]; leaderName: string | null; noun: string }) {
   const sorted = [...members].sort((a, b) => `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`))
   if (!sorted.length) return <p className="dept-wall-note">No one is in this {noun} yet.</p>
   return <div className="team-members">
@@ -254,7 +255,7 @@ function TeamMembers({ members, leaderName, noun }: { members: { id: string; fir
     <ul className="team-members-list">{sorted.map((member) => {
       const name = `${member.firstName} ${member.lastName}`
       return <li key={member.id}><Link to={`/portal/people/${encodeURIComponent(member.id)}`}>
-        <span className="dept-wall-avatar" aria-hidden="true">{initials(name)}</span>
+        <Avatar className="dept-wall-avatar" name={name} photoUrl={member.photoUrl} />
         <span><strong>{name}</strong>{leaderName && leaderName.trim().toLowerCase() === name.toLowerCase() && <small>Leader</small>}</span>
       </Link></li>
     })}</ul>
@@ -300,7 +301,7 @@ function PrivateGroupMemberAdder({ groupId, onAdded }: { groupId: string; onAdde
 
 function PostBody({ post, busy, onDelete }: { post: WallPost; busy: string | null; onDelete: (post: WallPost) => void }) {
   return <>
-    <span className="dept-wall-avatar" aria-hidden="true">{initials(post.author.name)}</span>
+    <Avatar className="dept-wall-avatar" name={post.author.name} photoUrl={post.author.photoUrl} />
     <div className="dept-wall-post-main">
       <p className="dept-wall-byline"><strong>{post.author.name}</strong><time dateTime={post.createdAt}>{when(post.createdAt)}</time></p>
       <p className="dept-wall-content">{post.content}</p>

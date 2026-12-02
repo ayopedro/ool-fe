@@ -9,6 +9,8 @@ export type AuthContextValue = {
   googleLogin: (idToken: string) => Promise<AuthUser>
   logout: () => Promise<void>
   clearSession: () => void
+  /** Changes the signed-in member's profile details here too, e.g. after a new photo. */
+  updateProfile: (changes: Partial<NonNullable<AuthUser['profile']>>) => void
   request: <T>(path: string, method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', body?: object) => Promise<T>
 }
 

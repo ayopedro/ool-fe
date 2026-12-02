@@ -43,8 +43,13 @@ const query = `{
   }
 }`
 
+/** A read-only client for published content. */
+export function sanityClient() {
+  return createClient({ projectId, dataset, apiVersion: '2025-02-19', useCdn: true, perspective: 'published' })
+}
+
 export async function fetchEditorial(signal: AbortSignal) {
-  const client = createClient({ projectId, dataset, apiVersion: '2025-02-19', useCdn: true, perspective: 'published' })
+  const client = sanityClient()
   const documents = await client.fetch<{ editorial: SanityArticle[]; messages: MonthlyMessage[]; recordings?: SanityRecording[]; csr?: SanityCsr[] }>(query, {}, { signal })
   const entries: Record<EditorialSection, Entry[]> = { posts: [], pastorDesk: [], devotionals: [], messages: [], recordings: [], csr: [] }
   const bodies: RichBodies = {}
