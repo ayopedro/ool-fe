@@ -21,6 +21,8 @@ import { applyServerErrors, formErrorMessage, serverFieldMessage } from '../auth
 import { FormError } from './FormError'
 import { Modal } from './Modal'
 import { RepeatFields } from '../calendar/RepeatFields'
+import { RowActions } from './RowActions'
+import { Check, ExternalLink, Pencil, Send, Undo2 } from 'lucide-react'
 import '../pages/Groups.css'
 import './LiveEvents.css'
 import { noRepeat, occursOn, repeatBody, repeatLabel, type Repeat, type RepeatSettings } from '../calendar/repeat'
@@ -229,19 +231,22 @@ export function LiveEvents() {
       <div className="cms-actions"><button className="btn btn-small" disabled={busy} type="submit">{busy ? 'Saving…' : 'Save event'}</button><button className="btn btn-ghost btn-small" disabled={busy} type="button" onClick={() => setEditing(null)}>Cancel</button></div>
     </form></Modal>}
     {(canWrite || canPublish) && pending.length > 0 && <section className="admin-panel"><div className="admin-panel-heading"><div><h2>Awaiting approval</h2><p>These events are not visible until published.</p></div></div>
-      <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Events awaiting approval"><table className="admin-table"><thead><tr><th scope="col">Event</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
-        <tbody>{pending.map((item) => <tr key={item.id}><th scope="row">{item.title}</th><td>{spanLabel(item.date)}</td><td>{item.status === 'PENDING_APPROVAL' ? 'Pending approval' : 'Draft'}</td><td><div className="cms-actions">
-          {canPublish && <button className="admin-outline-button" type="button" disabled={busy} onClick={() => { void move(item, 'publish', 'Event published.') }}>{item.status === 'PENDING_APPROVAL' ? 'Approve' : 'Publish'}</button>}
-          {canPublish && item.status === 'PENDING_APPROVAL' && <button className="admin-outline-button" type="button" disabled={busy} aria-label={`Reject ${item.title}`} onClick={() => { void move(item, 'reject', 'Event sent back to draft.') }}>Reject</button>}
-          {!canPublish && item.status === 'DRAFT' && <button className="admin-outline-button" type="button" disabled={busy} onClick={() => { void move(item, 'submit', 'Submitted for approval.') }}>Submit for approval</button>}
-        </div></td></tr>)}</tbody></table></div></section>}
+      <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Events awaiting approval"><table className="admin-table"><thead><tr><th scope="col">Event</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col" className="row-actions-cell"><span className="sr-only">Actions</span></th></tr></thead>
+        <tbody>{pending.map((item) => <tr key={item.id}><th scope="row">{item.title}</th><td>{spanLabel(item.date)}</td><td>{item.status === 'PENDING_APPROVAL' ? 'Pending approval' : 'Draft'}</td><td className="row-actions-cell"><RowActions label={item.title} disabled={busy} actions={[
+          { label: item.status === 'PENDING_APPROVAL' ? 'Approve' : 'Publish', icon: Check, hidden: !canPublish, onSelect: () => { void move(item, 'publish', 'Event published.') } },
+          { label: 'Reject', icon: Undo2, hidden: !(canPublish && item.status === 'PENDING_APPROVAL'), onSelect: () => { void move(item, 'reject', 'Event sent back to draft.') } },
+          { label: 'Submit for approval', icon: Send, hidden: !(!canPublish && item.status === 'DRAFT'), onSelect: () => { void move(item, 'submit', 'Submitted for approval.') } },
+        ]} /></td></tr>)}</tbody></table></div></section>}
     <section className="admin-panel"><div className="admin-panel-heading"><div><h2>Events directory</h2><p>Events are visible to everyone.</p></div>
       <div className="directory-filters admin-events-view" role="group" aria-label="Show events">{VIEWS.map((item) => <button key={item.value} type="button" aria-pressed={view === item.value} onClick={() => setView(item.value)}>{item.label}<span className="admin-events-count">{counts[item.value]}</span></button>)}</div>
     </div>
       {eventsStatus === 'loading' ? <Loading className="admin-empty">Loading events…</Loading> : eventsStatus === 'error' ?
         <p className="admin-empty" role="alert">Could not load events. <button className="admin-outline-button" type="button" onClick={retryCommunity}>Try again</button></p> : events.length === 0 ?
-          <p className="admin-empty">No events yet.</p> : shown.length === 0 ? <p className="admin-empty">{view === 'past' ? 'No past events.' : 'Nothing coming up. Add an event, or look at past ones.'}</p> : <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Events table"><table className="admin-table"><thead><tr><th scope="col">Event</th><th scope="col">Date</th><th scope="col">Time</th>{canWrite && <th scope="col">Actions</th>}</tr></thead>
-            <tbody>{shown.map((item) => <tr key={item.id}><th scope="row">{item.title}{item.hostName && <small className="admin-event-host"> · {item.hostName}</small>}{item.replacesTitle && <small className="admin-event-host"> · instead of {item.replacesTitle}</small>}</th><td>{item.repeat ? <>{repeatLabel(item.repeat, item.date)}{item.nextDate ? <small className="admin-event-host"> · next {formatEventDate(item.nextDate)}</small> : <small className="admin-event-host"> · ended</small>}</> : spanLabel(item.date, item.endDate)}{item.level && item.level !== 'PARISH' && <small className="admin-event-host"> · {LEVEL_LABELS[item.level as EventLevel] ?? item.level}</small>}</td><td>{item.times}</td>            {canWrite && <td><button className="admin-outline-button" type="button" disabled={busy} onClick={() => edit(item)}>Edit</button></td>}</tr>)}</tbody>
+          <p className="admin-empty">No events yet.</p> : shown.length === 0 ? <p className="admin-empty">{view === 'past' ? 'No past events.' : 'Nothing coming up. Add an event, or look at past ones.'}</p> : <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Events table"><table className="admin-table"><thead><tr><th scope="col">Event</th><th scope="col">Date</th><th scope="col">Time</th><th scope="col" className="row-actions-cell"><span className="sr-only">Actions</span></th></tr></thead>
+            <tbody>{shown.map((item) => <tr key={item.id}><th scope="row">{item.title}{item.hostName && <small className="admin-event-host"> · {item.hostName}</small>}{item.replacesTitle && <small className="admin-event-host"> · instead of {item.replacesTitle}</small>}</th><td>{item.repeat ? <>{repeatLabel(item.repeat, item.date)}{item.nextDate ? <small className="admin-event-host"> · next {formatEventDate(item.nextDate)}</small> : <small className="admin-event-host"> · ended</small>}</> : spanLabel(item.date, item.endDate)}{item.level && item.level !== 'PARISH' && <small className="admin-event-host"> · {LEVEL_LABELS[item.level as EventLevel] ?? item.level}</small>}</td><td>{item.times}</td>            <td className="row-actions-cell"><RowActions label={item.title} disabled={busy} actions={[
+              { label: 'Edit', icon: Pencil, hidden: !canWrite, onSelect: () => edit(item) },
+              { label: 'View on website', icon: ExternalLink, to: `/events/${encodeURIComponent(item.id)}` },
+            ]} /></td></tr>)}</tbody>
           </table></div>}
     </section>
   </div>

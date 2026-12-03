@@ -5,6 +5,7 @@ import { Loading } from '../components/Loading'
 import { formatDateTime } from '../lib/dates'
 import { toast } from 'sonner'
 import { Ban, CalendarDays, Eye, Pencil, RotateCcw, Trash2 } from 'lucide-react'
+import { RowActions } from '../components/RowActions'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
@@ -162,17 +163,17 @@ function MemberRows({ members, canEdit, canEditDates, canSuspend, canDelete, onC
     </Modal>}
     <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Member directory">
     <table className="admin-table admin-table-detailed">
-      <thead><tr><th>Member</th><th>Email</th><th>Phone</th><th>Status</th><th>Last login</th><th>Actions</th></tr></thead>
+      <thead><tr><th>Member</th><th>Email</th><th>Phone</th><th>Status</th><th>Last login</th><th className="row-actions-cell"><span className="sr-only">Actions</span></th></tr></thead>
       <tbody>{members.map((member) => <tr key={member.id}>
         <th scope="row">{member.name}</th><td data-label="Email">{member.email}</td><td data-label="Phone">{member.phone ?? 'Not provided'}</td>
         <td data-label="Status"><StatusBadge status={member.status} /></td><td data-label="Last login">{member.lastLogin ? formatDateTime(member.lastLogin) : 'Not available'}</td>
-        <td data-label="Actions"><div className="admin-group-actions">
-          <button className="admin-group-icon" type="button" aria-label={`View ${member.name}`} title="View member" onClick={() => setViewing(member)}><Eye size={18} aria-hidden="true" /></button>
-          {canEdit && <button className="admin-group-icon" type="button" aria-label={`Edit ${member.name}`} title="Edit member" disabled={busy} onClick={() => edit(member)}><Pencil size={18} aria-hidden="true" /></button>}
-          {canEditDates && <button className="admin-group-icon" type="button" aria-label={`Correct dates for ${member.name}`} title="Correct profile dates" disabled={busy} onClick={() => { void editDates(member) }}><CalendarDays size={18} aria-hidden="true" /></button>}
-          {canDelete && <button className="admin-group-icon" type="button" aria-label={`Delete ${member.name}`} title="Delete member" disabled={busy} onClick={() => { void remove(member) }}><Trash2 size={18} aria-hidden="true" /></button>}
-          {canSuspend && <button className="admin-group-icon" type="button" aria-label={`${member.status === 'SUSPENDED' ? 'Restore' : 'Suspend'} ${member.name}`} title={member.status === 'SUSPENDED' ? 'Restore account' : 'Suspend account'} disabled={busy} onClick={() => { void suspend(member) }}>{member.status === 'SUSPENDED' ? <RotateCcw size={18} aria-hidden="true" /> : <Ban size={18} aria-hidden="true" />}</button>}
-        </div></td>
+        <td className="row-actions-cell"><RowActions label={member.name} disabled={busy} actions={[
+          { label: 'View', icon: Eye, onSelect: () => setViewing(member) },
+          { label: 'Edit', icon: Pencil, hidden: !canEdit, onSelect: () => edit(member) },
+          { label: 'Correct profile dates', icon: CalendarDays, hidden: !canEditDates, onSelect: () => { void editDates(member) } },
+          { label: member.status === 'SUSPENDED' ? 'Restore account' : 'Suspend account', icon: member.status === 'SUSPENDED' ? RotateCcw : Ban, hidden: !canSuspend, onSelect: () => { void suspend(member) } },
+          { label: 'Delete', icon: Trash2, danger: true, hidden: !canDelete, onSelect: () => { void remove(member) } },
+        ]} /></td>
       </tr>)}</tbody>
     </table>
     {!members.length && <p className="admin-empty">No members match these filters.</p>}

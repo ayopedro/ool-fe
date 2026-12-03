@@ -5,7 +5,8 @@ import { toast } from 'sonner'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from 'react-router-dom'
-import { Check, Crown, Plus, UserMinus, UserPlus, X } from 'lucide-react'
+import { Archive, CalendarDays, Check, Crown, Pencil, Plus, Trash2, UserMinus, UserPlus, Users, X } from 'lucide-react'
+import { RowActions } from '../components/RowActions'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
@@ -104,12 +105,13 @@ function GroupManager({ canWrite, canDelete, canReadMembers, canWriteMembers }: 
     {groups && groups.length > 0 && <div className="cms-list">
       {groups.map((group) => <article className="cms-row" key={group.id}>
         <div className="cms-row-main"><h2>{group.name}{group.isPrivate ? ' (Private)' : ''}</h2><p>{group.tagline}</p></div>
-        <div className="cms-actions">
-          {(canReadMembers || canWriteMembers) && <button className="admin-outline-button" type="button" disabled={busy} onClick={() => setSelected(group)}>Manage members</button>}
-          {canReadMembers && <Link className="admin-outline-button" to={`/portal/groups/${encodeURIComponent(group.slug ?? group.id)}`} title="Open the group’s page to add events, plan its rota and see its calendar">Events &amp; rota</Link>}
-          {canWrite && <><button className="admin-outline-button" type="button" disabled={busy} onClick={() => setEditing(group)}>Edit</button><button className="admin-outline-button" type="button" disabled={busy} onClick={() => { void archive(group) }}>Archive</button></>}
-          {canDelete && <button className="admin-outline-button admin-danger-button" type="button" disabled={busy} onClick={() => { void remove(group) }}>Delete</button>}
-        </div>
+        <RowActions label={group.name} disabled={busy} actions={[
+          { label: 'Manage members', icon: Users, hidden: !(canReadMembers || canWriteMembers), onSelect: () => setSelected(group) },
+          { label: 'Events & rota', icon: CalendarDays, hidden: !canReadMembers, to: `/portal/groups/${encodeURIComponent(group.slug ?? group.id)}` },
+          { label: 'Edit', icon: Pencil, hidden: !canWrite, onSelect: () => setEditing(group) },
+          { label: 'Archive', icon: Archive, hidden: !canWrite, onSelect: () => { void archive(group) } },
+          { label: 'Delete', icon: Trash2, danger: true, hidden: !canDelete, onSelect: () => { void remove(group) } },
+        ]} />
       </article>)}
     </div>}
     {selected && <Modal open size="large" title={`Members of ${selected.name}`} description="Review join requests and add or remove members." onClose={() => setSelected(null)}><GroupMembers key={selected.id} group={selected} canRead={canReadMembers} canWrite={canWriteMembers} /></Modal>}

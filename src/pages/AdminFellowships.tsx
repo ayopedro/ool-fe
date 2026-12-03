@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Loading } from '../components/Loading'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
-import { CalendarClock, MapPin, Plus, Users } from 'lucide-react'
+import { CalendarClock, ExternalLink, MapPin, Pencil, Plus, Users } from 'lucide-react'
+import { RowActions } from '../components/RowActions'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
 import { AdminPageHeader } from '../components/AdminPageHeader'
@@ -64,7 +65,10 @@ export function AdminFellowships() {
             <span><Users size={14} aria-hidden="true" />{item.memberCount} {item.memberCount === 1 ? 'member' : 'members'} · {item.leader ? `Led by ${item.leader.displayName}` : 'No leader assigned'}</span>
           </p>
         </div>
-        <div className="cms-actions">{canManage && <button className="admin-outline-button" type="button" onClick={() => setEditing(item)}>Edit</button>}<Link className="admin-outline-button" to={`/portal/fellowships/${encodeURIComponent(item.id)}`}>Open</Link></div>
+        <RowActions label={item.name} actions={[
+          { label: 'Edit', icon: Pencil, hidden: !canManage, onSelect: () => setEditing(item) },
+          { label: 'Open', icon: ExternalLink, to: `/portal/fellowships/${encodeURIComponent(item.id)}` },
+        ]} />
       </article>)}</div>}
       {cursor && <button className="admin-outline-button" type="button" disabled={busy} onClick={() => { void loadMore() }}>{busy ? 'Loading…' : 'Load more'}</button>}
     </>}
