@@ -5,7 +5,8 @@ import { Loading } from '../components/Loading'
 import { DepartmentRequests } from '../departments/DepartmentRequests'
 import { toast } from 'sonner'
 import { Link } from 'react-router-dom'
-import { Plus, UserMinus, UserPlus } from 'lucide-react'
+import { Archive, ArchiveRestore, Pencil, Plus, Trash2, UserMinus, UserPlus, Users } from 'lucide-react'
+import { RowActions } from '../components/RowActions'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
 import { useConfirmation } from '../components/Confirmation'
@@ -82,12 +83,13 @@ function DepartmentManager({ canCreate, canView, canEdit, canArchive, canDelete,
     {error && <p role="alert">{error} <button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></p>}
     {!departments && !error && <Loading>Loading departments…</Loading>}
     {departments?.length === 0 && <div className="admin-empty-state"><h2>{archived ? 'No archived departments' : 'No departments yet'}</h2><p>{archived ? 'Archived departments will appear here.' : 'Create a department to organise teams and their members.'}</p></div>}
-    {departments && <div className="cms-list">{departments.map((item) => <article className="cms-row" key={item.id}><div className="cms-row-main"><h2>{item.name}{!item.isPublic && <span className="admin-status">Internal</span>}{item.archived && <span className="admin-status">Archived</span>}</h2><p>{item.tagline}</p></div><div className="cms-actions">
-      {canManageMembers && !item.archived && <button className="admin-outline-button" type="button" onClick={() => setSelected(item)}>Manage members</button>}
-      {canEdit && !item.archived && <button className="admin-outline-button" type="button" onClick={() => setEditing(item)}>Edit</button>}
-      {canArchive && <button className="admin-outline-button" type="button" disabled={busy} onClick={() => { void toggleArchive(item) }}>{item.archived ? 'Restore' : 'Archive'}</button>}
-      {canDelete && <button className="admin-outline-button admin-danger-button" type="button" disabled={busy} onClick={() => { void remove(item) }}>Delete</button>}
-    </div></article>)}</div>}
+    {departments && <div className="cms-list">{departments.map((item) => <article className="cms-row" key={item.id}><div className="cms-row-main"><h2>{item.name}{!item.isPublic && <span className="admin-status">Internal</span>}{item.archived && <span className="admin-status">Archived</span>}</h2><p>{item.tagline}</p></div><RowActions label={item.name} disabled={busy} actions={[
+      { label: 'Manage members', icon: Users, hidden: !(canManageMembers && !item.archived), onSelect: () => setSelected(item) },
+      { label: 'Edit', icon: Pencil, hidden: !(canEdit && !item.archived), onSelect: () => setEditing(item) },
+      { label: item.archived ? 'Restore' : 'Archive', icon: item.archived ? ArchiveRestore : Archive, hidden: !canArchive, onSelect: () => { void toggleArchive(item) } },
+      { label: 'Delete', icon: Trash2, danger: true, hidden: !canDelete, onSelect: () => { void remove(item) } },
+    ]} />
+    </article>)}</div>}
     {editing && <Modal open size="large" title={`Edit ${editing.name}`} onClose={() => setEditing(null)}><DepartmentEditor key={editing.id} department={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); setAttempt((n) => n + 1); retryDirectory('departments') }} /></Modal>}
     {selected && <Modal open size="large" title={`Members of ${selected.name}`} description="Search for active members to add them, or remove existing members." onClose={() => setSelected(null)}><DepartmentMembers key={selected.id} department={selected} /></Modal>}
   </div>
