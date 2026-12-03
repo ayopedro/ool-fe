@@ -1,5 +1,5 @@
 import type { Entry } from './schema'
-import { isOnNow } from './eventSpan'
+import { isOnNow } from './eventSpan.ts'
 
 /**
  * Events from today on, soonest first, including ones over several days that are still running.
@@ -11,6 +11,17 @@ export function upcomingEvents(events: Entry[], now = new Date()): Entry[] {
   return events.map((event) => event.repeat ? { ...event, firstDate: event.date, date: event.nextDate ?? '' } : event)
     .filter((event) => /^\d{4}-\d{2}-\d{2}$/.test(event.date) && (event.date >= today || Boolean(event.endDate && event.endDate >= today)))
     .sort((a, b) => a.date.localeCompare(b.date))
+}
+
+/** Feature a replacement when its regular service has no earlier upcoming occurrence. */
+export function homepageEvent(events: Entry[], now = new Date()): Entry | undefined {
+  const upcoming = upcomingEvents(events, now)
+  const regularEvents = new Map(events.filter((event) => event.repeat).map((event) => [event.id, event]))
+  const replacement = upcoming.find((event) => {
+    const regular = regularEvents.get(event.replacesEventId)
+    return regular && (!regular.nextDate || regular.nextDate > event.date)
+  })
+  return replacement ?? upcoming[0]
 }
 
 function localDay(now: Date) {

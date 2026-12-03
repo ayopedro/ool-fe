@@ -5,6 +5,7 @@ import { ChurchPhoneLink } from '../settings/ChurchPhone'
 import { Clock, MapPin, MonitorPlay } from 'lucide-react'
 import { church } from '../data/site'
 import { useContent } from '../content/ContentContext'
+import { announcementEventPath } from '../content/announcementEvent'
 import { announcementPreview, eventTiming, formatEventDate, upcomingEvents } from '../content/events'
 import { levelLabel, spanLabel } from '../content/eventSpan'
 import { isStreamUrl } from '../content/livestream'
@@ -103,8 +104,9 @@ export function Events() {
 
 export function AnnouncementDetail() {
   const { id } = useParams()
-  const { announcements, announcementsStatus, retryCommunity } = useContent()
+  const { announcements, announcementsStatus, retryCommunity, content: { events } } = useContent()
   const announcement = announcements.find((item) => item.id === id)
+  const eventPath = announcementEventPath(announcement?.eventId, events)
   return <article className="section page-top event-detail">
     <Link className="link" to="/events">All announcements and events</Link>
     {announcementsStatus === 'loading' ? <Loading>Loading announcement…</Loading>
@@ -121,6 +123,7 @@ export function AnnouncementDetail() {
             </div>}
             {announcement.imageUrl && isStreamUrl(announcement.imageUrl) && <img className="event-detail-image" src={announcement.imageUrl} alt={announcement.imageAlt ?? ''} />}
             <p className="announcement-body">{announcement.body}</p>
+            {eventPath && <p><Link className="link" to={eventPath}>View event details</Link></p>}
           </>}
   </article>
 }
