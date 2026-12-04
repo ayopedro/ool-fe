@@ -32,6 +32,8 @@ export function WelcomeStep() {
   }, [request])
 
   if (!user?.profile) return null
+  // The account owner is already in every department, so there's nothing to ask.
+  const owner = user.isSuperAdmin === true
   const toggle = (id: string) => setChosen((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id])
 
   async function finish(skip: boolean) {
@@ -59,12 +61,12 @@ export function WelcomeStep() {
     <header className="welcome-step-head">
       <p className="welcome-step-eyebrow">Welcome</p>
       <h1>Welcome to Oasis Connect, {user.profile.firstName}!</h1>
-      <p>Two quick things so the church family can find you. You can change both later.</p>
+      <p>{owner ? 'Add a photo so the church family can recognise you. You can change it later.' : 'Two quick things so the church family can find you. You can change both later.'}</p>
     </header>
 
     <ProfilePhoto />
 
-    <section className="welcome-serve" aria-labelledby="welcome-serve-title">
+    {!owner && <section className="welcome-serve" aria-labelledby="welcome-serve-title">
       <span className="welcome-serve-icon" aria-hidden="true"><HandHeart size={22} /></span>
       <div>
         <h2 id="welcome-serve-title">Do you serve in a department?</h2>
@@ -82,7 +84,7 @@ export function WelcomeStep() {
               </button>
             </li>
           })}</ul>}
-    </section>
+    </section>}
 
     <label className="welcome-emails">
       <input type="checkbox" checked={emails} disabled={busy} onChange={(event) => setEmails(event.target.checked)} />
@@ -91,7 +93,7 @@ export function WelcomeStep() {
 
     <footer className="welcome-step-actions">
       <button className="btn" type="button" disabled={busy} onClick={() => { void finish(false) }}>
-        {busy ? 'Saving…' : chosen.length ? `Ask to join ${chosen.length === 1 ? '1 department' : `${chosen.length} departments`}` : 'I don’t serve yet. Continue'}
+        {busy ? 'Saving…' : owner ? 'Continue' : chosen.length ? `Ask to join ${chosen.length === 1 ? '1 department' : `${chosen.length} departments`}` : 'I don’t serve yet. Continue'}
       </button>
       <button className="btn btn-ghost" type="button" disabled={busy} onClick={() => { void finish(true) }}>Skip for now</button>
     </footer>

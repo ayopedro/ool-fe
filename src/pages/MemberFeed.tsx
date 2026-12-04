@@ -92,7 +92,7 @@ function ReactionPicker({ item, busy, onReact }: {
       trigger.current?.focus()
     }
   }}>
-    <button ref={trigger} className="member-feed-reaction-trigger" type="button" aria-expanded={open} aria-label={`Choose a reaction, ${total} ${total === 1 ? 'reaction' : 'reactions'}${selected ? `, your reaction: ${selected.label}` : ''}`} title="Choose a reaction" onClick={() => setOpen(!open)}>
+    <button ref={trigger} className={`member-feed-reaction-trigger${selected ? ' is-reacted' : ''}`} type="button" aria-expanded={open} aria-label={`Choose a reaction, ${total} ${total === 1 ? 'reaction' : 'reactions'}${selected ? `, your reaction: ${selected.label}` : ''}`} title="Choose a reaction" onClick={() => setOpen(!open)}>
       <SmilePlus size={20} aria-hidden="true" />
       {total > 0 && <span aria-hidden="true">{total}</span>}
     </button>

@@ -38,6 +38,8 @@ const groupSchema = z.object({
   allowRota: z.boolean().optional(),
   isPrivate: z.boolean().optional(),
   gender: z.enum(['MALE', 'FEMALE']).nullable().optional(),
+  /** How many people are waiting to join; only for admins who approve them. */
+  pendingRequests: z.number().int().nonnegative().optional(),
 })
 export type Group = z.infer<typeof groupSchema>
 export function groupFormSchema(group: Group | null) {
