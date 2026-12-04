@@ -8,7 +8,7 @@ const originalFetch = globalThis.fetch
 const originalStorage = globalThis.sessionStorage
 const values = {
   slug: 'welcome-team', name: 'Welcome team', tagline: 'Welcome everyone', description: 'Help people feel at home.',
-  leaderMemberId: '4f56109a-7fd3-47e0-8ca1-e5faafc87ae2', activities: ' Greet guests \n\n Help newcomers ', image: '', hue: '', isPublic: false,
+  activities: ' Greet guests \n\n Help newcomers ', image: '', hue: '', isPublic: false,
 }
 
 before(async () => {
@@ -30,8 +30,6 @@ test('department validation enforces the creation contract', () => {
     assert.equal(departments.departmentSchema.safeParse({ ...values, slug }).success, false)
   }
   assert.equal(departments.departmentSchema.safeParse({ ...values, name: '  ' }).success, false)
-  assert.equal(departments.departmentSchema.safeParse({ ...values, leaderMemberId: '' }).success, true)
-  assert.equal(departments.departmentSchema.safeParse({ ...values, leaderMemberId: 'Alex' }).success, false)
   assert.equal(departments.departmentSchema.safeParse({ ...values, activities: 'x'.repeat(501) }).success, false)
   assert.equal(departments.departmentSchema.safeParse({ ...values, activities: Array(101).fill('a').join('\n') }).success, false)
   assert.equal(departments.departmentSchema.safeParse({ ...values, image: 'javascript:alert(1)' }).success, false)
@@ -49,19 +47,19 @@ test('creation sends the authenticated DTO and surfaces backend errors', async (
   assert.equal(request.headers.Authorization, 'Bearer access')
   assert.deepEqual(JSON.parse(request.body), {
     slug: 'welcome-team', name: 'Welcome team', tagline: 'Welcome everyone', description: 'Help people feel at home.',
-    leaderMemberId: values.leaderMemberId, activities: ['Greet guests', 'Help newcomers'], isPublic: false,
+    activities: ['Greet guests', 'Help newcomers'], isPublic: false,
   })
 
   globalThis.fetch = async () => new Response(JSON.stringify({ error: { message: 'Department slug already exists' } }), { status: 409 })
   await assert.rejects(departments.createDepartment(values), { status: 409, message: 'Department slug already exists' })
 })
 
-test('a department can be created without a leader', async () => {
+test('a new department never sends a leader: only its members can lead', async () => {
   let body
   globalThis.fetch = async (_url, options) => {
     body = JSON.parse(options.body)
     return new Response(JSON.stringify({ data: { id: '1' } }), { status: 201 })
   }
-  await departments.createDepartment({ ...values, leaderMemberId: '' })
+  await departments.createDepartment(values)
   assert.equal('leaderMemberId' in body, false)
 })

@@ -28,3 +28,4 @@
 .welcome-emails input { flex: none; width: 1.15rem; height: 1.15rem; margin-top: .2rem; accent-color: #3c1076; }
 .welcome-emails strong, .welcome-emails small { display: block; }
 .welcome-emails small { margin-top: .15rem; color: #61516f; font-size: .88rem; line-height: 1.45; }
+.welcome-serve p.welcome-serve-note { color: #7a6c86; font-size: .82rem; }
