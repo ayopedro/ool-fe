@@ -7,16 +7,14 @@ import { Globe } from 'lucide-react'
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
 import { useContent } from '../content/ContentContext'
 import { createDepartment, departmentSchema, slugify } from '../departments/create'
-import { MemberSelect } from './MemberSelect'
-import type { MemberOption } from './MemberSelect'
 import type { DepartmentValues } from '../departments/create'
 import { FormError } from './FormError'
 import { GroupCover } from './GroupCard'
 import { Modal } from './Modal'
 import './DepartmentCreateModal.css'
 
-const empty: DepartmentValues = { slug: '', name: '', tagline: '', description: '', leaderMemberId: '', activities: '', image: '', hue: '', isPublic: true }
-const fields = ['slug', 'name', 'tagline', 'description', 'leaderMemberId', 'activities', 'image', 'hue', 'isPublic'] as const
+const empty: DepartmentValues = { slug: '', name: '', tagline: '', description: '', activities: '', image: '', hue: '', isPublic: true }
+const fields = ['slug', 'name', 'tagline', 'description', 'activities', 'image', 'hue', 'isPublic'] as const
 const hues = [
   { value: '', label: 'Automatic' },
   { value: '160', label: 'Green' },
@@ -36,7 +34,6 @@ export function DepartmentCreateModal({ onClose, onCreated }: { onClose: () => v
   const [busy, setBusy] = useState(false)
   const [slugEdited, setSlugEdited] = useState(false)
   const [imageFailed, setImageFailed] = useState(false)
-  const [leader, setLeader] = useState<MemberOption | null>(null)
 
   const nameField = register('name')
   const slugField = register('slug')
@@ -56,7 +53,6 @@ export function DepartmentCreateModal({ onClose, onCreated }: { onClose: () => v
   }
 
   const preview = { id: 'preview', name: values.name?.trim() || 'Department name', tagline: values.tagline?.trim() || 'A short line about what you do', image: !imageFailed ? values.image?.trim() ?? '' : '', hue: values.hue ?? '', access: '' }
-  const leaderName = leader?.name
 
   return <Modal open size="large" title="Create a department" description="Set up a team people can serve in. You can change everything later." onClose={() => { if (!busy) onClose() }}
     footer={<>
@@ -70,7 +66,7 @@ export function DepartmentCreateModal({ onClose, onCreated }: { onClose: () => v
           <span className="dept-preview-label">Preview</span>
           <strong>{preview.name}</strong>
           <span>{preview.tagline}</span>
-          <span className="dept-preview-meta"><Globe size={13} /> Public directory{leaderName ? ` · Led by ${leaderName}` : ''}</span>
+          <span className="dept-preview-meta"><Globe size={13} /> Public directory</span>
         </div>
       </div>
 
@@ -99,14 +95,8 @@ export function DepartmentCreateModal({ onClose, onCreated }: { onClose: () => v
 
       <fieldset className="dept-section">
         <legend>Leadership</legend>
-        <div className="dept-leader-field">
-          <span id="dept-leader-label">Department leader <span className="dept-optional">Optional</span></span>
-          <MemberSelect value={leader} disabled={busy} clearLabel="No leader yet" labelledBy="dept-leader-label" describedBy={errors.leaderMemberId ? 'dept-leader-hint dept-leader-error' : 'dept-leader-hint'} invalid={Boolean(errors.leaderMemberId)}
-            onChange={(next) => { setLeader(next); setValue('leaderMemberId', next?.id ?? '', { shouldValidate: true }) }} />
-          <span className="dept-hint" id="dept-leader-hint">Any member. They join the department and can moderate its wall, add events, plan the rota and approve requests. You can also choose one later.</span>
-          <FormError id="dept-leader-error" message={errors.leaderMemberId?.message} />
-        </div>
-
+        {/* Only members can lead, and a new department has none yet. */}
+        <p className="dept-hint">Choose a leader after you’ve added members: open the department’s Edit and pick one of them. The leader can moderate its wall, add events, plan the rota and approve requests.</p>
       </fieldset>
 
       <fieldset className="dept-section">
