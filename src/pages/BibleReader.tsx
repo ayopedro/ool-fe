@@ -5,6 +5,7 @@ import { BookOpenText, ChevronLeft, ChevronRight } from 'lucide-react'
 import { adjacentChapters, bibleErrorMessage, bibleReaderPath, bibleUnavailable, chapterOf, getBooks, getPassage, getVersions, groupByCanon, savedVersion, saveVersion } from '../bible/api'
 import type { BibleBook, Passage, VersionList } from '../bible/api'
 import { PassageText } from '../bible/PassageText'
+import { BibleCopyright } from '../bible/BibleCopyright'
 import '../bible/Bible.css'
 
 const DEFAULT_PASSAGE = 'JHN.1'
@@ -108,7 +109,7 @@ export function BibleReader() {
         {current ? <>
           <h2 id={`${id}-reference`} className="sr-only">{current.reference}</h2>
           <PassageText blocks={current.blocks} reference={current.reference} />
-          <p className="bible-copyright"><abbr title={current.version.title}>{current.version.abbreviation}</abbr> · {current.version.copyright}</p>
+          <BibleCopyright version={current.version} />
         </> : failure ? <div className="bible-state" role="alert">
           <p>{bibleErrorMessage(failure, 'This chapter couldn’t be loaded.')}</p>
           <div className="bible-state-actions">

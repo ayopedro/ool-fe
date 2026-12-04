@@ -59,6 +59,9 @@
 .member-feed-reactions { display: flex; flex-wrap: wrap; gap: .15rem; padding: .2rem; border: 1px solid var(--feed-border); border-radius: 999px; background: #fff; box-shadow: 0 6px 18px #21123f14; }
 .member-feed-actions .member-feed-reaction-trigger { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-width: 2.5rem; padding: .4rem .6rem; border-radius: 999px; color: var(--feed-muted); }
 .member-feed-reaction-trigger:hover, .member-feed-reaction-trigger[aria-expanded="true"] { background: #f2eef5; }
+/* You've reacted: a soft tint so you can tell at a glance. */
+.member-feed-actions .member-feed-reaction-trigger.is-reacted { background: #efe6f6; color: #4a1a85; }
+.member-feed-actions .member-feed-reaction-trigger.is-reacted:hover { background: #e7daf1; }
 .member-feed-actions .member-feed-reaction { display: inline-flex; align-items: center; justify-content: center; gap: .25rem; min-width: 2.5rem; padding: .35rem .55rem; border-radius: 999px; color: var(--feed-ink); }
 .member-feed-reaction:hover:not(:disabled), .member-feed-reaction[aria-pressed="true"] { background: #ede4f2; }
 .member-feed-state { padding: 2rem 1.5rem; border: 1px dashed #d6cddb; border-radius: 1rem; background: #fff; text-align: center; }

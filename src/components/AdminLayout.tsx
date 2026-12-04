@@ -11,8 +11,10 @@ import { UnsavedChangesContext } from './UnsavedChanges'
 import { useConfirmation } from './Confirmation'
 import './AdminLayout.css'
 import './AdminSurface.css'
+import { usePageVisits } from '../auth/usePageVisits'
 
 export function AdminLayout() {
+  usePageVisits()
   const confirm = useConfirmation()
   const { pathname } = useLocation()
   const { user, loading, logout } = useAuth()

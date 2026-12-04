@@ -94,3 +94,5 @@
 .admin-member-view div { min-width: 0; }
 .admin-member-view dt { color: #6e6377; font-size: .75rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
 .admin-member-view dd { margin: .2rem 0 0; color: #281d3d; font-weight: 600; overflow-wrap: anywhere; }
+/* People waiting to join a department or group. */
+.admin-main .admin-status-requests { background: #fdf0e3; color: #9a4a06; }

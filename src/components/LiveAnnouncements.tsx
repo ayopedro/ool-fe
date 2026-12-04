@@ -12,6 +12,11 @@ import { AnnouncementEditor, type AnnouncementEdit } from './AnnouncementEditor'
 import { useConfirmation } from './Confirmation'
 import { announcementEventPath } from '../content/announcementEvent'
 import { Link } from 'react-router-dom'
+import { RowActions } from './RowActions'
+import './LiveAnnouncements.css'
+import { formatEventDate } from '../content/events'
+import { clockLabel } from '../content/eventTime'
+import { Check, Eye, Pencil, Send, Trash2, Undo2 } from 'lucide-react'
 
 const emptyDraft = { title: '', body: '', date: null, location: null, imageUrl: null, imageAlt: null }
 
@@ -29,6 +34,8 @@ export function LiveAnnouncements() {
   const canWrite = hasAdminScope(user, 'announcements:write')
   const canPublish = hasAdminScope(user, 'content:publish')
   const [queue, setQueue] = useState<'all' | 'DRAFT' | 'PENDING_APPROVAL'>('all')
+  // The announcement being read in full, so a reviewer can approve it from there.
+  const [viewing, setViewing] = useState<Announcement | null>(null)
 
   const getDrafts = useCallback(async () => {
     const items = await request<Announcement[]>('announcements/drafts', 'GET')
@@ -139,16 +146,17 @@ export function LiveAnnouncements() {
         </select></label></div>
       {loading ? <Loading className="admin-empty">Loading drafts…</Loading> : loadError ? null : shownDrafts.length === 0 ? <p className="admin-empty">{queue === 'PENDING_APPROVAL' ? 'Nothing is waiting for approval.' : 'No drafts yet.'}</p> :
         <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Announcement drafts">
-          <table className="admin-table"><thead><tr><th scope="col">Title</th><th scope="col">Message</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody>
+          <table className="admin-table"><thead><tr><th scope="col">Title</th><th scope="col">Message</th><th scope="col">Status</th><th scope="col" className="row-actions-cell"><span className="sr-only">Actions</span></th></tr></thead><tbody>
             {shownDrafts.map((draft) => {
               const eventPath = announcementEventPath(draft.eventId, events)
-              return <tr key={draft.id}><th scope="row">{draft.title}</th><td><span className="admin-clamp">{draft.body}</span>{eventPath && <Link className="link" to={eventPath} target="_blank" rel="noopener noreferrer">View event</Link>}{draft.eventId && !eventPath && <small>{eventsStatus === 'loading' ? 'Checking linked event…' : eventsStatus === 'error' || eventsStatus === 'unavailable' ? 'Could not check the linked event.' : 'Event link available when the event is published and visible.'}</small>}</td><td>{draft.status === 'PENDING_APPROVAL' ? 'Pending approval' : 'Draft'}</td><td><div className="cms-actions">
-              {canWrite && draft.status === 'DRAFT' && <button className="admin-outline-button" type="button" disabled={busy} onClick={() => { setError(null); setSaveFailure(null); setEditing(draft) }}>Edit</button>}
-              {canPublish && <button className="admin-outline-button" type="button" disabled={busy} onClick={() => { void publish(draft) }}>{draft.status === 'PENDING_APPROVAL' ? 'Approve' : 'Publish'}</button>}
-              {canPublish && draft.status === 'PENDING_APPROVAL' && <button className="admin-outline-button" type="button" disabled={busy} aria-label={`Reject ${draft.title}`} onClick={() => { void move(draft, 'reject', 'Announcement sent back to draft.', 'Could not reject the announcement.') }}>Reject</button>}
-              {!canPublish && canWrite && draft.status === 'DRAFT' && <button className="admin-outline-button" type="button" disabled={busy} onClick={() => { void move(draft, 'submit', 'Submitted for approval.', 'Could not submit the announcement.') }}>Submit for approval</button>}
-              {canWrite && <button className="admin-outline-button" type="button" disabled={busy || Boolean(editing)} aria-label={`Delete ${draft.title}`} onClick={() => { void remove(draft) }}>Delete</button>}
-            </div></td></tr>})}
+              return <tr key={draft.id}><th scope="row">{draft.title}</th><td><span className="admin-clamp">{draft.body}</span>{eventPath && <Link className="link" to={eventPath} target="_blank" rel="noopener noreferrer">View event</Link>}{draft.eventId && !eventPath && <small>{eventsStatus === 'loading' ? 'Checking linked event…' : eventsStatus === 'error' || eventsStatus === 'unavailable' ? 'Could not check the linked event.' : 'Event link available when the event is published and visible.'}</small>}</td><td>{draft.status === 'PENDING_APPROVAL' ? 'Pending approval' : 'Draft'}</td><td className="row-actions-cell"><RowActions label={draft.title} disabled={busy} actions={[
+              { label: 'View', icon: Eye, onSelect: () => setViewing(draft) },
+              { label: 'Edit', icon: Pencil, hidden: !(canWrite && draft.status === 'DRAFT'), disabled: Boolean(editing), onSelect: () => { setError(null); setSaveFailure(null); setEditing(draft) } },
+              { label: draft.status === 'PENDING_APPROVAL' ? 'Approve' : 'Publish', icon: Check, hidden: !canPublish, onSelect: () => { void publish(draft) } },
+              { label: 'Reject', icon: Undo2, hidden: !(canPublish && draft.status === 'PENDING_APPROVAL'), onSelect: () => { void move(draft, 'reject', 'Announcement sent back to draft.', 'Could not reject the announcement.') } },
+              { label: 'Submit for approval', icon: Send, hidden: !(!canPublish && canWrite && draft.status === 'DRAFT'), onSelect: () => { void move(draft, 'submit', 'Submitted for approval.', 'Could not submit the announcement.') } },
+              { label: 'Delete', icon: Trash2, danger: true, hidden: !canWrite, disabled: Boolean(editing), onSelect: () => { void remove(draft) } },
+            ]} /></td></tr>})}
           </tbody></table>
         </div>}
     </section>}
@@ -158,9 +166,34 @@ export function LiveAnnouncements() {
         <p className="admin-empty" role="alert">Could not load published announcements. <button className="admin-outline-button" type="button" onClick={retryCommunity}>Try again</button></p> :
         announcements.length === 0 ? <p className="admin-empty">No published announcements.</p> :
           <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Published announcements"><table className="admin-table">
-            <thead><tr><th scope="col">Title</th><th scope="col">Message</th>{canWrite && <th scope="col">Actions</th>}</tr></thead><tbody>{announcements.map((item) => <tr key={item.id}><th scope="row">{item.title}</th><td><span className="admin-clamp">{item.body}</span></td>{canWrite && <td><button className="admin-outline-button" type="button" disabled={busy || Boolean(editing)} aria-label={`Delete ${item.title}`} onClick={() => { void remove(item) }}>Delete</button></td>}</tr>)}</tbody>
+            <thead><tr><th scope="col">Title</th><th scope="col">Message</th><th scope="col" className="row-actions-cell"><span className="sr-only">Actions</span></th></tr></thead><tbody>{announcements.map((item) => <tr key={item.id}><th scope="row">{item.title}</th><td><span className="admin-clamp">{item.body}</span></td><td className="row-actions-cell"><RowActions label={item.title} disabled={busy} actions={[
+              { label: 'View', icon: Eye, onSelect: () => setViewing(item) },
+              { label: 'Delete', icon: Trash2, danger: true, hidden: !canWrite, disabled: Boolean(editing), onSelect: () => { void remove(item) } },
+            ]} /></td></tr>)}</tbody>
           </table></div>}
     </section>
     </div>
+    {viewing && <AnnouncementPreview announcement={viewing} eventPath={announcementEventPath(viewing.eventId, events)} busy={busy} onClose={() => setViewing(null)} actions={viewing.status === 'PUBLISHED' ? null : <>
+      {canWrite && viewing.status === 'DRAFT' && <button className="admin-outline-button" type="button" disabled={busy || Boolean(editing)} onClick={() => { const draft = viewing; setViewing(null); setError(null); setSaveFailure(null); setEditing(draft) }}><Pencil size={15} aria-hidden="true" />Edit</button>}
+      {canPublish && viewing.status === 'PENDING_APPROVAL' && <button className="admin-outline-button" type="button" disabled={busy} onClick={() => { const draft = viewing; setViewing(null); void move(draft, 'reject', 'Announcement sent back to draft.', 'Could not reject the announcement.') }}><Undo2 size={15} aria-hidden="true" />Reject</button>}
+      {!canPublish && canWrite && viewing.status === 'DRAFT' && <button className="btn btn-small" type="button" disabled={busy} onClick={() => { const draft = viewing; setViewing(null); void move(draft, 'submit', 'Submitted for approval.', 'Could not submit the announcement.') }}><Send size={15} aria-hidden="true" />Submit for approval</button>}
+      {canPublish && <button className="btn btn-small" type="button" disabled={busy} onClick={() => { const draft = viewing; setViewing(null); void publish(draft) }}><Check size={15} aria-hidden="true" />{viewing.status === 'PENDING_APPROVAL' ? 'Approve and publish' : 'Publish'}</button>}
+    </>} />}
   </div>
+}
+
+const STATUS_LABELS: Record<Announcement['status'], string> = { DRAFT: 'Draft', PENDING_APPROVAL: 'Pending approval', PUBLISHED: 'Published' }
+
+/** The whole announcement, as members will see it, with the reviewer's decisions underneath. */
+function AnnouncementPreview({ announcement, eventPath, busy, actions, onClose }: { announcement: Announcement; eventPath: string | null; busy: boolean; actions: React.ReactNode; onClose: () => void }) {
+  const when = [announcement.date ? formatEventDate(announcement.date) : null, announcement.time && /^\d{2}:\d{2}$/.test(announcement.time) ? clockLabel(announcement.time) : null, announcement.location].filter(Boolean).join(' · ')
+  return <Modal open size="large" title={announcement.title} description={STATUS_LABELS[announcement.status]} onClose={() => { if (!busy) onClose() }}
+    footer={<><button className="admin-outline-button" type="button" disabled={busy} onClick={onClose}>Close</button>{actions}</>}>
+    <article className="announcement-preview">
+      {when && <p className="announcement-preview-when">{when}</p>}
+      {announcement.imageUrl && isStreamUrl(announcement.imageUrl) && <img className="announcement-preview-image" src={announcement.imageUrl} alt={announcement.imageAlt ?? ''} />}
+      <p className="announcement-preview-body">{announcement.body}</p>
+      {eventPath && <Link className="link" to={eventPath} target="_blank" rel="noopener noreferrer">View event</Link>}
+    </article>
+  </Modal>
 }
