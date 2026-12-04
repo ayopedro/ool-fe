@@ -49,6 +49,8 @@ export function Groups({ kind = 'groups' }: { kind?: DirectoryKind }) {
     && (departments || access === 'all' || item.access === access))
   const availableFilters = accessFilters.filter((filter) => filter.value === 'all' || items.some((item) => item.access === filter.value))
   const noun = departments ? 'department' : 'group'
+  // Already in every one: nothing left to explore.
+  const inAll = !isPublicSite && mine.items !== null && items.length > 0 && items.every((item) => mineIds.has(item.backendId ?? item.id) || mineIds.has(item.id))
   return (
     <div ref={ref} className="directory-page">
       <header className="church-page-hero directory-hero" data-eyebrow={departments ? 'Serve' : 'Belong'}>
@@ -63,10 +65,10 @@ export function Groups({ kind = 'groups' }: { kind?: DirectoryKind }) {
       <section className="section directory-body">
         {!isPublicSite && <>
           <YourMemberships kind={kind} items={mine.items} error={mine.error} onRetry={mine.retry} hrefFor={(item) => portalPath(`/${kind}/${encodeURIComponent(item.slug ?? item.id)}`)} />
-          <ExploreHeading kind={kind} />
+          {!inAll && <ExploreHeading kind={kind} />}
         </>}
         <DirectoryState kind={kind} />
-        {directoryStatus[kind] === 'ready' && <>
+        {directoryStatus[kind] === 'ready' && !inAll && <>
           {items.length > 0 && <div className="directory-toolbar">
             <label className="directory-search">
               <span className="sr-only">Search {kind}</span>
@@ -240,10 +242,11 @@ export function DepartmentMembership({ id, returnTo }: { id: string; returnTo: s
   return <div>
     {error && <p role="alert">{error} {!status && <button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button>}</p>}
     {!status && !error && <Loading>Checking membership…</Loading>}
+    {user.isSuperAdmin ? status && <p>The account owner is part of every department.</p> : <>
     {status === 'member' && <p>You serve in this department.</p>}
     {status === 'pending' && <p>Your request is with the department leader.</p>}
     {status === 'none' && !isWorker(user) && <p>Serve in this department? Ask to join and the leader will confirm you.</p>}
-    {status && status !== 'member' && <button className="btn" type="button" disabled={busy} onClick={() => { void change() }}>{status === 'pending' ? 'Cancel request' : 'Ask to join'}</button>}
+    {status && status !== 'member' && <button className="btn" type="button" disabled={busy} onClick={() => { void change() }}>{status === 'pending' ? 'Cancel request' : 'Ask to join'}</button>}</>}
   </div>
 }
 

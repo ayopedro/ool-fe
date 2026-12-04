@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import { Link } from 'react-router-dom'
 import { Archive, ArchiveRestore, Pencil, Plus, Trash2, UserMinus, UserPlus, Users } from 'lucide-react'
 import { RowActions } from '../components/RowActions'
+import { RequestBadge } from '../components/RequestBadge'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
 import { useConfirmation } from '../components/Confirmation'
@@ -40,7 +41,7 @@ export function AdminDepartments() {
   </div>
 }
 
-type Department = { id: string; slug: string; name: string; tagline: string; description: string; leaderName: string; leaderMemberId: string | null; activities: string[]; image: string | null; hue: string | null; isPublic: boolean; archived: boolean }
+type Department = { id: string; slug: string; name: string; tagline: string; description: string; leaderName: string; leaderMemberId: string | null; activities: string[]; image: string | null; hue: string | null; isPublic: boolean; archived: boolean; pendingRequests?: number }
 type DepartmentMember = { id: string; firstName: string; lastName: string }
 
 function DepartmentManager({ canCreate, canView, canEdit, canArchive, canDelete, canManageMembers }: { canCreate: boolean; canView: boolean; canEdit: boolean; canArchive: boolean; canDelete: boolean; canManageMembers: boolean }) {
@@ -83,7 +84,7 @@ function DepartmentManager({ canCreate, canView, canEdit, canArchive, canDelete,
     {error && <p role="alert">{error} <button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></p>}
     {!departments && !error && <Loading>Loading departments…</Loading>}
     {departments?.length === 0 && <div className="admin-empty-state"><h2>{archived ? 'No archived departments' : 'No departments yet'}</h2><p>{archived ? 'Archived departments will appear here.' : 'Create a department to organise teams and their members.'}</p></div>}
-    {departments && <div className="cms-list">{departments.map((item) => <article className="cms-row" key={item.id}><div className="cms-row-main"><h2>{item.name}{!item.isPublic && <span className="admin-status">Internal</span>}{item.archived && <span className="admin-status">Archived</span>}</h2><p>{item.tagline}</p></div><RowActions label={item.name} disabled={busy} actions={[
+    {departments && <div className="cms-list">{departments.map((item) => <article className="cms-row" key={item.id}><div className="cms-row-main"><h2>{item.name}{!item.isPublic && <span className="admin-status">Internal</span>}{item.archived && <span className="admin-status">Archived</span>}<RequestBadge count={item.pendingRequests} /></h2><p>{item.tagline}</p></div><RowActions label={item.name} disabled={busy} actions={[
       { label: 'Manage members', icon: Users, hidden: !(canManageMembers && !item.archived), onSelect: () => setSelected(item) },
       { label: 'Edit', icon: Pencil, hidden: !(canEdit && !item.archived), onSelect: () => setEditing(item) },
       { label: item.archived ? 'Restore' : 'Archive', icon: item.archived ? ArchiveRestore : Archive, hidden: !canArchive, onSelect: () => { void toggleArchive(item) } },
@@ -91,7 +92,7 @@ function DepartmentManager({ canCreate, canView, canEdit, canArchive, canDelete,
     ]} />
     </article>)}</div>}
     {editing && <Modal open size="large" title={`Edit ${editing.name}`} onClose={() => setEditing(null)}><DepartmentEditor key={editing.id} department={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); setAttempt((n) => n + 1); retryDirectory('departments') }} /></Modal>}
-    {selected && <Modal open size="large" title={`Members of ${selected.name}`} description="Search for active members to add them, or remove existing members." onClose={() => setSelected(null)}><DepartmentMembers key={selected.id} department={selected} /></Modal>}
+    {selected && <Modal open size="large" title={`Members of ${selected.name}`} description="Approve join requests, add active members, or remove existing ones." onClose={() => { setSelected(null); setAttempt((n) => n + 1) }}><DepartmentMembers key={selected.id} department={selected} /></Modal>}
   </div>
 }
 

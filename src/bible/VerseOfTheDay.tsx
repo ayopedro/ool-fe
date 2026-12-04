@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { BookOpenText } from 'lucide-react'
 import { bibleReaderPath, chapterOf, getVerseOfTheDay } from './api'
 import type { VerseOfTheDay as Verse } from './api'
+import { BibleCopyright } from './BibleCopyright'
 import './Bible.css'
 
 /** Hidden while loading and whenever the Bible is unavailable, so it never breaks the page around it. */
@@ -24,9 +25,8 @@ export function VerseOfTheDay({ variant = 'feed' }: { variant?: 'feed' | 'home' 
     </div>
     <blockquote className="verse-card-quote">
       <p className="bible-text">{verse.text}</p>
-      <footer><cite>{verse.reference}</cite> <abbr title={verse.version.title}>{verse.version.abbreviation}</abbr></footer>
+      <footer><cite>{verse.reference}</cite> <BibleCopyright version={verse.version} inline /></footer>
     </blockquote>
-    <p className="bible-copyright">{verse.version.copyright}</p>
     <Link className="verse-card-link" to={bibleReaderPath(chapterOf(verse.passageId))}>Read the chapter</Link>
   </section>
 }

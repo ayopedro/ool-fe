@@ -14,8 +14,10 @@ import { getQuestionAccess } from '../questions/api'
 import type { PrayerAccess } from '../prayer/api'
 import { WelcomeStep } from '../members/WelcomeStep'
 import './MemberLayout.css'
+import { usePageVisits } from '../auth/usePageVisits'
 
 export function PortalLayout() {
+  usePageVisits()
   const [menuOpen, setMenuOpen] = useState(false)
   const { user, loading, logout } = useAuth()
   const hasUnread = useUnreadNotifications(user?.id)
