@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { applyServerErrors } from '../auth/formErrors'
 import { FormError } from './FormError'
+import { Link } from 'react-router-dom'
 
 export type AnnouncementEdit = {
   title: string
@@ -22,8 +23,9 @@ const schema = z.object({
 })
 type Values = z.infer<typeof schema>
 
-export function AnnouncementEditor({ initial, saving, error, failure, onSave, onCancel }: {
+export function AnnouncementEditor({ initial, eventPath, saving, error, failure, onSave, onCancel }: {
   initial: { title: string; body: string; date: string | null; time?: string | null; location: string | null; imageUrl: string | null; imageAlt: string | null }
+  eventPath?: string | null
   saving: boolean
   error: string | null
   failure: unknown
@@ -48,6 +50,7 @@ export function AnnouncementEditor({ initial, saving, error, failure, onSave, on
       onSave({ title: values.title.trim(), body: values.body.trim(), date: values.date, time: values.time, location: values.location.trim(), imageAlt: values.imageAlt.trim(), image, removeImage })
     })} noValidate>
       <h2>Announcement draft</h2>
+      {eventPath && <p>This announcement links to the <Link className="link" to={eventPath} target="_blank" rel="noopener noreferrer">event details</Link>.</p>}
       <label>Title
         <input {...register('title')} aria-invalid={Boolean(errors.title)} aria-describedby={errors.title ? 'announcement-title-error' : undefined} required maxLength={200} />
         <FormError id="announcement-title-error" message={errors.title?.message} />

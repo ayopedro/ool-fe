@@ -6,6 +6,7 @@ import { sampleAnnouncement } from '../data/announcements'
 import { WallInteractions } from './WallInteractions'
 import { useContent } from '../content/ContentContext'
 import { isStreamUrl } from '../content/livestream'
+import { announcementEventPath } from '../content/announcementEvent'
 
 export type WallFilter = 'All' | 'Announcements' | 'Messages' | 'Celebrations' | 'Groups' | 'Saved'
 const filters: WallFilter[] = ['All', 'Announcements', 'Messages', 'Celebrations', 'Groups', 'Saved']
@@ -60,7 +61,7 @@ const updates: {
 ]
 
 export function CommunityFeed({ filter, onFilter }: { filter: WallFilter; onFilter: (filter: WallFilter) => void }) {
-  const { announcements, announcementsStatus, retryCommunity } = useContent()
+  const { announcements, announcementsStatus, retryCommunity, content: { events } } = useContent()
   const [reactions, setReactions] = useState<Record<string, string | null>>({})
   const [replies, setReplies] = useState<Record<string, string[]>>({})
   const [bookmarks, setBookmarks] = useState<{ ids: string[]; error: boolean }>(() => {
@@ -84,10 +85,14 @@ export function CommunityFeed({ filter, onFilter }: { filter: WallFilter; onFilt
   }
 
   const allUpdates: typeof updates = [
-    ...announcements.map((item) => ({
-      id: `announcement-${item.id}`, category: 'Announcements' as const, author: 'Oasis of Life', initials: 'OL',
-      label: 'Announcement', title: item.title, text: item.body, imageUrl: item.imageUrl, imageAlt: item.imageAlt,
-    })),
+    ...announcements.map((item) => {
+      const eventPath = announcementEventPath(item.eventId, events)
+      return {
+        id: `announcement-${item.id}`, category: 'Announcements' as const, author: 'Oasis of Life', initials: 'OL',
+        label: 'Announcement', title: item.title, text: item.body, imageUrl: item.imageUrl, imageAlt: item.imageAlt,
+        ...(eventPath ? { link: { to: eventPath, label: 'View event details' } } : {}),
+      }
+    }),
     ...updates.filter((item) => item.category !== 'Announcements'),
   ]
   const visible = filter === 'All' ? allUpdates : allUpdates.filter((item) => filter === 'Saved' ? bookmarks.ids.includes(item.id) : item.category === filter)

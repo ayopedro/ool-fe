@@ -4,13 +4,13 @@ import { worshipPhoto } from '../data/homeContent'
 import { useContent } from '../content/ContentContext'
 import { EditorialStatus } from './EditorialStatus'
 import { RichArticle } from './RichArticle'
-import { eventTiming, upcomingEvents } from '../content/events'
+import { eventTiming, homepageEvent } from '../content/events'
 import { levelLabel, spanLabel } from '../content/eventSpan'
 import './HomeContent.css'
 
 export function HomeContent() {
   const { content: { events, messages, posts }, richBodies, editorialStatus, eventsStatus, retryCommunity } = useContent()
-  const upcoming = upcomingEvents(events)
+  const featured = homepageEvent(events)
   return (
     <>
       <section className="section church-story">
@@ -30,21 +30,23 @@ export function HomeContent() {
         </div>
         <div className="updates-grid">
           <div className="event-list">
-            {upcoming.length === 0 && <article className="event-feature"><div><h3>Upcoming events</h3>
+            {!featured && <article className="event-feature"><div><h3>Upcoming events</h3>
               {eventsStatus === 'loading' ? <Loading>Loading events…</Loading> : eventsStatus === 'error' ? <p role="alert">Could not load events. <button type="button" onClick={retryCommunity}>Try again</button></p> : eventsStatus === 'unavailable' ? <p>Events are not currently available. Contact the church for details.</p> : <p>There are no upcoming events listed yet. Please check back soon.</p>}
               <Link className="link" to="/events">Explore events</Link></div></article>}
-            {upcoming.slice(0, 1).map((event) => (
-              <article className="event-feature" data-reveal key={event.id}>
+            {featured && (
+              <article className="event-feature" data-reveal>
                 <div>
-                  <p className={eventTiming(event.date, undefined, event.endDate).today ? 'event-today-label' : 'muted'}>{eventTiming(event.date, undefined, event.endDate).label}{levelLabel(event.level) && <span className="event-level">{levelLabel(event.level)}</span>}</p>
-                  <h3>{event.title}</h3>
-                  <p><time dateTime={event.date}>{spanLabel(event.date, event.endDate)}</time></p>
-                  <p>{event.times}</p>
-                  {event.description && <p className="muted">{event.description}</p>}
+                  <p className={eventTiming(featured.date, undefined, featured.endDate).today ? 'event-today-label' : 'muted'}>{eventTiming(featured.date, undefined, featured.endDate).label}{levelLabel(featured.level) && <span className="event-level">{levelLabel(featured.level)}</span>}</p>
+                  <h3>{featured.title}</h3>
+                  {featured.replacesTitle && <p className="muted">Instead of {featured.replacesTitle}</p>}
+                  <p><time dateTime={featured.date}>{spanLabel(featured.date, featured.endDate)}</time></p>
+                  <p>{featured.times}</p>
+                  {featured.description && <p className="muted">{featured.description}</p>}
+                  {featured.replacesEventId && <p><Link className="link" to={`/events/${encodeURIComponent(featured.id)}`}>Event details</Link></p>}
                   <Link className="link" to="/events">All upcoming events</Link>
                 </div>
               </article>
-            ))}
+            )}
           </div>
           <div className="message-list">
             {messages.length === 0 && (editorialStatus === 'loading' || editorialStatus === 'error' ? <EditorialStatus /> : <p className="muted">No monthly message at the moment.</p>)}

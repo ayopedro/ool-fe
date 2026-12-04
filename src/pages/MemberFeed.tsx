@@ -7,6 +7,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
+import { useContent } from '../content/ContentContext'
+import { announcementEventPath } from '../content/announcementEvent'
 import { createFeedPost, deleteFeedPost, getFeed, getFeedItem, isFeedType, mergeFeedItems, REACTIONS, setFeedReaction } from '../feed/api'
 import { deleteFellowshipPost } from '../fellowships/api'
 import { VerseOfTheDay } from '../bible/VerseOfTheDay'
@@ -108,6 +110,7 @@ function ReactionPicker({ item, busy, onReact }: {
 
 export function MemberFeed() {
   const { user } = useAuth()
+  const { announcements, content: { events } } = useContent()
   const [items, setItems] = useState<FeedItem[]>([])
   const [cursor, setCursor] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -326,6 +329,9 @@ export function MemberFeed() {
     const commentCount = item.commentCount ?? 0
     const commentable = item.commentCount !== null && item.commentCount !== undefined
     const long = !inModal && isLongPost(plainMentions(item.text))
+    const eventPath = item.type === 'ANNOUNCEMENT'
+      ? announcementEventPath(announcements.find((announcement) => announcement.id === item.sourceId)?.eventId, events)
+      : null
     return <>
       <div className="member-feed-item-header">
         <Avatar className="member-feed-avatar" name={author} photoUrl={item.author?.photoUrl} style={avatarStyle(author)} initials={initial(author)} />
@@ -352,6 +358,7 @@ export function MemberFeed() {
           {commentCount > 0 ? `${commentCount} ${commentCount === 1 ? 'comment' : 'comments'}` : 'Comment'}
         </button>}
         {item.type === 'ANNOUNCEMENT' && <Link to={`/announcements/${encodeURIComponent(item.sourceId)}`}>See details</Link>}
+        {eventPath && <Link to={eventPath}>View event details</Link>}
         {item.type === 'RECOGNITION' && <Link to={`/portal/recognitions/${encodeURIComponent(item.sourceId)}`}>View recognition</Link>}
         {item.type === 'FELLOWSHIP_POST' && item.fellowshipId && <Link to={`/portal/fellowships/${encodeURIComponent(item.fellowshipId)}`}>Visit fellowship wall</Link>}
         {!inModal && canDelete(item) && confirmDelete === item.id && <span className="member-feed-confirm">
