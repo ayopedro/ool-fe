@@ -55,7 +55,7 @@ function CommentReactions({ comment, onChange }: { comment: FeedComment; onChang
   return <div className="comment-reactions" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}
     onKeyDown={(event) => { if (event.key === 'Escape') setOpen(false) }}>
     <button className={`comment-react${chosen ? ' is-chosen' : ''}`} type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
-      {chosen ? <><span aria-hidden="true">{chosen.emoji}</span>{chosen.label}</> : 'React'}
+      {chosen ? <><span aria-hidden="true">{chosen.emoji}</span><span style={{ color: chosen.colour }}>{chosen.done}</span></> : 'React'}
     </button>
     {total > 0 && <span className="comment-reaction-summary" aria-label={`${total} ${total === 1 ? 'reaction' : 'reactions'}`}>
       <span aria-hidden="true">{used.slice(0, 3).map((reaction) => reaction.emoji).join('')}</span>{total}

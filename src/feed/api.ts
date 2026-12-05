@@ -72,13 +72,21 @@ export function setCommentReaction(commentId: string, reaction: FeedReaction | n
   return reaction ? authenticatedRequest<null>(path, 'PUT', { reaction }) : authenticatedRequest<null>(path, 'DELETE')
 }
 
-export const REACTIONS: { type: FeedReaction; emoji: string; label: string }[] = [
-  { type: 'LIKE', emoji: '👍', label: 'Like' },
-  { type: 'LOVE', emoji: '❤️', label: 'Love' },
-  { type: 'PRAY', emoji: '🙏', label: 'Pray' },
-  { type: 'CELEBRATE', emoji: '🎉', label: 'Celebrate' },
-  { type: 'LAUGH', emoji: '😂', label: 'Laugh' },
+/** `done` is what the button says once you've reacted, in `colour`, as in the app. */
+export const REACTIONS: { type: FeedReaction; emoji: string; label: string; done: string; colour: string }[] = [
+  { type: 'LIKE', emoji: '👍', label: 'Like', done: 'Liked', colour: '#3c1076' },
+  { type: 'LOVE', emoji: '❤️', label: 'Love', done: 'Loved', colour: '#e11d48' },
+  { type: 'PRAY', emoji: '🙏', label: 'Pray', done: 'Praying', colour: '#b45309' },
+  { type: 'CELEBRATE', emoji: '🎉', label: 'Celebrate', done: 'Celebrated', colour: '#c026d3' },
+  { type: 'LAUGH', emoji: '😂', label: 'Haha', done: 'Haha', colour: '#a16207' },
 ]
+
+/** "You and 2 others", "You", or the total: who reacted, as in the app. */
+export function reactionSummary(total: number, mine: boolean) {
+  if (!mine) return String(total)
+  const others = total - 1
+  return others ? `You and ${others} other${others === 1 ? '' : 's'}` : 'You'
+}
 
 export function mergeFeedItems(current: FeedItem[], incoming: FeedItem[]) {
   const seen = new Set(current.map((item) => item.id))

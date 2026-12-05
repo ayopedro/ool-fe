@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ProfilePhoto } from './ProfilePhoto'
+import { ProfileCompletion } from './ProfileCompletion'
 import { TriviaProfileSummary } from '../trivia/TriviaWidgets'
 import { MyQuizzes } from '../quizzes/MyQuizzes'
 import { Loading } from '../components/Loading'
@@ -50,6 +51,8 @@ export function LiveProfile() {
   const [loadFailed, setLoadFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [lockedDates, setLockedDates] = useState({ dateOfBirth: false, weddingDate: false })
+  // What's saved, for the completion card.
+  const [savedMember, setSavedMember] = useState<OwnMember | null>(null)
   const userId = user?.id
 
   useEffect(() => {
@@ -58,6 +61,7 @@ export function LiveProfile() {
     let active = true
     request<OwnMember>('members/me', 'GET').then((member) => {
       if (active) {
+        setSavedMember(member)
         reset(toForm(member))
         setLockedDates({ dateOfBirth: Boolean(member.dateOfBirth), weddingDate: Boolean(member.weddingDate) })
       }
@@ -88,6 +92,7 @@ export function LiveProfile() {
         emailVisible: form.emailVisible, phoneVisible: form.phoneVisible,
       })
       reset(toForm(saved))
+      setSavedMember(saved)
       setLockedDates({ dateOfBirth: Boolean(saved.dateOfBirth), weddingDate: Boolean(saved.weddingDate) })
       toast.success('Your profile was saved.')
     } catch (failure) {
@@ -102,6 +107,7 @@ export function LiveProfile() {
     <h1>Profile & settings</h1>
     <p>Manage your account details, privacy and the special days you share.</p>
     {user?.profile && <ProfilePhoto />}
+    {user?.profile && savedMember && <ProfileCompletion details={savedMember} onProfilePage />}
     {user?.profile && <TriviaProfileSummary />}
     {user?.profile && <MyQuizzes />}
     {loading ? <Loading>Loading your profile…</Loading> : !user ? null : fetching ? <Loading>Loading your profile…</Loading> : <>

@@ -1,0 +1,9 @@
+.image-preview-trigger { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.image-preview-trigger:focus-visible { outline: 3px solid #6d28a5; outline-offset: 2px; border-radius: .8rem; }
+.image-preview { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; padding: 0; border: 0; background: transparent; }
+.image-preview::backdrop { background: rgb(10 6 16 / .9); }
+.image-preview[open] { display: grid; place-items: center; }
+.image-preview img { max-width: calc(100vw - 2rem); max-height: calc(100dvh - 5rem); border-radius: .5rem; object-fit: contain; cursor: zoom-out; pointer-events: none; }
+.image-preview-close { position: fixed; top: 1rem; right: 1rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: rgb(255 255 255 / .16); color: #fff; cursor: pointer; }
+.image-preview-close:hover { background: rgb(255 255 255 / .26); }
+.image-preview-close:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }

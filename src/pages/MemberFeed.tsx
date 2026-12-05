@@ -9,7 +9,7 @@ import { useAuth } from '../auth/useAuth'
 import { hasAdminScope } from '../auth/permissions'
 import { useContent } from '../content/ContentContext'
 import { announcementEventPath } from '../content/announcementEvent'
-import { createFeedPost, deleteFeedPost, getFeed, getFeedItem, isFeedType, mergeFeedItems, REACTIONS, setFeedReaction } from '../feed/api'
+import { createFeedPost, deleteFeedPost, getFeed, getFeedItem, isFeedType, mergeFeedItems, REACTIONS, setFeedReaction, reactionSummary } from '../feed/api'
 import { deleteFellowshipPost } from '../fellowships/api'
 import { VerseOfTheDay } from '../bible/VerseOfTheDay'
 import type { FeedItem, FeedReaction } from '../feed/api'
@@ -23,6 +23,8 @@ import { encodeMentions, plainMentions } from '../feed/mentions'
 import type { Mention } from '../feed/mentions'
 import './MemberFeed.css'
 import { ReportButton } from '../safety/ReportButton'
+import { ImagePreview } from '../components/ImagePreview'
+import { ProfileCompletion } from '../members/ProfileCompletion'
 
 const labels: Record<FeedItem['type'], string> = {
   ANNOUNCEMENT: 'Church announcement',
@@ -96,9 +98,14 @@ function ReactionPicker({ item, busy, onReact }: {
     }
   }}>
     <button ref={trigger} className={`member-feed-reaction-trigger${selected ? ' is-reacted' : ''}`} type="button" aria-expanded={open} aria-label={`Choose a reaction, ${total} ${total === 1 ? 'reaction' : 'reactions'}${selected ? `, your reaction: ${selected.label}` : ''}`} title="Choose a reaction" onClick={() => setOpen(!open)}>
-      <SmilePlus size={20} aria-hidden="true" />
-      {total > 0 && <span aria-hidden="true">{total}</span>}
+      {selected
+        ? <><span aria-hidden="true">{selected.emoji}</span><span className="member-feed-reaction-done" style={{ color: selected.colour }}>{selected.done}</span></>
+        : <><SmilePlus size={20} aria-hidden="true" /><span>React</span></>}
     </button>
+    {total > 0 && <span className="member-feed-reaction-summary" aria-hidden="true">
+      <span className="member-feed-reaction-bubbles">{reactions.filter(({ type }) => item.reactionCounts[type] > 0).sort((a, b) => item.reactionCounts[b.type] - item.reactionCounts[a.type]).slice(0, 3).map(({ type, emoji }) => <span key={type}>{emoji}</span>)}</span>
+      {reactionSummary(total, Boolean(selected))}
+    </span>}
     {open && <div className="member-feed-reactions" role="group" aria-label="Reactions">
       {reactions.map(({ type, emoji, label }) => <button className="member-feed-reaction" type="button" key={type} aria-label={`${label}, ${item.reactionCounts[type]} ${item.reactionCounts[type] === 1 ? 'reaction' : 'reactions'}`} aria-pressed={item.myReaction === type} disabled={busy} onClick={() => {
         trigger.current?.focus()
@@ -348,7 +355,7 @@ export function MemberFeed() {
         {!inModal && canDelete(item) && <button className="member-feed-delete" type="button" aria-label={owned(item) ? 'Delete post' : `Remove post by ${author}`} title={owned(item) ? 'Delete post' : 'Remove post'} aria-expanded={confirmDelete === item.id} disabled={Boolean(busy)} onClick={() => setConfirmDelete(confirmDelete === item.id ? null : item.id)}><Trash2 size={18} aria-hidden="true" /></button>}
       </div>
       {item.title && <h3>{item.title}</h3>}
-      {item.imageUrl && <img className="member-feed-image" src={item.imageUrl} alt={item.imageAlt || ''} loading="lazy" decoding="async" />}
+      {item.imageUrl && <ImagePreview className="member-feed-image" src={item.imageUrl} alt={item.imageAlt || ''} />}
       {item.type === 'RECOGNITION' && item.recipientName && <p className="member-feed-recipient"><Award size={16} aria-hidden="true" />Celebrating {item.recipientName}</p>}
       <p className={`member-feed-text${item.type === 'ANNOUNCEMENT' ? ' member-feed-announcement-text' : ''}${long ? ' member-feed-text-clamped' : ''}`}><MentionText text={item.text} /></p>
       {long && <button className="member-feed-see-more" type="button" onClick={() => showPost(item)}>See more</button>}
@@ -383,6 +390,7 @@ export function MemberFeed() {
   return <div className="member-feed">
     <FeedGreeting firstName={firstName} />
     {ownCelebrations.today && <OwnCelebrationBanner celebration={ownCelebrations.today} firstName={firstName} />}
+    {hasProfile && <ProfileCompletion />}
     {hasProfile && <TriviaNudge />}
     <div className="member-feed-layout">
       <div className="member-feed-main">

@@ -7,6 +7,7 @@ import { RichArticle } from './RichArticle'
 import { eventTiming, homepageEvent } from '../content/events'
 import { levelLabel, spanLabel } from '../content/eventSpan'
 import './HomeContent.css'
+import { ImagePreview } from './ImagePreview'
 
 export function HomeContent() {
   const { content: { events, messages, posts }, richBodies, editorialStatus, eventsStatus, retryCommunity } = useContent()
@@ -69,7 +70,7 @@ export function HomeContent() {
           {posts.map((post) => {
             const target = post.body || richBodies[`posts/${post.id}`] || !post.url ? `/posts/${post.id}` : post.url
             return <article className="post" key={post.id}>
-              {post.image && <img src={post.image} alt={post.imageAlt || ''} loading="lazy" />}
+              {post.image && <ImagePreview src={post.image} alt={post.imageAlt || ''} />}
               <time className="muted small" dateTime={post.date}>{post.date}</time>
               <h3><Link to={target}>{post.title}</Link></h3>
               <p>{post.excerpt}…</p>
