@@ -29,7 +29,7 @@ export function Login() {
     typeof state.returnTo === 'string' && (/^\/(?:fellowships|groups|quiz)\/[^/?#]+$/.test(state.returnTo) || /^\/portal\/bible(?:\/[A-Za-z0-9]+\.[0-9A-Za-z]+(?:\.[0-9-]+)?)?$/.test(state.returnTo) ||
       ['/admin', '/admin/members', '/admin/events', '/admin/departments', '/admin/email-settings', '/admin/announcements', '/admin/newsletter',
         '/admin/fellowship-manual', '/admin/sunday-school/manual', '/admin/access', '/admin/audit', '/admin/homepage', '/admin/groups', '/portal', '/portal/notifications',
-        '/portal/profile', '/portal/people', '/portal/community', '/portal/counselling', '/portal/testimony', '/admin/testimonies',
+        '/portal/profile', '/portal/delete-account', '/portal/people', '/portal/community', '/portal/counselling', '/portal/testimony', '/admin/testimonies',
         '/portal/groups', '/portal/departments', '/portal/fellowships', '/portal/prayer-wall', '/portal/recognition-feedback', '/portal/celebrations', '/portal/calendar', '/portal/sunday-school', '/portal/trivia', '/admin/trivia', '/admin/quizzes', '/portal/ask', '/portal/question-bank', '/admin/question-bank',
         '/help-bank', '/help-bank/offer', '/help-bank/request', '/help-bank/activity', '/admin/help-bank'].includes(state.returnTo))
     ? state.returnTo : undefined
