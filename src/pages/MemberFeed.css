@@ -173,3 +173,9 @@
 .feed-events-text strong { overflow: hidden; color: #281d3d; font-size: .9rem; text-overflow: ellipsis; white-space: nowrap; }
 .feed-events-text small { color: #766980; font-size: .78rem; }
 .member-feed-image { display: block; width: 100%; max-height: 22rem; margin: .5rem 0 .25rem; border-radius: .8rem; object-fit: cover; background: #f1edf4; }
+.member-feed-reaction-done { font-weight: 700; font-size: .92rem; }
+.member-feed-actions .member-feed-reaction-trigger > span:not(.member-feed-reaction-done) { font-size: .92rem; }
+.member-feed-reaction-summary { display: inline-flex; align-items: center; gap: .4rem; color: var(--feed-muted); font-size: .88rem; }
+.member-feed-reaction-bubbles { display: inline-flex; }
+.member-feed-reaction-bubbles span { display: grid; place-items: center; width: 1.4rem; height: 1.4rem; margin-left: -.3rem; border: 2px solid #fff; border-radius: 50%; background: #f2eef5; font-size: .75rem; }
+.member-feed-reaction-bubbles span:first-child { margin-left: 0; }

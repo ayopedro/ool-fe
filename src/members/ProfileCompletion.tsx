@@ -1,0 +1,71 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { CheckCircle2, ChevronRight, Circle } from 'lucide-react'
+import { useAuth } from '../auth/useAuth'
+import { completionPercent, completionSteps, type CompletionStep } from './completion'
+import type { OwnMember } from './types'
+import './ProfileCompletion.css'
+
+type Details = Pick<OwnMember, 'phone' | 'gender' | 'dateOfBirth'>
+
+/**
+ * How complete your profile is, with what's left to do, as in the app. Shown
+ * on the community feed and your profile; nothing once it's complete, or
+ * while it loads. On the profile page, pass the details being edited there so
+ * it keeps up as they save.
+ */
+export function ProfileCompletion({ details, onProfilePage = false }: { details?: Details | null; onProfilePage?: boolean }) {
+  const { user, request } = useAuth()
+  const [loaded, setLoaded] = useState<{ userId: string; member: Details | null; teams: number } | null>(null)
+  const userId = user?.id
+  const fetchMember = details === undefined
+
+  useEffect(() => {
+    if (!userId) return
+    let active = true
+    Promise.all([
+      fetchMember ? request<OwnMember>('members/me') : Promise.resolve(null),
+      request<unknown[]>('groups/mine'),
+      request<unknown[]>('departments/mine'),
+    ]).then(([member, groups, departments]) => {
+      if (active) setLoaded({ userId, member, teams: groups.length + departments.length })
+    }).catch(() => { /* leave it hidden */ })
+    return () => { active = false }
+  }, [userId, request, fetchMember])
+
+  const member = details === undefined ? loaded?.member : details
+  if (!user?.profile || !loaded || loaded.userId !== userId || !member) return null
+  const steps = completionSteps({ ...member, photoUrl: user.profile.photoUrl, teams: loaded.teams })
+  const percent = completionPercent(steps)
+  if (percent === 100) return null
+  const left = steps.filter((step) => !step.done).length
+
+  const where = (step: CompletionStep) => step.key === 'teams' ? '/portal/groups' : onProfilePage ? null : '/portal/profile'
+
+  return <section className="profile-completion" aria-labelledby="profile-completion-title">
+    <div className="profile-completion-head">
+      <div>
+        <h2 id="profile-completion-title">Complete your profile</h2>
+        <p>{left === 1 ? 'One thing left' : `${left} things left`} to help the church family know you.</p>
+      </div>
+      <strong aria-hidden="true">{percent}%</strong>
+    </div>
+    <div className="profile-completion-track" role="progressbar" aria-label="Profile complete" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
+      <span style={{ width: `${percent}%` }} />
+    </div>
+    <ul>
+      {steps.map((step) => {
+        const to = step.done ? null : where(step)
+        const body = <>
+          {step.done ? <CheckCircle2 className="is-done" size={20} aria-hidden="true" /> : <Circle size={20} aria-hidden="true" />}
+          <span><strong>{step.label}</strong>{!step.done && <small>{step.why}{onProfilePage && !to ? (step.key === 'photo' ? ' Add it above.' : ' Add it below.') : ''}</small>}</span>
+          {to && <ChevronRight size={18} aria-hidden="true" />}
+        </>
+        return <li key={step.key} className={step.done ? 'is-done' : undefined}>
+          {to ? <Link to={to}>{body}</Link> : <div>{body}</div>}
+          {step.done && <span className="sr-only">Done</span>}
+        </li>
+      })}
+    </ul>
+  </section>
+}
