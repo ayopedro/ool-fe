@@ -140,7 +140,7 @@ export function LiveProfile() {
   </div>
 }
 
-function DeleteAccount() {
+export function DeleteAccount() {
   const { request, clearSession } = useAuth()
   const navigate = useNavigate()
   const [password, setPassword] = useState('')

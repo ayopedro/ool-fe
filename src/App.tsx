@@ -19,6 +19,7 @@ import { WatchLive } from './pages/WatchLive'
 import { People } from './pages/People'
 import { MemberProfile } from './pages/MemberProfile'
 import { ProfileSetup } from './pages/ProfileSetup'
+import { DeleteAccountPage } from './pages/DeleteAccountPage'
 import { AdminOverview, AdminMembers } from './pages/AdminDashboard'
 import { AdminAnnouncements, AdminEvents } from './pages/AdminDirectories'
 import { EventDetail } from './pages/EventDetail'
@@ -171,6 +172,7 @@ function routeElements() {
             <Route path="departments" element={<Groups kind="departments" />} />
             <Route path="departments/:slug" element={<DepartmentPage />} />
             <Route path="profile" element={<ProfileSetup />} />
+            <Route path="delete-account" element={<DeleteAccountPage />} />
             <Route path="notifications" element={<Notifications />} />
             <Route path="counselling" element={<CounsellingStaff />} />
             <Route path="feedback" element={<FeedbackStaff />} />
