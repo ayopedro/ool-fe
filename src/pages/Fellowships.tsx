@@ -33,6 +33,7 @@ import type { Fellowship, FellowshipPost, MembershipRequest } from '../fellowshi
 import './Fellowships.css'
 import { ExploreHeading, YourMemberships } from '../components/YourMemberships'
 import { useMyMemberships } from '../community/memberships'
+import { ReportButton } from '../safety/ReportButton'
 
 const meetingDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
@@ -436,6 +437,8 @@ export function FellowshipDetail() {
     return (
       <article className="fellowship-post" key={post.id} style={{ '--thread-depth': Math.min(depth, 4) } as React.CSSProperties}>
         <div className="fellowship-post-byline"><strong>{authorName || 'Fellowship member'}</strong><time dateTime={post.createdAt}>{formatDateTime(post.createdAt)}</time>
+          {user && post.author.id !== user.id && <ReportButton kind="FELLOWSHIP_POST" id={post.id} author={{ memberId: post.author.memberId, displayName: authorName || 'this member' }}
+            onBlocked={(memberId) => setPosts((current) => current.filter((entry) => entry.author.memberId !== memberId).map((entry) => ({ ...entry, replies: entry.replies?.filter((reply) => reply.author.memberId !== memberId) })))} />}
           {canDeletePost(post) && <button className="fellowship-post-delete" type="button" disabled={deletingPostId !== null} aria-label={`Delete ${post.parentId ? 'reply' : 'post'} by ${authorName || 'fellowship member'}`} title={post.parentId ? 'Delete reply' : 'Delete post'} onClick={() => { void deletePost(post) }}>
             <Trash2 size={15} aria-hidden="true" />{deletingPostId === post.id && <span className="sr-only">Deleting…</span>}
           </button>}

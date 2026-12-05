@@ -50,6 +50,7 @@ import { QuestionBank } from './pages/QuestionBank'
 import { AdminDepartments } from './pages/AdminDepartments'
 import { AdminFellowships } from './pages/AdminFellowships'
 import { AdminNewMembers } from './pages/AdminNewMembers'
+import { AdminReports } from './pages/AdminReports'
 import { NewHere } from './pages/NewHere'
 import { Csr } from './pages/Csr'
 import { Calendar, PortalCalendar } from './pages/Calendar'
@@ -196,6 +197,7 @@ function routeElements() {
             <Route path="departments" element={<AdminDepartments />} />
             <Route path="fellowships" element={<AdminFellowships />} />
             <Route path="new-members" element={<AdminNewMembers />} />
+            <Route path="reports" element={<AdminReports />} />
             <Route path="church-settings" element={<AdminChurchSettings />} />
             <Route path="groups" element={<AdminGroups />} />
             <Route path="access" element={<AdminAccess />} />

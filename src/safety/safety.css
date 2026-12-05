@@ -1,0 +1,41 @@
+.report-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted, #6b6475);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+}
+.report-button:hover,
+.report-button:focus-visible { background: rgba(60, 16, 118, 0.08); color: var(--ink, #1d1626); }
+
+.report-reasons { display: grid; gap: 8px; margin: 0 0 16px; padding: 0; border: 0; }
+.report-reasons legend { margin-bottom: 8px; font-weight: 600; }
+.report-reasons label { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.report-note { display: grid; gap: 6px; margin-bottom: 16px; }
+.report-note textarea { width: 100%; resize: vertical; }
+.report-block { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.report-block span { display: grid; gap: 2px; }
+.report-block small { color: var(--muted, #6b6475); }
+
+.blocked-list { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.blocked-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+.report-queue { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.report-card { display: grid; gap: 10px; padding: 18px; border: 1px solid var(--line, #e7e2ee); border-radius: 14px; background: var(--surface, #fff); }
+.report-card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.report-quote { margin: 0; padding: 10px 14px; border-left: 3px solid #a62232; border-radius: 4px; background: rgba(166, 34, 50, 0.05); white-space: pre-wrap; overflow-wrap: anywhere; }
+.report-meta { margin: 0; color: var(--muted, #6b6475); font-size: 0.9rem; }
+.report-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.report-outcome { font-weight: 600; }
+
+/* On the purple profile header. */
+.member-profile-safety { display: flex; flex-shrink: 0; gap: 4px; }
+.member-profile-safety .report-button { color: rgb(255 255 255 / .85); }
+.member-profile-safety .report-button:hover,
+.member-profile-safety .report-button:focus-visible { background: rgb(255 255 255 / .14); color: #fff; }

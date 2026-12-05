@@ -22,6 +22,7 @@ import { MentionText, MentionTextarea } from '../feed/MentionField'
 import { encodeMentions, plainMentions } from '../feed/mentions'
 import type { Mention } from '../feed/mentions'
 import './MemberFeed.css'
+import { ReportButton } from '../safety/ReportButton'
 
 const labels: Record<FeedItem['type'], string> = {
   ANNOUNCEMENT: 'Church announcement',
@@ -342,6 +343,8 @@ export function MemberFeed() {
             <FeedTimestamp item={item} />
           </span>
         </div>
+        {!inModal && !owned(item) && (item.type === 'MEMBER_POST' || item.type === 'FELLOWSHIP_POST') && <ReportButton kind={item.type} id={item.sourceId} author={item.author ? { memberId: item.author.memberId, displayName: item.author.displayName } : null}
+          onBlocked={(memberId) => setItems((previous) => previous.filter((entry) => entry.author?.memberId !== memberId))} />}
         {!inModal && canDelete(item) && <button className="member-feed-delete" type="button" aria-label={owned(item) ? 'Delete post' : `Remove post by ${author}`} title={owned(item) ? 'Delete post' : 'Remove post'} aria-expanded={confirmDelete === item.id} disabled={Boolean(busy)} onClick={() => setConfirmDelete(confirmDelete === item.id ? null : item.id)}><Trash2 size={18} aria-hidden="true" /></button>}
       </div>
       {item.title && <h3>{item.title}</h3>}
