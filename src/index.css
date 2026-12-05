@@ -70,6 +70,7 @@ ul, ol { padding-left: 1.2rem; }
 .footer-contact address { max-width: 24ch; margin: .65rem 0; color: #d1c4d9; font-style: normal; }
 .footer-contact a { display: inline-block; padding: .35rem 0; font-weight: 600; }
 .footer-bottom { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem; padding-top: 1.75rem; border-top: 1px solid #ffffff36; color: #d1c4d9; font-size: .9rem; }
+.footer-bottom p a { color: #fff; text-decoration: underline; text-underline-offset: .2em; }
 .footer-brand { display: inline-flex; align-items: center; gap: .75rem; color: #fff; font: 700 .95rem/1.3 var(--serif); }
 .footer-brand img { width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #fff; object-fit: contain; }
 .footer-affiliation { display: flex; align-items: center; gap: 1.5rem; margin-bottom: 2rem; padding: 1.5rem; border: 1px solid #ffffff26; border-radius: 1.25rem; background: #ffffff0d; }

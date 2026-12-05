@@ -15,7 +15,7 @@ export function Care() {
       </section>
       <section className="section care-note">
         <h2>Privacy and safeguarding</h2>
-        <p>Contact the church for its current privacy and safeguarding policies and the appropriate person to speak to. Please do not submit sensitive information through this preview.</p>
+        <p>Our <Link className="link" to="/privacy">privacy policy</Link> explains how we look after what you share with us. For safeguarding concerns, or to find the right person to speak to, please contact the church.</p>
         <ChurchPhoneLink line="care" className="link">Contact the church</ChurchPhoneLink>
       </section>
     </>

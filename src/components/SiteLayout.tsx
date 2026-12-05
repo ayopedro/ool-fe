@@ -73,7 +73,7 @@ export function SiteLayout() {
             <Link className="footer-brand" to="/" aria-label="Oasis of Life home">
               <img src={churchLogo} alt="" /><span>Oasis of Life <small>Southampton</small></span>
             </Link>
-            <p>A parish of The Redeemed Christian Church of God · Est. {church.since}</p>
+            <p>A parish of The Redeemed Christian Church of God · Est. {church.since} · <Link to="/privacy">Privacy policy</Link></p>
           </div>
         </div>
       </footer>
