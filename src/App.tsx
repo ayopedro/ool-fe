@@ -24,6 +24,7 @@ import { AdminAnnouncements, AdminEvents } from './pages/AdminDirectories'
 import { EventDetail } from './pages/EventDetail'
 import { Media } from './pages/Media'
 import { Care } from './pages/Care'
+import { Privacy } from './pages/Privacy'
 import { Counselling, CounsellingStaff } from './pages/Counselling'
 import { About } from './pages/About'
 import { Recording } from './pages/Recording'
@@ -119,6 +120,7 @@ function routeElements() {
             <Route path="messages" element={<Media />} />
             <Route path="messages/recordings/:id" element={<Recording />} />
             <Route path="care" element={<Care />} />
+            <Route path="privacy" element={<Privacy />} />
             <Route path="counselling" element={<Counselling />} />
             <Route path="gallery" element={<Gallery />} />
             <Route path="pastors" element={<Pastors />} />
