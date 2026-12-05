@@ -27,10 +27,11 @@ export function SignUp() {
     email: step === 1 ? emailField : z.string(),
     code: step === 2 ? codeField : z.string(),
     password: step === 3 ? newPasswordField : z.string(),
+    acceptTerms: step === 1 && !verifyOnly ? z.boolean().refine(Boolean, 'Please agree to the terms of use to continue') : z.boolean(),
   })
   type Values = z.infer<typeof schema>
   const { register, handleSubmit, control, setValue, setError: setFieldError, formState: { errors } } = useForm<Values>({
-    resolver: zodResolver(schema), defaultValues: { firstName: '', lastName: '', email: '', code: '', password: '' },
+    resolver: zodResolver(schema), defaultValues: { firstName: '', lastName: '', email: '', code: '', password: '', acceptTerms: false },
   })
   const email = useWatch({ control, name: 'email' })
   const [token, setToken] = useState('')
@@ -44,7 +45,7 @@ export function SignUp() {
     stepHeading.current?.focus()
   }, [step])
 
-  async function submit({ firstName, lastName, email, code, password }: Values) {
+  async function submit({ firstName, lastName, email, code, password, acceptTerms }: Values) {
     if (busy) return
     setBusy(true)
     try {
@@ -52,7 +53,7 @@ export function SignUp() {
         if (verifyOnly) {
           await authRequest('email-verification/request', { email: email.trim() })
         } else {
-          await authRequest('signup', { firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim() })
+          await authRequest('signup', { firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim(), acceptTerms })
         }
         setStep(2)
       } else if (step === 2) {
@@ -74,7 +75,7 @@ export function SignUp() {
         setStep(4)
       }
     } catch (failure) {
-      const fields: (keyof Values)[] = step === 1 ? (verifyOnly ? ['email'] : ['firstName', 'lastName', 'email']) : step === 2 ? ['code'] : ['password']
+      const fields: (keyof Values)[] = step === 1 ? (verifyOnly ? ['email'] : ['firstName', 'lastName', 'email', 'acceptTerms']) : step === 2 ? ['code'] : ['password']
       applyServerErrors(failure, fields, setFieldError)
       toast.error(formErrorMessage(failure, 'Something went wrong. Please try again.', fields))
     } finally {
@@ -107,6 +108,10 @@ export function SignUp() {
             {!verifyOnly && <><label>First name<span className="auth-input"><UserRound size={18} aria-hidden="true" /><input {...register('firstName')} aria-invalid={Boolean(errors.firstName)} aria-describedby={errors.firstName ? 'signup-first-name-error' : undefined} required maxLength={100} autoComplete="given-name" placeholder="e.g. Thomas" /></span><FormError id="signup-first-name-error" message={errors.firstName?.message} /></label>
             <label>Last name<span className="auth-input"><UserRound size={18} aria-hidden="true" /><input {...register('lastName')} aria-invalid={Boolean(errors.lastName)} aria-describedby={errors.lastName ? 'signup-last-name-error' : undefined} required maxLength={100} autoComplete="family-name" placeholder="e.g. Didymus" /></span><FormError id="signup-last-name-error" message={errors.lastName?.message} /></label></>}
             <label>Email address<span className="auth-input"><Mail size={18} aria-hidden="true" /><input {...register('email')} type="email" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'signup-email-error' : undefined} required maxLength={320} autoComplete="email" placeholder="you@example.com" /></span><FormError id="signup-email-error" message={errors.email?.message} /></label>
+            {!verifyOnly && <div className="signup-terms">
+              <label><input type="checkbox" {...register('acceptTerms')} aria-invalid={Boolean(errors.acceptTerms)} aria-describedby={errors.acceptTerms ? 'signup-terms-error' : undefined} /> <span>I agree to the <Link to="/terms" target="_blank">terms of use</Link>, including the community guidelines, and I have read the <Link to="/privacy" target="_blank">privacy policy</Link>.</span></label>
+              <FormError id="signup-terms-error" message={errors.acceptTerms?.message} />
+            </div>}
             <button className="btn" disabled={busy}>{busy ? 'Sending…' : 'Continue'} <ArrowRight size={17} aria-hidden="true" /></button>
           </> : step === 2 ? <>
             <div><h2 ref={stepHeading} tabIndex={-1}>Verify your email</h2><p>If eligible, a code has been sent to {email.trim()}.</p></div>

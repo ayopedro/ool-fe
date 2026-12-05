@@ -29,3 +29,8 @@
 .welcome-emails strong, .welcome-emails small { display: block; }
 .welcome-emails small { margin-top: .15rem; color: #61516f; font-size: .88rem; line-height: 1.45; }
 .welcome-serve p.welcome-serve-note { color: #7a6c86; font-size: .82rem; }
+.terms-step-rules { display: grid; gap: .6rem; margin: 1.25rem 0 0; padding: 1.25rem 1.5rem; border: 1px solid #e5dfe9; border-radius: .8rem; background: #fff; list-style: none; }
+.terms-step-rules li { display: flex; align-items: flex-start; gap: .65rem; line-height: 1.45; }
+.terms-step-rules span { display: grid; flex: none; place-items: center; width: 1.35rem; height: 1.35rem; margin-top: .05rem; border-radius: 50%; background: #ece4f3; color: #3c1076; }
+.terms-step-note { margin: 1rem 0 0; color: #61516f; font-size: .9rem; }
+.terms-step-error { margin: .5rem 0 0; color: #b42318; font-size: .9rem; }
