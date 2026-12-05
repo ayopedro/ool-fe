@@ -59,6 +59,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser((current) => current?.profile ? { ...current, profile: { ...current.profile, ...changes } } : current)
   }
 
+  function markTermsAccepted() {
+    setUser((current) => current ? { ...current, termsAccepted: true } : current)
+  }
+
   function clearSession() {
     changeSession()
     removeTokens()
@@ -66,5 +70,5 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setError(null)
   }
 
-  return <AuthContext.Provider value={{ user, loading, error, login, googleLogin, logout, clearSession, updateProfile, request: authenticatedRequest }}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={{ user, loading, error, login, googleLogin, logout, clearSession, updateProfile, markTermsAccepted, request: authenticatedRequest }}>{children}</AuthContext.Provider>
 }

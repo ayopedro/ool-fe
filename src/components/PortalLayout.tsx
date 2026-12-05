@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { RouteMeta } from '../seo/RouteMeta'
 import { SiteBanner } from './SiteBanner'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Award, Bell, BookOpenCheck, BookOpenText, Building2, CalendarDays, CircleUserRound, Contact, Gift, HandCoins, HandHeart, Home, House, LayoutDashboard, LogOut, Menu, MessageCircleQuestion, MessageSquareHeart, Newspaper, PartyPopper, UsersRound, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { churchLogo } from '../data/homeContent'
@@ -13,6 +13,7 @@ import { getPrayerAccess } from '../prayer/api'
 import { getQuestionAccess } from '../questions/api'
 import type { PrayerAccess } from '../prayer/api'
 import { WelcomeStep } from '../members/WelcomeStep'
+import { TermsStep } from '../members/TermsStep'
 import './MemberLayout.css'
 import { usePageVisits } from '../auth/usePageVisits'
 
@@ -22,6 +23,7 @@ export function PortalLayout() {
   const { user, loading, logout } = useAuth()
   const hasUnread = useUnreadNotifications(user?.id)
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const [signingOut, setSigningOut] = useState(false)
   const [prayerAccess, setPrayerAccess] = useState<{ userId: string; access: PrayerAccess } | null>(null)
   const [answersQuestions, setAnswersQuestions] = useState<string | null>(null)
@@ -108,8 +110,10 @@ export function PortalLayout() {
         <RouteMeta />
         <SiteBanner />
         <main id="main-content" className="portal-main" tabIndex={-1}>
-          {/* Only when the server says so (null): older sessions without the field skip it. */}
-          {user?.profile?.onboardedAt === null ? <WelcomeStep /> : <Outlet />}
+          {/* Only when the server says so (false or null): older sessions without the fields skip them.
+              Deleting an account stays open, for anyone who would rather leave than agree. */}
+          {user?.termsAccepted === false && pathname !== '/portal/delete-account' ? <TermsStep />
+            : user?.profile?.onboardedAt === null ? <WelcomeStep /> : <Outlet />}
         </main>
       </div>
     </div>

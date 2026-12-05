@@ -11,6 +11,8 @@ export type AuthContextValue = {
   clearSession: () => void
   /** Changes the signed-in member's profile details here too, e.g. after a new photo. */
   updateProfile: (changes: Partial<NonNullable<AuthUser['profile']>>) => void
+  /** Notes here that they agreed to the terms of use, after the API recorded it. */
+  markTermsAccepted: () => void
   request: <T>(path: string, method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', body?: object) => Promise<T>
 }
 

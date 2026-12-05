@@ -8,6 +8,8 @@ export type AuthUser = {
   isSuperAdmin?: boolean
   /** `id` is the member id (absent from older API versions). */
   profile: { id?: string; firstName: string; lastName: string; photoUrl?: string | null; onboardedAt?: string | null } | null
+  /** False until they agree to the current terms of use (absent from older API versions). */
+  termsAccepted?: boolean
 }
 
 export type Tokens = { accessToken: string; refreshToken: string }

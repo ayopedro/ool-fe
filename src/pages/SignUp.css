@@ -10,3 +10,7 @@
 .signup-complete .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; margin-top: .5rem; }
 .signup-password button { display: grid; place-items: center; flex-shrink: 0; width: 2.75rem; height: 2.75rem; border: 0; background: transparent; color: #46365b; cursor: pointer; }
 .signup-example-button:focus-visible, .signup-back:focus-visible, .signup-password button:focus-visible { outline: 2px solid #3c1076; outline-offset: 3px; }
+.signup-terms { display: grid; gap: .35rem; }
+.signup-terms label { display: flex; align-items: flex-start; gap: .65rem; color: #342846; font-size: .9rem; line-height: 1.5; }
+.signup-terms input { flex-shrink: 0; width: 1.15rem; height: 1.15rem; margin: .15rem 0 0; accent-color: #3c1076; }
+.signup-terms a { color: #3c1076; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
