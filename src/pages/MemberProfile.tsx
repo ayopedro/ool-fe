@@ -7,6 +7,8 @@ import { useAuth } from '../auth/useAuth'
 import { plainMentions } from '../feed/mentions'
 import { feedPostLink } from '../feed/api'
 import './MemberProfile.css'
+import { ReportButton } from '../safety/ReportButton'
+import { BlockButton } from '../safety/Blocking'
 
 type Link_ = { id: string; slug: string | null; name: string }
 type DayMonth = { month: number; day: number }
@@ -73,7 +75,8 @@ export function MemberProfile() {
                 {profile.weddingAnniversary && <li><Heart size={15} aria-hidden="true" />Wedding anniversary · {dayMonth(profile.weddingAnniversary)}</li>}
               </ul>}
             </div>
-            {profile.isSelf && <Link className="btn btn-small btn-ghost member-profile-edit" to="/portal/profile">Edit your profile</Link>}
+            {profile.isSelf ? <Link className="btn btn-small btn-ghost member-profile-edit" to="/portal/profile">Edit your profile</Link>
+              : <div className="member-profile-safety"><ReportButton kind="MEMBER" id={profile.id} author={{ memberId: profile.id, displayName: profile.name }} /><BlockButton memberId={profile.id} name={profile.firstName} /></div>}
           </header>
 
           <div className="member-profile-grid">

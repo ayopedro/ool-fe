@@ -22,6 +22,7 @@ import { hasAdminScope, isWorker } from '../auth/permissions'
 import { addGroupMember, getGroup, listGroupMembers, type Group } from '../groups/api'
 import { MemberSelect, type MemberOption } from '../components/MemberSelect'
 import './DepartmentWall.css'
+import { ReportButton } from '../safety/ReportButton'
 
 function message(failure: unknown, fallback: string) {
   return failure instanceof Error ? failure.message : fallback
@@ -239,7 +240,7 @@ export function CommunityWall({ target, access, info, backTo }: { target: WallTa
         : !threads ? <Loading>Loading posts…</Loading>
           : threads.length === 0 ? <div className="dept-wall-empty"><h3>No posts yet</h3><p>{access.canPost ? 'Start the conversation with your team.' : 'Posts from the team will appear here.'}</p></div>
             : <ol className="dept-wall-list">
-              {threads.map((thread) => <WallThreadItem key={thread.id} department={department} thread={thread} canPost={access.canPost} busy={busy} onDelete={(post) => { void remove(post) }} onChange={(change) => updateThread(thread.id, change)} />)}
+              {threads.map((thread) => <WallThreadItem key={thread.id} department={department} thread={thread} canPost={access.canPost} busy={busy} onDelete={(post) => { void remove(post) }} onChange={(change) => updateThread(thread.id, change)} onBlocked={() => setAttempt((n) => n + 1)} />)}
             </ol>}
       {threads && nextCursor && <button className="dept-wall-more" type="button" disabled={busy === 'more'} onClick={() => { void loadMore() }}>{busy === 'more' ? 'Loading…' : 'Load more posts'}</button>}
     </section>}
@@ -299,25 +300,28 @@ function PrivateGroupMemberAdder({ groupId, onAdded }: { groupId: string; onAdde
   </section>
 }
 
-function PostBody({ post, busy, onDelete }: { post: WallPost; busy: string | null; onDelete: (post: WallPost) => void }) {
+function PostBody({ post, busy, onDelete, reportKind, onBlocked }: { post: WallPost; busy: string | null; onDelete: (post: WallPost) => void; reportKind: 'GROUP_POST' | 'DEPARTMENT_POST'; onBlocked: () => void }) {
   return <>
     <Avatar className="dept-wall-avatar" name={post.author.name} photoUrl={post.author.photoUrl} />
     <div className="dept-wall-post-main">
       <p className="dept-wall-byline"><strong>{post.author.name}</strong><time dateTime={post.createdAt}>{when(post.createdAt)}</time></p>
       <p className="dept-wall-content">{post.content}</p>
     </div>
+    {!post.isOwner && <ReportButton kind={reportKind} id={post.id} author={{ memberId: post.author.id, displayName: post.author.name }} onBlocked={onBlocked} />}
     {post.canDelete && <button className="dept-wall-delete" type="button" aria-label={post.parentId ? 'Delete reply' : 'Delete post'} title={post.parentId ? 'Delete reply' : 'Delete post'} disabled={busy === post.id} onClick={() => onDelete(post)}><Trash2 size={15} aria-hidden="true" /></button>}
   </>
 }
 
-function WallThreadItem({ department, thread, canPost, busy, onDelete, onChange }: {
+function WallThreadItem({ department, thread, canPost, busy, onDelete, onChange, onBlocked }: {
   department: WallTarget
   thread: WallThread
   canPost: boolean
   busy: string | null
   onDelete: (post: WallPost) => void
   onChange: (change: (thread: WallThread) => WallThread) => void
+  onBlocked: () => void
 }) {
+  const reportKind = department.kind === 'groups' ? 'GROUP_POST' : 'DEPARTMENT_POST'
   const [replying, setReplying] = useState(false)
   const [draft, setDraft] = useState('')
   const [sending, setSending] = useState(false)
@@ -346,9 +350,9 @@ function WallThreadItem({ department, thread, canPost, busy, onDelete, onChange 
   }
 
   return <li className="dept-wall-thread">
-    <article className="dept-wall-post"><PostBody post={thread} busy={busy} onDelete={onDelete} /></article>
+    <article className="dept-wall-post"><PostBody post={thread} busy={busy} onDelete={onDelete} reportKind={reportKind} onBlocked={onBlocked} /></article>
     {(thread.replies.length > 0 || hidden > 0) && <ul className="dept-wall-replies">
-      {thread.replies.map((reply) => <li key={reply.id} className="dept-wall-post is-reply"><PostBody post={reply} busy={busy} onDelete={onDelete} /></li>)}
+      {thread.replies.map((reply) => <li key={reply.id} className="dept-wall-post is-reply"><PostBody post={reply} busy={busy} onDelete={onDelete} reportKind={reportKind} onBlocked={onBlocked} /></li>)}
       {hidden > 0 && thread.repliesNextCursor && <li><button className="dept-wall-link" type="button" disabled={loading} onClick={() => { void more() }}>{loading ? 'Loading…' : `View ${hidden} more ${hidden === 1 ? 'reply' : 'replies'}`}</button></li>}
     </ul>}
     {canPost && (replying

@@ -4,7 +4,7 @@ import { TriviaProfileSummary } from '../trivia/TriviaWidgets'
 import { MyQuizzes } from '../quizzes/MyQuizzes'
 import { Loading } from '../components/Loading'
 import type { ReactNode } from 'react'
-import { Bell, Cake, ChevronDown, KeyRound, Trash2, UserRound } from 'lucide-react'
+import { Ban, Bell, Cake, ChevronDown, KeyRound, Trash2, UserRound } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -18,6 +18,7 @@ import { applyServerErrors, formErrorMessage, serverFieldMessage } from '../auth
 import { FormError } from '../components/FormError'
 import { NotificationPreferences } from '../notifications/NotificationPreferences'
 import type { OwnMember } from './types'
+import { BlockedPeople } from '../safety/Blocking'
 
 const schema = z.object({
   firstName: firstNameField, lastName: lastNameField, phone: optionalPhoneField,
@@ -133,6 +134,7 @@ export function LiveProfile() {
       </form>}
       <ProfileSection icon={KeyRound} title="Password & security" summary="Change your password"><ChangePassword /></ProfileSection>
       <ProfileSection icon={Bell} title="Notifications" summary="Choose what you’re told about"><NotificationPreferences /></ProfileSection>
+      <ProfileSection icon={Ban} title="Blocked people" summary="People whose posts you don’t see"><BlockedPeople /></ProfileSection>
       <ProfileSection icon={Trash2} title="Delete account" summary="Permanently remove your account">{user.isSuperAdmin ? <p>The account owner cannot delete their account.</p> : <DeleteAccount />}</ProfileSection>
     </>}
   </div>

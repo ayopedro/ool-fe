@@ -13,6 +13,7 @@ import { MentionText, MentionTextarea } from './MentionField'
 import { encodeMentions } from './mentions'
 import type { Mention } from './mentions'
 import './Comments.css'
+import { ReportButton } from '../safety/ReportButton'
 
 function relative(value: string) {
   const seconds = Math.round((Date.now() - new Date(value).getTime()) / 1000)
@@ -149,6 +150,8 @@ export function CommentThread({ item, autoFocus, viewerInitial, total, onCountCh
                 <p className="comment-body"><MentionText text={comment.body} /></p>
                 <CommentReactions comment={comment} onChange={(patch) => setComments((current) => current?.map((entry) => entry.id === comment.id ? { ...entry, ...patch } : entry) ?? null)} />
               </div>
+              {!comment.isOwner && <ReportButton kind="FEED_COMMENT" id={comment.id} author={{ memberId: comment.author.id, displayName: comment.author.displayName }}
+                onBlocked={(memberId) => setComments((current) => current?.filter((entry) => entry.author.id !== memberId) ?? null)} />}
               {comment.canDelete && <button className="comment-delete" type="button" aria-label={comment.isOwner ? 'Delete your comment' : `Remove ${comment.author.displayName}’s comment`} title="Delete comment" disabled={busy === comment.id} onClick={() => { void remove(comment) }}><Trash2 size={15} aria-hidden="true" /></button>}
             </li>)}
           </ul>}

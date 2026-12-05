@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowUpRight, BookOpen, Building2, CalendarDays, Camera, Check, ClipboardList, Eye, Hand, HandHeart, HandHelping, Heart, KeyRound, LogIn, LogOut, Mail, Megaphone, MessageCircle, MessageSquareText, Minus, Newspaper, Pencil, Plus, Settings, ShieldCheck, Sparkles, UserPlus, Users, X } from 'lucide-react'
+import { AlertTriangle, Flag, ArrowUpRight, BookOpen, Building2, CalendarDays, Camera, Check, ClipboardList, Eye, Hand, HandHeart, HandHelping, Heart, KeyRound, LogIn, LogOut, Mail, Megaphone, MessageCircle, MessageSquareText, Minus, Newspaper, Pencil, Plus, Settings, ShieldCheck, Sparkles, UserPlus, Users, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 export type Mark = 'add' | 'edit' | 'remove' | 'approve' | 'decline' | 'in' | 'fail' | 'view'
@@ -17,6 +17,7 @@ export const ACTIONS: Record<string, { named: string; unnamed: string; icon: Luc
   access_role_assign: { named: 'changed access for', unnamed: 'changed someone’s access', icon: ShieldCheck, mark: 'edit' },
   member_profile_update: { named: 'updated their profile', unnamed: 'updated their profile', icon: Users, mark: 'edit' },
   member_admin_update: { named: 'updated the member', unnamed: 'updated a member', icon: Users, mark: 'edit' },
+  report_resolve: { named: 'dealt with the', unnamed: 'dealt with a report', icon: Flag, mark: 'edit' },
   member_suspension_update: { named: 'changed the suspension of', unnamed: 'suspended or restored a member', icon: Users, mark: 'edit' },
   group_create: { named: 'created the group', unnamed: 'created a group', icon: Users, mark: 'add' },
   group_update: { named: 'updated the group', unnamed: 'updated a group', icon: Users, mark: 'edit' },

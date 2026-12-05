@@ -27,6 +27,7 @@ const types: { type: NotificationType; label: string; description: string }[] = 
   { type: 'QUESTION_ANSWERED', label: 'Answers to your questions', description: 'When the pastor or the Sunday school answers a question you asked.' },
   { type: 'QUESTION_ASKED', label: 'New questions to answer', description: 'For those who answer the question bank: when someone asks a new question.' },
   { type: 'NEWCOMER', label: 'New members', description: 'For the follow-up team: someone new to welcome.' },
+  { type: 'REPORT', label: 'Reports to review', description: 'For those who review reports: when a member reports a post, comment or person.' },
 ]
 
 function message(error: unknown, fallback: string) {
