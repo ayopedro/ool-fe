@@ -10,9 +10,9 @@
 .church-settings-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .85rem; }
 .church-settings-tones { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; border: 0; }
 .church-settings-tones legend { width: 100%; margin-bottom: .4rem; font-size: .88rem; font-weight: 600; }
-.church-settings-card .church-settings-tones label { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .8rem; border: 1px solid #ded4e3; border-radius: 999px; color: #493a5c; cursor: pointer; }
+.church-settings-card .church-settings-tones label { position: relative; display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .8rem; border: 1px solid #ded4e3; border-radius: 999px; color: #493a5c; cursor: pointer; }
 .church-settings-tones label.is-selected { border-color: #3c1076; background: #ede4f2; color: #2a0b5d; }
-.church-settings-tones input { position: absolute; opacity: 0; pointer-events: none; }
+.church-settings-tones input { position: absolute; top: 0; left: 0; width: 1px; height: 1px; padding: 0; opacity: 0; pointer-events: none; }
 .church-settings-tones label:has(input:focus-visible) { outline: 3px solid rgb(23 111 94 / .3); outline-offset: 2px; }
 .church-settings-preview { display: grid; gap: .4rem; }
 .church-settings-preview .site-banner { border-radius: .8rem; animation: none; }
