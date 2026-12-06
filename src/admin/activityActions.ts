@@ -57,6 +57,7 @@ export const ACTIONS: Record<string, { named: string; unnamed: string; icon: Luc
   trivia_question_update: { named: 'edited a trivia question', unnamed: 'edited a trivia question', icon: BookOpen, mark: 'edit' },
   bulletin_create: { named: 'uploaded the bulletin for', unnamed: 'uploaded a bulletin', icon: BookOpen, mark: 'add' },
   bulletin_replace: { named: 'replaced the bulletin for', unnamed: 'replaced a bulletin', icon: BookOpen, mark: 'edit' },
+  bulletin_delete: { named: 'deleted the bulletin', unnamed: 'deleted a bulletin', icon: BookOpen, mark: 'remove' },
   church_settings_update: { named: 'changed the church settings', unnamed: 'changed the church settings', icon: Settings, mark: 'edit' },
   homepage_settings_update: { named: 'changed the homepage', unnamed: 'changed the homepage', icon: Settings, mark: 'edit' },
   livestream_settings_update: { named: 'changed the livestream settings', unnamed: 'changed the livestream settings', icon: Settings, mark: 'edit' },
