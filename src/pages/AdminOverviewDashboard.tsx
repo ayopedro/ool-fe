@@ -1,17 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Loading } from '../components/Loading'
 import { eventTiming } from '../content/events'
 import { Link } from 'react-router-dom'
 import { Activity, AlertCircle, ArrowRight, BookOpenCheck, Cake, CalendarDays, CheckCircle2, Heart, Sparkles, TrendingUp, UserCheck, Users } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import { getAdminDashboard } from '../admin/dashboard'
-import type { AdminDashboard } from '../admin/dashboard'
 import { BarList, SegmentedBar, StackedColumns } from '../components/Charts'
 import { greetingFor } from '../feed/celebrations'
 import { canSeeAdminLink } from '../auth/navigationAccess'
 import { ActivityFeed } from '../admin/ActivityFeed'
 import type { ActivityItem } from '../admin/ActivityFeed'
-import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
 import './AdminDashboard.css'
 import './AdminOverviewDashboard.css'
 
@@ -50,18 +49,8 @@ function MiniColumns({ items, label }: { items: { label: string; value: number; 
 
 export function AdminOverviewDashboard() {
   const { user, loading } = useAuth()
-  const [data, setData] = useState<AdminDashboard | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [attempt, setAttempt] = useState(0)
+  const { data, error, reload } = useLoad(['admin', 'dashboard'], getAdminDashboard, 'The overview could not be loaded.', { enabled: !loading && Boolean(user) })
   const [now] = useState(() => new Date())
-
-  useEffect(() => {
-    if (loading || !user) return
-    let active = true
-    getAdminDashboard().then((value) => { if (active) { setData(value); setError(null) } })
-      .catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'The overview could not be loaded.')) })
-    return () => { active = false }
-  }, [loading, user, attempt])
 
   const firstName = user?.profile?.firstName
   const attentionTotal = data?.attention.reduce((sum, item) => sum + item.count, 0) ?? 0
@@ -87,7 +76,7 @@ export function AdminOverviewDashboard() {
       {canSeeAdminLink('/admin/members', loading ? null : user) && <Link to="/admin/members" className="overview-hero-link">Explore members <ArrowRight size={16} aria-hidden="true" /></Link>}
     </header>
 
-    {error ? <div className="admin-empty-state" role="alert"><h2>The overview could not be loaded</h2><p>{error}</p><button className="btn btn-small" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></div>
+    {error ? <div className="admin-empty-state" role="alert"><h2>The overview could not be loaded</h2><p>{error}</p><button className="btn btn-small" type="button" onClick={reload}>Try again</button></div>
       : !data ? <Loading>Loading the overview…</Loading> : <>
         <section className="overview-stats" aria-label="At a glance">
           {data.members && <StatTile hero label="Members" value={data.members.total} note={engagement ? `${engagement.joinedThisMonth} started using Oasis Connect this month` : `${data.members.active.toLocaleString()} active`} icon={Users} />}

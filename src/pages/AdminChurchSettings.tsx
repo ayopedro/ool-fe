@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Loading } from '../components/Loading'
 import { toast } from 'sonner'
 import { ArrowDown, ArrowUp, CreditCard, Info, Landmark, Megaphone, PartyPopper, Phone, Plus, Trash2 } from 'lucide-react'
@@ -8,6 +8,7 @@ import { AdminPageHeader } from '../components/AdminPageHeader'
 import { getChurchSettingsAdmin, saveChurchSettings } from '../settings/church'
 import type { BannerTone, ChurchSettings, GivingAccount, GivingReason } from '../settings/church'
 import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
 import '../components/SiteBanner.css'
 import './AdminChurchSettings.css'
 
@@ -23,18 +24,13 @@ const tones: { value: BannerTone; label: string; icon: typeof Info }[] = [
 export function AdminChurchSettings() {
   const { user, loading } = useAuth()
   const allowed = hasAdminScope(user, 'settings:manage')
-  const [form, setForm] = useState<ChurchSettings | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [attempt, setAttempt] = useState(0)
+  const { data: saved, setData: setSaved, error, reload } = useLoad(['church-settings', 'admin'], getChurchSettingsAdmin, 'Settings could not be loaded.', { enabled: allowed })
+  // Unsaved changes; until there are any, the form shows what's saved.
+  const [draft, setDraft] = useState<ChurchSettings | null>(null)
+  const form = draft ?? saved
+  const setForm = (update: (current: ChurchSettings | null) => ChurchSettings | null) => setDraft((current) => update(current ?? saved))
   const [saving, setSaving] = useState(false)
 
-  useEffect(() => {
-    if (!allowed) return
-    let active = true
-    getChurchSettingsAdmin().then((value) => { if (active) { setForm(value); setError(null) } })
-      .catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'Settings could not be loaded.')) })
-    return () => { active = false }
-  }, [allowed, attempt])
 
   const set = <K extends keyof ChurchSettings>(key: K, value: ChurchSettings[K]) => setForm((current) => current && { ...current, [key]: value })
   const setAccount = (index: number, patch: Partial<GivingAccount>) => setForm((current) => current && { ...current, givingAccounts: current.givingAccounts.map((account, i) => i === index ? { ...account, ...patch } : account) })
@@ -66,7 +62,8 @@ export function AdminChurchSettings() {
     try {
       const { bannerUpdatedAt: _ignored, ...rest } = form
       void _ignored
-      setForm(await saveChurchSettings(rest))
+      setSaved(await saveChurchSettings(rest))
+      setDraft(null)
       toast.success('Church settings saved.')
     } catch (failure) { toast.error(errorMessage(failure, 'Settings could not be saved.')) } finally { setSaving(false) }
   }
@@ -74,7 +71,7 @@ export function AdminChurchSettings() {
   return <div className="admin-page admin-page-narrow church-settings">
     <AdminPageHeader eyebrow="ADMINISTRATION" title="Church settings" description="Show a message across the website and portal, and manage offering types, bank details and phone numbers." />
     {loading ? <Loading>Checking your access…</Loading> : !allowed ? <p className="newsletter-feedback">The “Manage church settings” permission is required.</p>
-      : error ? <p role="alert">{error} <button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></p>
+      : error ? <p role="alert">{error} <button type="button" onClick={reload}>Try again</button></p>
         : !form ? <Loading>Loading settings…</Loading>
           : <>
             <section className="church-settings-card" aria-labelledby="banner-settings">

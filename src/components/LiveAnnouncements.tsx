@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Loading } from './Loading'
 import { toast } from 'sonner'
 import { useAuth } from '../auth/useAuth'
@@ -18,6 +18,7 @@ import { formatEventDate } from '../content/events'
 import { clockLabel } from '../content/eventTime'
 import { Check, Eye, Pencil, Send, Trash2, Undo2 } from 'lucide-react'
 import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
 
 const emptyDraft = { title: '', body: '', date: null, location: null, imageUrl: null, imageAlt: null }
 
@@ -25,11 +26,8 @@ export function LiveAnnouncements() {
   const confirm = useConfirmation()
   const { user, request } = useAuth()
   const { announcements, announcementsStatus, retryCommunity, content: { events }, eventsStatus } = useContent()
-  const [drafts, setDrafts] = useState<Announcement[]>([])
   const [editing, setEditing] = useState<Announcement | 'new' | null>(null)
   const [busy, setBusy] = useState(false)
-  const [loading, setLoading] = useState(true)
-  const [loadError, setLoadError] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [saveFailure, setSaveFailure] = useState<unknown>(null)
   const canWrite = hasAdminScope(user, 'announcements:write')
@@ -44,28 +42,13 @@ export function LiveAnnouncements() {
     return items
   }, [request])
 
-  const loadDrafts = useCallback(async () => {
-    try {
-      const items = await getDrafts()
-      setDrafts(items)
-      setLoadError(null)
-    } catch (failure) {
-      setLoadError(errorMessage(failure, 'Could not load announcement drafts.'))
-    } finally { setLoading(false) }
-  }, [getDrafts])
+  const draftsQuery = useLoad(['announcements', 'drafts'], getDrafts, 'Could not load announcement drafts.', { enabled: canWrite })
+  const drafts = draftsQuery.data ?? []
+  const setDrafts = draftsQuery.setData
+  const loading = draftsQuery.query.isPending
+  const loadError = draftsQuery.error
+  const loadDrafts = () => draftsQuery.query.refetch()
 
-  useEffect(() => {
-    if (!canWrite) return
-    let active = true
-    getDrafts().then((items) => {
-      if (active) { setDrafts(items); setLoadError(null) }
-    }).catch((failure: unknown) => {
-      if (active) {
-        setLoadError(errorMessage(failure, 'Could not load announcement drafts.'))
-      }
-    }).finally(() => { if (active) setLoading(false) })
-    return () => { active = false }
-  }, [canWrite, getDrafts])
 
   async function save(values: AnnouncementEdit) {
     if (!editing || busy) return
@@ -122,7 +105,7 @@ export function LiveAnnouncements() {
     setBusy(true)
     try {
       await request(`announcements/${encodeURIComponent(announcement.id)}`, 'DELETE')
-      if (announcement.status !== 'PUBLISHED') setDrafts((previous) => previous.filter((item) => item.id !== announcement.id))
+      if (announcement.status !== 'PUBLISHED') setDrafts((previous) => previous?.filter((item) => item.id !== announcement.id))
       else retryCommunity()
       toast.success('Announcement deleted.')
     } catch (failure) {
@@ -138,7 +121,7 @@ export function LiveAnnouncements() {
     </div>
     {!canWrite && !canPublish && <p className="admin-access-notice">You need announcement management access to create or publish announcements.</p>}
     {canWrite && editing && <Modal open size="large" title={editing === 'new' ? 'New announcement' : 'Edit announcement'} onClose={() => { if (!busy) { setEditing(null); setError(null); setSaveFailure(null) } }}><AnnouncementEditor key={editing === 'new' ? 'new' : editing.id} initial={editing === 'new' ? emptyDraft : editing} eventPath={editing === 'new' ? null : announcementEventPath(editing.eventId, events)} saving={busy} error={error} failure={saveFailure} onSave={(values) => { void save(values) }} onCancel={() => { setEditing(null); setError(null); setSaveFailure(null) }} />{editing !== 'new' && editing.eventId && !announcementEventPath(editing.eventId, events) && <p>{eventsStatus === 'loading' ? 'Checking linked event…' : eventsStatus === 'error' || eventsStatus === 'unavailable' ? 'Could not check the linked event. Try loading events again.' : 'The event link will appear when the event is published and visible.'}</p>}</Modal>}
-    {!editing && loadError && <p role="alert">{loadError} <button className="admin-outline-button" type="button" onClick={() => { setLoading(true); void loadDrafts() }}>Try again</button></p>}
+    {!editing && loadError && <p role="alert">{loadError} <button className="admin-outline-button" type="button" onClick={draftsQuery.reload}>Try again</button></p>}
     <div className="admin-announcement-sections">
     {(canWrite || canPublish) && <section className="admin-panel">
       <div className="admin-panel-heading"><div><h2>Drafts and approvals</h2><p>Drafts are private until published. {canPublish ? 'Approve or reject pending ones.' : 'Submit drafts for approval to have them published.'}</p></div>

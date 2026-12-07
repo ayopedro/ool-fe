@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { ChevronLeft, ChevronRight, ClipboardList, Plus, Trash2, X } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
@@ -9,6 +9,7 @@ import { addMonths, localToday, monthTitle } from '../calendar/month'
 import { deleteRoster, getRoster, saveRoster } from './roster'
 import type { Roster, RosterAssignment, RosterTeam } from './roster'
 import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
 import './DepartmentRoster.css'
 
 type Member = { id: string; firstName: string; lastName: string }
@@ -34,21 +35,10 @@ export function DepartmentRoster({ team, members, canManage, canDelete, editing,
   const { user } = useAuth()
   const myMemberId = user?.profile?.id
   const [month, setMonth] = useState(localToday().slice(0, 7))
-  const [state, setState] = useState<{ key: string; roster: Roster | null; error: string | null }>({ key: '', roster: null, error: null })
-  const [attempt, setAttempt] = useState(0)
   const { kind, id } = team
-  const key = `${kind}:${id}:${month}:${attempt}`
   const section = useRef<HTMLElement>(null)
-
-  useEffect(() => {
-    let active = true
-    getRoster({ kind, id }, month).then((roster) => { if (active) setState({ key, roster, error: null }) })
-      .catch((failure: unknown) => { if (active) setState({ key, roster: null, error: errorMessage(failure, 'The rota could not be loaded.') }) })
-    return () => { active = false }
-  }, [kind, id, month, key])
-
-  const roster = state.key === key ? state.roster : null
-  const loading = state.key !== key
+  const { data: roster, setData: setRoster, error, reload, query } = useLoad(['roster', kind, id, month], () => getRoster({ kind, id }, month), 'The rota could not be loaded.')
+  const loading = query.isPending
   if (!canManage && !loading && roster && !roster.exists && !editing) return null
 
   return <section className="dept-roster" ref={section} aria-labelledby="dept-roster-title">
@@ -60,14 +50,14 @@ export function DepartmentRoster({ team, members, canManage, canDelete, editing,
         <button type="button" aria-label="Next month" disabled={editing} onClick={() => setMonth(addMonths(month, 1))}><ChevronRight size={16} aria-hidden="true" /></button>
       </div>
     </div>
-    {state.error && !loading ? <p className="dept-roster-empty" role="alert">{state.error} <button type="button" className="dept-roster-link" onClick={() => setAttempt((n) => n + 1)}>Try again</button></p>
+    {error ? <p className="dept-roster-empty" role="alert">{error} <button type="button" className="dept-roster-link" onClick={reload}>Try again</button></p>
       : loading || !roster ? <Loading>Loading the rota…</Loading>
         : roster.exists ? <RosterTable roster={roster} myMemberId={myMemberId} />
             : <div className="dept-wall-empty"><h3>No rota for {monthTitle(month)} yet</h3><p>{canManage ? 'Plan who serves when for this month.' : 'The rota will appear here once it has been planned.'}</p>{canManage && <button className="btn btn-small" type="button" onClick={() => onEditingChange(true)}>Plan it now</button>}</div>}
     {roster && <Modal open={editing} size="large" title={`Plan the rota for ${monthTitle(month)}`} onClose={() => onEditingChange(false)}>
       <RosterEditor key={`${month}:${roster.updatedAt ?? 'new'}`} team={team} roster={roster} members={members} canDelete={canDelete}
-        onClose={() => onEditingChange(false)} onSaved={(saved) => { setState({ key, roster: saved, error: null }); onEditingChange(false) }}
-        onDeleted={() => { onEditingChange(false); setAttempt((n) => n + 1) }} />
+        onClose={() => onEditingChange(false)} onSaved={(saved) => { setRoster(saved); onEditingChange(false) }}
+        onDeleted={() => { onEditingChange(false); reload() }} />
     </Modal>}
   </section>
 }

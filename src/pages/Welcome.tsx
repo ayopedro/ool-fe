@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Eye, EyeOff, LockKeyhole, PartyPopper } from 'lucide-react'
@@ -9,6 +9,7 @@ import { AuthWelcome } from '../components/AuthWelcome'
 import { Loading } from '../components/Loading'
 import { acceptInvite, describeInvite } from '../newcomers/api'
 import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
 import './Login.css'
 
 /** The link in an invitation email: choose a password, then go straight to finishing the profile. */
@@ -16,20 +17,13 @@ export function Welcome() {
   const { token = '' } = useParams()
   const { login } = useAuth()
   const navigate = useNavigate()
-  const [invite, setInvite] = useState<{ token: string; email: string; firstName: string | null } | null>(null)
-  const [failed, setFailed] = useState<{ token: string; message: string } | null>(null)
+  // A broken or used link won't start working, so don't retry.
+  const { data: invite, error: problem } = useLoad(['invite', token], () => describeInvite(token), 'This link isn’t working.', { retry: false })
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [show, setShow] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-
-  useEffect(() => {
-    let active = true
-    describeInvite(token).then((value) => { if (active) setInvite({ token, ...value }) })
-      .catch((failure: unknown) => { if (active) setFailed({ token, message: errorMessage(failure, 'This link isn’t working.') }) })
-    return () => { active = false }
-  }, [token])
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -49,8 +43,7 @@ export function Welcome() {
     } finally { setBusy(false) }
   }
 
-  const current = invite?.token === token ? invite : null
-  const problem = failed?.token === token ? failed.message : null
+  const current = invite
   return <div className="auth">
     <AuthWelcome title="Welcome to the family." body="Your church family is glad you’re here. Finish your profile to join groups, share prayer requests and stay connected." />
     <form className="auth-card" onSubmit={(event) => { void submit(event) }} noValidate>

@@ -21,8 +21,9 @@ import {
   submitFeedback,
   submitRecognition,
 } from '../recognition-feedback/api'
-import type { FeedbackPage, RecipientType, Recognition, RecognitionPage, RecognitionRecipient } from '../recognition-feedback/api'
+import type { RecipientType, Recognition, RecognitionPage, RecognitionRecipient } from '../recognition-feedback/api'
 import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
 import './ChurchPages.css'
 import './RecognitionFeedback.css'
 
@@ -358,27 +359,14 @@ export function FeedbackStaff() {
 
 function FeedbackList() {
   const { request } = useAuth()
-  const [page, setPage] = useState<FeedbackPage | null>(null)
   const [offset, setOffset] = useState(0)
   const [history, setHistory] = useState<number[]>([])
-  const [error, setError] = useState<string | null>(null)
-  const [attempt, setAttempt] = useState(0)
-
-  useEffect(() => {
-    let active = true
-    getFeedback(request, offset).then((result) => {
-      if (active) setPage(result)
-    }).catch((failure: unknown) => {
-      if (active) setError(failure instanceof ApiError && failure.status === 403
-        ? 'You do not have permission to view private feedback.'
-        : errorMessage(failure, 'Private feedback could not be loaded.'))
-    })
-    return () => { active = false }
-  }, [request, offset, attempt])
+  const feedback = useLoad(['feedback', offset], () => getFeedback(request, offset), 'Private feedback could not be loaded.')
+  const page = feedback.data
+  const forbidden = feedback.query.error instanceof ApiError && feedback.query.error.status === 403
+  const error = feedback.error && forbidden ? 'You do not have permission to view private feedback.' : feedback.error
 
   function navigate(next: number, previous: number[]) {
-    setPage(null)
-    setError(null)
     setHistory(previous)
     setOffset(next)
   }
@@ -387,7 +375,7 @@ function FeedbackList() {
     <h2 id="feedback-inbox-heading">Feedback inbox</h2>
     {error ? <div role="alert">
       <p className="recognition-error">{error}</p>
-      <button className="recognition-text-button" type="button" onClick={() => { setError(null); setPage(null); setAttempt((value) => value + 1) }}>Try again</button>
+      <button className="recognition-text-button" type="button" onClick={feedback.reload}>Try again</button>
     </div> : !page ? <Loading>Loading private feedback…</Loading>
       : page.items.length === 0 ? <p>No feedback has been shared yet.</p>
         : <ul>{page.items.map((item) => <li key={item.id}>

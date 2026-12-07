@@ -27,11 +27,11 @@ export function AdminReports() {
   const [page, setPage] = useState(1)
   const [reviewing, setReviewing] = useState<AdminReport | null>(null)
 
-  const { data: result, setData: setResult, error, reload } = useLoad(() => getReports(status, page), [status, page], 'Reports could not be loaded.')
+  const { data: result, error, reload } = useLoad(['reports', status, page], () => getReports(status, page), 'Reports could not be loaded.')
 
   function show(next: 'OPEN' | 'RESOLVED') {
     if (next === status) return
-    setResult(null); setPage(1); setStatus(next)
+    setPage(1); setStatus(next)
   }
 
   return <div className="admin-page">

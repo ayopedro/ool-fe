@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { RouteMeta } from '../seo/RouteMeta'
 import { SiteBanner } from './SiteBanner'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -11,12 +11,12 @@ import { adminLandingPath } from './adminNavigation'
 import { useUnreadNotifications } from '../notifications/useUnreadNotifications'
 import { getPrayerAccess } from '../prayer/api'
 import { getQuestionAccess } from '../questions/api'
-import type { PrayerAccess } from '../prayer/api'
 import { WelcomeStep } from '../members/WelcomeStep'
 import { TermsStep } from '../members/TermsStep'
 import './MemberLayout.css'
 import { usePageVisits } from '../auth/usePageVisits'
 import { errorMessage } from '../lib/errors'
+import { useQuery } from '@tanstack/react-query'
 
 export function PortalLayout() {
   usePageVisits()
@@ -26,16 +26,10 @@ export function PortalLayout() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [signingOut, setSigningOut] = useState(false)
-  const [prayerAccess, setPrayerAccess] = useState<{ userId: string; access: PrayerAccess } | null>(null)
-  const [answersQuestions, setAnswersQuestions] = useState<string | null>(null)
   const userId = loading ? undefined : user?.id
-  useEffect(() => {
-    if (!userId) return
-    let active = true
-    getPrayerAccess().then((access) => { if (active) setPrayerAccess({ userId, access }) }).catch(() => { /* hide the link when access cannot be checked */ })
-    getQuestionAccess().then((access) => { if (active && access.audiences.length) setAnswersQuestions(userId) }).catch(() => { /* hide the link when access cannot be checked */ })
-    return () => { active = false }
-  }, [userId])
+  // Each link stays hidden when access can't be checked.
+  const prayerAccess = useQuery({ queryKey: ['prayer', 'access', userId], queryFn: getPrayerAccess, enabled: Boolean(userId) }).data
+  const answersQuestions = Boolean(useQuery({ queryKey: ['question-bank', 'access', userId], queryFn: getQuestionAccess, enabled: Boolean(userId) }).data?.audiences.length)
   const adminLanding = loading ? undefined : adminLandingPath(user)
 
   async function signOut() {
@@ -79,7 +73,7 @@ export function PortalLayout() {
             <p>Care &amp; sharing</p>
             <NavLink to="/portal/testimony" onClick={() => setMenuOpen(false)}><MessageSquareHeart size={19} aria-hidden="true" />Share a testimony</NavLink>
             <NavLink to="/portal/recognition-feedback" onClick={() => setMenuOpen(false)}><Award size={19} aria-hidden="true" />Recognition &amp; feedback</NavLink>
-            {prayerAccess?.userId === user?.id && prayerAccess?.access.canView && <NavLink to="/portal/prayer-wall" onClick={() => setMenuOpen(false)}><HandHeart size={19} aria-hidden="true" />Prayer wall</NavLink>}
+            {prayerAccess?.canView && <NavLink to="/portal/prayer-wall" onClick={() => setMenuOpen(false)}><HandHeart size={19} aria-hidden="true" />Prayer wall</NavLink>}
             <NavLink to="/portal/ask" onClick={() => setMenuOpen(false)}><MessageCircleQuestion size={19} aria-hidden="true" />Ask a question</NavLink>
             <NavLink to="/portal/give" onClick={() => setMenuOpen(false)}><Gift size={19} aria-hidden="true" />Give offering</NavLink>
             <NavLink to="/portal/help-bank" onClick={() => setMenuOpen(false)}><HandCoins size={19} aria-hidden="true" />Help Bank</NavLink>
@@ -88,8 +82,8 @@ export function PortalLayout() {
             <NavLink to="/portal/notifications" onClick={() => setMenuOpen(false)}><Bell size={19} aria-hidden="true" />Notifications</NavLink>
             <NavLink to="/portal/profile" onClick={() => setMenuOpen(false)}><CircleUserRound size={19} aria-hidden="true" />Profile &amp; settings</NavLink>
           </>}
-          {!loading && (hasAdminScope(user, 'counselling:read') || hasAdminScope(user, 'feedback:read') || answersQuestions === user?.id) && <p>Staff</p>}
-          {!loading && answersQuestions === user?.id && <NavLink to="/portal/question-bank" onClick={() => setMenuOpen(false)}>Question bank</NavLink>}
+          {!loading && (hasAdminScope(user, 'counselling:read') || hasAdminScope(user, 'feedback:read') || answersQuestions) && <p>Staff</p>}
+          {!loading && answersQuestions && <NavLink to="/portal/question-bank" onClick={() => setMenuOpen(false)}>Question bank</NavLink>}
           {!loading && hasAdminScope(user, 'counselling:read') && <NavLink to="/portal/counselling" onClick={() => setMenuOpen(false)}>Counselling requests</NavLink>}
           {!loading && hasAdminScope(user, 'feedback:read') && <NavLink to="/portal/feedback" onClick={() => setMenuOpen(false)}>Private feedback</NavLink>}
           <Link className="member-website-link" to="/" onClick={() => setMenuOpen(false)}>Visit the website →</Link>

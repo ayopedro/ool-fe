@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Loading } from '../components/Loading'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -11,8 +11,8 @@ import { Modal } from '../components/Modal'
 import { CreateFellowshipForm } from '../fellowships/CreateFellowshipForm'
 import { getMeetingLocation, listFellowships } from '../fellowships/api'
 import type { Fellowship } from '../fellowships/api'
-import { errorMessage } from '../lib/errors'
 import { useLoad } from '../hooks/useLoad'
+import { usePagedList } from '../hooks/usePagedList'
 import './Fellowships.css'
 
 const days = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays']
@@ -22,29 +22,19 @@ export function AdminFellowships() {
   const { user, loading } = useAuth()
   const canCreate = hasAdminScope(user, 'fellowships:create')
   const canManage = hasAdminScope(user, 'fellowships:manage')
-  const [items, setItems] = useState<Fellowship[] | null>(null)
-  const [cursor, setCursor] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [attempt, setAttempt] = useState(0)
+  const list = usePagedList(['fellowships', 'admin'], (cursor: string | null) => listFellowships('', cursor ?? undefined), (page) => page.nextCursor, 'Fellowships could not be loaded.')
+  const { items, error, reload } = list
+  const cursor = list.hasMore
   const [creating, setCreating] = useState(false)
   const [editing, setEditing] = useState<Fellowship | null>(null)
   const [busy, setBusy] = useState(false)
 
-  useEffect(() => {
-    let active = true
-    listFellowships('').then((page) => { if (active) { setItems(page.items); setCursor(page.nextCursor); setError(null) } })
-      .catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'Fellowships could not be loaded.')) })
-    return () => { active = false }
-  }, [attempt])
-
   async function loadMore() {
-    if (!cursor || busy) return
+    if (busy) return
     setBusy(true)
-    try {
-      const page = await listFellowships('', cursor)
-      setItems((current) => [...(current ?? []), ...page.items])
-      setCursor(page.nextCursor)
-    } catch (failure) { toast.error(errorMessage(failure, 'More fellowships could not be loaded.')) } finally { setBusy(false) }
+    const failed = await list.loadMore('More fellowships could not be loaded.')
+    if (failed) toast.error(failed)
+    setBusy(false)
   }
 
   return <div className="admin-page">
@@ -55,7 +45,7 @@ export function AdminFellowships() {
         <Link className="admin-outline-button" to="/portal/fellowships">View in the portal</Link>
         {canCreate && <button className="btn btn-small" type="button" onClick={() => setCreating(true)}><Plus size={16} aria-hidden="true" />New fellowship</button>}
       </div>
-      {error && <p role="alert">{error} <button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></p>}
+      {error && <p role="alert">{error} <button type="button" onClick={reload}>Try again</button></p>}
       {!items && !error && <Loading>Loading fellowships…</Loading>}
       {items?.length === 0 && <div className="admin-empty-state"><h2>No house fellowships yet</h2><p>Start the first one and choose who will lead it.</p>{canCreate && <button className="btn btn-small" type="button" onClick={() => setCreating(true)}><Plus size={16} aria-hidden="true" />New fellowship</button>}</div>}
       {items && items.length > 0 && <div className="cms-list">{items.map((item) => <article className="cms-row" key={item.id}>
@@ -77,17 +67,17 @@ export function AdminFellowships() {
     {creating && <Modal open size="large" title="Start a house fellowship" description="Members ask to join; the leader or a fellowship administrator approves them. Each member belongs to one house fellowship." onClose={() => setCreating(false)}>
       <CreateFellowshipForm onCancel={() => setCreating(false)} onCreated={(fellowship) => {
         setCreating(false)
-        setItems((current) => [...(current ?? []).filter((item) => item.id !== fellowship.id), fellowship].sort((a, b) => a.name.localeCompare(b.name)))
+        list.setItems((current) => [...current.filter((item) => item.id !== fellowship.id), fellowship].sort((a, b) => a.name.localeCompare(b.name)))
       }} />
     </Modal>}
     {editing && <Modal open size="large" title={`Edit ${editing.name}`} description="Update the fellowship’s details and leader." onClose={() => setEditing(null)}>
-      <EditFellowship fellowship={editing} onCancel={() => setEditing(null)} onSaved={() => { setEditing(null); setAttempt((n) => n + 1) }} />
+      <EditFellowship fellowship={editing} onCancel={() => setEditing(null)} onSaved={() => { setEditing(null); reload() }} />
     </Modal>}
   </div>
 }
 
 function EditFellowship({ fellowship, onCancel, onSaved }: { fellowship: Fellowship; onCancel: () => void; onSaved: (fellowship: Fellowship) => void }) {
-  const { data: location, error, reload } = useLoad(() => getMeetingLocation(fellowship.id), [fellowship.id], 'Meeting location could not be loaded.')
+  const { data: location, error, reload } = useLoad(['fellowships', fellowship.id, 'location'], () => getMeetingLocation(fellowship.id), 'Meeting location could not be loaded.')
   if (error) return <div role="alert"><p>{error}</p><button type="button" onClick={reload}>Try again</button></div>
   if (!location) return <Loading>Loading fellowship details…</Loading>
   return <CreateFellowshipForm fellowship={fellowship} address={location.address} onCancel={onCancel} onCreated={onSaved} />

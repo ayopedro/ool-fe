@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { BarList, StackedColumns } from '../components/Charts'
 import { getNewcomerInsights, interestLabel } from './api'
-import type { NewcomerInsights as Insights } from './api'
 
 const series = [
   { key: 'joined' as const, label: 'Joined', color: '#0f8a6a' },
@@ -11,14 +11,10 @@ const monthLabel = (month: string) => new Intl.DateTimeFormat('en-GB', { month: 
 const percent = (value: number) => `${Math.round(value * 100)}%`
 
 /** How the church is doing at welcoming people, for the follow-up team. */
-export function NewcomerInsights({ refreshKey }: { refreshKey: number }) {
-  const [data, setData] = useState<Insights | null>(null)
+export function NewcomerInsights() {
+  // The list still works without insights, so a failure just hides them.
+  const { data } = useQuery({ queryKey: ['newcomers', 'insights'], queryFn: getNewcomerInsights })
   const [open, setOpen] = useState(true)
-  useEffect(() => {
-    let active = true
-    getNewcomerInsights().then((value) => { if (active) setData(value) }).catch(() => { /* the list still works without insights */ })
-    return () => { active = false }
-  }, [refreshKey])
   if (!data || data.total === 0) return null
   return <details className="newcomer-insights" open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
     <summary><h2>Insights</h2><span>Last six months</span></summary>

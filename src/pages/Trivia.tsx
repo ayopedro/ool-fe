@@ -1,23 +1,23 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { toast } from 'sonner'
 import { BookOpenCheck, Check, Share2, X } from 'lucide-react'
 import { Loading } from '../components/Loading'
 import { Pagination } from '../components/Pagination'
 import { answerTrivia, DIFFICULTY_LABELS, getTriviaHistory, getTriviaToday, LETTERS, triviaDate } from '../trivia/api'
-import type { Page, TriviaAnswer, TriviaToday } from '../trivia/api'
+import type { TriviaToday } from '../trivia/api'
 import { TriviaStatTiles } from '../trivia/TriviaWidgets'
 import { shareTrivia } from '../trivia/share'
 import { errorMessage } from '../lib/errors'
 import { useLoad } from '../hooks/useLoad'
+import { queryClient } from '../lib/queryClient'
 import '../trivia/Trivia.css'
 
 /** Daily Bible trivia: the same question for the whole church, one go each. */
 export function Trivia() {
   const [choice, setChoice] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
-  const [historyVersion, setHistoryVersion] = useState(0)
 
-  const { data: today, setData: setToday, error, reload } = useLoad(() => getTriviaToday(), [], 'Today’s question could not be loaded.')
+  const { data: today, setData: setToday, error, reload } = useLoad(['trivia', 'today'], () => getTriviaToday(), 'Today’s question could not be loaded.')
 
   async function submit() {
     if (!today || choice === null || busy) return
@@ -25,7 +25,8 @@ export function Trivia() {
     try {
       const result = await answerTrivia(today.question.id, choice)
       setToday(result)
-      setHistoryVersion((n) => n + 1)
+      void queryClient.invalidateQueries({ queryKey: ['trivia', 'stats'] })
+      void queryClient.invalidateQueries({ queryKey: ['trivia', 'history'] })
       if (result.result?.correct) toast.success(result.stats.streak > 1 ? `Correct! That’s a ${result.stats.streak}-day streak.` : 'Correct!')
     } catch (failure) {
       toast.error(errorMessage(failure, 'Your answer could not be saved.'))
@@ -49,7 +50,7 @@ export function Trivia() {
           <QuestionCard today={today} choice={choice} busy={busy} onChoose={setChoice} onSubmit={() => { void submit() }} />
         </>}
 
-    <TriviaHistory key={historyVersion} />
+    <TriviaHistory />
   </div>
 }
 
@@ -101,20 +102,11 @@ function QuestionCard({ today, choice, busy, onChoose, onSubmit }: { today: Triv
 
 function TriviaHistory() {
   const [page, setPage] = useState(1)
-  const [state, setState] = useState<{ page: number; data: Page<TriviaAnswer> | null; error: string | null }>({ page: 0, data: null, error: null })
-
-  useEffect(() => {
-    let active = true
-    getTriviaHistory(page).then((data) => { if (active) setState({ page, data, error: null }) })
-      .catch((failure: unknown) => { if (active) setState({ page, data: null, error: errorMessage(failure, 'Your answers could not be loaded.') }) })
-    return () => { active = false }
-  }, [page])
-
-  const data = state.page === page ? state.data : null
-  if (state.page === page && !state.error && data && data.total === 0) return null
+  const { data, error } = useLoad(['trivia', 'history', page], () => getTriviaHistory(page), 'Your answers could not be loaded.')
+  if (!error && data && data.total === 0) return null
   return <section className="trivia-history" aria-labelledby="trivia-history-title">
     <h2 id="trivia-history-title">Your answers</h2>
-    {state.error ? <p className="trivia-error" role="alert">{state.error}</p>
+    {error ? <p className="trivia-error" role="alert">{error}</p>
       : !data ? <Loading>Loading your answers…</Loading>
         : <>
           <ol className="trivia-history-list">{data.data.map((item) => <li key={item.date} className={item.correct ? 'is-correct' : 'is-wrong'}>

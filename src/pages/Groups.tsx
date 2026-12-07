@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Loading } from '../components/Loading'
 import { ChurchPhoneLink } from '../settings/ChurchPhone'
 import { toast } from 'sonner'
@@ -17,6 +17,8 @@ import { getGroupAccess, joinMode } from '../content/groupAccess'
 import type { DirectoryKind } from '../content/directory'
 import type { Entry } from '../content/schema'
 import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
+import { queryClient } from '../lib/queryClient'
 import './ChurchPages.css'
 import './Groups.css'
 
@@ -171,27 +173,26 @@ type MembershipStatus = 'member' | 'pending' | 'none'
  */
 function useMembership(kind: 'groups' | 'departments', id: string) {
   const { user, loading, request } = useAuth()
-  const [status, setStatus] = useState<MembershipStatus | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const owner = kind === 'groups' ? 'group' : 'department'
+  const membership = useLoad(['memberships', kind, user?.id], () => Promise.all([request<{ id: string }[]>(`${kind}/mine`), request<Record<typeof owner, { id: string }>[]>(`${kind}/my-requests`)]), 'Could not load membership.', { enabled: Boolean(user) && !loading })
+  const [mine, requests] = membership.data ?? [null, null]
+  const loaded: MembershipStatus | null = !mine || !requests ? null : mine.some((item) => item.id === id) ? 'member' : requests.some((item) => item[owner].id === id) ? 'pending' : 'none'
+  // A join or leave answers with the new status; it stands in until the next load.
+  const [changed, setChanged] = useState<MembershipStatus | null>(null)
+  const status = changed ?? loaded
+  const { error } = membership
   const [busy, setBusy] = useState(false)
-  const [attempt, setAttempt] = useState(0)
-  useEffect(() => {
-    if (!user || loading) return
-    let active = true
-    const owner = kind === 'groups' ? 'group' : 'department'
-    Promise.all([request<{ id: string }[]>(`${kind}/mine`), request<Record<typeof owner, { id: string }>[]>(`${kind}/my-requests`)])
-      .then(([mine, requests]) => { if (active) { setStatus(mine.some((item) => item.id === id) ? 'member' : requests.some((item) => item[owner].id === id) ? 'pending' : 'none'); setError(null) } })
-      .catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'Could not load membership.')) })
-    return () => { active = false }
-  }, [user, loading, request, kind, id, attempt])
+  const setStatus = (next: MembershipStatus) => {
+    setChanged(next)
+    void queryClient.invalidateQueries({ queryKey: ['memberships', kind] })
+  }
   const path = `${kind}/${encodeURIComponent(id)}/join`
   async function update(action: () => Promise<void>, fallback: string) {
     setBusy(true)
-    setError(null)
     try { await action() } catch (failure) { toast.error(errorMessage(failure, fallback)) } finally { setBusy(false) }
   }
   const progress = <>
-    {error && <p role="alert">{error} {!status && <button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button>}</p>}
+    {error && <p role="alert">{error} {!status && <button type="button" onClick={membership.reload}>Try again</button>}</p>}
     {!status && !error && <Loading>Checking membership…</Loading>}
   </>
   return { user, loading, request, status, setStatus, busy, path, update, progress }

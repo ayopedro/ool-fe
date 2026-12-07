@@ -5,13 +5,17 @@ import type { AuthSession, AuthUser } from './api'
 import { AuthContext } from './useAuth'
 import { authenticatedRequest, changeSession, readTokens, removeTokens, requireCurrentSession, restoreSession, saveTokens, subscribeSession } from './session'
 import { errorMessage } from '../lib/errors'
+import { clearSessionQueries } from '../lib/queryClient'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => subscribeSession(setUser), [])
+  useEffect(() => subscribeSession((next) => {
+    if (!next) clearSessionQueries()
+    setUser(next)
+  }), [])
 
   useEffect(() => {
     let active = true
@@ -32,6 +36,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   function acceptSession(session: AuthSession) {
     changeSession()
+    // Nothing cached for the last account may show for this one.
+    clearSessionQueries()
     saveTokens({ accessToken: session.accessToken, refreshToken: session.refreshToken })
     setUser(session.user)
     setError(null)
@@ -66,6 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   function clearSession() {
     changeSession()
+    clearSessionQueries()
     removeTokens()
     setUser(null)
     setError(null)

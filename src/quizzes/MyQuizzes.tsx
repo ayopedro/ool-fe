@@ -1,18 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { ListChecks } from 'lucide-react'
 import { getMyQuizzes } from './api'
-import type { MyQuiz } from './api'
 import '../trivia/Trivia.css'
 
 /** Quizzes the member has handed in, including any taken as a guest with the same email. */
 export function MyQuizzes() {
-  const [quizzes, setQuizzes] = useState<MyQuiz[] | null>(null)
-  useEffect(() => {
-    let active = true
-    getMyQuizzes().then((value) => { if (active) setQuizzes(value) }).catch(() => { /* Optional: leave it out. */ })
-    return () => { active = false }
-  }, [])
+  // Optional: on failure it's simply left out.
+  const { data: quizzes } = useQuery({ queryKey: ['quizzes', 'mine'], queryFn: getMyQuizzes })
   if (!quizzes?.length) return null
   return <section className="trivia-summary" aria-labelledby="my-quizzes-title">
     <div className="trivia-summary-head"><h2 id="my-quizzes-title"><ListChecks size={19} aria-hidden="true" />Quizzes you’ve taken</h2></div>

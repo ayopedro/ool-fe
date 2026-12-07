@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { ImageUpload } from '../components/ImageUpload'
 import { PAGE_SIZE } from '../components/pageSize'
 import { Loading } from '../components/Loading'
@@ -52,7 +52,7 @@ function DepartmentManager({ canCreate, canView, canEdit, canArchive, canDelete,
   const [creating, setCreating] = useState(false)
   const [editing, setEditing] = useState<Department | null>(null)
   const [selected, setSelected] = useState<Department | null>(null)
-  const { data: departments, setData: setDepartments, error, reload } = useLoad(() => request<Department[]>(archived ? 'departments?archived=true' : 'departments'), [request, archived], 'Could not load departments.')
+  const { data: departments, error, reload } = useLoad(['departments', 'admin', { archived }], () => request<Department[]>(archived ? 'departments?archived=true' : 'departments'), 'Could not load departments.')
 
   async function toggleArchive(item: Department) {
     if (busy || !await confirm({ message: `${item.archived ? 'Restore' : 'Archive'} ${item.name}?`, confirmLabel: item.archived ? 'Restore department' : 'Archive department' })) return
@@ -68,7 +68,7 @@ function DepartmentManager({ canCreate, canView, canEdit, canArchive, canDelete,
   }
   return <div className="admin-groups">
     <div className="admin-toolbar">
-      {canView ? <label className="admin-switch"><input type="checkbox" checked={archived} onChange={(event) => { setArchived(event.target.checked); setDepartments(null); setSelected(null); setEditing(null) }} /> Show archived departments</label> : <span />}
+      {canView ? <label className="admin-switch"><input type="checkbox" checked={archived} onChange={(event) => { setArchived(event.target.checked); setSelected(null); setEditing(null) }} /> Show archived departments</label> : <span />}
       <Link className="admin-outline-button" to="/departments">View public directory</Link>
       {canCreate && <button className="btn btn-small" type="button" onClick={() => setCreating(true)}><Plus size={16} aria-hidden="true" />Create department</button>}
     </div>
@@ -92,18 +92,12 @@ function DepartmentEditor({ department, onClose, onSaved }: { department: Depart
   const { request } = useAuth()
   const [values, setValues] = useState({ slug: department.slug, name: department.name, tagline: department.tagline, description: department.description, activities: department.activities.join('\n'), image: department.image ?? '', hue: department.hue ?? '', isPublic: department.isPublic })
   // Only members can lead: the choice is from the department's own members.
-  const [members, setMembers] = useState<DepartmentMember[] | null>(null)
-  const [membersFailed, setMembersFailed] = useState(false)
+  const detail = useLoad(['departments', department.id, 'detail'], () => request<{ members: DepartmentMember[] }>(`departments/${encodeURIComponent(department.id)}`), 'Could not load members.')
+  const members = detail.data?.members ?? null
+  const membersFailed = Boolean(detail.error)
   const [leaderId, setLeaderId] = useState(department.leaderMemberId ?? '')
   // Only send the leader when it changed, so other edits never clear a name-only leader.
   const leaderChanged = leaderId !== (department.leaderMemberId ?? '')
-  useEffect(() => {
-    let active = true
-    request<{ members: DepartmentMember[] }>(`departments/${encodeURIComponent(department.id)}`)
-      .then((data) => { if (active) setMembers(data.members) })
-      .catch(() => { if (active) setMembersFailed(true) })
-    return () => { active = false }
-  }, [request, department.id])
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   async function save(event: React.FormEvent) {
@@ -142,53 +136,39 @@ function DepartmentEditor({ department, onClose, onSaved }: { department: Depart
 function DepartmentMembers({ department }: { department: Department }) {
   const { request } = useAuth()
   const confirm = useConfirmation()
-  const [members, setMembers] = useState<DepartmentMember[] | null>(null)
+  const detail = useLoad(['departments', department.id, 'detail'], () => request<{ members: DepartmentMember[] }>(`departments/${encodeURIComponent(department.id)}`), 'Could not load members.')
+  const members = detail.data?.members ?? null
+  const { error } = detail
   const [query, setQuery] = useState('')
-  const [results, setResults] = useState<{ id: string; name: string }[] | null>(null)
   const [page, setPage] = useState(1)
-  const [totalPages, setTotalPages] = useState(0)
   const [search, setSearch] = useState<string | null>(null)
-  const [searchAttempt, setSearchAttempt] = useState(0)
-  const [error, setError] = useState<string | null>(null)
-  const [searchError, setSearchError] = useState<string | null>(null)
+  const found = useLoad(['members', 'search', search, page], () => request<{ data: { id: string; name: string }[]; totalPages: number }>(`members?${new URLSearchParams({ search: search ?? '', page: String(page), pageSize: String(PAGE_SIZE) })}`), 'Could not search members.', { enabled: search !== null })
+  const results = found.data?.data ?? null
+  const totalPages = found.data?.totalPages ?? 0
+  const searchError = found.error
   const [busy, setBusy] = useState(false)
-  const [attempt, setAttempt] = useState(0)
-  useEffect(() => {
-    let active = true
-    request<{ members: DepartmentMember[] }>(`departments/${encodeURIComponent(department.id)}`).then((data) => { if (active) { setMembers(data.members); setError(null) } })
-      .catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'Could not load members.')) })
-    return () => { active = false }
-  }, [request, department.id, attempt])
-  useEffect(() => {
-    if (search === null) return
-    let active = true
-    request<{ data: { id: string; name: string }[]; totalPages: number }>(`members?${new URLSearchParams({ search, page: String(page), pageSize: String(PAGE_SIZE) })}`)
-      .then((data) => { if (active) { setResults(data.data); setTotalPages(data.totalPages); setSearchError(null) } })
-      .catch((failure: unknown) => { if (active) setSearchError(errorMessage(failure, 'Could not search members.')) })
-    return () => { active = false }
-  }, [request, search, page, searchAttempt])
   async function change(memberId: string, adding: boolean, name: string) {
     if (busy || (!adding && !await confirm({ message: `Remove ${name} from ${department.name}?`, confirmLabel: 'Remove member' }))) return
-    setBusy(true); setError(null)
-    try { await request(`departments/${encodeURIComponent(department.id)}/members/${encodeURIComponent(memberId)}`, adding ? 'PUT' : 'DELETE'); toast.success(adding ? 'Member added.' : 'Member removed.'); setAttempt((n) => n + 1) }
+    setBusy(true)
+    try { await request(`departments/${encodeURIComponent(department.id)}/members/${encodeURIComponent(memberId)}`, adding ? 'PUT' : 'DELETE'); toast.success(adding ? 'Member added.' : 'Member removed.'); detail.reload() }
     catch (failure) { toast.error(errorMessage(failure, 'Could not update membership.')) } finally { setBusy(false) }
   }
   return <div className="admin-group-members">
-    {error && <p className="roster-status" role="alert">{error}<button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Reload members</button></p>}
-    <DepartmentRequests departmentId={department.id} onResolved={() => setAttempt((n) => n + 1)} />
+    {error && <p className="roster-status" role="alert">{error}<button type="button" onClick={detail.reload}>Reload members</button></p>}
+    <DepartmentRequests departmentId={department.id} onResolved={detail.reload} />
     <RosterSection title="Members" count={members?.length}>
       {!members && !error ? <Loading className="roster-status">Loading members…</Loading>
         : members && <RosterList label="Department members" empty="No members yet. Search below to add people." people={members.map((member) => ({ id: member.id, name: `${member.firstName} ${member.lastName}` }))}
           actions={(person) => <RosterButton label={`Remove ${person.name}`} tone="danger" disabled={busy} onClick={() => { void change(person.id, false, person.name) }}><UserMinus size={17} aria-hidden="true" /></RosterButton>} />}
     </RosterSection>
     <RosterSection title="Add a member">
-      <RosterSearch label="Search active members" value={query} onChange={setQuery} onSubmit={() => { setResults(null); setSearchError(null); setPage(1); setSearch(query.trim()); setSearchAttempt((n) => n + 1) }} />
-      {searchError && <p className="roster-status" role="alert">{searchError}<button type="button" onClick={() => { setSearchError(null); setSearchAttempt((n) => n + 1) }}>Try again</button></p>}
+      <RosterSearch label="Search active members" value={query} onChange={setQuery} onSubmit={() => { setPage(1); setSearch(query.trim()) }} />
+      {searchError && <p className="roster-status" role="alert">{searchError}<button type="button" onClick={found.reload}>Try again</button></p>}
       {search !== null && !results && !searchError && <Loading className="roster-status">Searching…</Loading>}
       {results && <>
         <RosterList label="Member search results" empty="No members found." people={results.map((member) => ({ id: member.id, name: member.name, note: members?.some((item) => item.id === member.id) ? 'Already a member' : undefined }))}
           actions={(person) => { const isMember = Boolean(members?.some((item) => item.id === person.id)); return <RosterButton label={isMember ? `${person.name} is already a member` : `Add ${person.name}`} tone="add" disabled={busy || isMember} onClick={() => { void change(person.id, true, person.name) }}><UserPlus size={17} aria-hidden="true" /></RosterButton> }} />
-        <RosterPager page={page} totalPages={totalPages} onPage={(next) => { setResults(null); setPage(next) }} />
+        <RosterPager page={page} totalPages={totalPages} onPage={setPage} />
       </>}
     </RosterSection>
   </div>

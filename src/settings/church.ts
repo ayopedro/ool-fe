@@ -1,6 +1,8 @@
-import { useContext, useEffect, useState } from 'react'
+import { useContext } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { AuthContext } from '../auth/useAuth'
 import { authenticatedRequest, optionalAuthRequest } from '../auth/session'
+import { queryClient } from '../lib/queryClient'
 
 export type GivingAccount = {
   label: string
@@ -41,38 +43,26 @@ export function telHref(phone: string) {
   return `tel:${phone.replace(/\(0\)/g, '').replace(/[^\d+]/g, '')}`
 }
 
-// One request per visit (and per signed-in user, since the banner depends on it).
-const cache = new Map<string, Promise<PublicChurchSettings>>()
-
-export function getChurchSettings(key = '') {
-  let pending = cache.get(key)
-  if (!pending) {
-    pending = optionalAuthRequest<PublicChurchSettings>('settings/church')
-    pending.catch(() => cache.delete(key))
-    cache.set(key, pending)
-  }
-  return pending
-}
-
 export function getChurchSettingsAdmin() {
   return authenticatedRequest<ChurchSettings>('settings/church/admin')
 }
 
 export async function saveChurchSettings(settings: Omit<ChurchSettings, 'bannerUpdatedAt'>) {
   const saved = await authenticatedRequest<ChurchSettings>('settings/church/admin', 'PUT', settings)
-  cache.clear()
+  await queryClient.invalidateQueries({ queryKey: ['church-settings'] })
   return saved
 }
 
-/** Public church settings, loaded once per key (e.g. the signed-in user). Null while loading or if unavailable. */
+/**
+ * Public church settings, loaded once per visit and per key (the signed-in
+ * user, since the banner depends on it). Null while loading or if unavailable.
+ */
 export function useChurchSettings(key = '') {
-  const [state, setState] = useState<{ key: string; value: PublicChurchSettings | null }>({ key: '\u0000', value: null })
-  useEffect(() => {
-    let active = true
-    getChurchSettings(key).then((value) => { if (active) setState({ key, value }) }).catch(() => { if (active) setState({ key, value: null }) })
-    return () => { active = false }
-  }, [key])
-  return state.key === key ? state.value : null
+  return useQuery({
+    queryKey: ['church-settings', key],
+    queryFn: () => optionalAuthRequest<PublicChurchSettings>('settings/church'),
+    staleTime: Infinity,
+  }).data ?? null
 }
 
 export type PhoneLine = 'church' | 'care' | 'prayer'

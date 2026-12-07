@@ -1,24 +1,20 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { toast } from 'sonner'
 import { Ban } from 'lucide-react'
 import { useConfirmation } from '../components/Confirmation'
 import { blockMember, getBlocked, unblockMember } from './api'
 import type { BlockedPerson } from './api'
 import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
 import './safety.css'
 
 /** Block or unblock someone from their profile. */
 export function BlockButton({ memberId, name }: { memberId: string; name: string }) {
   const confirm = useConfirmation()
-  const [blocked, setBlocked] = useState<boolean | null>(null)
+  const blockedList = useLoad(['blocked'], getBlocked, 'Could not load the people you’ve blocked.')
+  // If the list can't load, offer to block.
+  const blocked = blockedList.data ? blockedList.data.some((person) => person.memberId === memberId) : blockedList.error ? false : null
   const [busy, setBusy] = useState(false)
-
-  useEffect(() => {
-    let active = true
-    getBlocked().then((people) => { if (active) setBlocked(people.some((person) => person.memberId === memberId)) })
-      .catch(() => { if (active) setBlocked(false) })
-    return () => { active = false }
-  }, [memberId])
 
   async function toggle() {
     if (busy || blocked === null) return
@@ -27,7 +23,7 @@ export function BlockButton({ memberId, name }: { memberId: string; name: string
     try {
       if (blocked) await unblockMember(memberId)
       else await blockMember(memberId)
-      setBlocked(!blocked)
+      void blockedList.query.refetch()
       toast.success(blocked ? `${name} is unblocked.` : `${name} is blocked.`)
     } catch (failure) { toast.error(errorMessage(failure, 'That didn’t work. Please try again.')) } finally { setBusy(false) }
   }
@@ -39,23 +35,15 @@ export function BlockButton({ memberId, name }: { memberId: string; name: string
 
 /** The people you've blocked, for your profile settings. */
 export function BlockedPeople() {
-  const [people, setPeople] = useState<BlockedPerson[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const { data: people, setData: setPeople, error } = useLoad(['blocked'], getBlocked, 'Could not load the people you’ve blocked.')
   const [busy, setBusy] = useState<string | null>(null)
-
-  useEffect(() => {
-    let active = true
-    getBlocked().then((items) => { if (active) setPeople(items) })
-      .catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'Could not load the people you’ve blocked.')) })
-    return () => { active = false }
-  }, [])
 
   async function unblock(person: BlockedPerson) {
     if (busy) return
     setBusy(person.memberId)
     try {
       await unblockMember(person.memberId)
-      setPeople((current) => current?.filter((item) => item.memberId !== person.memberId) ?? null)
+      setPeople((current) => current?.filter((item) => item.memberId !== person.memberId))
       toast.success(`${person.displayName} is unblocked.`)
     } catch (failure) { toast.error(errorMessage(failure, 'That didn’t work. Please try again.')) } finally { setBusy(null) }
   }

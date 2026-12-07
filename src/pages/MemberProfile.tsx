@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import { Avatar } from '../components/Avatar'
 import { Loading } from '../components/Loading'
 import { Link, useParams } from 'react-router-dom'
@@ -9,7 +8,7 @@ import { feedPostLink } from '../feed/api'
 import './MemberProfile.css'
 import { ReportButton } from '../safety/ReportButton'
 import { BlockButton } from '../safety/Blocking'
-import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
 
 type Link_ = { id: string; slug: string | null; name: string }
 type DayMonth = { month: number; day: number }
@@ -38,18 +37,7 @@ const postDate = (value: string) => new Intl.DateTimeFormat('en-GB', { day: 'num
 export function MemberProfile() {
   const { id = '' } = useParams()
   const { request } = useAuth()
-  const [state, setState] = useState<{ id: string; profile: Profile | null; error: string | null }>({ id: '', profile: null, error: null })
-  const [attempt, setAttempt] = useState(0)
-
-  useEffect(() => {
-    let active = true
-    request<Profile>(`members/${encodeURIComponent(id)}/profile`).then((profile) => { if (active) setState({ id, profile, error: null }) })
-      .catch((failure: unknown) => { if (active) setState({ id, profile: null, error: errorMessage(failure, 'This profile could not be loaded.') }) })
-    return () => { active = false }
-  }, [id, request, attempt])
-
-  const current = state.id === id ? state : { profile: null, error: null }
-  const profile = current.profile
+  const { data: profile, error, reload } = useLoad(['members', id, 'profile'], () => request<Profile>(`members/${encodeURIComponent(id)}/profile`), 'This profile could not be loaded.')
   const initials = profile ? `${profile.firstName[0] ?? ''}${profile.lastName[0] ?? ''}`.toUpperCase() : ''
   const belongs: { label: string; icon: typeof Users; base: string; items: Link_[] }[] = profile ? [
     { label: 'Groups', icon: Users, base: '/portal/groups', items: profile.groups },
@@ -59,7 +47,7 @@ export function MemberProfile() {
 
   return <div className="member-profile">
     <Link className="member-profile-back" to="/portal/people"><ArrowLeft size={16} aria-hidden="true" />People</Link>
-    {current.error ? <div className="member-profile-state" role="alert"><p>{current.error}</p><button className="btn btn-small" type="button" onClick={() => setAttempt((n) => n + 1)}>Try again</button></div>
+    {error ? <div className="member-profile-state" role="alert"><p>{error}</p><button className="btn btn-small" type="button" onClick={reload}>Try again</button></div>
       : !profile ? <Loading>Loading profile…</Loading>
         : <>
           <header className="member-profile-hero">

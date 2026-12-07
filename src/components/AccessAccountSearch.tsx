@@ -3,7 +3,7 @@ import { Pagination } from './Pagination'
 import { Loading } from './Loading'
 import { ChevronRight, Search } from 'lucide-react'
 import { initials } from '../access/initials'
-import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
 
 export type AccessAccount = { id: string; name: string; email: string; role?: string; roles?: string[]; permissionProfiles?: string[] }
 const accountIsAdmin = (account: AccessAccount) => account.roles ? account.roles.includes('admin') : account.role === 'admin'
@@ -18,30 +18,19 @@ export function AccessAccountSearch({ searchAccounts, onSelect, disabled }: {
   const [query, setQuery] = useState('')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
-  const [attempt, setAttempt] = useState(0)
-  const [results, setResults] = useState<AccessAccountPage | null>(null)
-  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     const timer = setTimeout(() => {
       const next = query.trim()
-      if (next !== search) { setResults(null); setPage(1); setSearch(next) }
+      if (next !== search) { setPage(1); setSearch(next) }
     }, 250)
     return () => clearTimeout(timer)
   }, [query, search])
 
-  useEffect(() => {
-    let active = true
-    searchAccounts(search, page).then((value) => {
-      if (active) { setResults(value); setError(null) }
-    }).catch((failure: unknown) => {
-      if (active) setError(errorMessage(failure, 'Could not load accounts.'))
-    })
-    return () => { active = false }
-  }, [search, page, attempt, searchAccounts])
+  const { data: results, error, reload } = useLoad(['access', 'accounts', search, page], () => searchAccounts(search, page), 'Could not load accounts.')
 
   return <div className="access-search">
-    <form className="access-search-bar" role="search" onSubmit={(event) => { event.preventDefault(); setResults(null); setPage(1); setSearch(query.trim()); setAttempt((n) => n + 1) }}>
+    <form className="access-search-bar" role="search" onSubmit={(event) => { event.preventDefault(); setPage(1); setSearch(query.trim()); reload() }}>
       <label className="access-search-field">
         <span className="sr-only">Search accounts by name or email</span>
         <Search size={18} aria-hidden="true" />
@@ -50,7 +39,7 @@ export function AccessAccountSearch({ searchAccounts, onSelect, disabled }: {
     </form>
     <p className="access-search-caption">{search ? `Results for “${search}”` : 'Members, A to Z'}</p>
     {!results && !error && <Loading className="access-search-status">Loading accounts…</Loading>}
-    {error && <p className="access-search-status error" role="alert">{error} <button className="access-link-button" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></p>}
+    {error && <p className="access-search-status error" role="alert">{error} <button className="access-link-button" type="button" onClick={reload}>Try again</button></p>}
     {results && (results.accounts.length === 0
       ? <p className="access-search-status">{search ? `No accounts match “${search}”.` : 'No members yet.'}</p>
       : <ul className="access-account-list" aria-label="Accounts">
@@ -63,6 +52,6 @@ export function AccessAccountSearch({ searchAccounts, onSelect, disabled }: {
           </button>
         </li>)}
       </ul>)}
-    {results && <Pagination page={results.page} totalPages={results.totalPages} disabled={disabled} label="Account pages" onPage={(next) => { setResults(null); setPage(next) }} />}
+    {results && <Pagination page={results.page} totalPages={results.totalPages} disabled={disabled} label="Account pages" onPage={setPage} />}
   </div>
 }

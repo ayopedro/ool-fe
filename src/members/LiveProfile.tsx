@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { queryClient } from '../lib/queryClient'
 import { ProfilePhoto } from './ProfilePhoto'
 import { ProfileCompletion } from './ProfileCompletion'
 import { TriviaProfileSummary } from '../trivia/TriviaWidgets'
@@ -45,45 +47,40 @@ export function LiveProfile() {
   const { register, handleSubmit, reset, setError: setFieldError, formState: { errors } } = useForm<Form>({
     resolver: zodResolver(schema), defaultValues: empty,
   })
-  const [fetching, setFetching] = useState(true)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
-  const [loadFailed, setLoadFailed] = useState(false)
-  const [attempt, setAttempt] = useState(0)
-  const [lockedDates, setLockedDates] = useState({ dateOfBirth: false, weddingDate: false })
-  // What's saved, for the completion card.
-  const [savedMember, setSavedMember] = useState<OwnMember | null>(null)
   const userId = user?.id
+  const me = useQuery({
+    queryKey: ['members', 'me', userId, 'profile'],
+    enabled: !loading && Boolean(userId),
+    // No profile yet (404) is not an error: it's an empty form to create one.
+    queryFn: async () => {
+      try { return await request<OwnMember>('members/me', 'GET') } catch (failure) {
+        if (failure instanceof ApiError && failure.status === 404) return null
+        throw failure
+      }
+    },
+  })
+  // What's saved, for the completion card: the last save, or what was loaded.
+  const [savedNow, setSavedMember] = useState<OwnMember | null>(null)
+  const savedMember = savedNow ?? me.data ?? null
+  // Dates can't change once set (an admin corrects them).
+  const lockedDates = { dateOfBirth: Boolean(savedMember?.dateOfBirth), weddingDate: Boolean(savedMember?.weddingDate) }
+  const fetching = me.isPending || (me.isFetching && me.isError)
+  const loadFailed = me.isError && !me.isFetching
+  const error = loadFailed ? errorMessage(me.error, 'Could not load your profile.') : null
+  const notice = !savedMember && me.data === null ? 'Add your name to create your profile.' : null
 
+  // Fill the form once from what was loaded, not on later refreshes.
+  const filled = useRef(false)
   useEffect(() => {
-    if (loading) return
-    if (!userId) return
-    let active = true
-    request<OwnMember>('members/me', 'GET').then((member) => {
-      if (active) {
-        setSavedMember(member)
-        reset(toForm(member))
-        setLockedDates({ dateOfBirth: Boolean(member.dateOfBirth), weddingDate: Boolean(member.weddingDate) })
-      }
-    }).catch((failure: unknown) => {
-      if (!active) return
-      if (failure instanceof ApiError && failure.status === 404) {
-        reset(empty)
-        setNotice('Add your name to create your profile.')
-      } else {
-        setLoadFailed(true)
-        setError(errorMessage(failure, 'Could not load your profile.'))
-      }
-    }).finally(() => { if (active) setFetching(false) })
-    return () => { active = false }
-  }, [loading, userId, request, attempt, reset])
+    if (me.data === undefined || filled.current) return
+    filled.current = true
+    reset(me.data ? toForm(me.data) : empty)
+  }, [me.data, reset])
 
   async function save(form: Form) {
     if (busy) return
     setBusy(true)
-    setError(null)
-    setNotice(null)
     try {
       const saved = await request<OwnMember>('members/me', 'PATCH', {
         firstName: form.firstName.trim(), lastName: form.lastName.trim(), phone: form.phone.trim() || null,
@@ -94,7 +91,9 @@ export function LiveProfile() {
       })
       reset(toForm(saved))
       setSavedMember(saved)
-      setLockedDates({ dateOfBirth: Boolean(saved.dateOfBirth), weddingDate: Boolean(saved.weddingDate) })
+      // Other cards (celebrations, profile completion) read the same details.
+      void queryClient.invalidateQueries({ queryKey: ['members', 'me'] })
+      void queryClient.invalidateQueries({ queryKey: ['profile-completion'] })
       toast.success('Your profile was saved.')
     } catch (failure) {
       const fields: (keyof Form)[] = ['firstName', 'lastName', 'phone', 'gender', 'dateOfBirth', 'weddingDate', 'celebrationsVisible', 'emailVisible', 'phoneVisible']
@@ -112,7 +111,7 @@ export function LiveProfile() {
     {user?.profile && <TriviaProfileSummary />}
     {user?.profile && <MyQuizzes />}
     {loading ? <Loading>Loading your profile…</Loading> : !user ? null : fetching ? <Loading>Loading your profile…</Loading> : <>
-      {error && <p className="profile-notice" role="alert">{error}{loadFailed && <> <button className="btn btn-small" type="button" onClick={() => { setError(null); setLoadFailed(false); setFetching(true); setAttempt((value) => value + 1) }}>Try again</button></>}</p>}
+      {error && <p className="profile-notice" role="alert">{error}{loadFailed && <> <button className="btn btn-small" type="button" onClick={() => { void me.refetch() }}>Try again</button></>}</p>}
       {notice && <p className="profile-notice" role="status">{notice}</p>}
       {!loadFailed && <form className="profile-sections" onSubmit={handleSubmit(save)} noValidate>
         <ProfileSection icon={UserRound} title="Personal details" summary="Your name, phone number and gender" defaultOpen>

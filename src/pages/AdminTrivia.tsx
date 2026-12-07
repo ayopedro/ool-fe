@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { toast } from 'sonner'
 import { Plus, Search } from 'lucide-react'
@@ -9,8 +9,10 @@ import { Loading } from '../components/Loading'
 import { Modal } from '../components/Modal'
 import { Pagination } from '../components/Pagination'
 import { DIFFICULTY_LABELS, getTriviaBank, LETTERS, saveTriviaQuestion } from '../trivia/api'
-import type { TriviaBank, TriviaDifficulty, TriviaQuestion, TriviaQuestionInput } from '../trivia/api'
+import type { TriviaDifficulty, TriviaQuestion, TriviaQuestionInput } from '../trivia/api'
 import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
+import { keepPreviousData } from '@tanstack/react-query'
 import './AdminDashboard.css'
 import '../trivia/Trivia.css'
 
@@ -23,31 +25,22 @@ export function AdminTrivia() {
   const [page, setPage] = useState(1)
   const [draft, setDraft] = useState('')
   const [filters, setFilters] = useState<Filters>({ search: '', difficulty: '', active: '' })
-  const [state, setState] = useState<{ key: string; bank: TriviaBank | null; error: string | null }>({ key: '', bank: null, error: null })
-  const [attempt, setAttempt] = useState(0)
   const [editing, setEditing] = useState<TriviaQuestion | 'new' | null>(null)
-  const key = JSON.stringify({ page, filters, attempt })
 
-  useEffect(() => {
-    if (!allowed) return
-    let active = true
-    getTriviaBank({ page, ...filters }).then((bank) => { if (active) setState({ key, bank, error: null }) })
-      .catch((failure: unknown) => { if (active) setState({ key, bank: null, error: errorMessage(failure, 'The questions could not be loaded.') }) })
-    return () => { active = false }
-  }, [allowed, page, filters, key])
-
-  const bank = state.key === key ? state.bank : null
+  // Keep the last page while the next loads, so the counts stay put.
+  const { data: latest, error, reload, query } = useLoad(['trivia', 'bank', page, filters], () => getTriviaBank({ page, ...filters }), 'The questions could not be loaded.', { enabled: allowed, placeholderData: keepPreviousData })
+  const bank = query.isPlaceholderData ? null : latest
   const filter = (change: Partial<Filters>) => { setPage(1); setFilters((current) => ({ ...current, ...change })) }
 
   return <div className="admin-page">
     <AdminPageHeader eyebrow="CONTENT" title="Bible trivia" description="Everyone in Oasis Connect gets the same question each day, picked at random from the questions in use. Each question is asked once before any repeats."
       actions={allowed ? <button className="btn btn-small" type="button" onClick={() => setEditing('new')}><Plus size={16} aria-hidden="true" />Add a question</button> : undefined} />
     {loading ? <Loading>Checking your access…</Loading> : !allowed ? <p role="alert">The trivia:manage permission is required.</p> : <>
-      {state.bank && <div className="admin-metrics trivia-bank-metrics">
-        <div className="admin-metric"><span>In use</span><strong>{state.bank.bank.active}</strong></div>
-        <div className="admin-metric"><span>Retired</span><strong>{state.bank.bank.retired}</strong></div>
-        <div className="admin-metric"><span>Days asked so far</span><strong>{state.bank.bank.daysAsked}</strong></div>
-        <div className="admin-metric"><span>Days left before repeats</span><strong>{Math.max(0, state.bank.bank.active - state.bank.bank.daysAsked)}</strong></div>
+      {latest && <div className="admin-metrics trivia-bank-metrics">
+        <div className="admin-metric"><span>In use</span><strong>{latest.bank.active}</strong></div>
+        <div className="admin-metric"><span>Retired</span><strong>{latest.bank.retired}</strong></div>
+        <div className="admin-metric"><span>Days asked so far</span><strong>{latest.bank.daysAsked}</strong></div>
+        <div className="admin-metric"><span>Days left before repeats</span><strong>{Math.max(0, latest.bank.active - latest.bank.daysAsked)}</strong></div>
       </div>}
       <section className="admin-panel admin-members-panel">
         <form className="admin-table-tools" role="search" onSubmit={(event) => { event.preventDefault(); filter({ search: draft.trim() }) }}>
@@ -59,7 +52,7 @@ export function AdminTrivia() {
             <option value="">All</option><option value="true">In use</option><option value="false">Retired</option>
           </select></label>
         </form>
-        {state.error && state.key === key ? <p role="alert">{state.error} <button className="admin-outline-button" type="button" onClick={() => setAttempt((n) => n + 1)}>Try again</button></p>
+        {error ? <p role="alert">{error} <button className="admin-outline-button" type="button" onClick={reload}>Try again</button></p>
           : !bank ? <Loading>Loading questions…</Loading>
             : bank.data.length === 0 ? <p className="admin-empty">No questions match.</p>
               : <ol className="trivia-bank-list">{bank.data.map((item) => <li key={item.id} className={item.active ? undefined : 'is-retired'}>
@@ -73,7 +66,7 @@ export function AdminTrivia() {
         {bank && <div className="trivia-bank-pages"><Pagination page={bank.page} totalPages={bank.totalPages} total={bank.total} pageSize={bank.pageSize} label="Question pages" onPage={setPage} /></div>}
       </section>
     </>}
-    {editing && <QuestionEditor question={editing === 'new' ? null : editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); setAttempt((n) => n + 1) }} />}
+    {editing && <QuestionEditor question={editing === 'new' ? null : editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); reload() }} />}
   </div>
 }
 

@@ -1,4 +1,5 @@
-import { useContext, useEffect, useState } from 'react'
+import { useContext, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { AuthContext } from '../auth/useAuth'
 import type { Celebration } from './celebrations'
 
@@ -10,14 +11,13 @@ export function useOwnCelebrations(enabled: boolean) {
   const auth = useContext(AuthContext)
   const userId = auth?.user?.id
   const request = auth?.request
-  const [state, setState] = useState<{ userId?: string; member: OwnMember | null }>({ member: null })
-  useEffect(() => {
-    if (!enabled || !userId || !request) return
-    let active = true
-    request<OwnMember>('members/me').then((member) => { if (active) setState({ userId, member }) }).catch(() => { /* leave the prompt and banner hidden */ })
-    return () => { active = false }
-  }, [enabled, userId, request])
-  const member = state.userId === userId ? state.member : null
+  // On failure the prompt and banner stay hidden.
+  const { data } = useQuery({
+    queryKey: ['members', 'me', userId],
+    queryFn: () => request!<OwnMember>('members/me'),
+    enabled: enabled && Boolean(userId && request),
+  })
+  const member = data ?? null
   const [now] = useState(() => new Date())
   const onToday = (value?: string | null) => {
     const match = value ? /^(\d{4})-(\d{2})-(\d{2})/.exec(value) : null

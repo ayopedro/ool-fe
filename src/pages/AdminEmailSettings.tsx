@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Loading } from '../components/Loading'
 import { toast } from 'sonner'
 import { useForm, useWatch } from 'react-hook-form'
@@ -17,6 +17,7 @@ import './AdminEmailSettings.css'
 import { AdminPageHeader } from '../components/AdminPageHeader'
 import { MemberEmailSettings } from '../admin/MemberEmailSettings'
 import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
 
 const fields = ['from', 'apiKey', 'provider', 'host', 'port', 'secure', 'username', 'password'] as const
 
@@ -66,11 +67,10 @@ type EmailSettingsFormProps = {
 
 function EmailSettingsForm({ id, title, description, load, save }: EmailSettingsFormProps) {
   const confirm = useConfirmation()
-  const [settings, setSettings] = useState<EmailSettings | NewsletterEmailSettings | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [attempt, setAttempt] = useState(0)
+  const loaded = useLoad(['email-settings', id], load, 'Could not load email settings.')
+  const { data: settings, setData: setSettings, error } = loaded
+  const loading = !settings && !error
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
   const [cancelling, setCancelling] = useState<string | null>(null)
   const [cancelError, setCancelError] = useState<string | null>(null)
   const { register, handleSubmit, reset, control, setError: setFieldError, formState: { errors } } = useForm<EmailSettingsValues>({
@@ -79,17 +79,14 @@ function EmailSettingsForm({ id, title, description, load, save }: EmailSettings
   })
   const provider = useWatch({ control, name: 'provider' })
 
+  // Fill the form once from the loaded settings; later refreshes (after a
+  // conflict or a cancellation) mustn't wipe what's being typed.
+  const filled = useRef(false)
   useEffect(() => {
-    let active = true
-    load().then((result) => {
-      if (!active) return
-      setSettings(result)
-      reset(formValues(result))
-    }).catch((failure: unknown) => {
-      if (active) setError(errorMessage(failure, 'Could not load email settings.'))
-    }).finally(() => { if (active) setLoading(false) })
-    return () => { active = false }
-  }, [attempt, load, reset])
+    if (!settings || filled.current) return
+    filled.current = true
+    reset(formValues(settings))
+  }, [settings, reset])
 
   async function submit(values: EmailSettingsValues) {
     if (busy || !settings) return
@@ -103,7 +100,6 @@ function EmailSettingsForm({ id, title, description, load, save }: EmailSettings
     }
     if (missingCredential) return
     setBusy(true)
-    setError(null)
     setCancelError(null)
     try {
       const saved = await save(values)
@@ -134,7 +130,6 @@ function EmailSettingsForm({ id, title, description, load, save }: EmailSettings
     try {
       await cancelCampaign(campaignId)
       toast.success('Cancellation requested.')
-      setError(null)
       try {
         setSettings(await load())
       } catch {
@@ -157,7 +152,7 @@ function EmailSettingsForm({ id, title, description, load, save }: EmailSettings
     {loading && <Loading className="newsletter-feedback">Loading email settings…</Loading>}
     {!loading && !settings && <div className="newsletter-feedback">
       <p className="error" role="alert">{error}</p>
-      <button className="newsletter-text-button" type="button" onClick={() => { setError(null); setLoading(true); setAttempt((value) => value + 1) }}>Try again</button>
+      <button className="newsletter-text-button" type="button" onClick={loaded.reload}>Try again</button>
     </div>}
     {!loading && settings && <>
     <div className="email-settings-status" role="status">

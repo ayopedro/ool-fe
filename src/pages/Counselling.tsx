@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Pagination } from '../components/Pagination'
 import { PAGE_SIZE } from '../components/pageSize'
 import { Loading } from '../components/Loading'
@@ -14,7 +14,7 @@ import { hasAdminScope } from '../auth/permissions'
 import { FormError } from '../components/FormError'
 import { counsellingSchema, submitCounsellingRequest } from '../counselling/api'
 import type { CounsellingForm, CounsellingPage } from '../counselling/api'
-import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
 import './ChurchPages.css'
 import './Counselling.css'
 
@@ -90,31 +90,18 @@ function CounsellingList() {
   const { request } = useAuth()
   const [offset, setOffset] = useState(0)
   const [history, setHistory] = useState<number[]>([])
-  const [page, setPage] = useState<CounsellingPage | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [attempt, setAttempt] = useState(0)
-
-  useEffect(() => {
-    let active = true
-    request<CounsellingPage>(`counselling/requests?offset=${offset}&limit=${PAGE_SIZE}`, 'GET').then((result) => {
-      if (active) setPage(result)
-    }).catch((failure: unknown) => {
-      if (active) setError(failure instanceof ApiError && failure.status === 403
-        ? 'You do not have permission to view counselling requests.'
-        : errorMessage(failure, 'Could not load requests. Please try again.'))
-    })
-    return () => { active = false }
-  }, [request, offset, attempt])
+  const loaded = useLoad(['counselling', 'requests', offset], () => request<CounsellingPage>(`counselling/requests?offset=${offset}&limit=${PAGE_SIZE}`, 'GET'), 'Could not load requests. Please try again.')
+  const page = loaded.data
+  const forbidden = loaded.query.error instanceof ApiError && loaded.query.error.status === 403
+  const error = loaded.error && forbidden ? 'You do not have permission to view counselling requests.' : loaded.error
 
   function navigate(next: number, previous: number[]) {
-    setPage(null)
-    setError(null)
     setHistory(previous)
     setOffset(next)
   }
 
   return <div className="counselling-requests">
-    {error ? <div role="alert"><p>{error}</p><button className="btn btn-ghost btn-small" type="button" onClick={() => { setError(null); setAttempt((value) => value + 1) }}>Try again</button></div>
+    {error ? <div role="alert"><p>{error}</p><button className="btn btn-ghost btn-small" type="button" onClick={loaded.reload}>Try again</button></div>
       : !page ? <Loading>Loading requests…</Loading>
         : page.items.length === 0 ? <p>No requests to show.</p>
           : <ul>{page.items.map((item) => <li key={item.id}>

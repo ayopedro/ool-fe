@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Loading } from '../components/Loading'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
@@ -11,7 +11,7 @@ import { QuizEditorModal } from '../components/QuizEditorModal'
 import { RichArticle } from '../components/RichArticle'
 import { useQuizSummary } from '../sunday-school/useQuizSummary'
 import type { QuizSummary } from '../sunday-school/quizApi'
-import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
 import './Fellowships.css'
 
 const manuals = {
@@ -45,26 +45,8 @@ function groupByYear(lessons: ManualEntry[]) {
 }
 
 function useManualLessons(kind: ManualKind) {
-  const [lessons, setLessons] = useState<ManualEntry[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [attempt, setAttempt] = useState(0)
-
-  useEffect(() => {
-    let active = true
-    setLoading(true)
-    setError(null)
-    loadManual(kind).then((items) => {
-      if (active) setLessons(items)
-    }).catch((failure: unknown) => {
-      if (active) setError(errorMessage(failure, 'The manual could not be loaded.'))
-    }).finally(() => {
-      if (active) setLoading(false)
-    })
-    return () => { active = false }
-  }, [attempt, kind])
-
-  return { lessons, loading, error, retry: () => setAttempt((value) => value + 1) }
+  const { data, error, reload, query } = useLoad(['manual', kind], () => loadManual(kind), 'The manual could not be loaded.')
+  return { lessons: data ?? [], loading: query.isFetching && !data, error, retry: reload }
 }
 
 function ManualLoadError({ error, retry }: { error: string; retry: () => void }) {

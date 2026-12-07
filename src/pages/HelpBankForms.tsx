@@ -1,4 +1,4 @@
-import { createElement, useEffect, useRef, useState } from 'react'
+import { createElement, useRef, useState } from 'react'
 import { Loading } from '../components/Loading'
 import { ChurchPhoneLink } from '../settings/ChurchPhone'
 import { usePortalPath } from '../hooks/usePortalPath'
@@ -9,6 +9,7 @@ import { ArrowLeft, BedDouble, CheckCircle2, Hammer, ImagePlus, Lock, Package, P
 import { askForHelp, createOffer, getMyActivity, offerCategories, updateOffer, uploadOfferPhoto } from '../help-bank/api'
 import type { OfferFields, OfferType } from '../help-bank/api'
 import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
 import './HelpBank.css'
 
 const MAX_PHOTOS = 4
@@ -35,24 +36,20 @@ export function HelpBankOfferForm() {
   const editId = params.get('edit')
   const navigate = useNavigate()
   const fileInput = useRef<HTMLInputElement>(null)
-  const [values, setValues] = useState<OfferFields>(empty)
-  const [loadingOffer, setLoadingOffer] = useState(Boolean(editId))
+  const activity = useLoad(['help-bank', 'my-activity'], getMyActivity, 'Your offer could not be loaded.', { enabled: Boolean(editId) })
+  const offer = activity.data?.offers.find((item) => item.id === editId)
+  const saved: OfferFields = offer
+    ? { type: offer.type, title: offer.title, category: offer.category, description: offer.description, location: offer.location ?? '', roomPrice: offer.roomPrice ?? '', roomAvailability: offer.roomAvailability ?? '', photos: offer.photos }
+    : empty
+  // Changes being made; until there are any, the form shows the saved offer.
+  const [edits, setEdits] = useState<OfferFields | null>(null)
+  const values = edits ?? saved
+  const setValues = (update: (current: OfferFields) => OfferFields) => setEdits((current) => update(current ?? saved))
+  const loadingOffer = Boolean(editId) && !activity.data && !activity.error
   const [uploading, setUploading] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (!editId) return
-    let active = true
-    getMyActivity().then((activity) => {
-      if (!active) return
-      const offer = activity.offers.find((item) => item.id === editId)
-      if (!offer) { setError('That offer could not be found.'); return }
-      setValues({ type: offer.type, title: offer.title, category: offer.category, description: offer.description, location: offer.location ?? '', roomPrice: offer.roomPrice ?? '', roomAvailability: offer.roomAvailability ?? '', photos: offer.photos })
-    }).catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'Your offer could not be loaded.')) })
-      .finally(() => { if (active) setLoadingOffer(false) })
-    return () => { active = false }
-  }, [editId])
+  const [formError, setError] = useState<string | null>(null)
+  const error = formError ?? activity.error ?? (editId && activity.data && !offer ? 'That offer could not be found.' : null)
 
   const set = <K extends keyof OfferFields>(key: K, value: OfferFields[K]) => setValues((current) => ({ ...current, [key]: value }))
   const room = values.type === 'ROOM'
