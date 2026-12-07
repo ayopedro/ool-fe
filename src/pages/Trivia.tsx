@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import { BookOpenCheck, Check, X } from 'lucide-react'
+import { BookOpenCheck, Check, Share2, X } from 'lucide-react'
 import { Loading } from '../components/Loading'
 import { Pagination } from '../components/Pagination'
 import { answerTrivia, DIFFICULTY_LABELS, getTriviaHistory, getTriviaToday, LETTERS, triviaDate } from '../trivia/api'
 import type { Page, TriviaAnswer, TriviaToday } from '../trivia/api'
 import { TriviaStatTiles } from '../trivia/TriviaWidgets'
+import { shareTrivia } from '../trivia/share'
 import '../trivia/Trivia.css'
 
 function message(failure: unknown, fallback: string) {
@@ -62,6 +63,14 @@ export function Trivia() {
   </div>
 }
 
+async function share(correct: boolean, streak: number) {
+  try {
+    if (await shareTrivia(correct, streak) === 'copied') toast.success('Copied. Paste it into a message to challenge a friend.')
+  } catch {
+    toast.error('Sharing didn’t work on this device.')
+  }
+}
+
 function QuestionCard({ today, choice, busy, onChoose, onSubmit }: { today: TriviaToday; choice: number | null; busy: boolean; onChoose: (choice: number) => void; onSubmit: () => void }) {
   const { question, result } = today
   const answered = Boolean(result)
@@ -88,6 +97,10 @@ function QuestionCard({ today, choice, busy, onChoose, onSubmit }: { today: Triv
       {result.reference && <p>Read it in <strong>{result.reference}</strong>.</p>}
       {percent !== null && <p className="trivia-church">{percent}% of the {result.church.answered === 1 ? 'one person' : `${result.church.answered} people`} who answered today got it right.</p>}
       <p className="trivia-next">Come back tomorrow for the next question.</p>
+      <div className="trivia-share">
+        <p>{result.correct ? 'Think others can get it too?' : 'See how others get on.'} Challenge a friend to today’s question.</p>
+        <button type="button" className="btn btn-small" onClick={() => { void share(result.correct, today.stats.streak) }}><Share2 size={16} aria-hidden="true" />Share today’s trivia</button>
+      </div>
     </div>
       : <div className="trivia-actions">
         <button type="button" className="btn" disabled={choice === null || busy} onClick={onSubmit}>{busy ? 'Checking…' : 'Lock in my answer'}</button>

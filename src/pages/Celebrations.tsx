@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { Loading } from '../components/Loading'
 import { Link } from 'react-router-dom'
 import { Cake, Heart, PartyPopper } from 'lucide-react'
-import { getCelebrations, celebrationLabel } from '../feed/celebrations'
+import { getCelebrations, celebrationLabel, localDate } from '../feed/celebrations'
+import { useOwnCelebrations } from '../feed/ownCelebrations'
+import { Confetti } from '../components/Confetti'
 import type { Celebration } from '../feed/celebrations'
 import './Celebrations.css'
 
@@ -18,6 +20,8 @@ export function Celebrations() {
   const [items, setItems] = useState<Celebration[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
+  // Your own birthday or anniversary: confetti, once per sign-in (shared with the feed).
+  const own = useOwnCelebrations(true)
 
   useEffect(() => {
     let active = true
@@ -30,6 +34,7 @@ export function Celebrations() {
   for (const item of items ?? []) days.set(item.date, [...(days.get(item.date) ?? []), item])
 
   return <div className="celebrations-page">
+    {own.today && <Confetti onceKey={`${own.today.type}:${localDate()}`} />}
     <header className="celebrations-header">
       <span aria-hidden="true"><PartyPopper size={24} /></span>
       <div>

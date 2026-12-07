@@ -16,3 +16,6 @@
 .profile-completion li strong { font-size: .95rem; }
 .profile-completion li small { color: #61516f; font-size: .85rem; }
 .profile-completion li.is-done strong { color: #8a7d96; font-weight: 400; text-decoration: line-through; }
+.profile-completion-dismiss { display: grid; flex: none; place-items: center; width: 2.25rem; height: 2.25rem; margin: -.4rem -.6rem 0 0; align-self: flex-start; border: 0; border-radius: 50%; background: transparent; color: #61516f; cursor: pointer; }
+.profile-completion-dismiss:hover { background: #f6f1fa; color: #3c1076; }
+.profile-completion-dismiss:focus-visible { outline: 3px solid #6d28a5; outline-offset: 1px; }

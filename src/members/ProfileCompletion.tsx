@@ -1,12 +1,18 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CheckCircle2, ChevronRight, Circle } from 'lucide-react'
+import { CheckCircle2, ChevronRight, Circle, X } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import { completionPercent, completionSteps, type CompletionStep } from './completion'
 import type { OwnMember } from './types'
 import './ProfileCompletion.css'
 
 type Details = Pick<OwnMember, 'phone' | 'gender' | 'dateOfBirth'>
+
+const dismissKey = (userId: string) => `ool-profile-completion-hidden:${userId}`
+
+function isDismissed(userId: string) {
+  try { return localStorage.getItem(dismissKey(userId)) !== null } catch { return false }
+}
 
 /**
  * How complete your profile is, with what's left to do, as in the app. Shown
@@ -18,10 +24,13 @@ export function ProfileCompletion({ details, onProfilePage = false }: { details?
   const { user, request } = useAuth()
   const [loaded, setLoaded] = useState<{ userId: string; member: Details | null; teams: number } | null>(null)
   const userId = user?.id
+  // Hidden from the feed once dismissed; it stays on the profile page.
+  const [dismissedFor, setDismissedFor] = useState<string | null>(null)
+  const dismissed = !onProfilePage && Boolean(userId) && (dismissedFor === userId || isDismissed(userId!))
   const fetchMember = details === undefined
 
   useEffect(() => {
-    if (!userId) return
+    if (!userId || dismissed) return
     let active = true
     Promise.all([
       fetchMember ? request<OwnMember>('members/me') : Promise.resolve(null),
@@ -31,14 +40,20 @@ export function ProfileCompletion({ details, onProfilePage = false }: { details?
       if (active) setLoaded({ userId, member, teams: groups.length + departments.length })
     }).catch(() => { /* leave it hidden */ })
     return () => { active = false }
-  }, [userId, request, fetchMember])
+  }, [userId, request, fetchMember, dismissed])
 
   const member = details === undefined ? loaded?.member : details
-  if (!user?.profile || !loaded || loaded.userId !== userId || !member) return null
+  if (dismissed || !user?.profile || !loaded || loaded.userId !== userId || !member) return null
   const steps = completionSteps({ ...member, photoUrl: user.profile.photoUrl, teams: loaded.teams })
   const percent = completionPercent(steps)
   if (percent === 100) return null
   const left = steps.filter((step) => !step.done).length
+
+  function dismiss() {
+    if (!userId) return
+    try { localStorage.setItem(dismissKey(userId), new Date().toISOString()) } catch { /* hide it for now anyway */ }
+    setDismissedFor(userId)
+  }
 
   const where = (step: CompletionStep) => step.key === 'teams' ? '/portal/groups' : onProfilePage ? null : '/portal/profile'
 
@@ -49,6 +64,7 @@ export function ProfileCompletion({ details, onProfilePage = false }: { details?
         <p>{left === 1 ? 'One thing left' : `${left} things left`} to help the church family know you.</p>
       </div>
       <strong aria-hidden="true">{percent}%</strong>
+      {!onProfilePage && <button type="button" className="profile-completion-dismiss" onClick={dismiss} aria-label="Hide this. You can still finish your profile from your profile page." title="Hide"><X size={18} aria-hidden="true" /></button>}
     </div>
     <div className="profile-completion-track" role="progressbar" aria-label="Profile complete" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
       <span style={{ width: `${percent}%` }} />
