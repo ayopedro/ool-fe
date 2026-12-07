@@ -7,6 +7,7 @@ import { submitNewcomer } from '../newcomers/api'
 import type { NewcomerDetails } from '../newcomers/api'
 import { NewcomerFields } from '../newcomers/NewcomerFields'
 import { cleanNewcomer, newcomerProblem } from '../newcomers/form'
+import { errorMessage } from '../lib/errors'
 import './ChurchPages.css'
 import './NewHere.css'
 
@@ -32,7 +33,7 @@ export function NewHere() {
       const result = await submitNewcomer({ ...cleanNewcomer(form), consent, ...(website ? { website } : {}) })
       setSent({ account: result.account })
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Your details could not be sent. Please try again.')
+      setError(errorMessage(failure, 'Your details could not be sent. Please try again.'))
     } finally { setBusy(false) }
   }
 

@@ -7,6 +7,7 @@ import { GroupCover } from '../components/GroupCard'
 import { Loading } from '../components/Loading'
 import { ProfilePhoto } from './ProfilePhoto'
 import { saveEmailPreferences } from '../notifications/emails'
+import { errorMessage } from '../lib/errors'
 import './WelcomeStep.css'
 
 type Department = { id: string; name: string; tagline: string; image: string | null; hue: string | null }
@@ -82,7 +83,7 @@ export function WelcomeStep() {
         ].filter(Boolean).join(' '))
       } else toast.success('Welcome to Oasis Connect!')
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'Something went wrong. Please try again.')
+      toast.error(errorMessage(failure, 'Something went wrong. Please try again.'))
     } finally { setBusy(false) }
   }
 

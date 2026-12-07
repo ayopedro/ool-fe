@@ -13,6 +13,7 @@ import { firstNameField, lastNameField, optionalPhoneField } from '../auth/formS
 import { useConfirmation } from '../components/Confirmation'
 import { Modal } from '../components/Modal'
 import type { Member, MemberPage } from './types'
+import { errorMessage } from '../lib/errors'
 import '../pages/AdminGroups.css'
 import '../pages/AdminContent.css'
 
@@ -44,7 +45,7 @@ function useMemberData<T>(path: string) {
     setData(null)
     setError(null)
     request<T>(path, 'GET').then((value) => { if (active) setData(value) })
-      .catch((failure: unknown) => { if (active) setError(failure instanceof Error ? failure.message : 'Could not load members.') })
+      .catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'Could not load members.')) })
       .finally(() => { if (active) setPending(false) })
     return () => { active = false }
   }, [loading, userId, request, path, attempt])
@@ -93,7 +94,7 @@ function MemberRows({ members, canEdit, canEditDates, canSuspend, canDelete, onC
       setViewing(null); setEditingDates(member)
       setDateOfBirth(dates.dateOfBirth ?? ''); setWeddingDate(dates.weddingDate ?? '')
       setOriginalDates({ dateOfBirth: dates.dateOfBirth ?? '', weddingDate: dates.weddingDate ?? '' })
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not load member dates.') } finally { setBusy(false) }
+    } catch (failure) { toast.error(errorMessage(failure, 'Could not load member dates.')) } finally { setBusy(false) }
   }
   async function save(event: React.FormEvent) {
     event.preventDefault()
@@ -104,7 +105,7 @@ function MemberRows({ members, canEdit, canEditDates, canSuspend, canDelete, onC
     try {
       await request(`members/admin/${encodeURIComponent(editing.id)}`, 'PATCH', { firstName: firstName.trim(), lastName: lastName.trim(), phone: phone.trim() || null, gender })
       setEditing(null); toast.success('Member saved.'); onChanged()
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not save this member.') } finally { setBusy(false) }
+    } catch (failure) { toast.error(errorMessage(failure, 'Could not save this member.')) } finally { setBusy(false) }
   }
   async function saveDates(event: React.FormEvent) {
     event.preventDefault()
@@ -113,20 +114,20 @@ function MemberRows({ members, canEdit, canEditDates, canSuspend, canDelete, onC
     try {
       await request(`members/admin/${encodeURIComponent(editingDates.id)}/dates`, 'PATCH', { ...(dateOfBirth !== originalDates.dateOfBirth ? { dateOfBirth: dateOfBirth || null } : {}), ...(weddingDate !== originalDates.weddingDate ? { weddingDate: weddingDate || null } : {}) })
       setEditingDates(null); toast.success('Profile dates saved.'); onChanged()
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not save profile dates.') } finally { setBusy(false) }
+    } catch (failure) { toast.error(errorMessage(failure, 'Could not save profile dates.')) } finally { setBusy(false) }
   }
   async function remove(member: AdminMember) {
     if (busy || !await confirm({ message: `Permanently delete ${member.name}'s account? Their details and memberships are removed and their posts stay as a deactivated account. This is destructive and cannot be undone.`, confirmLabel: 'Delete member' })) return
     setBusy(true)
     try { await request(`members/admin/${encodeURIComponent(member.id)}`, 'DELETE'); toast.success('Member deleted.'); setViewing(null); onChanged() }
-    catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not delete this member.') } finally { setBusy(false) }
+    catch (failure) { toast.error(errorMessage(failure, 'Could not delete this member.')) } finally { setBusy(false) }
   }
   async function suspend(member: AdminMember) {
     const isSuspended = member.status !== 'SUSPENDED'
     if (busy || !await confirm({ message: `${isSuspended ? 'Suspend' : 'Restore'} ${member.name}'s account?`, confirmLabel: isSuspended ? 'Suspend account' : 'Restore account' })) return
     setBusy(true); setError(null)
     try { await request(`members/admin/${encodeURIComponent(member.id)}/suspension`, 'PATCH', { isSuspended }); toast.success(isSuspended ? 'Account suspended.' : 'Account restored.'); onChanged() }
-    catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not change suspension.') } finally { setBusy(false) }
+    catch (failure) { toast.error(errorMessage(failure, 'Could not change suspension.')) } finally { setBusy(false) }
   }
   return <>
     {error && !editing && <p role="alert" className="error">{error}</p>}

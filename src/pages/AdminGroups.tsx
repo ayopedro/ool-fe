@@ -22,10 +22,11 @@ import './AdminGroups.css'
 import { AdminPageHeader } from '../components/AdminPageHeader'
 import { Modal } from '../components/Modal'
 import { RosterButton, RosterList, RosterPager, RosterSearch, RosterSection } from '../components/MemberRoster'
+import { errorMessage } from '../lib/errors'
 
 const empty: GroupValues = { name: '', tagline: '', description: '', leader: '', activities: '', image: '', audience: '', hue: '', access: 'open', allowRota: false, isPrivate: false, gender: '' }
 const fields = ['name', 'tagline', 'description', 'leader', 'activities', 'image', 'audience', 'hue', 'access', 'allowRota', 'isPrivate', 'gender'] as const
-const message = (error: unknown) => error instanceof Error ? error.message : 'Something went wrong. Please try again.'
+const message = (error: unknown) => errorMessage(error, 'Something went wrong. Please try again.')
 
 export function AdminGroups() {
   const { user, loading } = useAuth()

@@ -6,11 +6,8 @@ import { Modal } from '../components/Modal'
 import { Pagination } from '../components/Pagination'
 import { answerQuestion, archiveQuestion, AUDIENCE_LABELS, AUDIENCE_NAMES, getQuestionBank, publishQuestion } from '../questions/api'
 import type { QuestionAudience, QuestionBank as Bank, QuestionStatus, StaffQuestion } from '../questions/api'
+import { errorMessage } from '../lib/errors'
 import '../questions/Questions.css'
-
-function message(failure: unknown, fallback: string) {
-  return failure instanceof Error ? failure.message : fallback
-}
 
 const when = (value: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(value))
 const STATUS_LABELS: Record<QuestionStatus, string> = { NEW: 'New', ANSWERED: 'Answered', ARCHIVED: 'Archived' }
@@ -39,7 +36,7 @@ export function QuestionBank({ variant = 'admin' }: { variant?: 'admin' | 'porta
   useEffect(() => {
     let active = true
     getQuestionBank({ page, audience, status }).then((bank) => { if (active) setState({ key, bank, error: null }) })
-      .catch((failure: unknown) => { if (active) setState({ key, bank: null, error: message(failure, 'Questions could not be loaded.') }) })
+      .catch((failure: unknown) => { if (active) setState({ key, bank: null, error: errorMessage(failure, 'Questions could not be loaded.') }) })
     return () => { active = false }
   }, [audience, status, page, key])
 
@@ -99,7 +96,7 @@ function AnswerModal({ question, onClose, onChanged }: { question: StaffQuestion
       const next = await work()
       toast.success(next.emailed === false && question.asker.email && !question.answer ? 'Answer saved, but the email couldn’t be sent. Check the email settings.' : done)
       onChanged(close ? null : next)
-    } catch (failure) { toast.error(message(failure, 'That didn’t work.')) } finally { setBusy(false) }
+    } catch (failure) { toast.error(errorMessage(failure, 'That didn’t work.')) } finally { setBusy(false) }
   }
 
   return <Modal open size="large" title={`Question for ${AUDIENCE_NAMES[question.audience]}`} description={`${askerLabel(question.asker)} · ${when(question.createdAt)}`} onClose={onClose}

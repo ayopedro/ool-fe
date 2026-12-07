@@ -7,27 +7,17 @@ import { answerTrivia, DIFFICULTY_LABELS, getTriviaHistory, getTriviaToday, LETT
 import type { Page, TriviaAnswer, TriviaToday } from '../trivia/api'
 import { TriviaStatTiles } from '../trivia/TriviaWidgets'
 import { shareTrivia } from '../trivia/share'
+import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
 import '../trivia/Trivia.css'
-
-function message(failure: unknown, fallback: string) {
-  return failure instanceof Error ? failure.message : fallback
-}
 
 /** Daily Bible trivia: the same question for the whole church, one go each. */
 export function Trivia() {
-  const [today, setToday] = useState<TriviaToday | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [attempt, setAttempt] = useState(0)
   const [choice, setChoice] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
   const [historyVersion, setHistoryVersion] = useState(0)
 
-  useEffect(() => {
-    let active = true
-    getTriviaToday().then((value) => { if (active) { setToday(value); setError(null) } })
-      .catch((failure: unknown) => { if (active) setError(message(failure, 'Today’s question could not be loaded.')) })
-    return () => { active = false }
-  }, [attempt])
+  const { data: today, setData: setToday, error, reload } = useLoad(() => getTriviaToday(), [], 'Today’s question could not be loaded.')
 
   async function submit() {
     if (!today || choice === null || busy) return
@@ -38,10 +28,10 @@ export function Trivia() {
       setHistoryVersion((n) => n + 1)
       if (result.result?.correct) toast.success(result.stats.streak > 1 ? `Correct! That’s a ${result.stats.streak}-day streak.` : 'Correct!')
     } catch (failure) {
-      toast.error(message(failure, 'Your answer could not be saved.'))
+      toast.error(errorMessage(failure, 'Your answer could not be saved.'))
       // A new day, or already answered elsewhere: show the latest.
       setChoice(null)
-      setAttempt((n) => n + 1)
+      reload()
     } finally { setBusy(false) }
   }
 
@@ -52,7 +42,7 @@ export function Trivia() {
       <p>One question a day for the whole church. You get one go, so take your time.</p>
     </header>
 
-    {error ? <p className="trivia-error" role="alert">{error} <button type="button" className="btn btn-small btn-ghost" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></p>
+    {error ? <p className="trivia-error" role="alert">{error} <button type="button" className="btn btn-small btn-ghost" onClick={reload}>Try again</button></p>
       : !today ? <Loading>Loading today’s question…</Loading>
         : <>
           <TriviaStatTiles stats={today.stats} />
@@ -116,7 +106,7 @@ function TriviaHistory() {
   useEffect(() => {
     let active = true
     getTriviaHistory(page).then((data) => { if (active) setState({ page, data, error: null }) })
-      .catch((failure: unknown) => { if (active) setState({ page, data: null, error: message(failure, 'Your answers could not be loaded.') }) })
+      .catch((failure: unknown) => { if (active) setState({ page, data: null, error: errorMessage(failure, 'Your answers could not be loaded.') }) })
     return () => { active = false }
   }, [page])
 

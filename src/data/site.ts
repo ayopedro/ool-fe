@@ -3,6 +3,7 @@ export const church = {
   location: 'Southampton',
   address: 'Oasis of Life Centre, 118-120 Lodge Rd, Southampton SO14 6QS',
   phone: '+44 (0) 2382549777',
+  email: 'info@rccgsouthampton.org',
   since: 2006,
 }
 

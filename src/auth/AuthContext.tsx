@@ -4,6 +4,7 @@ import { AuthError, authRequest } from './api'
 import type { AuthSession, AuthUser } from './api'
 import { AuthContext } from './useAuth'
 import { authenticatedRequest, changeSession, readTokens, removeTokens, requireCurrentSession, restoreSession, saveTokens, subscribeSession } from './session'
+import { errorMessage } from '../lib/errors'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null)
@@ -17,7 +18,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     restoreSession().then((restored) => {
       if (active) setUser(restored)
     }).catch((failure: unknown) => {
-      if (active) setError(failure instanceof Error ? failure.message : 'Could not restore your session.')
+      if (active) setError(errorMessage(failure, 'Could not restore your session.'))
     }).finally(() => {
       if (active) setLoading(false)
     })

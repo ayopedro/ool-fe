@@ -4,6 +4,7 @@ import { Flag } from 'lucide-react'
 import { Modal } from '../components/Modal'
 import { blockMember, REPORT_REASONS, sendReport } from './api'
 import type { ReportKind, ReportReason } from './api'
+import { errorMessage } from '../lib/errors'
 import './safety.css'
 
 const SUBJECTS: Record<ReportKind, string> = {
@@ -67,7 +68,7 @@ function ReportDialog({ kind, id, author, onClose, onBlocked }: {
         : 'Thank you. The church team will look at it.')
       onClose()
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'The report could not be sent.')
+      toast.error(errorMessage(failure, 'The report could not be sent.'))
     } finally { setBusy(false) }
   }
 

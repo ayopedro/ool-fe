@@ -12,11 +12,8 @@ import {
 import type { Notification, NotificationStatus } from '../notifications/api'
 import { notificationsChanged, useUnreadNotifications } from '../notifications/useUnreadNotifications'
 import { feedPostLink } from '../feed/api'
+import { errorMessage } from '../lib/errors'
 import './Notifications.css'
-
-function message(error: unknown, fallback: string) {
-  return error instanceof Error ? error.message : fallback
-}
 
 function dateLabel(value: string) {
   const date = new Date(value)
@@ -79,7 +76,7 @@ export function Notifications() {
         setCursor(page.nextCursor)
       }
     }).catch((failure: unknown) => {
-      if (version.current === current) setListError(message(failure, 'Notifications could not be loaded.'))
+      if (version.current === current) setListError(errorMessage(failure, 'Notifications could not be loaded.'))
     }).finally(() => {
       if (version.current === current) setLoading(false)
     })
@@ -98,7 +95,7 @@ export function Notifications() {
         setCursor(page.nextCursor)
       }
     } catch (failure) {
-      if (version.current === current) setMoreError(message(failure, 'More notifications could not be loaded.'))
+      if (version.current === current) setMoreError(errorMessage(failure, 'More notifications could not be loaded.'))
     } finally {
       if (version.current === current) setBusy(null)
     }
@@ -117,7 +114,7 @@ export function Notifications() {
         window.dispatchEvent(new Event(notificationsChanged))
       }
     } catch (failure) {
-      if (version.current === current && !quiet) toast.error(message(failure, 'Notification could not be marked as read.'))
+      if (version.current === current && !quiet) toast.error(errorMessage(failure, 'Notification could not be marked as read.'))
     } finally {
       if (version.current === current && !quiet) setBusy(null)
     }
@@ -137,7 +134,7 @@ export function Notifications() {
       if (version.current === current) toast.success(updatedCount ? 'All notifications marked as read.' : 'No unread notifications.')
     } catch (failure) {
       if (version.current === current) {
-        const detail = message(failure, 'Notifications could not be marked as read. Please try again.')
+        const detail = errorMessage(failure, 'Notifications could not be marked as read. Please try again.')
         toast.error(updatedCount ? `Some notifications were marked as read. ${detail}` : detail)
       }
     } finally {

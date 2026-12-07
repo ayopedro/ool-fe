@@ -14,6 +14,7 @@ import { hasAdminScope } from '../auth/permissions'
 import { FormError } from '../components/FormError'
 import { counsellingSchema, submitCounsellingRequest } from '../counselling/api'
 import type { CounsellingForm, CounsellingPage } from '../counselling/api'
+import { errorMessage } from '../lib/errors'
 import './ChurchPages.css'
 import './Counselling.css'
 
@@ -100,7 +101,7 @@ function CounsellingList() {
     }).catch((failure: unknown) => {
       if (active) setError(failure instanceof ApiError && failure.status === 403
         ? 'You do not have permission to view counselling requests.'
-        : failure instanceof Error ? failure.message : 'Could not load requests. Please try again.')
+        : errorMessage(failure, 'Could not load requests. Please try again.'))
     })
     return () => { active = false }
   }, [request, offset, attempt])

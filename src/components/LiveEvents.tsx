@@ -26,6 +26,7 @@ import { Check, ExternalLink, Pencil, Send, Undo2 } from 'lucide-react'
 import '../pages/Groups.css'
 import './LiveEvents.css'
 import { noRepeat, occursOn, repeatBody, repeatLabel, type Repeat, type RepeatSettings } from '../calendar/repeat'
+import { errorMessage } from '../lib/errors'
 
 type EventView = 'upcoming' | 'past' | 'all'
 const VIEWS: { value: EventView; label: string }[] = [{ value: 'upcoming', label: 'Upcoming' }, { value: 'past', label: 'Past' }, { value: 'all', label: 'All' }]
@@ -105,7 +106,7 @@ export function LiveEvents() {
       await loadPending()
       retryCommunity()
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'Could not update the event.')
+      toast.error(errorMessage(failure, 'Could not update the event.'))
     } finally { setBusy(false) }
   }
 

@@ -4,9 +4,8 @@ import { Ban } from 'lucide-react'
 import { useConfirmation } from '../components/Confirmation'
 import { blockMember, getBlocked, unblockMember } from './api'
 import type { BlockedPerson } from './api'
+import { errorMessage } from '../lib/errors'
 import './safety.css'
-
-const message = (failure: unknown, fallback: string) => failure instanceof Error ? failure.message : fallback
 
 /** Block or unblock someone from their profile. */
 export function BlockButton({ memberId, name }: { memberId: string; name: string }) {
@@ -30,7 +29,7 @@ export function BlockButton({ memberId, name }: { memberId: string; name: string
       else await blockMember(memberId)
       setBlocked(!blocked)
       toast.success(blocked ? `${name} is unblocked.` : `${name} is blocked.`)
-    } catch (failure) { toast.error(message(failure, 'That didn’t work. Please try again.')) } finally { setBusy(false) }
+    } catch (failure) { toast.error(errorMessage(failure, 'That didn’t work. Please try again.')) } finally { setBusy(false) }
   }
 
   return <button className="report-button" type="button" disabled={busy || blocked === null} onClick={() => { void toggle() }}>
@@ -47,7 +46,7 @@ export function BlockedPeople() {
   useEffect(() => {
     let active = true
     getBlocked().then((items) => { if (active) setPeople(items) })
-      .catch((failure: unknown) => { if (active) setError(message(failure, 'Could not load the people you’ve blocked.')) })
+      .catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'Could not load the people you’ve blocked.')) })
     return () => { active = false }
   }, [])
 
@@ -58,7 +57,7 @@ export function BlockedPeople() {
       await unblockMember(person.memberId)
       setPeople((current) => current?.filter((item) => item.memberId !== person.memberId) ?? null)
       toast.success(`${person.displayName} is unblocked.`)
-    } catch (failure) { toast.error(message(failure, 'That didn’t work. Please try again.')) } finally { setBusy(null) }
+    } catch (failure) { toast.error(errorMessage(failure, 'That didn’t work. Please try again.')) } finally { setBusy(null) }
   }
 
   if (error) return <p role="alert">{error}</p>

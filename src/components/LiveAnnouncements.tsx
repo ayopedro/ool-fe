@@ -17,6 +17,7 @@ import './LiveAnnouncements.css'
 import { formatEventDate } from '../content/events'
 import { clockLabel } from '../content/eventTime'
 import { Check, Eye, Pencil, Send, Trash2, Undo2 } from 'lucide-react'
+import { errorMessage } from '../lib/errors'
 
 const emptyDraft = { title: '', body: '', date: null, location: null, imageUrl: null, imageAlt: null }
 
@@ -49,7 +50,7 @@ export function LiveAnnouncements() {
       setDrafts(items)
       setLoadError(null)
     } catch (failure) {
-      setLoadError(failure instanceof Error ? failure.message : 'Could not load announcement drafts.')
+      setLoadError(errorMessage(failure, 'Could not load announcement drafts.'))
     } finally { setLoading(false) }
   }, [getDrafts])
 
@@ -60,7 +61,7 @@ export function LiveAnnouncements() {
       if (active) { setDrafts(items); setLoadError(null) }
     }).catch((failure: unknown) => {
       if (active) {
-        setLoadError(failure instanceof Error ? failure.message : 'Could not load announcement drafts.')
+        setLoadError(errorMessage(failure, 'Could not load announcement drafts.'))
       }
     }).finally(() => { if (active) setLoading(false) })
     return () => { active = false }
@@ -112,7 +113,7 @@ export function LiveAnnouncements() {
       toast.success(success)
       await loadDrafts()
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : fallback)
+      toast.error(errorMessage(failure, fallback))
     } finally { setBusy(false) }
   }
 
@@ -125,7 +126,7 @@ export function LiveAnnouncements() {
       else retryCommunity()
       toast.success('Announcement deleted.')
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'Could not delete the announcement.')
+      toast.error(errorMessage(failure, 'Could not delete the announcement.'))
     } finally { setBusy(false) }
   }
 

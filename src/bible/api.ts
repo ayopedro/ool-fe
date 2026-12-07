@@ -1,5 +1,6 @@
 import { ApiError, apiRequest } from '../auth/api'
 import { authenticatedRequest } from '../auth/session'
+import { errorMessage } from '../lib/errors'
 
 /** The licence requires showing `copyright` as plain text next to any Bible text. */
 export type BibleVersion = { id: string | number; abbreviation: string; title: string; copyright: string }
@@ -116,5 +117,5 @@ export function bibleErrorMessage(failure: unknown, fallback: string) {
   if (failure instanceof ApiError && failure.status === 502) return 'The Bible service can’t be reached right now. Please try again in a moment.'
   if (failure instanceof ApiError && failure.status === 404) return 'That passage couldn’t be found.'
   if (failure instanceof ApiError && failure.status === 400) return 'That isn’t a valid passage.'
-  return failure instanceof Error ? failure.message : fallback
+  return errorMessage(failure, fallback)
 }

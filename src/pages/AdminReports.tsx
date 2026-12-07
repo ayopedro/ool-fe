@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { toast } from 'sonner'
 import { Gavel } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
@@ -8,12 +8,13 @@ import { Loading } from '../components/Loading'
 import { Modal } from '../components/Modal'
 import { Pagination } from '../components/Pagination'
 import { getReports, OUTCOME_LABELS, reasonLabel, resolveReport } from '../safety/api'
-import type { AdminReport, ReportPage } from '../safety/api'
+import type { AdminReport } from '../safety/api'
+import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
 import './AdminDashboard.css'
 import '../safety/safety.css'
 
 const date = (value: string) => new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
-const message = (failure: unknown, fallback: string) => failure instanceof Error ? failure.message : fallback
 
 /**
  * What members have reported. The app stores expect reports to be looked at
@@ -24,17 +25,9 @@ export function AdminReports() {
   const canSuspend = hasAdminScope(user, 'member:suspend')
   const [status, setStatus] = useState<'OPEN' | 'RESOLVED'>('OPEN')
   const [page, setPage] = useState(1)
-  const [result, setResult] = useState<ReportPage | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [attempt, setAttempt] = useState(0)
   const [reviewing, setReviewing] = useState<AdminReport | null>(null)
 
-  useEffect(() => {
-    let active = true
-    getReports(status, page).then((data) => { if (active) { setResult(data); setError(null) } })
-      .catch((failure: unknown) => { if (active) setError(message(failure, 'Reports could not be loaded.')) })
-    return () => { active = false }
-  }, [status, page, attempt])
+  const { data: result, setData: setResult, error, reload } = useLoad(() => getReports(status, page), [status, page], 'Reports could not be loaded.')
 
   function show(next: 'OPEN' | 'RESOLVED') {
     if (next === status) return
@@ -47,7 +40,7 @@ export function AdminReports() {
       <button type="button" aria-pressed={status === 'OPEN'} onClick={() => show('OPEN')}>To review{result && result.open > 0 ? ` (${result.open})` : ''}</button>
       <button type="button" aria-pressed={status === 'RESOLVED'} onClick={() => show('RESOLVED')}>Dealt with</button>
     </div>
-    {error ? <div className="admin-empty-state" role="alert"><p>{error}</p><button className="btn btn-small" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></div>
+    {error ? <div className="admin-empty-state" role="alert"><p>{error}</p><button className="btn btn-small" type="button" onClick={reload}>Try again</button></div>
       : !result ? <Loading>Loading reports…</Loading>
         : result.data.length === 0 ? <div className="admin-empty-state"><h2>{status === 'OPEN' ? 'All caught up' : 'Nothing yet'}</h2><p>{status === 'OPEN' ? 'New reports will appear here, and you’ll get a notification.' : 'Reports you deal with will be kept here.'}</p></div>
           : <>
@@ -73,7 +66,7 @@ export function AdminReports() {
             <Pagination page={result.page} totalPages={result.totalPages} total={result.total} pageSize={20} onPage={setPage} label="Report pages" />
           </>}
     {reviewing && <ResolveDialog report={reviewing} canSuspend={canSuspend} onClose={() => setReviewing(null)}
-      onDone={() => { setReviewing(null); setAttempt((n) => n + 1) }} />}
+      onDone={() => { setReviewing(null); reload() }} />}
   </div>
 }
 
@@ -94,7 +87,7 @@ function ResolveDialog({ report, canSuspend, onClose, onDone }: { report: AdminR
       const result = await resolveReport(report.id, { removeContent: remove, suspend, note })
       toast.success(`${OUTCOME_LABELS[result.outcome]}.${result.resolved > 1 ? ` ${result.resolved} reports closed.` : ''}`)
       onDone()
-    } catch (failure) { toast.error(message(failure, 'The report could not be updated.')) } finally { setBusy(false) }
+    } catch (failure) { toast.error(errorMessage(failure, 'The report could not be updated.')) } finally { setBusy(false) }
   }
 
   return <Modal open title="Deal with this report" description="Choose what to do. With nothing ticked, the report is dismissed. Every open report of the same thing is closed with it." onClose={onClose}

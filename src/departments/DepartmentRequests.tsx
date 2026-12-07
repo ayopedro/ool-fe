@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { Check, X } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import { RosterButton, RosterList, RosterSection } from '../components/MemberRoster'
+import { errorMessage } from '../lib/errors'
 
 type JoinRequest = { createdAt: string; member: { id: string; firstName: string; lastName: string } }
 
@@ -32,7 +33,7 @@ export function DepartmentRequests({ departmentId, kind = 'departments', onResol
       setItems((current) => current?.filter((item) => item.member.id !== memberId) ?? null)
       toast.success(approve ? `${name} has joined.` : 'Request declined.')
       onResolved?.()
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not update the request.') } finally { setBusy(false) }
+    } catch (failure) { toast.error(errorMessage(failure, 'Could not update the request.')) } finally { setBusy(false) }
   }
 
   if (hidden || !items || (!items.length && !alwaysShow)) return null

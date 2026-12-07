@@ -8,6 +8,7 @@ import { newPasswordField, PASSWORD_HINT } from '../auth/formSchemas'
 import { AuthWelcome } from '../components/AuthWelcome'
 import { Loading } from '../components/Loading'
 import { acceptInvite, describeInvite } from '../newcomers/api'
+import { errorMessage } from '../lib/errors'
 import './Login.css'
 
 /** The link in an invitation email: choose a password, then go straight to finishing the profile. */
@@ -26,7 +27,7 @@ export function Welcome() {
   useEffect(() => {
     let active = true
     describeInvite(token).then((value) => { if (active) setInvite({ token, ...value }) })
-      .catch((failure: unknown) => { if (active) setFailed({ token, message: failure instanceof Error ? failure.message : 'This link isn’t working.' }) })
+      .catch((failure: unknown) => { if (active) setFailed({ token, message: errorMessage(failure, 'This link isn’t working.') }) })
     return () => { active = false }
   }, [token])
 
@@ -44,7 +45,7 @@ export function Welcome() {
       toast.success('Your account is ready. Welcome!')
       navigate('/portal/profile', { replace: true })
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Your password could not be saved.')
+      setError(errorMessage(failure, 'Your password could not be saved.'))
     } finally { setBusy(false) }
   }
 

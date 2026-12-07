@@ -4,6 +4,7 @@ import { Camera, Trash2 } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import { useConfirmation } from '../components/Confirmation'
 import { Avatar } from '../components/Avatar'
+import { errorMessage } from '../lib/errors'
 import './ProfilePhoto.css'
 
 const TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -29,7 +30,7 @@ export function ProfilePhoto() {
       const result = await request<{ photoUrl: string }>('members/me/photo', 'POST', form)
       updateProfile({ photoUrl: result.photoUrl })
       toast.success('Profile photo saved.')
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Your photo could not be saved.') } finally {
+    } catch (failure) { toast.error(errorMessage(failure, 'Your photo could not be saved.')) } finally {
       setBusy(false)
       if (input.current) input.current.value = ''
     }
@@ -39,7 +40,7 @@ export function ProfilePhoto() {
     if (busy || !await confirm({ message: 'Remove your profile photo? Members will see your initials instead.', confirmLabel: 'Remove photo' })) return
     setBusy(true)
     try { await request('members/me/photo', 'DELETE'); updateProfile({ photoUrl: null }); toast.success('Profile photo removed.') }
-    catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Your photo could not be removed.') } finally { setBusy(false) }
+    catch (failure) { toast.error(errorMessage(failure, 'Your photo could not be removed.')) } finally { setBusy(false) }
   }
 
   return <section className="profile-photo" aria-labelledby="profile-photo-title">

@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import { Loading } from '../components/Loading'
 import { Link } from 'react-router-dom'
 import { Cake, Heart, PartyPopper } from 'lucide-react'
@@ -6,6 +5,7 @@ import { getCelebrations, celebrationLabel, localDate } from '../feed/celebratio
 import { useOwnCelebrations } from '../feed/ownCelebrations'
 import { Confetti } from '../components/Confetti'
 import type { Celebration } from '../feed/celebrations'
+import { useLoad } from '../hooks/useLoad'
 import './Celebrations.css'
 
 function dayHeading(item: Celebration) {
@@ -17,18 +17,10 @@ function dayHeading(item: Celebration) {
 
 /** Every opted-in birthday and wedding anniversary in the next month, grouped by day. */
 export function Celebrations() {
-  const [items, setItems] = useState<Celebration[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [attempt, setAttempt] = useState(0)
   // Your own birthday or anniversary: confetti, once per sign-in (shared with the feed).
   const own = useOwnCelebrations(true)
 
-  useEffect(() => {
-    let active = true
-    getCelebrations(31).then((value) => { if (active) { setItems(value); setError(null) } })
-      .catch((failure: unknown) => { if (active) setError(failure instanceof Error ? failure.message : 'Celebrations could not be loaded.') })
-    return () => { active = false }
-  }, [attempt])
+  const { data: items, error, reload } = useLoad(() => getCelebrations(31), [], 'Celebrations could not be loaded.')
 
   const days = new Map<string, Celebration[]>()
   for (const item of items ?? []) days.set(item.date, [...(days.get(item.date) ?? []), item])
@@ -42,7 +34,7 @@ export function Celebrations() {
         <p>Birthdays and wedding anniversaries across the church family over the next month.</p>
       </div>
     </header>
-    {error ? <div className="celebrations-empty" role="alert"><p>{error}</p><button className="btn btn-small" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></div>
+    {error ? <div className="celebrations-empty" role="alert"><p>{error}</p><button className="btn btn-small" type="button" onClick={reload}>Try again</button></div>
       : !items ? <Loading>Loading celebrations…</Loading>
         : items.length === 0 ? <div className="celebrations-empty"><h2>Nothing coming up this month</h2><p>When members share their special days, they’ll appear here.</p></div>
           : <ol className="celebrations-days">

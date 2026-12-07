@@ -1,5 +1,6 @@
 import { useContext, useEffect, useState } from 'react'
 import { AuthContext } from '../auth/useAuth'
+import { errorMessage } from '../lib/errors'
 
 export type MembershipKind = 'groups' | 'departments' | 'fellowships'
 export type MembershipItem = {
@@ -54,7 +55,7 @@ export function useMyMemberships(kind: MembershipKind, enabled = true) {
         ],
       })
     }).catch((failure: unknown) => {
-      if (active) setState({ key, items: null, error: failure instanceof Error ? failure.message : 'Could not load your memberships.' })
+      if (active) setState({ key, items: null, error: errorMessage(failure, 'Could not load your memberships.') })
     })
     return () => { active = false }
   }, [enabled, user, request, kind, key])

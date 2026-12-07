@@ -1,5 +1,6 @@
 import { ApiError } from './api'
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form'
+import { errorMessage } from '../lib/errors'
 
 export function serverFieldMessage(failure: unknown, field: string) {
   if (!(failure instanceof ApiError) || !failure.errors || typeof failure.errors !== 'object' || Array.isArray(failure.errors)) return undefined
@@ -10,7 +11,7 @@ export function serverFieldMessage(failure: unknown, field: string) {
 }
 
 export function formErrorMessage(failure: unknown, fallback: string, displayedFields: readonly string[]) {
-  const message = failure instanceof Error ? failure.message : fallback
+  const message = errorMessage(failure, fallback)
   if (!(failure instanceof ApiError) || !failure.errors || typeof failure.errors !== 'object' || Array.isArray(failure.errors)) return message
   const extra = Object.keys(failure.errors)
     .filter((field) => field !== '$' && !displayedFields.includes(field))

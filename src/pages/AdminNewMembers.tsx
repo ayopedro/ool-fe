@@ -14,6 +14,7 @@ import type { NewcomerDetail, NewcomerDetails, NewcomerPage, NewcomerStatus } fr
 import { NewcomerFields } from '../newcomers/NewcomerFields'
 import { NewcomerInsights } from '../newcomers/NewcomerInsights'
 import { cleanNewcomer, newcomerProblem } from '../newcomers/form'
+import { errorMessage } from '../lib/errors'
 import './NewHere.css'
 import './AdminNewMembers.css'
 
@@ -43,7 +44,7 @@ export function AdminNewMembers() {
     if (!allowed) return
     let active = true
     listNewcomers({ status: status || undefined, search, mine, page }).then((value) => { if (active) setData({ key, value, error: null }) })
-      .catch((failure: unknown) => { if (active) setData({ key, value: null, error: failure instanceof Error ? failure.message : 'New members could not be loaded.' }) })
+      .catch((failure: unknown) => { if (active) setData({ key, value: null, error: errorMessage(failure, 'New members could not be loaded.') }) })
     return () => { active = false }
   }, [allowed, status, search, mine, page, key])
 
@@ -106,7 +107,7 @@ function AddNewMember({ onClose, onAdded }: { onClose: () => void; onAdded: (per
       const person = await addNewcomer({ ...cleanNewcomer(form), consent })
       toast.success(person.account === 'invited' ? `${person.firstName} was added and emailed an invitation.` : person.account === 'existing' ? `${person.firstName} was added. They already have an account.` : `${person.firstName} was added.`)
       onAdded(person)
-    } catch (failure) { setError(failure instanceof Error ? failure.message : 'They could not be added.') } finally { setBusy(false) }
+    } catch (failure) { setError(errorMessage(failure, 'They could not be added.')) } finally { setBusy(false) }
   }
   return <Modal open size="large" title="Add a new member" description="For example, from a welcome card on Sunday. Make sure they’re happy for the church to keep their details." onClose={() => { if (!busy) onClose() }}
     footer={<><button className="btn btn-ghost btn-small" type="button" disabled={busy} onClick={onClose}>Cancel</button><button className="btn btn-small" type="button" disabled={busy} onClick={() => { void save() }}>{busy ? 'Adding…' : 'Add new member'}</button></>}>
@@ -127,7 +128,7 @@ function NewMemberDetail({ id, onClose, onChanged }: { id: string; onClose: () =
 
   useEffect(() => {
     let active = true
-    getNewcomer(id).then((value) => { if (active) setPerson(value) }).catch((failure: unknown) => { if (active) setError(failure instanceof Error ? failure.message : 'This person could not be loaded.') })
+    getNewcomer(id).then((value) => { if (active) setPerson(value) }).catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'This person could not be loaded.')) })
     getFollowUpTeam().then((value) => { if (active) setTeam(value) }).catch(() => { /* assigning is optional */ })
     return () => { active = false }
   }, [id])
@@ -140,7 +141,7 @@ function NewMemberDetail({ id, onClose, onChanged }: { id: string; onClose: () =
       setPerson(value)
       toast.success(success(value))
       onChanged()
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'That didn’t work. Please try again.') } finally { setBusy(null) }
+    } catch (failure) { toast.error(errorMessage(failure, 'That didn’t work. Please try again.')) } finally { setBusy(null) }
   }
 
   return <Modal open size="large" title={person?.name ?? 'New member'} description={person ? `${person.source === 'team' ? 'Added by the team' : 'Filled in the website form'} on ${formatDateTime(person.createdAt)}` : undefined} onClose={onClose}>

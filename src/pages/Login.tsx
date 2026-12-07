@@ -15,6 +15,7 @@ import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
 import { FormError } from '../components/FormError'
 import './Login.css'
 import { AuthWelcome } from '../components/AuthWelcome'
+import { errorMessage } from '../lib/errors'
 
 const schema = z.object({ email: emailField, password: z.string().min(1, 'Enter your password.').max(1024) })
 type LoginValues = z.infer<typeof schema>
@@ -61,7 +62,7 @@ export function Login() {
     try {
       await logout()
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'Could not sign out. Please try again.')
+      toast.error(errorMessage(failure, 'Could not sign out. Please try again.'))
     } finally {
       setBusy(false)
     }

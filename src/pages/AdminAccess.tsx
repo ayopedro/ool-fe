@@ -13,6 +13,7 @@ import type { AccessAccount } from '../components/AccessAccountSearch'
 import { searchAccessAccounts } from '../access/api'
 import { effectiveScopeIds, groupScopes, includedBy, matchesScope, scopeIdsToSave } from '../access/scopes'
 import type { Scope } from '../access/scopes'
+import { errorMessage } from '../lib/errors'
 import './AdminDashboard.css'
 import './AdminAccess.css'
 
@@ -28,10 +29,6 @@ const ACCOUNT_TYPES: { type: AccountType; label: string; description: string; ic
   { type: 'admin', label: 'Admins', description: 'Can open the church workspace, with the permissions of their roles.', icon: ShieldCheck },
   { type: 'owner', label: 'Account owner', description: 'Has full administrative access. This account type cannot be assigned here.', icon: ShieldCheck },
 ]
-
-function message(failure: unknown, fallback: string) {
-  return failure instanceof Error ? failure.message : fallback
-}
 
 export function AdminAccess() {
   const { user, loading } = useAuth()
@@ -74,7 +71,7 @@ function AccessManager({ canManage, canDelete }: { canManage: boolean; canDelete
     let active = true
     Promise.all([request<Profile[]>('access/profiles'), request<Scope[]>('access/scopes')])
       .then(([profiles, scopes]) => { if (active) { setProfiles(profiles); setScopes(scopes); setError(null) } })
-      .catch((failure: unknown) => { if (active) setError(message(failure, 'Could not load access settings.')) })
+      .catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'Could not load access settings.')) })
     return () => { active = false }
   }, [request, attempt])
 
@@ -82,7 +79,7 @@ function AccessManager({ canManage, canDelete }: { canManage: boolean; canDelete
     let active = true
     request<AccountTypeCounts>('access/account-types')
       .then((counts) => { if (active) { setAccountCounts(counts); setAccountError(null) } })
-      .catch((failure: unknown) => { if (active) setAccountError(message(failure, 'Could not load account types.')) })
+      .catch((failure: unknown) => { if (active) setAccountError(errorMessage(failure, 'Could not load account types.')) })
     return () => { active = false }
   }, [request, attempt])
 
@@ -90,7 +87,7 @@ function AccessManager({ canManage, canDelete }: { canManage: boolean; canDelete
     if (busy || !await confirm({ message: `Delete the “${profile.name}” role? Anyone assigned to it will lose these permissions.`, confirmLabel: 'Delete role' })) return
     setBusy(true)
     try { await request(`access/profiles/${encodeURIComponent(profile.id)}`, 'DELETE'); toast.success('Role deleted.'); setAttempt((n) => n + 1) }
-    catch (failure) { toast.error(message(failure, 'Could not delete the role.')) } finally { setBusy(false) }
+    catch (failure) { toast.error(errorMessage(failure, 'Could not delete the role.')) } finally { setBusy(false) }
   }
 
   return <div className="admin-page access-page">
@@ -179,7 +176,7 @@ function AccountTypeModal({ type, label, description, count, request, onClose }:
     if (search) query.set('search', search)
     request<AccountTypePage>(`access/account-types/${type}/users?${query}`)
       .then((result) => { if (active) setState({ key, result, error: null }) })
-      .catch((failure: unknown) => { if (active) setState({ key, result: null, error: message(failure, `Could not load ${label.toLowerCase()}.`) }) })
+      .catch((failure: unknown) => { if (active) setState({ key, result: null, error: errorMessage(failure, `Could not load ${label.toLowerCase()}.`) }) })
     return () => { active = false }
   }, [key, label, page, request, search, type])
 
@@ -316,7 +313,7 @@ function RoleEditorModal({ profile, scopes, onClose, onSaved }: { profile: Profi
       await request(profile ? `access/profiles/${encodeURIComponent(profile.id)}` : 'access/profiles', profile ? 'PATCH' : 'POST', { name: name.trim(), description: description.trim() || null, scopeIds: scopeIdsToSave(scopes, selected) })
       toast.success(profile ? 'Role updated.' : 'Role created.')
       onSaved()
-    } catch (failure) { toast.error(message(failure, 'Could not save the role.')) } finally { setBusy(false) }
+    } catch (failure) { toast.error(errorMessage(failure, 'Could not save the role.')) } finally { setBusy(false) }
   }
 
   return <Modal open size="large" title={profile ? `Edit ${profile.name}` : 'New role'} description="Name the role and choose what people with it can do." onClose={onClose}
@@ -397,7 +394,7 @@ function AssignAccessModal({ profiles, canManage, onClose }: { profiles: Profile
       const result = await request<UserAccess>(`access/users/${encodeURIComponent(id)}`)
       setAccount(selected); setTarget(result)
       setRoles(accessRoles(result)); setProfileIds(result.permissionProfiles.map(({ id }) => id))
-    } catch (failure) { setLookupError(message(failure, 'Could not find this user.')) } finally { setBusy(false) }
+    } catch (failure) { setLookupError(errorMessage(failure, 'Could not find this user.')) } finally { setBusy(false) }
   }
 
   function reset() { setTarget(null); setAccount(null); setLookupError(null) }
@@ -423,7 +420,7 @@ function AssignAccessModal({ profiles, canManage, onClose }: { profiles: Profile
       await request<UserAccess>(`access/users/${encodeURIComponent(target.id)}/role`, 'PATCH', { roles, permissionProfileIds: isAdminTarget ? profileIds : [] })
       toast.success(`Access updated for ${displayName}.`)
       onClose()
-    } catch (failure) { toast.error(message(failure, 'Could not change user access.')) } finally { setBusy(false) }
+    } catch (failure) { toast.error(errorMessage(failure, 'Could not change user access.')) } finally { setBusy(false) }
   }
 
   const editing = target && canManage && !target.isSuperAdmin

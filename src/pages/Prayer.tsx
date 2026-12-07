@@ -5,6 +5,7 @@ import { CheckCircle2, HandHeart, Lock, Phone, Send, Users } from 'lucide-react'
 import { submitPrayerRequest } from '../prayer/api'
 import { AuthContext } from '../auth/useAuth'
 import { telHref, useChurchPhone } from '../settings/church'
+import { errorMessage } from '../lib/errors'
 import './ChurchPages.css'
 import './Prayer.css'
 
@@ -37,7 +38,7 @@ export function PrayerRequest() {
       setSent(true)
       setMessage(''); setName(''); setEmail(''); setAnonymous(false)
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Your prayer request could not be sent. Please try again.')
+      setError(errorMessage(failure, 'Your prayer request could not be sent. Please try again.'))
     } finally {
       setBusy(false)
     }

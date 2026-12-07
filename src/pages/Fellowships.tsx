@@ -34,6 +34,7 @@ import './Fellowships.css'
 import { ExploreHeading, YourMemberships } from '../components/YourMemberships'
 import { useMyMemberships } from '../community/memberships'
 import { ReportButton } from '../safety/ReportButton'
+import { errorMessage } from '../lib/errors'
 
 const meetingDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
@@ -118,7 +119,7 @@ export function FellowshipDirectory() {
         setNextCursor(page.nextCursor)
       }
     }).catch((failure: unknown) => {
-      if (active) setError(failure instanceof Error ? failure.message : 'House fellowships could not be loaded.')
+      if (active) setError(errorMessage(failure, 'House fellowships could not be loaded.'))
     }).finally(() => {
       if (active) setLoading(false)
     })
@@ -136,7 +137,7 @@ export function FellowshipDirectory() {
       setFellowships((current) => [...current, ...page.items])
       setNextCursor(page.nextCursor)
     } catch (failure) {
-      if (searchVersion.current === version) setMoreError(failure instanceof Error ? failure.message : 'More fellowships could not be loaded.')
+      if (searchVersion.current === version) setMoreError(errorMessage(failure, 'More fellowships could not be loaded.'))
     } finally {
       setLoadingMore(false)
     }
@@ -246,7 +247,7 @@ export function FellowshipDetail() {
     getFellowship(id).then((item) => {
       if (active) setFellowship(item)
     }).catch((failure: unknown) => {
-      if (active) setError(failure instanceof Error ? failure.message : 'This fellowship could not be loaded.')
+      if (active) setError(errorMessage(failure, 'This fellowship could not be loaded.'))
     }).finally(() => {
       if (active) setLoading(false)
     })
@@ -267,7 +268,7 @@ export function FellowshipDetail() {
         setWallCursor(page.nextCursor)
       }
     }).catch((failure: unknown) => {
-      if (active) setWallError(failure instanceof Error ? failure.message : 'The fellowship wall could not be loaded.')
+      if (active) setWallError(errorMessage(failure, 'The fellowship wall could not be loaded.'))
     }).finally(() => {
       if (active) setWallLoading(false)
     })
@@ -290,7 +291,7 @@ export function FellowshipDetail() {
     getMeetingLocation(locationFellowshipId).then(({ address }) => {
       if (active) setLocation(address)
     }).catch((failure: unknown) => {
-      if (active) setLocationError(failure instanceof Error ? failure.message : 'The meeting address could not be loaded.')
+      if (active) setLocationError(errorMessage(failure, 'The meeting address could not be loaded.'))
     }).finally(() => {
       if (active) setLocationLoading(false)
     })
@@ -315,7 +316,7 @@ export function FellowshipDetail() {
     getMembershipRequests(fellowshipId).then((items) => {
       if (active) setRequests(items)
     }).catch((failure: unknown) => {
-      if (active) setRequestsError(failure instanceof Error ? failure.message : 'Membership requests could not be loaded.')
+      if (active) setRequestsError(errorMessage(failure, 'Membership requests could not be loaded.'))
     }).finally(() => {
       if (active) setRequestsLoading(false)
     })
@@ -331,7 +332,7 @@ export function FellowshipDetail() {
       setFellowship((current) => current ? { ...current, currentUserMembershipState: result.status } : current)
       toast.success(result.status === 'PENDING' ? 'Your request has been sent to the fellowship leader.' : 'You’re already a member of this fellowship.')
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'Your membership request could not be sent.')
+      toast.error(errorMessage(failure, 'Your membership request could not be sent.'))
     } finally {
       setRequestBusy(false)
     }
@@ -373,7 +374,7 @@ export function FellowshipDetail() {
         : current.filter((item) => item.id !== post.id))
       toast.success(post.parentId ? 'Reply deleted.' : 'Post deleted.')
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : `The ${kind} could not be deleted.`)
+      toast.error(errorMessage(failure, `The ${kind} could not be deleted.`))
     } finally {
       setDeletingPostId(null)
     }
@@ -389,7 +390,7 @@ export function FellowshipDetail() {
       if (approve) setFellowship((current) => current ? { ...current, memberCount: current.memberCount + 1 } : current)
       toast.success(approve ? 'Membership approved.' : 'Membership request declined.')
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'The membership request could not be updated.')
+      toast.error(errorMessage(failure, 'The membership request could not be updated.'))
     } finally {
       setBusyMemberId(null)
     }
@@ -404,7 +405,7 @@ export function FellowshipDetail() {
       setPosts((current) => [...current, ...page.items])
       setWallCursor(page.nextCursor)
     } catch (failure) {
-      setActionError(failure instanceof Error ? failure.message : 'More posts could not be loaded.')
+      setActionError(errorMessage(failure, 'More posts could not be loaded.'))
     } finally {
       setLoadingMorePosts(false)
     }
@@ -424,7 +425,7 @@ export function FellowshipDetail() {
       setReplyPages((current) => ({ ...current, [post.id]: { loading: false, error: null, empty: page.items.length === 0 && !page.nextCursor } }))
     } catch (failure) {
       if (wallVersion.current !== version) return
-      setReplyPages((current) => ({ ...current, [post.id]: { loading: false, error: failure instanceof Error ? failure.message : 'More replies could not be loaded.', empty: false } }))
+      setReplyPages((current) => ({ ...current, [post.id]: { loading: false, error: errorMessage(failure, 'More replies could not be loaded.'), empty: false } }))
     } finally {
       if (wallVersion.current === version) replyRequests.current.delete(post.id)
     }

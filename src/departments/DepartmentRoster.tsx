@@ -8,6 +8,7 @@ import { Modal } from '../components/Modal'
 import { addMonths, localToday, monthTitle } from '../calendar/month'
 import { deleteRoster, getRoster, saveRoster } from './roster'
 import type { Roster, RosterAssignment, RosterTeam } from './roster'
+import { errorMessage } from '../lib/errors'
 import './DepartmentRoster.css'
 
 type Member = { id: string; firstName: string; lastName: string }
@@ -42,7 +43,7 @@ export function DepartmentRoster({ team, members, canManage, canDelete, editing,
   useEffect(() => {
     let active = true
     getRoster({ kind, id }, month).then((roster) => { if (active) setState({ key, roster, error: null }) })
-      .catch((failure: unknown) => { if (active) setState({ key, roster: null, error: failure instanceof Error ? failure.message : 'The rota could not be loaded.' }) })
+      .catch((failure: unknown) => { if (active) setState({ key, roster: null, error: errorMessage(failure, 'The rota could not be loaded.') }) })
     return () => { active = false }
   }, [kind, id, month, key])
 
@@ -140,13 +141,13 @@ function RosterEditor({ team, roster, members, canDelete, onClose, onSaved, onDe
       const saved = await saveRoster(team, roster.month, { roles, dates, assignments, notes: notes.trim() || null, notify })
       toast.success(notify && assignments.length ? 'Rota saved. Everyone on it has been told their duties.' : 'Rota saved.')
       onSaved(saved)
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'The rota could not be saved.') } finally { setBusy(false) }
+    } catch (failure) { toast.error(errorMessage(failure, 'The rota could not be saved.')) } finally { setBusy(false) }
   }
 
   async function remove() {
     if (busy || !await confirm({ message: `Delete the rota for ${monthTitle(roster.month)}?`, confirmLabel: 'Delete rota' })) return
     setBusy(true)
-    try { await deleteRoster(team, roster.month); toast.success('Rota deleted.'); onDeleted() } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'The rota could not be deleted.') } finally { setBusy(false) }
+    try { await deleteRoster(team, roster.month); toast.success('Rota deleted.'); onDeleted() } catch (failure) { toast.error(errorMessage(failure, 'The rota could not be deleted.')) } finally { setBusy(false) }
   }
 
   return <div className="dept-roster-editor">

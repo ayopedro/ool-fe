@@ -11,6 +11,7 @@ import { QuizEditorModal } from '../components/QuizEditorModal'
 import { RichArticle } from '../components/RichArticle'
 import { useQuizSummary } from '../sunday-school/useQuizSummary'
 import type { QuizSummary } from '../sunday-school/quizApi'
+import { errorMessage } from '../lib/errors'
 import './Fellowships.css'
 
 const manuals = {
@@ -56,7 +57,7 @@ function useManualLessons(kind: ManualKind) {
     loadManual(kind).then((items) => {
       if (active) setLessons(items)
     }).catch((failure: unknown) => {
-      if (active) setError(failure instanceof Error ? failure.message : 'The manual could not be loaded.')
+      if (active) setError(errorMessage(failure, 'The manual could not be loaded.'))
     }).finally(() => {
       if (active) setLoading(false)
     })

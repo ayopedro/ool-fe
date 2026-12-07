@@ -20,7 +20,8 @@ import { AdminPageHeader } from '../components/AdminPageHeader'
 import { Modal } from '../components/Modal'
 import { RosterButton, RosterList, RosterPager, RosterSearch, RosterSection } from '../components/MemberRoster'
 import { DepartmentCreateModal } from '../components/DepartmentCreateModal'
-
+import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
 
 export function AdminDepartments() {
   const { user, loading } = useAuth()
@@ -46,31 +47,24 @@ function DepartmentManager({ canCreate, canView, canEdit, canArchive, canDelete,
   const { request } = useAuth()
   const { retryDirectory } = useContent()
   const confirm = useConfirmation()
-  const [departments, setDepartments] = useState<Department[] | null>(null)
   const [archived, setArchived] = useState(false)
-  const [attempt, setAttempt] = useState(0)
-  const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [creating, setCreating] = useState(false)
   const [editing, setEditing] = useState<Department | null>(null)
   const [selected, setSelected] = useState<Department | null>(null)
-  useEffect(() => {
-    let active = true
-    request<Department[]>(archived ? 'departments?archived=true' : 'departments').then((items) => { if (active) { setDepartments(items); setError(null) } })
-      .catch((failure: unknown) => { if (active) setError(failure instanceof Error ? failure.message : 'Could not load departments.') })
-    return () => { active = false }
-  }, [request, archived, attempt])
+  const { data: departments, setData: setDepartments, error, reload } = useLoad(() => request<Department[]>(archived ? 'departments?archived=true' : 'departments'), [request, archived], 'Could not load departments.')
+
   async function toggleArchive(item: Department) {
     if (busy || !await confirm({ message: `${item.archived ? 'Restore' : 'Archive'} ${item.name}?`, confirmLabel: item.archived ? 'Restore department' : 'Archive department' })) return
-    setBusy(true); setError(null)
-    try { await request(`departments/${encodeURIComponent(item.id)}/${item.archived ? 'restore' : 'archive'}`, 'PUT'); toast.success(item.archived ? 'Department restored.' : 'Department archived.'); setAttempt((n) => n + 1); setSelected(null); retryDirectory('departments') }
-    catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not update the department.') } finally { setBusy(false) }
+    setBusy(true)
+    try { await request(`departments/${encodeURIComponent(item.id)}/${item.archived ? 'restore' : 'archive'}`, 'PUT'); toast.success(item.archived ? 'Department restored.' : 'Department archived.'); reload(); setSelected(null); retryDirectory('departments') }
+    catch (failure) { toast.error(errorMessage(failure, 'Could not update the department.')) } finally { setBusy(false) }
   }
   async function remove(item: Department) {
     if (busy || !await confirm({ message: `Permanently delete ${item.name}? Its posts, members, requests and rotas will be removed. This cannot be undone.`, confirmLabel: 'Delete department' })) return
-    setBusy(true); setError(null)
-    try { await request(`departments/${encodeURIComponent(item.id)}`, 'DELETE'); toast.success('Department deleted.'); setAttempt((n) => n + 1); setSelected(null); setEditing(null); retryDirectory('departments') }
-    catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not delete the department.') } finally { setBusy(false) }
+    setBusy(true)
+    try { await request(`departments/${encodeURIComponent(item.id)}`, 'DELETE'); toast.success('Department deleted.'); reload(); setSelected(null); setEditing(null); retryDirectory('departments') }
+    catch (failure) { toast.error(errorMessage(failure, 'Could not delete the department.')) } finally { setBusy(false) }
   }
   return <div className="admin-groups">
     <div className="admin-toolbar">
@@ -78,8 +72,8 @@ function DepartmentManager({ canCreate, canView, canEdit, canArchive, canDelete,
       <Link className="admin-outline-button" to="/departments">View public directory</Link>
       {canCreate && <button className="btn btn-small" type="button" onClick={() => setCreating(true)}><Plus size={16} aria-hidden="true" />Create department</button>}
     </div>
-    {creating && <DepartmentCreateModal onClose={() => setCreating(false)} onCreated={() => { setCreating(false); setAttempt((n) => n + 1) }} />}
-    {error && <p role="alert">{error} <button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></p>}
+    {creating && <DepartmentCreateModal onClose={() => setCreating(false)} onCreated={() => { setCreating(false); reload() }} />}
+    {error && <p role="alert">{error} <button type="button" onClick={reload}>Try again</button></p>}
     {!departments && !error && <Loading>Loading departments…</Loading>}
     {departments?.length === 0 && <div className="admin-empty-state"><h2>{archived ? 'No archived departments' : 'No departments yet'}</h2><p>{archived ? 'Archived departments will appear here.' : 'Create a department to organise teams and their members.'}</p></div>}
     {departments && <div className="cms-list">{departments.map((item) => <article className="cms-row" key={item.id}><div className="cms-row-main"><h2>{item.name}{!item.isPublic && <span className="admin-status">Internal</span>}{item.archived && <span className="admin-status">Archived</span>}<RequestBadge count={item.pendingRequests} /></h2><p>{item.tagline}</p></div><RowActions label={item.name} disabled={busy} actions={[
@@ -89,8 +83,8 @@ function DepartmentManager({ canCreate, canView, canEdit, canArchive, canDelete,
       { label: 'Delete', icon: Trash2, danger: true, hidden: !canDelete, onSelect: () => { void remove(item) } },
     ]} />
     </article>)}</div>}
-    {editing && <Modal open size="large" title={`Edit ${editing.name}`} onClose={() => setEditing(null)}><DepartmentEditor key={editing.id} department={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); setAttempt((n) => n + 1); retryDirectory('departments') }} /></Modal>}
-    {selected && <Modal open size="large" title={`Members of ${selected.name}`} description="Approve join requests, add active members, or remove existing ones." onClose={() => { setSelected(null); setAttempt((n) => n + 1) }}><DepartmentMembers key={selected.id} department={selected} /></Modal>}
+    {editing && <Modal open size="large" title={`Edit ${editing.name}`} onClose={() => setEditing(null)}><DepartmentEditor key={editing.id} department={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); reload(); retryDirectory('departments') }} /></Modal>}
+    {selected && <Modal open size="large" title={`Members of ${selected.name}`} description="Approve join requests, add active members, or remove existing ones." onClose={() => { setSelected(null); reload() }}><DepartmentMembers key={selected.id} department={selected} /></Modal>}
   </div>
 }
 
@@ -122,7 +116,7 @@ function DepartmentEditor({ department, onClose, onSaved }: { department: Depart
       await request(`departments/${encodeURIComponent(department.id)}`, 'PATCH', { ...parsed.data, ...(leaderChanged ? { leaderMemberId: leaderId || null } : {}), activities: parsed.data.activities.split('\n').map((line) => line.trim()).filter(Boolean), image: parsed.data.image || null, hue: parsed.data.hue || null })
       toast.success('Department saved.')
       onSaved()
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not save the department.') } finally { setBusy(false) }
+    } catch (failure) { toast.error(errorMessage(failure, 'Could not save the department.')) } finally { setBusy(false) }
   }
   return <form className="cms-editor newsletter-form admin-modal-form" onSubmit={(event) => { void save(event) }}>
     {(['name', 'slug', 'tagline', 'hue'] as const).map((field) => <label key={field}>{({ name: 'Name', slug: 'Slug', tagline: 'Tagline', hue: 'Hue' })[field]}<input value={values[field]} required={['name', 'slug', 'tagline'].includes(field)} onChange={(event) => setValues({ ...values, [field]: event.target.value })} /></label>)}
@@ -162,7 +156,7 @@ function DepartmentMembers({ department }: { department: Department }) {
   useEffect(() => {
     let active = true
     request<{ members: DepartmentMember[] }>(`departments/${encodeURIComponent(department.id)}`).then((data) => { if (active) { setMembers(data.members); setError(null) } })
-      .catch((failure: unknown) => { if (active) setError(failure instanceof Error ? failure.message : 'Could not load members.') })
+      .catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'Could not load members.')) })
     return () => { active = false }
   }, [request, department.id, attempt])
   useEffect(() => {
@@ -170,14 +164,14 @@ function DepartmentMembers({ department }: { department: Department }) {
     let active = true
     request<{ data: { id: string; name: string }[]; totalPages: number }>(`members?${new URLSearchParams({ search, page: String(page), pageSize: String(PAGE_SIZE) })}`)
       .then((data) => { if (active) { setResults(data.data); setTotalPages(data.totalPages); setSearchError(null) } })
-      .catch((failure: unknown) => { if (active) setSearchError(failure instanceof Error ? failure.message : 'Could not search members.') })
+      .catch((failure: unknown) => { if (active) setSearchError(errorMessage(failure, 'Could not search members.')) })
     return () => { active = false }
   }, [request, search, page, searchAttempt])
   async function change(memberId: string, adding: boolean, name: string) {
     if (busy || (!adding && !await confirm({ message: `Remove ${name} from ${department.name}?`, confirmLabel: 'Remove member' }))) return
     setBusy(true); setError(null)
     try { await request(`departments/${encodeURIComponent(department.id)}/members/${encodeURIComponent(memberId)}`, adding ? 'PUT' : 'DELETE'); toast.success(adding ? 'Member added.' : 'Member removed.'); setAttempt((n) => n + 1) }
-    catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not update membership.') } finally { setBusy(false) }
+    catch (failure) { toast.error(errorMessage(failure, 'Could not update membership.')) } finally { setBusy(false) }
   }
   return <div className="admin-group-members">
     {error && <p className="roster-status" role="alert">{error}<button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Reload members</button></p>}

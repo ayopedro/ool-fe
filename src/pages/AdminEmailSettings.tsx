@@ -16,6 +16,7 @@ import './Newsletter.css'
 import './AdminEmailSettings.css'
 import { AdminPageHeader } from '../components/AdminPageHeader'
 import { MemberEmailSettings } from '../admin/MemberEmailSettings'
+import { errorMessage } from '../lib/errors'
 
 const fields = ['from', 'apiKey', 'provider', 'host', 'port', 'secure', 'username', 'password'] as const
 
@@ -85,7 +86,7 @@ function EmailSettingsForm({ id, title, description, load, save }: EmailSettings
       setSettings(result)
       reset(formValues(result))
     }).catch((failure: unknown) => {
-      if (active) setError(failure instanceof Error ? failure.message : 'Could not load email settings.')
+      if (active) setError(errorMessage(failure, 'Could not load email settings.'))
     }).finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [attempt, load, reset])
@@ -140,7 +141,7 @@ function EmailSettingsForm({ id, title, description, load, save }: EmailSettings
         setCancelError('Cancellation was requested, but campaign status could not be refreshed. Reload this page before trying again.')
       }
     } catch (failure) {
-      setCancelError(failure instanceof Error ? failure.message : 'Could not cancel remaining deliveries. Please try again.')
+      setCancelError(errorMessage(failure, 'Could not cancel remaining deliveries. Please try again.'))
       toast.error('Cancellation could not be confirmed. Check the guidance below.')
     } finally {
       setCancelling(null)

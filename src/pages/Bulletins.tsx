@@ -10,9 +10,10 @@ import type { Bulletin, BulletinSunday } from '../bulletins/api'
 import { services } from '../data/site'
 import './Bulletins.css'
 import { AdminPageHeader } from '../components/AdminPageHeader'
+import { errorMessage } from '../lib/errors'
 
 function messageFor(failure: unknown) {
-  return failure instanceof Error ? failure.message : 'Something went wrong. Please try again.'
+  return errorMessage(failure, 'Something went wrong. Please try again.')
 }
 
 /** Most Sundays have two services, each with its own bulletin. */

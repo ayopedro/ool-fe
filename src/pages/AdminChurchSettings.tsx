@@ -7,6 +7,7 @@ import { hasAdminScope } from '../auth/permissions'
 import { AdminPageHeader } from '../components/AdminPageHeader'
 import { getChurchSettingsAdmin, saveChurchSettings } from '../settings/church'
 import type { BannerTone, ChurchSettings, GivingAccount, GivingReason } from '../settings/church'
+import { errorMessage } from '../lib/errors'
 import '../components/SiteBanner.css'
 import './AdminChurchSettings.css'
 
@@ -31,7 +32,7 @@ export function AdminChurchSettings() {
     if (!allowed) return
     let active = true
     getChurchSettingsAdmin().then((value) => { if (active) { setForm(value); setError(null) } })
-      .catch((failure: unknown) => { if (active) setError(failure instanceof Error ? failure.message : 'Settings could not be loaded.') })
+      .catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'Settings could not be loaded.')) })
     return () => { active = false }
   }, [allowed, attempt])
 
@@ -67,7 +68,7 @@ export function AdminChurchSettings() {
       void _ignored
       setForm(await saveChurchSettings(rest))
       toast.success('Church settings saved.')
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Settings could not be saved.') } finally { setSaving(false) }
+    } catch (failure) { toast.error(errorMessage(failure, 'Settings could not be saved.')) } finally { setSaving(false) }
   }
 
   return <div className="admin-page admin-page-narrow church-settings">

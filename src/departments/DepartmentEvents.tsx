@@ -12,6 +12,7 @@ import { EventWhenFields } from '../calendar/EventWhenFields'
 import { eventStart } from '../content/eventStart'
 import { RepeatFields } from '../calendar/RepeatFields'
 import { noRepeat, repeatBody, repeatLabel, type RepeatSettings } from '../calendar/repeat'
+import { errorMessage } from '../lib/errors'
 import './DepartmentEvents.css'
 
 const TIMEZONE = 'Europe/London'
@@ -75,7 +76,7 @@ export function DepartmentEvents({ kind = 'departments', id, canManage, adding, 
       toast.success(form.showOnWebsite ? 'Event added and shared on the church website.'
         : repeat.repeat ? 'Event added. It shows on members’ calendars every time it happens.'
           : form.sendReminder ? `Event added. Members will be reminded ${startTime ? 'the day' : 'the evening'} before.` : 'Event added.')
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'The event could not be added.') } finally { setBusy(false) }
+    } catch (failure) { toast.error(errorMessage(failure, 'The event could not be added.')) } finally { setBusy(false) }
   }
 
   async function remove(item: CommunityEvent) {
@@ -85,7 +86,7 @@ export function DepartmentEvents({ kind = 'departments', id, canManage, adding, 
       await request(`${base}/${encodeURIComponent(item.id)}`, 'DELETE')
       setEvents((current) => current?.filter((entry) => entry.id !== item.id) ?? null)
       toast.success('Event deleted.')
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'The event could not be deleted.') } finally { setBusy(false) }
+    } catch (failure) { toast.error(errorMessage(failure, 'The event could not be deleted.')) } finally { setBusy(false) }
   }
 
   if (!events) return null

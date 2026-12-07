@@ -16,6 +16,7 @@ import { WelcomeStep } from '../members/WelcomeStep'
 import { TermsStep } from '../members/TermsStep'
 import './MemberLayout.css'
 import { usePageVisits } from '../auth/usePageVisits'
+import { errorMessage } from '../lib/errors'
 
 export function PortalLayout() {
   usePageVisits()
@@ -45,7 +46,7 @@ export function PortalLayout() {
       toast.success('Signed out successfully.')
       navigate('/login')
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'Could not sign out. Please try again.')
+      toast.error(errorMessage(failure, 'Could not sign out. Please try again.'))
     } finally {
       setSigningOut(false)
     }

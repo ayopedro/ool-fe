@@ -7,6 +7,7 @@ import { CheckCircle2, CircleHelp, RotateCcw, Trophy, XCircle } from 'lucide-rea
 import { useAuth } from '../auth/useAuth'
 import { getQuiz, submitQuiz } from '../sunday-school/quizApi'
 import type { GradedQuiz, MemberQuiz, QuizSummary } from '../sunday-school/quizApi'
+import { errorMessage } from '../lib/errors'
 import './LessonQuiz.css'
 
 function ScoreRing({ score, total }: { score: number; total: number }) {
@@ -46,7 +47,7 @@ export function LessonQuiz({ lessonId, summary }: { lessonId: string; summary: Q
     if (!open || !user) return
     let active = true
     getQuiz(lessonId).then((value) => { if (active) { setQuiz(value); setError(null) } })
-      .catch((failure: unknown) => { if (active) setError(failure instanceof Error ? failure.message : 'The quiz could not be loaded.') })
+      .catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'The quiz could not be loaded.')) })
     return () => { active = false }
   }, [open, user, lessonId])
 
@@ -67,7 +68,7 @@ export function LessonQuiz({ lessonId, summary }: { lessonId: string; summary: Q
         },
       })
       top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Your answers could not be checked.') } finally { setBusy(false) }
+    } catch (failure) { toast.error(errorMessage(failure, 'Your answers could not be checked.')) } finally { setBusy(false) }
   }
 
   function retry() {

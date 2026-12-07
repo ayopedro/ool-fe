@@ -14,6 +14,7 @@ import { encodeMentions } from './mentions'
 import type { Mention } from './mentions'
 import './Comments.css'
 import { ReportButton } from '../safety/ReportButton'
+import { errorMessage } from '../lib/errors'
 
 function relative(value: string) {
   const seconds = Math.round((Date.now() - new Date(value).getTime()) / 1000)
@@ -48,7 +49,7 @@ function CommentReactions({ comment, onChange }: { comment: FeedComment; onChang
     setBusy(true)
     try { await setCommentReaction(comment.id, next) } catch (failure) {
       onChange(previous)
-      toast.error(failure instanceof Error ? failure.message : 'Your reaction could not be saved.')
+      toast.error(errorMessage(failure, 'Your reaction could not be saved.'))
     } finally { setBusy(false) }
   }
 
@@ -96,7 +97,7 @@ export function CommentThread({ item, autoFocus, viewerInitial, total, onCountCh
       if (!active) return
       setComments(page.items); setHasEarlier(page.hasEarlier); setError(null)
       if (autoFocus) input.current?.focus()
-    }).catch((failure: unknown) => { if (active) setError(failure instanceof Error ? failure.message : 'Comments could not be loaded.') })
+    }).catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'Comments could not be loaded.')) })
     return () => { active = false }
   }, [type, sourceId, attempt, autoFocus])
 
@@ -107,7 +108,7 @@ export function CommentThread({ item, autoFocus, viewerInitial, total, onCountCh
       const page = await getComments(item, { before: comments[0].id, limit: COMMENT_PAGE_SIZE })
       setComments((current) => [...page.items, ...(current ?? [])])
       setHasEarlier(page.hasEarlier)
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Earlier comments could not be loaded.') } finally { setBusy(null) }
+    } catch (failure) { toast.error(errorMessage(failure, 'Earlier comments could not be loaded.')) } finally { setBusy(null) }
   }
 
   async function submit(event: FormEvent) {
@@ -121,7 +122,7 @@ export function CommentThread({ item, autoFocus, viewerInitial, total, onCountCh
       setDraft('')
       setMentions([])
       onCountChange(1)
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Your comment could not be posted.') } finally { setBusy(null) }
+    } catch (failure) { toast.error(errorMessage(failure, 'Your comment could not be posted.')) } finally { setBusy(null) }
   }
 
   async function remove(comment: FeedComment) {
@@ -131,7 +132,7 @@ export function CommentThread({ item, autoFocus, viewerInitial, total, onCountCh
       await deleteComment(comment.id)
       setComments((current) => current?.filter((entry) => entry.id !== comment.id) ?? null)
       onCountChange(-1)
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'The comment could not be deleted.') } finally { setBusy(null) }
+    } catch (failure) { toast.error(errorMessage(failure, 'The comment could not be deleted.')) } finally { setBusy(null) }
   }
 
   const remaining = total !== undefined && comments ? total - comments.length : 0

@@ -7,11 +7,8 @@ import { Loading } from '../components/Loading'
 import { Pagination } from '../components/Pagination'
 import { askQuestion, AUDIENCE_LABELS, getMyQuestions, getPublished } from '../questions/api'
 import type { MyQuestion, Page, PublishedQuestion, QuestionAudience } from '../questions/api'
+import { errorMessage } from '../lib/errors'
 import '../questions/Questions.css'
-
-function message(failure: unknown, fallback: string) {
-  return failure instanceof Error ? failure.message : fallback
-}
 
 const dateLabel = (value: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(value))
 
@@ -55,7 +52,7 @@ function AskForm({ signedIn, onSent }: { signedIn: boolean; onSent: () => void }
       setSent(true)
       setQuestion('')
       onSent()
-    } catch (failure) { toast.error(message(failure, 'Your question could not be sent.')) } finally { setBusy(false) }
+    } catch (failure) { toast.error(errorMessage(failure, 'Your question could not be sent.')) } finally { setBusy(false) }
   }
 
   if (sent) return <section className="ask-card ask-sent" role="status">

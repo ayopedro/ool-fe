@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { CreditCard, Lock } from 'lucide-react'
 import { optionalAuthRequest } from '../auth/session'
 import { useAuth } from '../auth/useAuth'
+import { errorMessage } from '../lib/errors'
 
 const PRESETS = [10, 20, 50, 100]
 
@@ -43,7 +44,7 @@ export function GiveOnline({ reason, returnPath }: { reason: string; returnPath:
       if (!url.startsWith('https://')) throw new Error('The payment page could not be opened. Please try again.')
       window.location.assign(url)
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'The payment page could not be opened. Please try again.')
+      toast.error(errorMessage(failure, 'The payment page could not be opened. Please try again.'))
       setBusy(false)
     }
   }

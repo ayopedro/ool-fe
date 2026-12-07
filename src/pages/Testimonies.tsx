@@ -14,9 +14,10 @@ import { getPublicTestimonies, testimonySchema } from '../testimonies/api'
 import type { PendingTestimony, PublicTestimony } from '../testimonies/api'
 import './Testimonies.css'
 import { AdminPageHeader } from '../components/AdminPageHeader'
+import { errorMessage } from '../lib/errors'
 
 function message(failure: unknown) {
-  return failure instanceof Error ? failure.message : 'Something went wrong. Please try again.'
+  return errorMessage(failure, 'Something went wrong. Please try again.')
 }
 
 export function PublicTestimonies() {
