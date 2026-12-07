@@ -11,6 +11,8 @@ import { Modal } from '../components/Modal'
 import { CreateFellowshipForm } from '../fellowships/CreateFellowshipForm'
 import { getMeetingLocation, listFellowships } from '../fellowships/api'
 import type { Fellowship } from '../fellowships/api'
+import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
 import './Fellowships.css'
 
 const days = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays']
@@ -31,7 +33,7 @@ export function AdminFellowships() {
   useEffect(() => {
     let active = true
     listFellowships('').then((page) => { if (active) { setItems(page.items); setCursor(page.nextCursor); setError(null) } })
-      .catch((failure: unknown) => { if (active) setError(failure instanceof Error ? failure.message : 'Fellowships could not be loaded.') })
+      .catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'Fellowships could not be loaded.')) })
     return () => { active = false }
   }, [attempt])
 
@@ -42,7 +44,7 @@ export function AdminFellowships() {
       const page = await listFellowships('', cursor)
       setItems((current) => [...(current ?? []), ...page.items])
       setCursor(page.nextCursor)
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'More fellowships could not be loaded.') } finally { setBusy(false) }
+    } catch (failure) { toast.error(errorMessage(failure, 'More fellowships could not be loaded.')) } finally { setBusy(false) }
   }
 
   return <div className="admin-page">
@@ -85,16 +87,8 @@ export function AdminFellowships() {
 }
 
 function EditFellowship({ fellowship, onCancel, onSaved }: { fellowship: Fellowship; onCancel: () => void; onSaved: (fellowship: Fellowship) => void }) {
-  const [location, setLocation] = useState<{ address: string | null } | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [attempt, setAttempt] = useState(0)
-  useEffect(() => {
-    let active = true
-    getMeetingLocation(fellowship.id).then((value) => { if (active) setLocation(value) })
-      .catch((failure: unknown) => { if (active) setError(failure instanceof Error ? failure.message : 'Meeting location could not be loaded.') })
-    return () => { active = false }
-  }, [fellowship.id, attempt])
-  if (error) return <div role="alert"><p>{error}</p><button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></div>
+  const { data: location, error, reload } = useLoad(() => getMeetingLocation(fellowship.id), [fellowship.id], 'Meeting location could not be loaded.')
+  if (error) return <div role="alert"><p>{error}</p><button type="button" onClick={reload}>Try again</button></div>
   if (!location) return <Loading>Loading fellowship details…</Loading>
   return <CreateFellowshipForm fellowship={fellowship} address={location.address} onCancel={onCancel} onCreated={onSaved} />
 }

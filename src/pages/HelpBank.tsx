@@ -9,6 +9,7 @@ import { useAuth } from '../auth/useAuth'
 import { Modal } from '../components/Modal'
 import { listOfferCategories, listOffers, offerTypeLabels, showInterest, withdrawInterest } from '../help-bank/api'
 import type { Offer, OfferCategory, OfferType } from '../help-bank/api'
+import { errorMessage } from '../lib/errors'
 import './ChurchPages.css'
 import './HelpBank.css'
 
@@ -53,7 +54,7 @@ export function HelpBank() {
       if (!active) return
       setOffers(page.items); setNextOffset(page.nextOffset); setError(null)
     }).catch((failure: unknown) => {
-      if (active) setError(failure instanceof Error ? failure.message : 'The Help Bank could not be loaded.')
+      if (active) setError(errorMessage(failure, 'The Help Bank could not be loaded.'))
     })
     return () => { active = false }
   }, [category, search, attempt, authLoading, user?.id])
@@ -71,7 +72,7 @@ export function HelpBank() {
       const page = await listOffers({ category: category || undefined, q: search, offset: nextOffset })
       setOffers((current) => [...(current ?? []), ...page.items.filter((item) => !current?.some((entry) => entry.id === item.id))])
       setNextOffset(page.nextOffset)
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'More offers could not be loaded.') } finally { setBusy(null) }
+    } catch (failure) { toast.error(errorMessage(failure, 'More offers could not be loaded.')) } finally { setBusy(null) }
   }
 
   function update(id: string, result: { interested: boolean; interestCount: number }) {
@@ -85,7 +86,7 @@ export function HelpBank() {
       update(interestFor.id, await showInterest(interestFor.id, note))
       toast.success(`${interestFor.sharedBy ?? 'They'} will be in touch.`)
       setInterestFor(null); setNote('')
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not register your interest.') } finally { setBusy(null) }
+    } catch (failure) { toast.error(errorMessage(failure, 'Could not register your interest.')) } finally { setBusy(null) }
   }
 
   async function withdraw(offer: Offer) {
@@ -94,7 +95,7 @@ export function HelpBank() {
     try {
       update(offer.id, await withdrawInterest(offer.id))
       toast.success('Your interest was withdrawn.')
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not withdraw your interest.') } finally { setBusy(null) }
+    } catch (failure) { toast.error(errorMessage(failure, 'Could not withdraw your interest.')) } finally { setBusy(null) }
   }
 
   const signIn = { pathname: '/login', state: { returnTo: location.pathname } }

@@ -9,6 +9,7 @@ import { feedPostLink } from '../feed/api'
 import './MemberProfile.css'
 import { ReportButton } from '../safety/ReportButton'
 import { BlockButton } from '../safety/Blocking'
+import { errorMessage } from '../lib/errors'
 
 type Link_ = { id: string; slug: string | null; name: string }
 type DayMonth = { month: number; day: number }
@@ -43,7 +44,7 @@ export function MemberProfile() {
   useEffect(() => {
     let active = true
     request<Profile>(`members/${encodeURIComponent(id)}/profile`).then((profile) => { if (active) setState({ id, profile, error: null }) })
-      .catch((failure: unknown) => { if (active) setState({ id, profile: null, error: failure instanceof Error ? failure.message : 'This profile could not be loaded.' }) })
+      .catch((failure: unknown) => { if (active) setState({ id, profile: null, error: errorMessage(failure, 'This profile could not be loaded.') }) })
     return () => { active = false }
   }, [id, request, attempt])
 

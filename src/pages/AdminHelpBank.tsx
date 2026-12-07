@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Loading } from '../components/Loading'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -8,13 +8,14 @@ import { Modal } from '../components/Modal'
 import { decideOffer, getReviewOffers, getReviewRequests, offerStatusLabels, offerTypeLabels, requestStatusLabels, setRequestStatus } from '../help-bank/api'
 import type { OfferStatus, RequestStatus, ReviewOffer, ReviewRequest } from '../help-bank/api'
 import { OfferCover } from './HelpBank'
+import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
 import './AdminDashboard.css'
 import './HelpBank.css'
 
 type Decision = 'APPROVED' | 'CHANGES_REQUESTED' | 'DECLINED'
 const offerTabs: OfferStatus[] = ['PENDING', 'APPROVED', 'CHANGES_REQUESTED', 'DECLINED', 'CLOSED']
 const date = (value: string) => new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
-const message = (failure: unknown, fallback: string) => failure instanceof Error ? failure.message : fallback
 
 export function AdminHelpBank() {
   const [tab, setTab] = useState<'offers' | 'requests'>('offers')
@@ -30,19 +31,10 @@ export function AdminHelpBank() {
 
 function OfferReview() {
   const [status, setStatus] = useState<OfferStatus>('PENDING')
-  const [offers, setOffers] = useState<ReviewOffer[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [attempt, setAttempt] = useState(0)
+  const { data: offers, setData: setOffers, error, reload } = useLoad(() => getReviewOffers(status), [status], 'Offers could not be loaded.')
   const [deciding, setDeciding] = useState<{ offer: ReviewOffer; decision: Decision } | null>(null)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
-
-  useEffect(() => {
-    let active = true
-    getReviewOffers(status).then((items) => { if (active) { setOffers(items); setError(null) } })
-      .catch((failure: unknown) => { if (active) setError(message(failure, 'Offers could not be loaded.')) })
-    return () => { active = false }
-  }, [status, attempt])
 
   async function submit() {
     if (!deciding || busy) return
@@ -53,14 +45,14 @@ function OfferReview() {
       setOffers((current) => current?.filter((offer) => offer.id !== deciding.offer.id) ?? null)
       toast.success(deciding.decision === 'APPROVED' ? 'Offer approved and now live.' : deciding.decision === 'DECLINED' ? 'Offer declined.' : 'Changes requested.')
       setDeciding(null); setNote('')
-    } catch (failure) { toast.error(message(failure, 'The decision could not be saved.')) } finally { setBusy(false) }
+    } catch (failure) { toast.error(errorMessage(failure, 'The decision could not be saved.')) } finally { setBusy(false) }
   }
 
   return <>
     <div className="directory-filters help-admin-status" role="group" aria-label="Offer status">
       {offerTabs.map((value) => <button key={value} type="button" aria-pressed={status === value} onClick={() => { if (value !== status) { setOffers(null); setStatus(value) } }}>{offerStatusLabels[value]}</button>)}
     </div>
-    {error ? <div className="admin-empty-state" role="alert"><p>{error}</p><button className="btn btn-small" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></div>
+    {error ? <div className="admin-empty-state" role="alert"><p>{error}</p><button className="btn btn-small" type="button" onClick={reload}>Try again</button></div>
       : !offers ? <Loading>Loading offers…</Loading>
         : offers.length === 0 ? <div className="admin-empty-state"><h2>{status === 'PENDING' ? 'All caught up' : 'Nothing here'}</h2><p>{status === 'PENDING' ? 'New offers will appear here for review.' : `No offers are ${offerStatusLabels[status].toLowerCase()}.`}</p></div>
           : <ul className="help-review-list">
@@ -93,17 +85,8 @@ function OfferReview() {
 
 function RequestReview() {
   const [status, setStatus] = useState<RequestStatus | undefined>(undefined)
-  const [requests, setRequests] = useState<ReviewRequest[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [attempt, setAttempt] = useState(0)
+  const { data: requests, setData: setRequests, error, reload } = useLoad(() => getReviewRequests(status), [status], 'Requests could not be loaded.')
   const [busy, setBusy] = useState<string | null>(null)
-
-  useEffect(() => {
-    let active = true
-    getReviewRequests(status).then((items) => { if (active) { setRequests(items); setError(null) } })
-      .catch((failure: unknown) => { if (active) setError(message(failure, 'Requests could not be loaded.')) })
-    return () => { active = false }
-  }, [status, attempt])
 
   async function change(request: ReviewRequest, next: RequestStatus) {
     if (busy) return
@@ -112,7 +95,7 @@ function RequestReview() {
       await setRequestStatus(request.id, next)
       setRequests((current) => current?.map((item) => item.id === request.id ? { ...item, status: next } : item) ?? null)
       toast.success('Request updated.')
-    } catch (failure) { toast.error(message(failure, 'The request could not be updated.')) } finally { setBusy(null) }
+    } catch (failure) { toast.error(errorMessage(failure, 'The request could not be updated.')) } finally { setBusy(null) }
   }
 
   return <>
@@ -121,7 +104,7 @@ function RequestReview() {
       <button type="button" aria-pressed={status === undefined} onClick={() => { setRequests(null); setStatus(undefined) }}>Needs attention</button>
       {(['OPEN', 'IN_PROGRESS', 'RESOLVED'] as const).map((value) => <button key={value} type="button" aria-pressed={status === value} onClick={() => { if (value !== status) { setRequests(null); setStatus(value) } }}>{requestStatusLabels[value]}</button>)}
     </div>
-    {error ? <div className="admin-empty-state" role="alert"><p>{error}</p><button className="btn btn-small" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></div>
+    {error ? <div className="admin-empty-state" role="alert"><p>{error}</p><button className="btn btn-small" type="button" onClick={reload}>Try again</button></div>
       : !requests ? <Loading>Loading requests…</Loading>
         : requests.length === 0 ? <div className="admin-empty-state"><h2>No requests here</h2><p>Requests for help from members will appear here.</p></div>
           : <ul className="help-request-list">

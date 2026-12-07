@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from './useAuth'
 import { isAdmin } from './permissions'
+import { errorMessage } from '../lib/errors'
 
 const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim()
 export const googleSignInEnabled = import.meta.env.VITE_GOOGLE_SIGN_IN_ENABLED === 'true' && Boolean(clientId)
@@ -59,14 +60,14 @@ export function GoogleSignIn({ returnTo }: { returnTo?: string }) {
           loginRef.current(response.credential).then((user) => {
             if (active) { toast.success('Signed in successfully.'); navigate(returnTo ?? (isAdmin(user) ? '/admin' : '/portal')) }
           }).catch((failure: unknown) => {
-            if (active) toast.error(failure instanceof Error ? failure.message : 'Google sign-in failed. Please try again.')
+            if (active) toast.error(errorMessage(failure, 'Google sign-in failed. Please try again.'))
           }).finally(() => { if (active) setBusy(false) })
         },
       })
       element.current.replaceChildren()
       window.google.accounts.id.renderButton(element.current, { theme: 'outline', size: 'large', text: 'continue_with' })
     }).catch((failure: unknown) => {
-      if (active) setError(failure instanceof Error ? failure.message : 'Google sign-in could not load.')
+      if (active) setError(errorMessage(failure, 'Google sign-in could not load.'))
     })
     return () => { active = false }
   }, [navigate, returnTo])

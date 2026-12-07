@@ -10,6 +10,7 @@ import { Modal } from '../components/Modal'
 import { Pagination } from '../components/Pagination'
 import { DIFFICULTY_LABELS, getTriviaBank, LETTERS, saveTriviaQuestion } from '../trivia/api'
 import type { TriviaBank, TriviaDifficulty, TriviaQuestion, TriviaQuestionInput } from '../trivia/api'
+import { errorMessage } from '../lib/errors'
 import './AdminDashboard.css'
 import '../trivia/Trivia.css'
 
@@ -31,7 +32,7 @@ export function AdminTrivia() {
     if (!allowed) return
     let active = true
     getTriviaBank({ page, ...filters }).then((bank) => { if (active) setState({ key, bank, error: null }) })
-      .catch((failure: unknown) => { if (active) setState({ key, bank: null, error: failure instanceof Error ? failure.message : 'The questions could not be loaded.' }) })
+      .catch((failure: unknown) => { if (active) setState({ key, bank: null, error: errorMessage(failure, 'The questions could not be loaded.') }) })
     return () => { active = false }
   }, [allowed, page, filters, key])
 
@@ -92,7 +93,7 @@ function QuestionEditor({ question, onClose, onSaved }: { question: TriviaQuesti
       await saveTriviaQuestion({ ...form, question: form.question.trim(), options: form.options.map((option) => option.trim()), reference: form.reference?.trim() || null }, question?.id)
       toast.success(question ? 'Question saved.' : 'Question added.')
       onSaved()
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'The question could not be saved.') } finally { setBusy(false) }
+    } catch (failure) { toast.error(errorMessage(failure, 'The question could not be saved.')) } finally { setBusy(false) }
   }
 
   return <Modal open size="large" title={question ? 'Edit question' : 'Add a question'} description={locked ? 'People have answered this question, so the right option is fixed. You can still fix the wording or retire it.' : 'Write a question with one right answer and three believable wrong ones.'} onClose={onClose}>

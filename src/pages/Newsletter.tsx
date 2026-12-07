@@ -20,9 +20,10 @@ import { readCampaigns, removeCampaign, saveCampaign } from '../newsletter/campa
 import type { CampaignRecord } from '../newsletter/campaigns'
 import './Newsletter.css'
 import { AdminPageHeader } from '../components/AdminPageHeader'
+import { errorMessage } from '../lib/errors'
 
 function messageFor(failure: unknown) {
-  return failure instanceof Error ? failure.message : 'Something went wrong. Please try again.'
+  return errorMessage(failure, 'Something went wrong. Please try again.')
 }
 
 export function Newsletter() {

@@ -12,14 +12,11 @@ import { blankQuestion, editorProblems } from '../sunday-school/quizApi'
 import type { EditableQuestion } from '../sunday-school/quizApi'
 import { deleteQuiz, duplicateQuiz, getAdminQuiz, getQuizResults, listQuizzes, quizLink, saveQuiz, setQuizOpen } from '../quizzes/api'
 import type { QuizListItem, QuizResults } from '../quizzes/api'
+import { errorMessage } from '../lib/errors'
 import './AdminDashboard.css'
 import '../quizzes/Quiz.css'
 
 const MAX_QUESTIONS = 100
-
-function message(failure: unknown, fallback: string) {
-  return failure instanceof Error ? failure.message : fallback
-}
 
 function when(value: string) {
   return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value))
@@ -46,7 +43,7 @@ export function AdminQuizzes() {
     if (!allowed) return
     let active = true
     listQuizzes().then((value) => { if (active) { setQuizzes(value); setError(null) } })
-      .catch((failure: unknown) => { if (active) setError(message(failure, 'Quizzes could not be loaded.')) })
+      .catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'Quizzes could not be loaded.')) })
     return () => { active = false }
   }, [allowed, attempt])
 
@@ -55,7 +52,7 @@ export function AdminQuizzes() {
   async function act(id: string, run: () => Promise<unknown>, done: string) {
     if (busy) return
     setBusy(id)
-    try { await run(); toast.success(done); reload() } catch (failure) { toast.error(message(failure, 'That didn’t work.')) } finally { setBusy(null) }
+    try { await run(); toast.success(done); reload() } catch (failure) { toast.error(errorMessage(failure, 'That didn’t work.')) } finally { setBusy(null) }
   }
 
   return <div className="admin-page">
@@ -121,7 +118,7 @@ function QuizEditor({ id, onClose, onSaved }: { id: string | null; onClose: () =
       setSettings({ title: quiz.title, description: quiz.description ?? '', timeLimit: quiz.timeLimitMinutes ? String(quiz.timeLimitMinutes) : '', closesAt: localInput(quiz.closesAt), shuffle: quiz.shuffle })
       setQuestions(quiz.questions.map(({ prompt, options, correctIndex, explanation }) => ({ prompt, options, correctIndex, explanation: explanation ?? '' })))
       setLocked(quiz.entries > 0)
-    }).catch((failure: unknown) => { if (active) { toast.error(message(failure, 'The quiz could not be loaded.')); onClose() } })
+    }).catch((failure: unknown) => { if (active) { toast.error(errorMessage(failure, 'The quiz could not be loaded.')); onClose() } })
     return () => { active = false }
   }, [id, onClose])
 
@@ -145,7 +142,7 @@ function QuizEditor({ id, onClose, onSaved }: { id: string | null; onClose: () =
       }, id ?? undefined)
       toast.success(id ? 'Quiz saved.' : 'Quiz saved as a draft. Open it when you’re ready to share the link.')
       onSaved()
-    } catch (failure) { toast.error(message(failure, 'The quiz could not be saved.')) } finally { setBusy(false) }
+    } catch (failure) { toast.error(errorMessage(failure, 'The quiz could not be saved.')) } finally { setBusy(false) }
   }
 
   async function close() {
@@ -190,7 +187,7 @@ function ResultsModal({ id, onClose }: { id: string; onClose: () => void }) {
 
   useEffect(() => {
     let active = true
-    getQuizResults(id).then((value) => { if (active) setResults(value) }).catch((failure: unknown) => { if (active) { toast.error(message(failure, 'Results could not be loaded.')); onClose() } })
+    getQuizResults(id).then((value) => { if (active) setResults(value) }).catch((failure: unknown) => { if (active) { toast.error(errorMessage(failure, 'Results could not be loaded.')); onClose() } })
     return () => { active = false }
   }, [id, attempt, onClose])
 

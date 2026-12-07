@@ -22,10 +22,9 @@ import {
   submitRecognition,
 } from '../recognition-feedback/api'
 import type { FeedbackPage, RecipientType, Recognition, RecognitionPage, RecognitionRecipient } from '../recognition-feedback/api'
+import { errorMessage } from '../lib/errors'
 import './ChurchPages.css'
 import './RecognitionFeedback.css'
-
-const message = (failure: unknown, fallback: string) => failure instanceof Error ? failure.message : fallback
 
 const recognitionFormSchema = z.object({
   content: z.string().trim().min(1, 'Write your recognition message.').max(5000, 'Use 5,000 characters or fewer.'),
@@ -71,7 +70,7 @@ export function RecognitionFeedback() {
     getRecognitions(0, controller.signal).then((page) => {
       if (!controller.signal.aborted) setRecognitions(page)
     }).catch((failure: unknown) => {
-      if (!controller.signal.aborted) setFeedError(message(failure, 'Recognitions could not be loaded.'))
+      if (!controller.signal.aborted) setFeedError(errorMessage(failure, 'Recognitions could not be loaded.'))
     })
     return () => controller.abort()
   }, [attempt])
@@ -158,7 +157,7 @@ function RecognitionForm({ onSubmitted }: { onSubmitted: (item: Recognition) => 
         setRecipientOffset(page.nextOffset)
       }
     } catch (failure) {
-      if (searchVersion.current === version) setSearchError(message(failure, 'Search didn’t work. Please try again.'))
+      if (searchVersion.current === version) setSearchError(errorMessage(failure, 'Search didn’t work. Please try again.'))
     } finally {
       if (searchVersion.current === version) setSearching(false)
     }
@@ -305,7 +304,7 @@ function RecognitionPagination({ offset, onLoaded }: { offset: number; onLoaded:
     try {
       onLoaded(await getRecognitions(offset))
     } catch (failure) {
-      setError(message(failure, 'More recognitions could not be loaded.'))
+      setError(errorMessage(failure, 'More recognitions could not be loaded.'))
     } finally {
       setLoading(false)
     }
@@ -330,7 +329,7 @@ export function RecognitionDetail() {
     getRecognition(id, controller.signal).then((item) => {
       if (!controller.signal.aborted) setRecognition(item)
     }).catch((failure: unknown) => {
-      if (!controller.signal.aborted) setError(message(failure, 'This recognition could not be loaded.'))
+      if (!controller.signal.aborted) setError(errorMessage(failure, 'This recognition could not be loaded.'))
     })
     return () => controller.abort()
   }, [id, attempt])
@@ -372,7 +371,7 @@ function FeedbackList() {
     }).catch((failure: unknown) => {
       if (active) setError(failure instanceof ApiError && failure.status === 403
         ? 'You do not have permission to view private feedback.'
-        : message(failure, 'Private feedback could not be loaded.'))
+        : errorMessage(failure, 'Private feedback could not be loaded.'))
     })
     return () => { active = false }
   }, [request, offset, attempt])

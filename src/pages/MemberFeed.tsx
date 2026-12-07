@@ -25,6 +25,7 @@ import './MemberFeed.css'
 import { ReportButton } from '../safety/ReportButton'
 import { ImagePreview } from '../components/ImagePreview'
 import { ProfileCompletion } from '../members/ProfileCompletion'
+import { errorMessage } from '../lib/errors'
 
 const labels: Record<FeedItem['type'], string> = {
   ANNOUNCEMENT: 'Church announcement',
@@ -62,10 +63,6 @@ function avatarStyle(name: string) {
   for (const character of name) hash = (hash * 31 + character.charCodeAt(0)) | 0
   const hue = avatarHues[Math.abs(hash) % avatarHues.length]
   return { background: `hsl(${hue} 55% 92%)`, color: `hsl(${hue} 45% 28%)` }
-}
-
-function errorMessage(error: unknown, fallback: string) {
-  return error instanceof Error ? error.message : fallback
 }
 
 function ReactionPicker({ item, busy, onReact }: {

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ApiError } from '../auth/api'
 import { unsubscribeFromEmail } from '../notifications/emails'
+import { errorMessage } from '../lib/errors'
 import './Newsletter.css'
 
 const NAMES = { summary: 'the weekly summary', reminders: 'event reminder emails' } as const
@@ -31,7 +32,7 @@ export function EmailUnsubscribe() {
     } catch (failure) {
       setError(failure instanceof ApiError && failure.status === 400
         ? 'This link doesn’t work. Use the link in a recent email, or change your email settings in your profile.'
-        : failure instanceof Error ? failure.message : 'That didn’t work. Please try again.')
+        : errorMessage(failure, 'That didn’t work. Please try again.'))
     } finally { setBusy(false) }
   }
 

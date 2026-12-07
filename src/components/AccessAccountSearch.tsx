@@ -3,6 +3,7 @@ import { Pagination } from './Pagination'
 import { Loading } from './Loading'
 import { ChevronRight, Search } from 'lucide-react'
 import { initials } from '../access/initials'
+import { errorMessage } from '../lib/errors'
 
 export type AccessAccount = { id: string; name: string; email: string; role?: string; roles?: string[]; permissionProfiles?: string[] }
 const accountIsAdmin = (account: AccessAccount) => account.roles ? account.roles.includes('admin') : account.role === 'admin'
@@ -34,7 +35,7 @@ export function AccessAccountSearch({ searchAccounts, onSelect, disabled }: {
     searchAccounts(search, page).then((value) => {
       if (active) { setResults(value); setError(null) }
     }).catch((failure: unknown) => {
-      if (active) setError(failure instanceof Error ? failure.message : 'Could not load accounts.')
+      if (active) setError(errorMessage(failure, 'Could not load accounts.'))
     })
     return () => { active = false }
   }, [search, page, attempt, searchAccounts])

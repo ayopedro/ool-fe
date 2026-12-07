@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { Loading } from '../components/Loading'
 import { getEmailPreferences, saveEmailPreferences, scheduleLabel } from './emails'
 import type { EmailPreferences as Preferences } from './emails'
+import { errorMessage } from '../lib/errors'
 
 /** The weekly summary and event reminder emails: both off until the member turns them on. */
 export function EmailPreferences() {
@@ -13,7 +14,7 @@ export function EmailPreferences() {
   useEffect(() => {
     let active = true
     getEmailPreferences().then((result) => { if (active) setPreferences(result) })
-      .catch((failure: unknown) => { if (active) setError(failure instanceof Error ? failure.message : 'Email settings could not be loaded.') })
+      .catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'Email settings could not be loaded.')) })
     return () => { active = false }
   }, [])
 
@@ -23,7 +24,7 @@ export function EmailPreferences() {
     try {
       setPreferences(await saveEmailPreferences(changes))
       toast.success('Email settings saved.')
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Your email settings could not be saved.') } finally { setBusy(false) }
+    } catch (failure) { toast.error(errorMessage(failure, 'Your email settings could not be saved.')) } finally { setBusy(false) }
   }
 
   if (error) return <p className="notifications-error" role="alert">{error}</p>

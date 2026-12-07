@@ -9,6 +9,7 @@ import { Loading } from '../components/Loading'
 import { feedLinks, getCalendar, getFeedToken, getTeamCalendar, personalFeedPath, publicFeedPath, resetFeedToken } from './api'
 import type { CalendarItem } from './api'
 import { addMonths, dayTitle, isMonth, localToday, monthGrid, monthTitle, WEEKDAY_HEADINGS } from './month'
+import { errorMessage } from '../lib/errors'
 import './ChurchCalendar.css'
 
 type Category = 'services' | 'church' | 'outreach' | 'teams' | 'fellowship' | 'celebrations'
@@ -73,7 +74,7 @@ export function ChurchCalendar({ variant, team }: { variant: 'public' | 'portal'
     const load = teamKind && teamId ? getTeamCalendar({ kind: teamKind, id: teamId }, grid.from, grid.to) : getCalendar(grid.from, grid.to)
     load
       .then((items) => { if (active) setState({ key, items, error: null }) })
-      .catch((failure: unknown) => { if (active) setState({ key, items: null, error: failure instanceof Error ? failure.message : 'The calendar could not be loaded.' }) })
+      .catch((failure: unknown) => { if (active) setState({ key, items: null, error: errorMessage(failure, 'The calendar could not be loaded.') }) })
     return () => { active = false }
   }, [grid.from, grid.to, key, teamKind, teamId])
 
@@ -199,7 +200,7 @@ function Subscribe({ portal }: { portal: boolean }) {
     if (!open || !portal || token) return
     let active = true
     getFeedToken().then((value) => { if (active) setToken(value.token) })
-      .catch((failure: unknown) => { if (active) setError(failure instanceof Error ? failure.message : 'Your calendar link could not be loaded.') })
+      .catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'Your calendar link could not be loaded.')) })
     return () => { active = false }
   }, [open, portal, token])
 
@@ -214,7 +215,7 @@ function Subscribe({ portal }: { portal: boolean }) {
   async function reset() {
     if (busy || !await confirm({ message: 'Make a new private link? Calendars using the old link will stop updating until you add the new one.', confirmLabel: 'Make a new link' })) return
     setBusy(true)
-    try { setToken((await resetFeedToken()).token); toast.success('New calendar link made.') } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not make a new link.') } finally { setBusy(false) }
+    try { setToken((await resetFeedToken()).token); toast.success('New calendar link made.') } catch (failure) { toast.error(errorMessage(failure, 'Could not make a new link.')) } finally { setBusy(false) }
   }
 
   return <div className="calendar-subscribe">

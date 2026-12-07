@@ -20,6 +20,7 @@ import { FormError } from '../components/FormError'
 import { NotificationPreferences } from '../notifications/NotificationPreferences'
 import type { OwnMember } from './types'
 import { BlockedPeople } from '../safety/Blocking'
+import { errorMessage } from '../lib/errors'
 
 const schema = z.object({
   firstName: firstNameField, lastName: lastNameField, phone: optionalPhoneField,
@@ -72,7 +73,7 @@ export function LiveProfile() {
         setNotice('Add your name to create your profile.')
       } else {
         setLoadFailed(true)
-        setError(failure instanceof Error ? failure.message : 'Could not load your profile.')
+        setError(errorMessage(failure, 'Could not load your profile.'))
       }
     }).finally(() => { if (active) setFetching(false) })
     return () => { active = false }
@@ -162,7 +163,7 @@ export function DeleteAccount() {
       navigate('/', { replace: true })
       toast.success('Your account has been deleted.')
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'Could not delete your account.')
+      toast.error(errorMessage(failure, 'Could not delete your account.'))
     } finally { setBusy(false) }
   }
   return <form className="profile-fields" onSubmit={submit}>
@@ -197,7 +198,7 @@ function ChangePassword() {
     } catch (failure) {
       const fieldMessage = serverFieldMessage(failure, 'newPassword') ?? serverFieldMessage(failure, 'currentPassword')
       if (fieldMessage) setError(fieldMessage)
-      else toast.error(failure instanceof Error ? failure.message : 'Could not change your password.')
+      else toast.error(errorMessage(failure, 'Could not change your password.'))
     } finally { setBusy(false) }
   }
   return <>

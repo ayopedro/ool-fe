@@ -4,6 +4,7 @@ import { Send } from 'lucide-react'
 import { Loading } from '../components/Loading'
 import { getMemberEmailSettings, saveMemberEmailSettings, scheduleLabel, sendTestSummary, WEEKDAYS } from '../notifications/emails'
 import type { MemberEmailSettings as Settings } from '../notifications/emails'
+import { errorMessage } from '../lib/errors'
 
 /**
  * When the weekly summary goes out, and pausing summaries or reminder emails. Members choose
@@ -18,7 +19,7 @@ export function MemberEmailSettings() {
   useEffect(() => {
     let active = true
     getMemberEmailSettings().then((value) => { if (active) { setSaved(value); setForm(value) } })
-      .catch((failure: unknown) => { if (active) setError(failure instanceof Error ? failure.message : 'Member email settings could not be loaded.') })
+      .catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'Member email settings could not be loaded.')) })
     return () => { active = false }
   }, [])
 
@@ -29,14 +30,14 @@ export function MemberEmailSettings() {
       const value = await saveMemberEmailSettings(form)
       setSaved(value); setForm(value)
       toast.success('Member email settings saved.')
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'The settings could not be saved.') } finally { setBusy(null) }
+    } catch (failure) { toast.error(errorMessage(failure, 'The settings could not be saved.')) } finally { setBusy(null) }
   }
 
   async function test() {
     if (busy) return
     setBusy('test')
     try { toast.success(`This week’s summary was sent to ${(await sendTestSummary()).sentTo}.`) }
-    catch (failure) { toast.error(failure instanceof Error ? failure.message : 'The test email could not be sent.') } finally { setBusy(null) }
+    catch (failure) { toast.error(errorMessage(failure, 'The test email could not be sent.')) } finally { setBusy(null) }
   }
 
   const changed = Boolean(form && saved && JSON.stringify(form) !== JSON.stringify(saved))

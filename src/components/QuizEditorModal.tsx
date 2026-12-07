@@ -7,6 +7,7 @@ import { Modal } from './Modal'
 import { useConfirmation } from './Confirmation'
 import { QuestionsEditor } from './QuestionsEditor'
 import { blankQuestion } from '../sunday-school/quizApi'
+import { errorMessage } from '../lib/errors'
 import './QuizEditorModal.css'
 
 const MAX_QUESTIONS = 30
@@ -24,14 +25,14 @@ export function QuizEditorModal({ lessonId, lessonTitle, onClose, onSaved }: { l
     let active = true
     getAdminQuiz(lessonId).then((quiz) => {
       if (active) setQuestions(quiz.questions.length ? quiz.questions.map(({ prompt, options, correctIndex, explanation }) => ({ prompt, options, correctIndex, explanation: explanation ?? '' })) : [blankQuestion()])
-    }).catch((failure: unknown) => { if (active) setError(failure instanceof Error ? failure.message : 'The quiz could not be loaded.') })
+    }).catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'The quiz could not be loaded.')) })
     return () => { active = false }
   }, [lessonId])
 
   useEffect(() => {
     if (tab !== 'results' || results) return
     let active = true
-    getQuizResults(lessonId).then((value) => { if (active) setResults(value) }).catch((failure: unknown) => { if (active) toast.error(failure instanceof Error ? failure.message : 'Results could not be loaded.') })
+    getQuizResults(lessonId).then((value) => { if (active) setResults(value) }).catch((failure: unknown) => { if (active) toast.error(errorMessage(failure, 'Results could not be loaded.')) })
     return () => { active = false }
   }, [tab, results, lessonId])
 
@@ -47,7 +48,7 @@ export function QuizEditorModal({ lessonId, lessonTitle, onClose, onSaved }: { l
       setDirty(false)
       onSaved?.(saved.questions.length)
       onClose()
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'The quiz could not be saved.') } finally { setBusy(false) }
+    } catch (failure) { toast.error(errorMessage(failure, 'The quiz could not be saved.')) } finally { setBusy(false) }
   }
 
   async function close() {

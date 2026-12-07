@@ -9,6 +9,7 @@ import {
 } from './api'
 import type { NotificationFellowship, NotificationPreferences as Preferences, NotificationType } from './api'
 import { EmailPreferences } from './EmailPreferences'
+import { errorMessage } from '../lib/errors'
 import './NotificationPreferences.css'
 
 const types: { type: NotificationType; label: string; description: string }[] = [
@@ -30,10 +31,6 @@ const types: { type: NotificationType; label: string; description: string }[] = 
   { type: 'REPORT', label: 'Reports to review', description: 'For those who review reports: when a member reports a post, comment or person.' },
 ]
 
-function message(error: unknown, fallback: string) {
-  return error instanceof Error ? error.message : fallback
-}
-
 export function NotificationPreferences() {
   const [preferences, setPreferences] = useState<Preferences | null>(null)
   const [preferencesError, setPreferencesError] = useState<string | null>(null)
@@ -48,12 +45,12 @@ export function NotificationPreferences() {
     getNotificationPreferences().then((result) => {
       if (version.current === current) setPreferences(result)
     }).catch((failure: unknown) => {
-      if (version.current === current) setPreferencesError(message(failure, 'Notification preferences could not be loaded.'))
+      if (version.current === current) setPreferencesError(errorMessage(failure, 'Notification preferences could not be loaded.'))
     })
     getNotificationFellowships().then((result) => {
       if (version.current === current) setFellowships(result)
     }).catch((failure: unknown) => {
-      if (version.current === current) setFellowshipError(message(failure, 'Your fellowships could not be loaded.'))
+      if (version.current === current) setFellowshipError(errorMessage(failure, 'Your fellowships could not be loaded.'))
     })
     return () => { version.current += 1 }
   }, [attempt])
@@ -75,7 +72,7 @@ export function NotificationPreferences() {
       const result = await update()
       if (version.current === current) { setPreferences(result); toast.success('Notification preferences saved.') }
     } catch (failure) {
-      if (version.current === current) toast.error(message(failure, 'Your preference could not be saved.'))
+      if (version.current === current) toast.error(errorMessage(failure, 'Your preference could not be saved.'))
     } finally {
       if (version.current === current) setPreferenceBusy(false)
     }

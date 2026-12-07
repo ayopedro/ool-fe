@@ -8,6 +8,7 @@ import { Pagination } from '../components/Pagination'
 import { PAGE_SIZE } from '../components/pageSize'
 import { ActivityFeed } from '../admin/ActivityFeed'
 import { actionName } from '../admin/activityActions'
+import { errorMessage } from '../lib/errors'
 import '../admin/ActivityFeed.css'
 
 type AuditEvent = { id: string; action: string; userId: string; actor?: string; targetLabel?: string | null; targetId?: string | null; createdAt: string }
@@ -40,7 +41,7 @@ export function AdminAudit() {
     if (action) query.set('action', action)
     if (person) query.set('userId', person.id)
     request<AuditEvent[]>(`audit?${query}`).then((data) => { if (active) { setEvents(data); setError(null) } })
-      .catch((failure: unknown) => { if (active) setError(failure instanceof Error ? failure.message : 'Could not load audit events.') })
+      .catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'Could not load audit events.')) })
     return () => { active = false }
   }, [allowed, request, offset, action, person, attempt])
 

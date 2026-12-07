@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Loading } from '../components/Loading'
 import { usePortalPath } from '../hooks/usePortalPath'
 import { Link } from 'react-router-dom'
@@ -6,8 +6,9 @@ import { toast } from 'sonner'
 import { ArrowLeft, Mail, Pencil, Plus, XCircle } from 'lucide-react'
 import { useConfirmation } from '../components/Confirmation'
 import { closeOffer, getMyActivity, offerStatusLabels, offerTypeLabels, requestStatusLabels } from '../help-bank/api'
-import type { MyActivity } from '../help-bank/api'
 import { OfferCover } from './HelpBank'
+import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
 import './HelpBank.css'
 
 const date = (value: string) => new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(value))
@@ -15,17 +16,9 @@ const date = (value: string) => new Intl.DateTimeFormat(undefined, { dateStyle: 
 export function HelpBankActivity() {
   const hb = usePortalPath()
   const confirm = useConfirmation()
-  const [activity, setActivity] = useState<MyActivity | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [attempt, setAttempt] = useState(0)
   const [busy, setBusy] = useState<string | null>(null)
 
-  useEffect(() => {
-    let active = true
-    getMyActivity().then((value) => { if (active) { setActivity(value); setError(null) } })
-      .catch((failure: unknown) => { if (active) setError(failure instanceof Error ? failure.message : 'Your activity could not be loaded.') })
-    return () => { active = false }
-  }, [attempt])
+  const { data: activity, setData: setActivity, error, reload } = useLoad(() => getMyActivity(), [], 'Your activity could not be loaded.')
 
   async function close(id: string, title: string) {
     if (busy || !await confirm({ message: `Close “${title}”? It will be removed from the Help Bank.`, confirmLabel: 'Close offer' })) return
@@ -34,14 +27,14 @@ export function HelpBankActivity() {
       await closeOffer(id)
       setActivity((current) => current && { ...current, offers: current.offers.map((offer) => offer.id === id ? { ...offer, status: 'CLOSED' } : offer) })
       toast.success('Offer closed.')
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'The offer could not be closed.') } finally { setBusy(null) }
+    } catch (failure) { toast.error(errorMessage(failure, 'The offer could not be closed.')) } finally { setBusy(null) }
   }
 
   return <div className="section help-form-page help-activity">
     <Link className="directory-back" to={hb('/help-bank')}><ArrowLeft size={15} aria-hidden="true" />Help Bank</Link>
     <h1>My Help Bank activity</h1>
     <p className="help-form-intro">Your offers, the things you’re interested in and your requests for help.</p>
-    {error ? <div className="directory-empty" role="alert"><p>{error}</p><button className="btn btn-small" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></div>
+    {error ? <div className="directory-empty" role="alert"><p>{error}</p><button className="btn btn-small" type="button" onClick={reload}>Try again</button></div>
       : !activity ? <Loading>Loading your activity…</Loading> : <>
         <section aria-labelledby="my-offers">
           <div className="help-activity-heading"><h2 id="my-offers">My offers</h2><Link className="btn btn-small" to={hb('/help-bank/offer')}><Plus size={16} aria-hidden="true" />Share an offer</Link></div>

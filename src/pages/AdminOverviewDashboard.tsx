@@ -11,6 +11,7 @@ import { greetingFor } from '../feed/celebrations'
 import { canSeeAdminLink } from '../auth/navigationAccess'
 import { ActivityFeed } from '../admin/ActivityFeed'
 import type { ActivityItem } from '../admin/ActivityFeed'
+import { errorMessage } from '../lib/errors'
 import './AdminDashboard.css'
 import './AdminOverviewDashboard.css'
 
@@ -58,7 +59,7 @@ export function AdminOverviewDashboard() {
     if (loading || !user) return
     let active = true
     getAdminDashboard().then((value) => { if (active) { setData(value); setError(null) } })
-      .catch((failure: unknown) => { if (active) setError(failure instanceof Error ? failure.message : 'The overview could not be loaded.') })
+      .catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'The overview could not be loaded.')) })
     return () => { active = false }
   }, [loading, user, attempt])
 

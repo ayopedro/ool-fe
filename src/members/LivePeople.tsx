@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import type { MemberPage } from './types'
+import { errorMessage } from '../lib/errors'
 
 export function LivePeople() {
   const { user, loading, request } = useAuth()
@@ -32,7 +33,7 @@ export function LivePeople() {
     request<MemberPage>(`members?${params}`, 'GET').then((value) => {
       if (active) setResult(value)
     }).catch((failure: unknown) => {
-      if (active) setError(failure instanceof Error ? failure.message : 'Could not load the directory.')
+      if (active) setError(errorMessage(failure, 'Could not load the directory.'))
     }).finally(() => { if (active) setFetching(false) })
     return () => { active = false }
   }, [loading, userId, request, search, page, attempt])

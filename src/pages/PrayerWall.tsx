@@ -6,6 +6,7 @@ import { HandHeart } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import { getPrayerWall, setPrayed } from '../prayer/api'
 import type { PrayerWallItem, PrayerWallStatus } from '../prayer/api'
+import { errorMessage } from '../lib/errors'
 import './Prayer.css'
 
 type Status = PrayerWallStatus
@@ -38,7 +39,7 @@ export function PrayerWall({ embedded = false }: { embedded?: boolean }) {
     }).catch((failure: unknown) => {
       if (!active) return
       const forbidden = typeof failure === 'object' && failure !== null && 'status' in failure && failure.status === 403
-      setError({ forbidden, message: failure instanceof Error ? failure.message : 'The prayer wall could not be loaded.' })
+      setError({ forbidden, message: errorMessage(failure, 'The prayer wall could not be loaded.') })
     })
     return () => { active = false }
   }, [status, attempt, user?.id])
@@ -55,7 +56,7 @@ export function PrayerWall({ embedded = false }: { embedded?: boolean }) {
       const page = await getPrayerWall(status, nextOffset)
       setItems((current) => [...(current ?? []), ...page.items.filter((item) => !current?.some((entry) => entry.id === item.id))])
       setNextOffset(page.nextOffset)
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'More requests could not be loaded.') } finally { setBusy(null) }
+    } catch (failure) { toast.error(errorMessage(failure, 'More requests could not be loaded.')) } finally { setBusy(null) }
   }
 
   async function togglePrayed(item: PrayerWallItem) {
@@ -69,7 +70,7 @@ export function PrayerWall({ embedded = false }: { embedded?: boolean }) {
         ? current?.filter((entry) => entry.id !== item.id) ?? null
         : current?.map((entry) => entry.id === item.id ? { ...entry, ...result } : entry) ?? null)
       if (moves && status === 'open') toast.success('Thank you for praying. It’s now under “Prayed for”.')
-    } catch (failure) { toast.error(failure instanceof Error ? failure.message : 'Could not update this request.') } finally { setBusy(null) }
+    } catch (failure) { toast.error(errorMessage(failure, 'Could not update this request.')) } finally { setBusy(null) }
   }
 
   return <div className={`prayer-wall${embedded ? ' is-embedded' : ''}`}>

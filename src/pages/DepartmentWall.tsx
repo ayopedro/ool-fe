@@ -23,10 +23,7 @@ import { addGroupMember, getGroup, listGroupMembers, type Group } from '../group
 import { MemberSelect, type MemberOption } from '../components/MemberSelect'
 import './DepartmentWall.css'
 import { ReportButton } from '../safety/ReportButton'
-
-function message(failure: unknown, fallback: string) {
-  return failure instanceof Error ? failure.message : fallback
-}
+import { errorMessage } from '../lib/errors'
 
 function when(value: string) {
   const seconds = Math.round((Date.now() - new Date(value).getTime()) / 1000)
@@ -115,7 +112,7 @@ export function CommunityWall({ target, access, info, backTo }: { target: WallTa
     Promise.all([target.kind === 'departments' ? getDepartmentDetail(target.ref).catch(() => null) : Promise.resolve(null), getWallPosts(department)]).then(([details, page]) => {
       if (!active) return
       setDetail(details); setThreads(page.items); setNextCursor(page.nextCursor); setError(null)
-    }).catch((failure: unknown) => { if (active) setError(message(failure, 'The wall could not be loaded.')) })
+    }).catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'The wall could not be loaded.')) })
     return () => { active = false }
   }, [department, target.kind, target.ref, attempt])
 
@@ -128,7 +125,7 @@ export function CommunityWall({ target, access, info, backTo }: { target: WallTa
       const post = await createWallPost(department, content)
       setThreads((current) => [{ ...post, replies: [], repliesNextCursor: null, replyCount: 0 }, ...(current ?? [])])
       setDraft('')
-    } catch (failure) { toast.error(message(failure, 'Your post could not be shared.')) } finally { setBusy(null) }
+    } catch (failure) { toast.error(errorMessage(failure, 'Your post could not be shared.')) } finally { setBusy(null) }
   }
 
   async function loadMore() {
@@ -138,7 +135,7 @@ export function CommunityWall({ target, access, info, backTo }: { target: WallTa
       const page = await getWallPosts(department, nextCursor)
       setThreads((current) => [...(current ?? []), ...page.items.filter((item) => !current?.some((entry) => entry.id === item.id))])
       setNextCursor(page.nextCursor)
-    } catch (failure) { toast.error(message(failure, 'More posts could not be loaded.')) } finally { setBusy(null) }
+    } catch (failure) { toast.error(errorMessage(failure, 'More posts could not be loaded.')) } finally { setBusy(null) }
   }
 
   async function remove(post: WallPost) {
@@ -150,7 +147,7 @@ export function CommunityWall({ target, access, info, backTo }: { target: WallTa
         ? current?.map((thread) => thread.id === post.parentId ? { ...thread, replies: thread.replies.filter((reply) => reply.id !== post.id), replyCount: Math.max(0, thread.replyCount - 1) } : thread) ?? null
         : current?.filter((thread) => thread.id !== post.id) ?? null)
       toast.success(post.parentId ? 'Reply deleted.' : 'Post deleted.')
-    } catch (failure) { toast.error(message(failure, 'It could not be deleted.')) } finally { setBusy(null) }
+    } catch (failure) { toast.error(errorMessage(failure, 'It could not be deleted.')) } finally { setBusy(null) }
   }
 
   function updateThread(id: string, change: (thread: WallThread) => WallThread) {
@@ -290,7 +287,7 @@ function PrivateGroupMemberAdder({ groupId, onAdded }: { groupId: string; onAdde
       setMember(null)
       onAdded()
     } catch (failure) {
-      toast.error(message(failure, 'Could not add the member.'))
+      toast.error(errorMessage(failure, 'Could not add the member.'))
     } finally { setBusy(false) }
   }
   return <section className="dept-wall-requests" aria-labelledby="private-group-add-label">
@@ -337,7 +334,7 @@ function WallThreadItem({ department, thread, canPost, busy, onDelete, onChange,
       const reply = await replyToWallPost(department, thread.id, content)
       onChange((current) => ({ ...current, replies: [...current.replies, reply], replyCount: current.replyCount + 1 }))
       setDraft('')
-    } catch (failure) { toast.error(message(failure, 'Your reply could not be sent.')) } finally { setSending(false) }
+    } catch (failure) { toast.error(errorMessage(failure, 'Your reply could not be sent.')) } finally { setSending(false) }
   }
 
   async function more() {
@@ -346,7 +343,7 @@ function WallThreadItem({ department, thread, canPost, busy, onDelete, onChange,
     try {
       const page = await getWallReplies(department, thread.id, thread.repliesNextCursor)
       onChange((current) => ({ ...current, replies: [...current.replies, ...page.items.filter((item) => !current.replies.some((reply) => reply.id === item.id))], repliesNextCursor: page.nextCursor }))
-    } catch (failure) { toast.error(message(failure, 'Replies could not be loaded.')) } finally { setLoading(false) }
+    } catch (failure) { toast.error(errorMessage(failure, 'Replies could not be loaded.')) } finally { setLoading(false) }
   }
 
   return <li className="dept-wall-thread">

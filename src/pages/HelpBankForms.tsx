@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 import { ArrowLeft, BedDouble, CheckCircle2, Hammer, ImagePlus, Lock, Package, Phone, X } from 'lucide-react'
 import { askForHelp, createOffer, getMyActivity, offerCategories, updateOffer, uploadOfferPhoto } from '../help-bank/api'
 import type { OfferFields, OfferType } from '../help-bank/api'
+import { errorMessage } from '../lib/errors'
 import './HelpBank.css'
 
 const MAX_PHOTOS = 4
@@ -17,10 +18,6 @@ const types: { value: OfferType; label: string; hint: string; icon: typeof Packa
   { value: 'ROOM', label: 'A room', hint: 'A room to rent or a place to stay', icon: BedDouble },
 ]
 const empty: OfferFields = { type: 'ITEM', title: '', category: '', description: '', location: '', roomPrice: '', roomAvailability: '', photos: [] }
-
-function message(failure: unknown, fallback: string) {
-  return failure instanceof Error ? failure.message : fallback
-}
 
 function FormShell({ title, intro, children }: { title: string; intro: string; children: React.ReactNode }) {
   const hb = usePortalPath()
@@ -52,7 +49,7 @@ export function HelpBankOfferForm() {
       const offer = activity.offers.find((item) => item.id === editId)
       if (!offer) { setError('That offer could not be found.'); return }
       setValues({ type: offer.type, title: offer.title, category: offer.category, description: offer.description, location: offer.location ?? '', roomPrice: offer.roomPrice ?? '', roomAvailability: offer.roomAvailability ?? '', photos: offer.photos })
-    }).catch((failure: unknown) => { if (active) setError(message(failure, 'Your offer could not be loaded.')) })
+    }).catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'Your offer could not be loaded.')) })
       .finally(() => { if (active) setLoadingOffer(false) })
     return () => { active = false }
   }, [editId])
@@ -71,7 +68,7 @@ export function HelpBankOfferForm() {
         const { url } = await uploadOfferPhoto(file)
         setValues((current) => ({ ...current, photos: [...current.photos, url].slice(0, MAX_PHOTOS) }))
       }
-    } catch (failure) { toast.error(message(failure, 'A photo could not be uploaded.')) } finally {
+    } catch (failure) { toast.error(errorMessage(failure, 'A photo could not be uploaded.')) } finally {
       setUploading(false)
       if (fileInput.current) fileInput.current.value = ''
     }
@@ -89,7 +86,7 @@ export function HelpBankOfferForm() {
       else await createOffer(body)
       toast.success(editId ? 'Your changes were sent for review.' : 'Thank you! Your offer was sent for review.')
       navigate(hb('/help-bank/activity'))
-    } catch (failure) { setError(message(failure, 'Your offer could not be saved.')) } finally { setBusy(false) }
+    } catch (failure) { setError(errorMessage(failure, 'Your offer could not be saved.')) } finally { setBusy(false) }
   }
 
   return <FormShell title={editId ? 'Edit your offer' : 'Share an offer'} intro="Every offer is checked by the Help Bank team before it appears. You’ll be told if anything needs changing.">
@@ -154,7 +151,7 @@ export function HelpBankRequestForm() {
     try {
       await askForHelp(title.trim(), details.trim())
       setSent(true)
-    } catch (failure) { setError(message(failure, 'Your request could not be sent.')) } finally { setBusy(false) }
+    } catch (failure) { setError(errorMessage(failure, 'Your request could not be sent.')) } finally { setBusy(false) }
   }
 
   return <FormShell title="Ask for help" intro="Whatever you’re facing, you don’t have to carry it alone.">

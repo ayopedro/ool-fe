@@ -8,13 +8,10 @@ import { useConfirmation } from '../components/Confirmation'
 import { Loading } from '../components/Loading'
 import { getQuiz, saveToken, startQuiz, submitQuiz } from '../quizzes/api'
 import type { PublicQuiz, QuizEntry, QuizResultRow } from '../quizzes/api'
+import { errorMessage } from '../lib/errors'
 import '../quizzes/Quiz.css'
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
-
-function message(failure: unknown, fallback: string) {
-  return failure instanceof Error ? failure.message : fallback
-}
 
 function minutes(value: number) {
   return `${value} ${value === 1 ? 'minute' : 'minutes'}`
@@ -32,7 +29,7 @@ export function QuizPage() {
     if (authLoading) return
     let active = true
     getQuiz(code).then((value) => { if (active) { setQuiz(value); setError(null) } })
-      .catch((failure: unknown) => { if (active) setError(message(failure, 'This quiz could not be loaded.')) })
+      .catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'This quiz could not be loaded.')) })
     return () => { active = false }
   }, [code, authLoading, user?.id, attempt])
 
@@ -69,7 +66,7 @@ function QuizCover({ quiz, signedInAs, onStarted }: { quiz: PublicQuiz; signedIn
     if (!signedInAs && (!name.trim() || !email.trim())) { toast.error('Give your name and email address to start.'); return }
     setBusy(true)
     try { onStarted(await startQuiz(quiz.code, signedInAs ? undefined : { name: name.trim(), email: email.trim() })) }
-    catch (failure) { toast.error(message(failure, 'The quiz could not be started.')) }
+    catch (failure) { toast.error(errorMessage(failure, 'The quiz could not be started.')) }
     finally { setBusy(false) }
   }
 
@@ -139,7 +136,7 @@ function QuizRunner({ quiz, entry, onDone, onExpired }: { quiz: PublicQuiz; entr
       onDone(result)
     } catch (failure) {
       handedIn.current = false
-      toast.error(message(failure, 'Your answers could not be handed in.'))
+      toast.error(errorMessage(failure, 'Your answers could not be handed in.'))
       if (automatic) onExpired()
     } finally { setBusy(false) }
   }, [answers, clearDraft, entry.token, onDone, onExpired, quiz.code])
