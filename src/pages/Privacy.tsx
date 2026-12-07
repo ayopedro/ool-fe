@@ -5,7 +5,7 @@ import './ChurchPages.css'
 import './Privacy.css'
 
 const EMAIL = 'info@rccgsouthampton.org'
-const UPDATED = '5 December 2026'
+const UPDATED = '7 December 2026'
 
 const sections: { id: string; title: string }[] = [
   { id: 'who-we-are', title: 'Who we are' },
@@ -98,7 +98,7 @@ export function Privacy() {
             <thead><tr><th scope="col">What we do</th><th scope="col">Why we are allowed to</th></tr></thead>
             <tbody>
               <tr><td>Run your account, the community feed, walls, groups and the app</td><td>Our legitimate interest in building up and connecting the church family, which you sign up for</td></tr>
-              <tr><td>Welcome new people and follow up visitors</td><td>Our legitimate interest in welcoming and caring for people who contact us</td></tr>
+              <tr><td>Welcome new people and follow up visitors, including a one-off thank-you email on the Sunday evening after you first visit</td><td>Our legitimate interest in welcoming and caring for people who contact us</td></tr>
               <tr><td>Pray for you, offer counselling and pastoral care</td><td>Your request, and our work as a religious not-for-profit body</td></tr>
               <tr><td>Send the newsletter, weekly summary and reminder emails</td><td>Your consent. You can unsubscribe at any time.</td></tr>
               <tr><td>Send app notifications</td><td>Your consent, which you give and can withdraw in your phone’s settings</td></tr>
@@ -138,6 +138,7 @@ export function Privacy() {
       <Section id="how-long" title="How long we keep it">
         <ul>
           <li><strong>Your account</strong> is kept until you delete it. Deleting it removes your account and personal details for good. Anything you posted stays, shown as a deactivated account, so conversations still make sense.</li>
+          <li><strong>Unfinished sign-ups:</strong> if you start creating an account but don’t finish, we email you up to two reminders, then delete the details you gave us after 30 days.</li>
           <li><strong>Form submissions, prayer and counselling requests, and questions</strong> are kept only as long as we need them for the reason you gave them to us, and are reviewed regularly.</li>
           <li><strong>Giving records</strong> are kept for as long as the law requires for financial records.</li>
           <li><strong>Newsletter details</strong> are kept until you unsubscribe.</li>
@@ -149,7 +150,7 @@ export function Privacy() {
         <p>You can do much of this yourself:</p>
         <ul>
           <li>Change your details, photo and what members can see in <Link className="link" to="/portal/profile">your profile</Link></li>
-          <li>Choose which notifications and emails you get. Every email has an unsubscribe link.</li>
+          <li>Choose which notifications and emails you get. Every newsletter, weekly summary and event reminder has an unsubscribe link.</li>
           <li>Block people, and report posts or people that worry you</li>
           <li><Link className="link" to="/portal/delete-account">Delete your account</Link> on the website or from the app</li>
         </ul>

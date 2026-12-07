@@ -43,6 +43,9 @@
 .trivia-result p { margin: 0; }
 .trivia-verdict { font-size: 1.05rem; font-weight: 700; }
 .trivia-church, .trivia-next { color: var(--muted); font-size: .92rem; }
+.trivia-share { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; margin-top: .6rem; padding-top: .8rem; border-top: 1px solid rgb(28 22 43 / .08); }
+.trivia-share p { font-size: .92rem; font-weight: 600; }
+.trivia-share .btn { gap: .4rem; }
 
 .trivia-history h2 { margin-bottom: .9rem; font-size: 1.35rem; }
 .trivia-history-list { display: grid; gap: .6rem; margin: 0; padding: 0; list-style: none; }

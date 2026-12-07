@@ -3,7 +3,8 @@ import { Loading } from '../components/Loading'
 import type { OwnCelebration } from './ownCelebrations'
 import { Link } from 'react-router-dom'
 import { BookOpen, Cake, Check, HandHeart, Heart, MessageSquareQuote, Moon, PartyPopper, Radio, Sun, Sunrise } from 'lucide-react'
-import { celebrationLabel, celebrationWhen, getCelebrations, greetingFor, wishesFor } from './celebrations'
+import { celebrationLabel, celebrationWhen, getCelebrations, greetingFor, localDate, wishesFor } from './celebrations'
+import { Confetti } from '../components/Confetti'
 import type { Celebration } from './celebrations'
 import type { Mention } from './mentions'
 
@@ -39,6 +40,7 @@ export function OwnCelebrationBanner({ celebration, firstName }: { celebration: 
   const birthday = celebration.type === 'BIRTHDAY'
   return <section className={`own-celebration ${birthday ? 'is-birthday' : 'is-wedding'}`} aria-label={birthday ? 'Happy birthday' : 'Happy anniversary'}>
     <span className="own-celebration-confetti" aria-hidden="true" />
+    <Confetti onceKey={`${celebration.type}:${localDate()}`} />
     <span className="own-celebration-icon" aria-hidden="true">{birthday ? <Cake size={26} /> : <Heart size={26} />}</span>
     <div>
       <h2>{birthday ? `Happy birthday${firstName ? `, ${firstName}` : ''}! 🎉` : `Happy ${celebration.years ? `${ordinal(celebration.years)} ` : ''}anniversary${firstName ? `, ${firstName}` : ''}! 💍`}</h2>

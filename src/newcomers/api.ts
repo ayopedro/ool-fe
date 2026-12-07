@@ -31,6 +31,8 @@ export type NewcomerDetails = {
   message?: string | null
   wantsVisit?: boolean
   createAccount?: boolean
+  /** They agreed to the church keeping their details, as the privacy policy explains. */
+  consent?: boolean
 }
 
 export type Newcomer = {

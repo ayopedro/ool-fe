@@ -58,7 +58,7 @@ export function NewHere() {
           <Link className="btn btn-ghost btn-small" to="/visit">Plan your next visit</Link>
         </div> : <form className="newcomer-form" onSubmit={(event) => { void submit(event) }} noValidate>
           <NewcomerFields value={form} onChange={setForm} />
-          <label className="newcomer-check is-consent"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} /><span><strong>Keep my details so the church can follow up</strong><small>Only our welcome and pastoral teams see them. Ask us any time to remove them.</small></span></label>
+          <label className="newcomer-check is-consent"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} /><span><strong>Keep my details so the church can follow up</strong><small>Only our welcome and pastoral teams see them, as our <Link className="link" to="/privacy" target="_blank">privacy policy</Link> explains. If you give an email address, we’ll send you a thank-you on Sunday evening. Ask us any time to remove your details.</small></span></label>
           <label className="prayer-trap" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={website} onChange={(event) => setWebsite(event.target.value)} /></label>
           {error && <p className="error" role="alert">{error}</p>}
           <button className="btn" type="submit" disabled={busy}>{busy ? 'Sending…' : 'Send my details'}</button>

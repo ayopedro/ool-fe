@@ -75,7 +75,7 @@
 .admin-members-panel .admin-table-detailed { min-width: 58rem; }
 .admin-members-panel .admin-table-detailed td, .admin-members-panel .admin-table-detailed tbody th { white-space: normal; overflow-wrap: anywhere; }
 .admin-members-panel .admin-table-detailed td, .admin-members-panel .admin-table-detailed th { padding-top: 1.15rem; padding-bottom: 1.15rem; }
-.admin-panel > .directory-pagination { padding: 1rem 1.4rem; }
+.admin-panel > .pagination { margin: 0; padding: 1rem 1.4rem 1.2rem; border-top: 1px solid #f0edf2; }
 .admin-table-tools label { width: min(100%, 20rem); font-size: .8rem; }
 .admin-table-tools label:nth-child(2) { width: 10rem; }
 .admin-table-tools input, .admin-table-tools select { width: 100%; min-height: 2.75rem; padding: .6rem .75rem; border: 1px solid #d8cfdd; border-radius: .5rem; background: #fff; color: #2b1f40; font: 400 .9rem var(--sans); }

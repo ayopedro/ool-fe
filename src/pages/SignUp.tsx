@@ -31,7 +31,7 @@ export function SignUp() {
   })
   type Values = z.infer<typeof schema>
   const { register, handleSubmit, control, setValue, setError: setFieldError, formState: { errors } } = useForm<Values>({
-    resolver: zodResolver(schema), defaultValues: { firstName: '', lastName: '', email: '', code: '', password: '', acceptTerms: false },
+    resolver: zodResolver(schema), defaultValues: { firstName: '', lastName: '', email: params.get('email')?.trim().slice(0, 320) ?? '', code: '', password: '', acceptTerms: false },
   })
   const email = useWatch({ control, name: 'email' })
   const [token, setToken] = useState('')
