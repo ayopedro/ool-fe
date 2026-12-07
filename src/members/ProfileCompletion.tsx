@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CheckCircle2, ChevronRight, Circle, X } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import { completionPercent, completionSteps, type CompletionStep } from './completion'
 import type { OwnMember } from './types'
+import { useQuery } from '@tanstack/react-query'
 import './ProfileCompletion.css'
 
 type Details = Pick<OwnMember, 'phone' | 'gender' | 'dateOfBirth'>
@@ -22,28 +23,28 @@ function isDismissed(userId: string) {
  */
 export function ProfileCompletion({ details, onProfilePage = false }: { details?: Details | null; onProfilePage?: boolean }) {
   const { user, request } = useAuth()
-  const [loaded, setLoaded] = useState<{ userId: string; member: Details | null; teams: number } | null>(null)
   const userId = user?.id
   // Hidden from the feed once dismissed; it stays on the profile page.
   const [dismissedFor, setDismissedFor] = useState<string | null>(null)
   const dismissed = !onProfilePage && Boolean(userId) && (dismissedFor === userId || isDismissed(userId!))
   const fetchMember = details === undefined
 
-  useEffect(() => {
-    if (!userId || dismissed) return
-    let active = true
-    Promise.all([
-      fetchMember ? request<OwnMember>('members/me') : Promise.resolve(null),
-      request<unknown[]>('groups/mine'),
-      request<unknown[]>('departments/mine'),
-    ]).then(([member, groups, departments]) => {
-      if (active) setLoaded({ userId, member, teams: groups.length + departments.length })
-    }).catch(() => { /* leave it hidden */ })
-    return () => { active = false }
-  }, [userId, request, fetchMember, dismissed])
+  // If anything fails to load, it stays hidden.
+  const { data: loaded } = useQuery({
+    queryKey: ['profile-completion', userId, fetchMember],
+    enabled: Boolean(userId) && !dismissed,
+    queryFn: async () => {
+      const [member, groups, departments] = await Promise.all([
+        fetchMember ? request<OwnMember>('members/me') : Promise.resolve(null),
+        request<unknown[]>('groups/mine'),
+        request<unknown[]>('departments/mine'),
+      ])
+      return { member, teams: groups.length + departments.length }
+    },
+  })
 
   const member = details === undefined ? loaded?.member : details
-  if (dismissed || !user?.profile || !loaded || loaded.userId !== userId || !member) return null
+  if (dismissed || !user?.profile || !loaded || !member) return null
   const steps = completionSteps({ ...member, photoUrl: user.profile.photoUrl, teams: loaded.teams })
   const percent = completionPercent(steps)
   if (percent === 100) return null

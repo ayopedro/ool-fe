@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { ImageUpload } from '../components/ImageUpload'
 import { Loading } from '../components/Loading'
 import { toast } from 'sonner'
@@ -23,6 +23,7 @@ import { AdminPageHeader } from '../components/AdminPageHeader'
 import { Modal } from '../components/Modal'
 import { RosterButton, RosterList, RosterPager, RosterSearch, RosterSection } from '../components/MemberRoster'
 import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
 
 const empty: GroupValues = { name: '', tagline: '', description: '', leader: '', activities: '', image: '', audience: '', hue: '', access: 'open', allowRota: false, isPrivate: false, gender: '' }
 const fields = ['name', 'tagline', 'description', 'leader', 'activities', 'image', 'audience', 'hue', 'access', 'allowRota', 'isPrivate', 'gender'] as const
@@ -46,27 +47,17 @@ export function AdminGroups() {
 function GroupManager({ canWrite, canDelete, canReadMembers, canWriteMembers }: { canWrite: boolean; canDelete: boolean; canReadMembers: boolean; canWriteMembers: boolean }) {
   const confirm = useConfirmation()
   const { retryDirectory } = useContent()
-  const [groups, setGroups] = useState<Group[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [attempt, setAttempt] = useState(0)
+  const { data: groups, error, reload, setData: setGroups } = useLoad(['groups', 'admin'], listGroups, 'Could not load groups.')
   const [busy, setBusy] = useState(false)
   const [editing, setEditing] = useState<Group | 'new' | null>(null)
   const [selected, setSelected] = useState<Group | null>(null)
 
-  useEffect(() => {
-    let active = true
-    listGroups().then((items) => { if (active) { setGroups(items); setError(null) } })
-      .catch((failure: unknown) => { if (active) setError(message(failure)) })
-    return () => { active = false }
-  }, [attempt])
-
   async function archive(group: Group) {
     if (busy || !await confirm({ message: `Archive “${group.name}”? It will no longer appear in the directory.`, confirmLabel: 'Archive group' })) return
     setBusy(true)
-    setError(null)
     try {
       await archiveGroup(group.id)
-      setGroups((previous) => previous?.filter((item) => item.id !== group.id) ?? null)
+      setGroups((previous) => previous?.filter((item) => item.id !== group.id))
       if (selected?.id === group.id) setSelected(null)
       if (editing !== 'new' && editing?.id === group.id) setEditing(null)
       toast.success('Group archived.')
@@ -77,10 +68,9 @@ function GroupManager({ canWrite, canDelete, canReadMembers, canWriteMembers }: 
   async function remove(group: Group) {
     if (busy || !await confirm({ message: `Permanently delete “${group.name}”? Its posts, members, requests and rotas will be removed. This cannot be undone.`, confirmLabel: 'Delete group' })) return
     setBusy(true)
-    setError(null)
     try {
       await deleteGroup(group.id)
-      setGroups((previous) => previous?.filter((item) => item.id !== group.id) ?? null)
+      setGroups((previous) => previous?.filter((item) => item.id !== group.id))
       if (selected?.id === group.id) setSelected(null)
       if (editing !== 'new' && editing?.id === group.id) setEditing(null)
       toast.success('Group deleted.')
@@ -94,7 +84,7 @@ function GroupManager({ canWrite, canDelete, canReadMembers, canWriteMembers }: 
       <Link className="admin-outline-button" to="/groups">View public directory</Link>
       {canWrite && <button className="btn btn-small" type="button" disabled={busy} onClick={() => setEditing('new')}><Plus size={16} aria-hidden="true" />Create group</button>}
     </div>
-    {error && <div role="alert"><p className="error">{error}</p><button className="newsletter-text-button" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Reload groups</button></div>}
+    {error && <div role="alert"><p className="error">{error}</p><button className="newsletter-text-button" type="button" onClick={reload}>Reload groups</button></div>}
     {editing && <Modal open size="large" title={editing === 'new' ? 'Create group' : `Edit ${editing.name}`} description="Public groups appear in the church groups directory; private groups are visible to their members." onClose={() => setEditing(null)}><GroupEditor key={editing === 'new' ? 'new' : editing.id} group={editing === 'new' ? null : editing} onCancel={() => setEditing(null)} onSaved={(saved) => {
       setGroups((previous) => [...(previous ?? []).filter((item) => item.id !== saved.id), saved].sort((a, b) => a.name.localeCompare(b.name)))
       if (selected?.id === saved.id) setSelected(saved)
@@ -116,7 +106,7 @@ function GroupManager({ canWrite, canDelete, canReadMembers, canWriteMembers }: 
         ]} />
       </article>)}
     </div>}
-    {selected && <Modal open size="large" title={`Members of ${selected.name}`} description="Review join requests and add or remove members." onClose={() => { setSelected(null); setAttempt((n) => n + 1) }}><GroupMembers key={selected.id} group={selected} canRead={canReadMembers} canWrite={canWriteMembers} /></Modal>}
+    {selected && <Modal open size="large" title={`Members of ${selected.name}`} description="Review join requests and add or remove members." onClose={() => { setSelected(null); reload() }}><GroupMembers key={selected.id} group={selected} canRead={canReadMembers} canWrite={canWriteMembers} /></Modal>}
   </div>
 }
 
@@ -166,43 +156,28 @@ function GroupEditor({ group, onCancel, onSaved }: { group: Group | null; onCanc
 
 function GroupMembers({ group, canRead, canWrite }: { group: Group; canRead: boolean; canWrite: boolean }) {
   const confirm = useConfirmation()
-  const [members, setMembers] = useState<GroupPerson[] | null>(null)
-  const [requests, setRequests] = useState<GroupPerson[] | null>(null)
-  const [loadError, setLoadError] = useState<string | null>(null)
-  const [attempt, setAttempt] = useState(0)
   const [busy, setBusy] = useState(false)
   const [query, setQuery] = useState('')
   const [search, setSearch] = useState<string | null>(null)
-  const [searchAttempt, setSearchAttempt] = useState(0)
   const [page, setPage] = useState(1)
-  const [results, setResults] = useState<Awaited<ReturnType<typeof searchMembers>> | null>(null)
-  const [searchError, setSearchError] = useState<string | null>(null)
   const [leaderId, setLeaderId] = useState(group.leaderMemberId ?? null)
 
-  useEffect(() => {
-    let active = true
-    Promise.all([canRead ? listGroupMembers(group.id) : Promise.resolve(null), canWrite ? listGroupRequests(group.id) : Promise.resolve(null)])
-      .then(([loadedMembers, loadedRequests]) => { if (active) { setMembers(loadedMembers); setRequests(loadedRequests); setLoadError(null) } })
-      .catch((failure: unknown) => { if (active) setLoadError(message(failure)) })
-    return () => { active = false }
-  }, [group.id, canRead, canWrite, attempt])
-  useEffect(() => {
-    if (search === null) return
-    let active = true
-    searchMembers(search, page).then((data) => { if (active) { setResults(data); setSearchError(null) } })
-      .catch((failure: unknown) => { if (active) setSearchError(message(failure)) })
-    return () => { active = false }
-  }, [search, page, searchAttempt])
+  const roster = useLoad(['groups', group.id, 'roster', canRead, canWrite], () => Promise.all([canRead ? listGroupMembers(group.id) : Promise.resolve(null), canWrite ? listGroupRequests(group.id) : Promise.resolve(null)]), 'Could not load the group’s members.')
+  const [members, requests] = roster.data ?? [null, null]
+  const loadError = roster.error
+  const found = useLoad(['members', 'search', search, page], () => searchMembers(search ?? '', page), 'Could not search members.', { enabled: search !== null })
+  const results = found.data
+  const searchError = found.error
 
   async function change(action: () => Promise<null>, question?: string) {
     if (busy || (question && !await confirm({ message: question, confirmLabel: 'Continue' }))) return
     setBusy(true)
-    try { await action(); toast.success('Group membership updated.'); setAttempt((n) => n + 1) } catch (failure) { toast.error(message(failure)) } finally { setBusy(false) }
+    try { await action(); toast.success('Group membership updated.'); roster.reload() } catch (failure) { toast.error(message(failure)) } finally { setBusy(false) }
   }
   const name = (person: GroupPerson) => `${person.member.firstName} ${person.member.lastName}`
 
   return <div className="admin-group-members">
-    {loadError && <p className="roster-status" role="alert">{loadError}<button type="button" onClick={() => { setLoadError(null); setAttempt((n) => n + 1) }}>Try again</button></p>}
+    {loadError && <p className="roster-status" role="alert">{loadError}<button type="button" onClick={roster.reload}>Try again</button></p>}
     {canWrite && requests && requests.length > 0 && <RosterSection title="Join requests" count={requests.length}>
       <RosterList label="Join requests" empty="No pending requests." people={requests.map((person) => ({ id: person.member.id, name: name(person), note: 'Wants to join' }))}
         actions={(person) => <>
@@ -220,13 +195,13 @@ function GroupMembers({ group, canRead, canWrite }: { group: Group; canRead: boo
           </> : undefined} />}
     </RosterSection>}
     {canWrite && group.access !== 'information-only' && <RosterSection title="Add a member">
-      <RosterSearch label="Search active members" value={query} onChange={setQuery} onSubmit={() => { setResults(null); setSearchError(null); setPage(1); setSearch(query.trim()); setSearchAttempt((n) => n + 1) }} />
+      <RosterSearch label="Search active members" value={query} onChange={setQuery} onSubmit={() => { setPage(1); setSearch(query.trim()); if (search === query.trim()) found.reload() }} />
       {search !== null && !results && !searchError && <Loading className="roster-status">Searching members…</Loading>}
-      {searchError && <p className="roster-status" role="alert">{searchError}<button type="button" onClick={() => { setSearchError(null); setSearchAttempt((n) => n + 1) }}>Try again</button></p>}
+      {searchError && <p className="roster-status" role="alert">{searchError}<button type="button" onClick={found.reload}>Try again</button></p>}
       {results && <>
         <RosterList label="Member search results" empty="No members found." people={results.data.map((person) => ({ id: person.id, name: person.name, note: members?.some((entry) => entry.member.id === person.id) ? 'Already a member' : undefined }))}
           actions={(person) => { const isMember = Boolean(members?.some((entry) => entry.member.id === person.id)); return <RosterButton label={isMember ? `${person.name} is already a member` : `Add ${person.name}`} tone="add" disabled={busy || isMember} onClick={() => { void change(() => addGroupMember(group.id, person.id)) }}><UserPlus size={17} aria-hidden="true" /></RosterButton> }} />
-        <RosterPager page={results.page} totalPages={results.totalPages} onPage={(next) => { setResults(null); setPage(next) }} />
+        <RosterPager page={results.page} totalPages={results.totalPages} onPage={setPage} />
       </>}
     </RosterSection>}
   </div>

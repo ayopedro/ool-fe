@@ -14,6 +14,8 @@ import { searchAccessAccounts } from '../access/api'
 import { effectiveScopeIds, groupScopes, includedBy, matchesScope, scopeIdsToSave } from '../access/scopes'
 import type { Scope } from '../access/scopes'
 import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
+import { queryClient } from '../lib/queryClient'
 import './AdminDashboard.css'
 import './AdminAccess.css'
 
@@ -56,37 +58,27 @@ function AccessHeading({ children }: { children?: React.ReactNode }) {
 function AccessManager({ canManage, canDelete }: { canManage: boolean; canDelete: boolean }) {
   const { request } = useAuth()
   const confirm = useConfirmation()
-  const [profiles, setProfiles] = useState<Profile[] | null>(null)
-  const [accountCounts, setAccountCounts] = useState<AccountTypeCounts | null>(null)
-  const [accountError, setAccountError] = useState<string | null>(null)
-  const [scopes, setScopes] = useState<Scope[]>([])
-  const [attempt, setAttempt] = useState(0)
-  const [error, setError] = useState<string | null>(null)
+  const settings = useLoad(['access', 'settings'], async () => {
+    const [profiles, scopes] = await Promise.all([request<Profile[]>('access/profiles'), request<Scope[]>('access/scopes')])
+    return { profiles, scopes }
+  }, 'Could not load access settings.')
+  const profiles = settings.data?.profiles ?? null
+  const scopes = settings.data?.scopes ?? []
+  const { error } = settings
+  const counts = useLoad(['access', 'account-types'], () => request<AccountTypeCounts>('access/account-types'), 'Could not load account types.')
+  const accountCounts = counts.data
+  const accountError = counts.error
+  // Roles and who holds them change together.
+  const refresh = () => { void queryClient.invalidateQueries({ queryKey: ['access'] }) }
   const [busy, setBusy] = useState(false)
   const [editorProfile, setEditorProfile] = useState<Profile | 'new' | null>(null)
   const [assignOpen, setAssignOpen] = useState(false)
   const [openType, setOpenType] = useState<(typeof ACCOUNT_TYPES)[number] | null>(null)
 
-  useEffect(() => {
-    let active = true
-    Promise.all([request<Profile[]>('access/profiles'), request<Scope[]>('access/scopes')])
-      .then(([profiles, scopes]) => { if (active) { setProfiles(profiles); setScopes(scopes); setError(null) } })
-      .catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'Could not load access settings.')) })
-    return () => { active = false }
-  }, [request, attempt])
-
-  useEffect(() => {
-    let active = true
-    request<AccountTypeCounts>('access/account-types')
-      .then((counts) => { if (active) { setAccountCounts(counts); setAccountError(null) } })
-      .catch((failure: unknown) => { if (active) setAccountError(errorMessage(failure, 'Could not load account types.')) })
-    return () => { active = false }
-  }, [request, attempt])
-
   async function remove(profile: Profile) {
     if (busy || !await confirm({ message: `Delete the “${profile.name}” role? Anyone assigned to it will lose these permissions.`, confirmLabel: 'Delete role' })) return
     setBusy(true)
-    try { await request(`access/profiles/${encodeURIComponent(profile.id)}`, 'DELETE'); toast.success('Role deleted.'); setAttempt((n) => n + 1) }
+    try { await request(`access/profiles/${encodeURIComponent(profile.id)}`, 'DELETE'); toast.success('Role deleted.'); refresh() }
     catch (failure) { toast.error(errorMessage(failure, 'Could not delete the role.')) } finally { setBusy(false) }
   }
 
@@ -100,8 +92,8 @@ function AccessManager({ canManage, canDelete }: { canManage: boolean; canDelete
       </>}
     </AccessHeading>
 
-    {error && <p className="access-notice error" role="alert">{error} {!profiles && <button className="access-link-button" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button>}</p>}
-    {accountError && <p className="access-notice error" role="alert">{accountError} <button className="access-link-button" type="button" onClick={() => { setAccountError(null); setAttempt((n) => n + 1) }}>Try again</button></p>}
+    {error && <p className="access-notice error" role="alert">{error} {!profiles && <button className="access-link-button" type="button" onClick={settings.reload}>Try again</button>}</p>}
+    {accountError && <p className="access-notice error" role="alert">{accountError} <button className="access-link-button" type="button" onClick={counts.reload}>Try again</button></p>}
     {!profiles && !error && <Loading>Loading access settings…</Loading>}
 
     {accountCounts && <section aria-labelledby="access-account-types-title">
@@ -141,7 +133,7 @@ function AccessManager({ canManage, canDelete }: { canManage: boolean; canDelete
     </section>}
 
     {profiles && canManage && editorProfile && <RoleEditorModal key={editorProfile === 'new' ? 'new' : editorProfile.id} profile={editorProfile === 'new' ? null : editorProfile} scopes={scopes}
-      onClose={() => setEditorProfile(null)} onSaved={() => { setEditorProfile(null); setAttempt((n) => n + 1) }} />}
+      onClose={() => setEditorProfile(null)} onSaved={() => { setEditorProfile(null); refresh() }} />}
     {openType && <AccountTypeModal key={openType.type} type={openType.type} label={openType.label} description={openType.description} count={accountCounts?.[openType.type] ?? 0} request={request} onClose={() => setOpenType(null)} />}
     {profiles && assignOpen && <AssignAccessModal profiles={profiles} canManage={canManage} onClose={() => setAssignOpen(false)} />}
   </div>
@@ -160,8 +152,6 @@ function AccountTypeModal({ type, label, description, count, request, onClose }:
   const [typed, setTyped] = useState('')
   // What's searched: what was typed, once they pause.
   const [search, setSearch] = useState('')
-  const [state, setState] = useState<{ key: string; result: AccountTypePage | null; error: string | null }>({ key: '', result: null, error: null })
-  const key = `${page}:${search}`
 
   useEffect(() => {
     const next = typed.trim()
@@ -170,18 +160,9 @@ function AccountTypeModal({ type, label, description, count, request, onClose }:
     return () => clearTimeout(timer)
   }, [typed, search])
 
-  useEffect(() => {
-    let active = true
-    const query = new URLSearchParams({ page: String(page) })
-    if (search) query.set('search', search)
-    request<AccountTypePage>(`access/account-types/${type}/users?${query}`)
-      .then((result) => { if (active) setState({ key, result, error: null }) })
-      .catch((failure: unknown) => { if (active) setState({ key, result: null, error: errorMessage(failure, `Could not load ${label.toLowerCase()}.`) }) })
-    return () => { active = false }
-  }, [key, label, page, request, search, type])
-
-  const result = state.key === key ? state.result : null
-  const error = state.key === key ? state.error : null
+  const query = new URLSearchParams({ page: String(page) })
+  if (search) query.set('search', search)
+  const { data: result, error } = useLoad(['access', 'account-types', type, page, search], () => request<AccountTypePage>(`access/account-types/${type}/users?${query}`), `Could not load ${label.toLowerCase()}.`)
   const showRoles = type === 'admin'
   return <Modal open size="large" title={`${label} (${count.toLocaleString('en-GB')})`} description={description} onClose={onClose}
     footer={result && result.totalPages > 1 ? <div className="access-account-pages">

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Loading } from '../components/Loading'
 import { formatDateTime } from '../lib/dates'
 import { toast } from 'sonner'
@@ -35,6 +35,8 @@ import { ExploreHeading, YourMemberships } from '../components/YourMemberships'
 import { useMyMemberships } from '../community/memberships'
 import { ReportButton } from '../safety/ReportButton'
 import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
+import { usePagedList } from '../hooks/usePagedList'
 
 const meetingDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
@@ -98,49 +100,16 @@ export function FellowshipDirectory() {
   const mineIds = new Set((mine.items ?? []).filter((item) => !item.pending).map((item) => item.id))
   const [area, setArea] = useState('')
   const [search, setSearch] = useState('')
-  const [fellowships, setFellowships] = useState<Fellowship[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [attempt, setAttempt] = useState(0)
-  const [nextCursor, setNextCursor] = useState<string | null>(null)
-  const [loadingMore, setLoadingMore] = useState(false)
-  const [moreError, setMoreError] = useState<string | null>(null)
-  const searchVersion = useRef(0)
-
-  useEffect(() => {
-    let active = true
-    searchVersion.current += 1
-    setLoading(true)
-    setError(null)
-    setMoreError(null)
-    listFellowships(area).then((page) => {
-      if (active) {
-        setFellowships(page.items)
-        setNextCursor(page.nextCursor)
-      }
-    }).catch((failure: unknown) => {
-      if (active) setError(errorMessage(failure, 'House fellowships could not be loaded.'))
-    }).finally(() => {
-      if (active) setLoading(false)
-    })
-    return () => { active = false }
-  }, [area, attempt])
+  const list = usePagedList(['fellowships', 'list', area], (cursor: string | null) => listFellowships(area, cursor ?? undefined), (page) => page.nextCursor, 'House fellowships could not be loaded.')
+  const fellowships = list.items ?? []
+  const loading = !list.items && !list.error
+  const { error } = list
+  const [moreError, setMoreError] = useState<{ area: string; message: string } | null>(null)
 
   async function loadMore() {
-    if (!nextCursor || loadingMore) return
-    const version = searchVersion.current
-    setLoadingMore(true)
     setMoreError(null)
-    try {
-      const page = await listFellowships(area, nextCursor)
-      if (searchVersion.current !== version) return
-      setFellowships((current) => [...current, ...page.items])
-      setNextCursor(page.nextCursor)
-    } catch (failure) {
-      if (searchVersion.current === version) setMoreError(errorMessage(failure, 'More fellowships could not be loaded.'))
-    } finally {
-      setLoadingMore(false)
-    }
+    const failure = await list.loadMore('More fellowships could not be loaded.')
+    if (failure) setMoreError({ area, message: failure })
   }
 
   async function submitSearch(event: FormEvent<HTMLFormElement>) {
@@ -172,7 +141,7 @@ export function FellowshipDirectory() {
       </form>
 
       {loading && <Loading className="fellowship-status">Finding house fellowships…</Loading>}
-      {error && <div className="fellowship-message fellowship-message-error" role="alert"><p>{error}</p><button className="btn btn-small" type="button" onClick={() => setAttempt((value) => value + 1)}>Try again</button></div>}
+      {error && <div className="fellowship-message fellowship-message-error" role="alert"><p>{error}</p><button className="btn btn-small" type="button" onClick={list.reload}>Try again</button></div>}
       {!loading && !error && fellowships.length === 0 && <div className="fellowship-empty">
         <h2>{area ? 'No fellowships found in this area yet' : 'No house fellowships listed yet'}</h2>
         <p>{area ? 'Try another neighbourhood or town.' : 'Please check back later for a fellowship near you.'}</p>
@@ -195,8 +164,8 @@ export function FellowshipDirectory() {
               <Link className="fellowship-open-link" to={portalPath(`/fellowships/${encodeURIComponent(fellowship.id)}`)}>Visit fellowship <span aria-hidden="true">→</span></Link>
             </div>
           </article>)}
-          {moreError && <p className="fellowship-error" role="alert">{moreError}</p>}
-          {nextCursor && <button className="btn btn-ghost" type="button" disabled={loadingMore} onClick={loadMore}>{loadingMore ? 'Loading…' : 'Load more'}</button>}
+          {moreError?.area === area && <p className="fellowship-error" role="alert">{moreError.message}</p>}
+          {list.hasMore && <button className="btn btn-ghost" type="button" disabled={list.loadingMore} onClick={() => { void loadMore() }}>{list.loadingMore ? 'Loading…' : 'Load more'}</button>}
         </div>
       )}
     </div>
@@ -208,18 +177,6 @@ export function FellowshipDetail() {
   const { id = '' } = useParams()
   const { user, loading: authLoading } = useAuth()
   const confirm = useConfirmation()
-  const [fellowship, setFellowship] = useState<Fellowship | null>(null)
-  const [posts, setPosts] = useState<FellowshipPost[]>([])
-  const [location, setLocation] = useState<string | null>(null)
-  const [locationLoading, setLocationLoading] = useState(false)
-  const [loading, setLoading] = useState(true)
-  const [wallLoading, setWallLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [wallError, setWallError] = useState<string | null>(null)
-  const [locationError, setLocationError] = useState<string | null>(null)
-  const [requests, setRequests] = useState<MembershipRequest[]>([])
-  const [requestsError, setRequestsError] = useState<string | null>(null)
-  const [requestsLoading, setRequestsLoading] = useState(false)
   const [requestBusy, setRequestBusy] = useState(false)
   const [postBusy, setPostBusy] = useState(false)
   const [deletingPostId, setDeletingPostId] = useState<string | null>(null)
@@ -228,75 +185,26 @@ export function FellowshipDetail() {
   const [replyOpen, setReplyOpen] = useState<Record<string, boolean>>({})
   const [actionError, setActionError] = useState<string | null>(null)
   const [busyMemberId, setBusyMemberId] = useState<string | null>(null)
-  const [detailAttempt, setDetailAttempt] = useState(0)
-  const [wallAttempt, setWallAttempt] = useState(0)
-  const [wallCursor, setWallCursor] = useState<string | null>(null)
-  const [loadingMorePosts, setLoadingMorePosts] = useState(false)
   const [replyPages, setReplyPages] = useState<Record<string, { loading: boolean; error: string | null; empty: boolean }>>({})
   const replyRequests = useRef(new Set<string>())
-  const wallVersion = useRef(0)
+  const detail = useLoad(['fellowships', id, user?.id], () => getFellowship(id), 'This fellowship could not be loaded.', { enabled: !authLoading })
+  const fellowship = detail.data
+  const setFellowship = detail.setData
+  const loading = authLoading || detail.query.isPending || (detail.query.isFetching && !fellowship)
+  const { error } = detail
   const fellowshipId = fellowship?.id
+  const wall = usePagedList(['fellowships', fellowshipId, 'wall'], (cursor: string | null) => getFellowshipWall(fellowshipId ?? '', cursor ?? undefined), (page) => page.nextCursor, 'The fellowship wall could not be loaded.', { enabled: Boolean(fellowshipId) })
+  const posts = wall.items ?? []
+  const setPosts = wall.setItems
+  const wallLoading = !wall.items && !wall.error
+  const wallError = wall.error
   const locationFellowshipId = fellowship?.meetingMode !== 'ONLINE' ? fellowship?.id : undefined
 
-  useEffect(() => {
-    if (authLoading) return
-    let active = true
-    setLoading(true)
-    setFellowship(null)
-    setError(null)
-    getFellowship(id).then((item) => {
-      if (active) setFellowship(item)
-    }).catch((failure: unknown) => {
-      if (active) setError(errorMessage(failure, 'This fellowship could not be loaded.'))
-    }).finally(() => {
-      if (active) setLoading(false)
-    })
-    return () => { active = false }
-  }, [id, user?.id, authLoading, detailAttempt])
-
-  useEffect(() => {
-    if (!fellowshipId) return
-    let active = true
-    wallVersion.current += 1
-    replyRequests.current.clear()
-    setReplyPages({})
-    setWallLoading(true)
-    setWallError(null)
-    getFellowshipWall(fellowshipId).then((page) => {
-      if (active) {
-        setPosts(page.items)
-        setWallCursor(page.nextCursor)
-      }
-    }).catch((failure: unknown) => {
-      if (active) setWallError(errorMessage(failure, 'The fellowship wall could not be loaded.'))
-    }).finally(() => {
-      if (active) setWallLoading(false)
-    })
-    return () => {
-      active = false
-      wallVersion.current += 1
-    }
-  }, [fellowshipId, wallAttempt])
-
-  useEffect(() => {
-    if (!user || !locationFellowshipId) {
-      setLocation(null)
-      setLocationError(null)
-      return
-    }
-    let active = true
-    setLocation(null)
-    setLocationError(null)
-    setLocationLoading(true)
-    getMeetingLocation(locationFellowshipId).then(({ address }) => {
-      if (active) setLocation(address)
-    }).catch((failure: unknown) => {
-      if (active) setLocationError(errorMessage(failure, 'The meeting address could not be loaded.'))
-    }).finally(() => {
-      if (active) setLocationLoading(false)
-    })
-    return () => { active = false }
-  }, [user, locationFellowshipId])
+  const showLocation = Boolean(user && locationFellowshipId)
+  const meeting = useLoad(['fellowships', locationFellowshipId, 'location'], () => getMeetingLocation(locationFellowshipId ?? '').then(({ address }) => address), 'The meeting address could not be loaded.', { enabled: showLocation })
+  const location = showLocation ? meeting.data : null
+  const locationError = showLocation ? meeting.error : null
+  const locationLoading = showLocation && meeting.query.isFetching
 
   const isLeader = Boolean(user && fellowship?.currentUserMembershipState === 'LEADER')
   const canPost = Boolean(user && fellowship && ['MEMBER', 'LEADER'].includes(fellowship.currentUserMembershipState ?? ''))
@@ -304,24 +212,12 @@ export function FellowshipDetail() {
   const canReviewRequests = isLeader || isManager
   const canDeletePost = (post: FellowshipPost) => Boolean(user && (post.author.id === user.id || isLeader || isManager))
 
-  useEffect(() => {
-    if (!canReviewRequests || !fellowshipId) {
-      setRequests([])
-      setRequestsError(null)
-      return
-    }
-    let active = true
-    setRequestsLoading(true)
-    setRequestsError(null)
-    getMembershipRequests(fellowshipId).then((items) => {
-      if (active) setRequests(items)
-    }).catch((failure: unknown) => {
-      if (active) setRequestsError(errorMessage(failure, 'Membership requests could not be loaded.'))
-    }).finally(() => {
-      if (active) setRequestsLoading(false)
-    })
-    return () => { active = false }
-  }, [fellowshipId, canReviewRequests])
+  const reviewing = canReviewRequests && Boolean(fellowshipId)
+  const pending = useLoad(['fellowships', fellowshipId, 'requests'], () => getMembershipRequests(fellowshipId ?? ''), 'Membership requests could not be loaded.', { enabled: reviewing })
+  const requests = reviewing ? pending.data ?? [] : []
+  const requestsError = reviewing ? pending.error : null
+  const requestsLoading = reviewing && pending.query.isFetching
+  const setRequests = (update: (current: MembershipRequest[]) => MembershipRequest[]) => pending.setData((current) => update(current ?? []))
 
   async function joinFellowship() {
     if (requestBusy) return
@@ -397,37 +293,31 @@ export function FellowshipDetail() {
   }
 
   async function loadMorePosts() {
-    if (!wallCursor || !fellowshipId || loadingMorePosts) return
-    setLoadingMorePosts(true)
     setActionError(null)
-    try {
-      const page = await getFellowshipWall(fellowshipId, wallCursor)
-      setPosts((current) => [...current, ...page.items])
-      setWallCursor(page.nextCursor)
-    } catch (failure) {
-      setActionError(errorMessage(failure, 'More posts could not be loaded.'))
-    } finally {
-      setLoadingMorePosts(false)
-    }
+    const failure = await wall.loadMore('More posts could not be loaded.')
+    if (failure) setActionError(failure)
+  }
+
+  function reloadWall() {
+    replyRequests.current.clear()
+    setReplyPages({})
+    wall.reload()
   }
 
   async function loadMoreReplies(post: FellowshipPost) {
     if (!fellowshipId || !post.repliesNextCursor || replyRequests.current.has(post.id)) return
-    const version = wallVersion.current
     replyRequests.current.add(post.id)
     setReplyPages((current) => ({ ...current, [post.id]: { loading: true, error: null, empty: false } }))
     try {
       const page = await getFellowshipReplies(fellowshipId, post.id, post.repliesNextCursor)
-      if (wallVersion.current !== version) return
       setPosts((current) => current.map((item) => item.id === post.id
         ? { ...item, replies: mergeReplies(item.replies ?? [], page.items), repliesNextCursor: page.nextCursor }
         : item))
       setReplyPages((current) => ({ ...current, [post.id]: { loading: false, error: null, empty: page.items.length === 0 && !page.nextCursor } }))
     } catch (failure) {
-      if (wallVersion.current !== version) return
       setReplyPages((current) => ({ ...current, [post.id]: { loading: false, error: errorMessage(failure, 'More replies could not be loaded.'), empty: false } }))
     } finally {
-      if (wallVersion.current === version) replyRequests.current.delete(post.id)
+      replyRequests.current.delete(post.id)
     }
   }
 
@@ -465,7 +355,7 @@ export function FellowshipDetail() {
   if (loading) return <div className="fellowships fellowship-detail page-top"><Loading>Loading fellowship…</Loading></div>
   if (error || !fellowship) return <div className="fellowships fellowship-detail page-top">
     <Link className="fellowship-back" to={portalPath('/fellowships')}><ArrowLeft size={17} aria-hidden="true" /> All house fellowships</Link>
-    <div className="fellowship-message fellowship-message-error" role="alert"><p>{error ?? 'This fellowship could not be found.'}</p><button className="btn btn-small" type="button" onClick={() => setDetailAttempt((value) => value + 1)}>Try again</button></div>
+    <div className="fellowship-message fellowship-message-error" role="alert"><p>{error ?? 'This fellowship could not be found.'}</p><button className="btn btn-small" type="button" onClick={detail.reload}>Try again</button></div>
   </div>
 
   const membershipStatus = fellowship.currentUserMembershipState
@@ -529,10 +419,10 @@ export function FellowshipDetail() {
         {canPost ? <PostComposer id="fellowship-post" draft={postBody} onDraftChange={setPostBody} onShare={submitPost} busy={postBusy} /> : <p className="fellowship-posting-note">{user ? 'Only approved members can post or reply.' : 'Posts are public. Sign in and request membership to join the conversation.'}</p>}
         {actionError && <p className="fellowship-error" role="alert">{actionError}</p>}
         {wallLoading && <Loading>Loading the wall…</Loading>}
-        {wallError && <div className="fellowship-message fellowship-message-error" role="alert"><p>{wallError}</p><button className="btn btn-small" type="button" onClick={() => setWallAttempt((value) => value + 1)}>Try again</button></div>}
+        {wallError && <div className="fellowship-message fellowship-message-error" role="alert"><p>{wallError}</p><button className="btn btn-small" type="button" onClick={reloadWall}>Try again</button></div>}
         {!wallLoading && !wallError && posts.length === 0 && <p className="fellowship-empty-wall">There are no posts yet. {canPost ? 'Start the conversation.' : 'Check back for updates.'}</p>}
         {!wallLoading && !wallError && posts.length > 0 && <div className="fellowship-post-list">{posts.map((post) => renderPost(post))}</div>}
-        {!wallError && wallCursor && <button className="btn btn-ghost" type="button" disabled={loadingMorePosts} onClick={loadMorePosts}>{loadingMorePosts ? 'Loading…' : 'Load more posts'}</button>}
+        {!wallError && wall.hasMore && <button className="btn btn-ghost" type="button" disabled={wall.loadingMore} onClick={() => { void loadMorePosts() }}>{wall.loadingMore ? 'Loading…' : 'Load more posts'}</button>}
       </section>
     </div>
   )

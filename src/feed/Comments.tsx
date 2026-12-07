@@ -15,6 +15,7 @@ import type { Mention } from './mentions'
 import './Comments.css'
 import { ReportButton } from '../safety/ReportButton'
 import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
 
 function relative(value: string) {
   const seconds = Math.round((Date.now() - new Date(value).getTime()) / 1000)
@@ -81,33 +82,26 @@ export function CommentThread({ item, autoFocus, viewerInitial, total, onCountCh
 }) {
   const { user } = useAuth()
   const confirm = useConfirmation()
-  const [comments, setComments] = useState<FeedComment[] | null>(null)
-  const [hasEarlier, setHasEarlier] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [attempt, setAttempt] = useState(0)
   const [draft, setDraft] = useState('')
   const [mentions, setMentions] = useState<Mention[]>([])
   const [busy, setBusy] = useState<string | null>(null)
   const input = useRef<HTMLTextAreaElement>(null)
 
   const { type, sourceId } = item
-  useEffect(() => {
-    let active = true
-    getComments({ type, sourceId }, { limit: COMMENT_PAGE_SIZE }).then((page) => {
-      if (!active) return
-      setComments(page.items); setHasEarlier(page.hasEarlier); setError(null)
-      if (autoFocus) input.current?.focus()
-    }).catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'Comments could not be loaded.')) })
-    return () => { active = false }
-  }, [type, sourceId, attempt, autoFocus])
+  const thread = useLoad(['comments', type, sourceId], () => getComments({ type, sourceId }, { limit: COMMENT_PAGE_SIZE }), 'Comments could not be loaded.')
+  const { error, reload } = thread
+  const comments = thread.data?.items ?? null
+  const hasEarlier = thread.data?.hasEarlier ?? false
+  const setComments = (update: (items: FeedComment[]) => FeedComment[]) => thread.setData((page) => page && { ...page, items: update(page.items) })
+  const ready = comments !== null
+  useEffect(() => { if (ready && autoFocus) input.current?.focus() }, [ready, autoFocus])
 
   async function loadEarlier() {
     if (!comments?.length || busy) return
     setBusy('earlier')
     try {
       const page = await getComments(item, { before: comments[0].id, limit: COMMENT_PAGE_SIZE })
-      setComments((current) => [...page.items, ...(current ?? [])])
-      setHasEarlier(page.hasEarlier)
+      thread.setData((current) => current && { ...current, items: [...page.items, ...current.items], hasEarlier: page.hasEarlier })
     } catch (failure) { toast.error(errorMessage(failure, 'Earlier comments could not be loaded.')) } finally { setBusy(null) }
   }
 
@@ -118,7 +112,7 @@ export function CommentThread({ item, autoFocus, viewerInitial, total, onCountCh
     setBusy('send')
     try {
       const comment = await addComment(item, encodeMentions(body, mentions))
-      setComments((current) => [...(current ?? []), comment])
+      setComments((current) => [...current, comment])
       setDraft('')
       setMentions([])
       onCountChange(1)
@@ -130,7 +124,7 @@ export function CommentThread({ item, autoFocus, viewerInitial, total, onCountCh
     setBusy(comment.id)
     try {
       await deleteComment(comment.id)
-      setComments((current) => current?.filter((entry) => entry.id !== comment.id) ?? null)
+      setComments((current) => current.filter((entry) => entry.id !== comment.id))
       onCountChange(-1)
     } catch (failure) { toast.error(errorMessage(failure, 'The comment could not be deleted.')) } finally { setBusy(null) }
   }
@@ -139,7 +133,7 @@ export function CommentThread({ item, autoFocus, viewerInitial, total, onCountCh
   const earlierLabel = remaining > 0 ? `View earlier comments (${remaining} more)` : 'View earlier comments'
 
   return <div className="comment-thread">
-    {error ? <p className="comment-thread-state" role="alert">{error} <button type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></p>
+    {error ? <p className="comment-thread-state" role="alert">{error} <button type="button" onClick={reload}>Try again</button></p>
       : !comments ? <Loading className="comment-thread-state">Loading comments…</Loading>
         : <>
           {hasEarlier && <button className="comment-earlier" type="button" disabled={busy === 'earlier'} onClick={() => { void loadEarlier() }}>{busy === 'earlier' ? 'Loading…' : earlierLabel}</button>}
@@ -149,10 +143,10 @@ export function CommentThread({ item, autoFocus, viewerInitial, total, onCountCh
               <div className="comment-bubble">
                 <p className="comment-meta"><strong><Link to={`/portal/people/${encodeURIComponent(comment.author.id)}`}>{comment.author.displayName}</Link></strong><time dateTime={comment.createdAt}>{relative(comment.createdAt)}</time></p>
                 <p className="comment-body"><MentionText text={comment.body} /></p>
-                <CommentReactions comment={comment} onChange={(patch) => setComments((current) => current?.map((entry) => entry.id === comment.id ? { ...entry, ...patch } : entry) ?? null)} />
+                <CommentReactions comment={comment} onChange={(patch) => setComments((current) => current.map((entry) => entry.id === comment.id ? { ...entry, ...patch } : entry))} />
               </div>
               {!comment.isOwner && <ReportButton kind="FEED_COMMENT" id={comment.id} author={{ memberId: comment.author.id, displayName: comment.author.displayName }}
-                onBlocked={(memberId) => setComments((current) => current?.filter((entry) => entry.author.id !== memberId) ?? null)} />}
+                onBlocked={(memberId) => setComments((current) => current.filter((entry) => entry.author.id !== memberId))} />}
               {comment.canDelete && <button className="comment-delete" type="button" aria-label={comment.isOwner ? 'Delete your comment' : `Remove ${comment.author.displayName}’s comment`} title="Delete comment" disabled={busy === comment.id} onClick={() => { void remove(comment) }}><Trash2 size={15} aria-hidden="true" /></button>}
             </li>)}
           </ul>}

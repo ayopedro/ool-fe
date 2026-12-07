@@ -18,7 +18,7 @@ export function HelpBankActivity() {
   const confirm = useConfirmation()
   const [busy, setBusy] = useState<string | null>(null)
 
-  const { data: activity, setData: setActivity, error, reload } = useLoad(() => getMyActivity(), [], 'Your activity could not be loaded.')
+  const { data: activity, setData: setActivity, error, reload } = useLoad(['help-bank', 'my-activity'], () => getMyActivity(), 'Your activity could not be loaded.')
 
   async function close(id: string, title: string) {
     if (busy || !await confirm({ message: `Close “${title}”? It will be removed from the Help Bank.`, confirmLabel: 'Close offer' })) return

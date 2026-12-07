@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Loading } from '../components/Loading'
 import { toast } from 'sonner'
 import { useConfirmation } from '../components/Confirmation'
@@ -11,34 +11,23 @@ import { hasAdminScope } from '../auth/permissions'
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors'
 import { FormError } from '../components/FormError'
 import { getPublicTestimonies, testimonySchema } from '../testimonies/api'
-import type { PendingTestimony, PublicTestimony } from '../testimonies/api'
+import type { PendingTestimony } from '../testimonies/api'
 import './Testimonies.css'
 import { AdminPageHeader } from '../components/AdminPageHeader'
 import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
 
 function message(failure: unknown) {
   return errorMessage(failure, 'Something went wrong. Please try again.')
 }
 
 export function PublicTestimonies() {
-  const [items, setItems] = useState<PublicTestimony[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [attempt, setAttempt] = useState(0)
-
-  useEffect(() => {
-    const controller = new AbortController()
-    getPublicTestimonies(controller.signal).then((result) => {
-      if (!controller.signal.aborted) setItems(result)
-    }).catch((failure: unknown) => {
-      if (!controller.signal.aborted) setError(message(failure))
-    })
-    return () => controller.abort()
-  }, [attempt])
+  const { data: items, error, reload } = useLoad(['testimonies', 'public'], () => getPublicTestimonies(), 'Something went wrong. Please try again.')
 
   return <section className="section testimony-public" aria-labelledby="testimonies-heading">
     <h2 id="testimonies-heading">Stories from our community</h2>
     <p>These testimonies have been shared by members and approved by the church.</p>
-    {error ? <div role="alert"><p>Testimonies could not be loaded. {error}</p><button className="testimony-text-button" type="button" onClick={() => { setError(null); setItems(null); setAttempt((value) => value + 1) }}>Try again</button></div>
+    {error ? <div role="alert"><p>Testimonies could not be loaded. {error}</p><button className="testimony-text-button" type="button" onClick={reload}>Try again</button></div>
       : items === null ? <Loading>Loading testimonies…</Loading>
         : items.length === 0 ? <p>No testimonies have been published yet.</p>
           : <div className="testimony-public-list">{items.map((item) => <article key={item.id}>
@@ -115,20 +104,12 @@ export function AdminTestimonies() {
 function TestimonyReview() {
   const confirm = useConfirmation()
   const { request } = useAuth()
-  const [items, setItems] = useState<PendingTestimony[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const pending = useLoad(['testimonies', 'pending'], () => request<PendingTestimony[]>('testimonies/pending', 'GET'), 'Something went wrong. Please try again.')
+  const { data: items, setData: setItems } = pending
+  // A failed review is shown here too, until the queue is refreshed.
+  const [reviewError, setError] = useState<string | null>(null)
+  const error = reviewError ?? pending.error
   const [busy, setBusy] = useState<string | null>(null)
-  const [attempt, setAttempt] = useState(0)
-
-  useEffect(() => {
-    let active = true
-    request<PendingTestimony[]>('testimonies/pending', 'GET').then((result) => {
-      if (active) setItems(result)
-    }).catch((failure: unknown) => {
-      if (active) setError(message(failure))
-    })
-    return () => { active = false }
-  }, [request, attempt])
 
   async function review(item: PendingTestimony, action: 'approve' | 'reject') {
     if (busy || !await confirm({ message: action === 'approve' ? 'Approve and publish this testimony?' : 'Reject this testimony? It will not be published.', confirmLabel: action === 'approve' ? 'Approve and publish' : 'Reject' })) return
@@ -136,7 +117,7 @@ function TestimonyReview() {
     setError(null)
     try {
       await request(`testimonies/${encodeURIComponent(item.id)}/${action}`, 'POST')
-      setItems((current) => current?.filter((entry) => entry.id !== item.id) ?? null)
+      setItems((current) => current?.filter((entry) => entry.id !== item.id))
       toast.success(action === 'approve' ? 'Testimony approved and published.' : 'Testimony rejected.')
     } catch (failure) {
       setError(`${message(failure)} Refresh the queue before trying again.`)
@@ -148,7 +129,7 @@ function TestimonyReview() {
 
   return <section aria-labelledby="pending-testimonies">
     <h2 id="pending-testimonies">Awaiting review</h2>
-    {error && <div role="alert"><p className="testimony-error">{error}</p><button className="testimony-text-button" type="button" disabled={busy !== null} onClick={() => { setError(null); setItems(null); setAttempt((value) => value + 1) }}>Refresh queue</button></div>}
+    {error && <div role="alert"><p className="testimony-error">{error}</p><button className="testimony-text-button" type="button" disabled={busy !== null} onClick={() => { setError(null); pending.reload() }}>Refresh queue</button></div>}
     {items === null && !error ? <Loading>Loading testimonies…</Loading>
       : items?.length === 0 ? <p>No testimonies are awaiting review.</p>
         : <div className="testimony-review-list">{items?.map((item) => <article className="testimony-panel" key={item.id}>

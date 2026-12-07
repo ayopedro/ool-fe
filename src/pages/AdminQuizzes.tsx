@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { toast } from 'sonner'
 import { BarChart3, Copy, Download, Lock, Pencil, Play, Plus, Square, Trash2 } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
@@ -11,8 +11,10 @@ import { QuestionsEditor } from '../components/QuestionsEditor'
 import { blankQuestion, editorProblems } from '../sunday-school/quizApi'
 import type { EditableQuestion } from '../sunday-school/quizApi'
 import { deleteQuiz, duplicateQuiz, getAdminQuiz, getQuizResults, listQuizzes, quizLink, saveQuiz, setQuizOpen } from '../quizzes/api'
-import type { QuizListItem, QuizResults } from '../quizzes/api'
+import type { QuizResults } from '../quizzes/api'
 import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
+import { useQuery } from '@tanstack/react-query'
 import './AdminDashboard.css'
 import '../quizzes/Quiz.css'
 
@@ -32,22 +34,11 @@ export function AdminQuizzes() {
   const { user, loading } = useAuth()
   const confirm = useConfirmation()
   const allowed = hasAdminScope(user, 'quizzes:manage')
-  const [quizzes, setQuizzes] = useState<QuizListItem[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [attempt, setAttempt] = useState(0)
+  const { data: quizzes, error, reload } = useLoad(['quizzes', 'admin'], listQuizzes, 'Quizzes could not be loaded.', { enabled: allowed })
   const [editing, setEditing] = useState<string | 'new' | null>(null)
   const [viewing, setViewing] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (!allowed) return
-    let active = true
-    listQuizzes().then((value) => { if (active) { setQuizzes(value); setError(null) } })
-      .catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'Quizzes could not be loaded.')) })
-    return () => { active = false }
-  }, [allowed, attempt])
-
-  const reload = () => setAttempt((n) => n + 1)
 
   async function act(id: string, run: () => Promise<unknown>, done: string) {
     if (busy) return
@@ -104,25 +95,22 @@ function localInput(value: string | null) {
 
 function QuizEditor({ id, onClose, onSaved }: { id: string | null; onClose: () => void; onSaved: () => void }) {
   const confirm = useConfirmation()
-  const [settings, setSettings] = useState<Settings | null>(id ? null : { title: '', description: '', timeLimit: '', closesAt: '', shuffle: true })
-  const [questions, setQuestions] = useState<EditableQuestion[] | null>(id ? null : [blankQuestion()])
-  const [locked, setLocked] = useState(false)
+  // Edits live in drafts over the saved quiz, so a refetch never wipes them.
+  const [settingsDraft, setSettings] = useState<Settings | null>(id ? null : { title: '', description: '', timeLimit: '', closesAt: '', shuffle: true })
+  const [questionsDraft, setQuestions] = useState<EditableQuestion[] | null>(id ? null : [blankQuestion()])
+  const { data: quiz } = useQuery({
+    queryKey: ['quizzes', 'admin', id],
+    enabled: Boolean(id),
+    retry: false,
+    queryFn: () => getAdminQuiz(id ?? '').catch((failure: unknown) => { toast.error(errorMessage(failure, 'The quiz could not be loaded.')); onClose(); throw failure }),
+  })
+  const settings = settingsDraft ?? (quiz ? { title: quiz.title, description: quiz.description ?? '', timeLimit: quiz.timeLimitMinutes ? String(quiz.timeLimitMinutes) : '', closesAt: localInput(quiz.closesAt), shuffle: quiz.shuffle } : null)
+  const questions = questionsDraft ?? (quiz ? quiz.questions.map(({ prompt, options, correctIndex, explanation }) => ({ prompt, options, correctIndex, explanation: explanation ?? '' })) : null)
+  const locked = (quiz?.entries ?? 0) > 0
   const [dirty, setDirty] = useState(false)
   const [busy, setBusy] = useState(false)
 
-  useEffect(() => {
-    if (!id) return
-    let active = true
-    getAdminQuiz(id).then((quiz) => {
-      if (!active) return
-      setSettings({ title: quiz.title, description: quiz.description ?? '', timeLimit: quiz.timeLimitMinutes ? String(quiz.timeLimitMinutes) : '', closesAt: localInput(quiz.closesAt), shuffle: quiz.shuffle })
-      setQuestions(quiz.questions.map(({ prompt, options, correctIndex, explanation }) => ({ prompt, options, correctIndex, explanation: explanation ?? '' })))
-      setLocked(quiz.entries > 0)
-    }).catch((failure: unknown) => { if (active) { toast.error(errorMessage(failure, 'The quiz could not be loaded.')); onClose() } })
-    return () => { active = false }
-  }, [id, onClose])
-
-  const change = (next: Partial<Settings>) => { setDirty(true); setSettings((current) => current && { ...current, ...next }) }
+  const change = (next: Partial<Settings>) => { setDirty(true); if (settings) setSettings({ ...settings, ...next }) }
 
   async function save() {
     if (!settings || !questions || busy) return
@@ -182,14 +170,11 @@ function csv(results: QuizResults) {
 }
 
 function ResultsModal({ id, onClose }: { id: string; onClose: () => void }) {
-  const [results, setResults] = useState<QuizResults | null>(null)
-  const [attempt, setAttempt] = useState(0)
-
-  useEffect(() => {
-    let active = true
-    getQuizResults(id).then((value) => { if (active) setResults(value) }).catch((failure: unknown) => { if (active) { toast.error(errorMessage(failure, 'Results could not be loaded.')); onClose() } })
-    return () => { active = false }
-  }, [id, attempt, onClose])
+  const { data: results = null, refetch } = useQuery({
+    queryKey: ['quizzes', 'admin', id, 'results'],
+    retry: false,
+    queryFn: () => getQuizResults(id).catch((failure: unknown) => { toast.error(errorMessage(failure, 'Results could not be loaded.')); onClose(); throw failure }),
+  })
 
   function download() {
     if (!results) return
@@ -205,7 +190,7 @@ function ResultsModal({ id, onClose }: { id: string; onClose: () => void }) {
   const average = done.length ? done.reduce((sum, entry) => sum + (entry.score ?? 0), 0) / done.length : null
   return <Modal open size="large" title={results ? `Results: ${results.quiz.title}` : 'Results'} onClose={onClose}
     footer={<>
-      <button className="btn btn-ghost btn-small" type="button" onClick={() => setAttempt((n) => n + 1)}>Refresh</button>
+      <button className="btn btn-ghost btn-small" type="button" onClick={() => { void refetch() }}>Refresh</button>
       <button className="btn btn-small" type="button" disabled={!results?.entries.length} onClick={download}><Download size={15} aria-hidden="true" />Download CSV</button>
     </>}>
     {!results ? <Loading>Loading results…</Loading> : <>

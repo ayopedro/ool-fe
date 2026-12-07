@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Cake, CalendarDays, Church, CalendarPlus, ChevronLeft, ChevronRight, ClipboardList, Copy, HandHeart, Heart, House, MapPin, Repeat, Users } from 'lucide-react'
@@ -10,6 +10,8 @@ import { feedLinks, getCalendar, getFeedToken, getTeamCalendar, personalFeedPath
 import type { CalendarItem } from './api'
 import { addMonths, dayTitle, isMonth, localToday, monthGrid, monthTitle, WEEKDAY_HEADINGS } from './month'
 import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
+import { keepPreviousData } from '@tanstack/react-query'
 import './ChurchCalendar.css'
 
 type Category = 'services' | 'church' | 'outreach' | 'teams' | 'fellowship' | 'celebrations'
@@ -60,25 +62,17 @@ export function ChurchCalendar({ variant, team }: { variant: 'public' | 'portal'
   const requested = params.get('month')
   const month = isMonth(requested) ? requested : today.slice(0, 7)
   const grid = monthGrid(month)
-  const [state, setState] = useState<{ key: string; items: CalendarItem[] | null; error: string | null }>({ key: '', items: null, error: null })
-  const [attempt, setAttempt] = useState(0)
   const [hidden, setHidden] = useState<Set<Category>>(new Set())
   const [mineOnly, setMineOnly] = useState(false)
   const [selected, setSelected] = useState<string | null>(null)
-  const key = `${team?.id ?? ''}:${grid.from}:${grid.to}:${user?.id ?? ''}:${attempt}`
 
   const teamKind = team?.kind
   const teamId = team?.id
-  useEffect(() => {
-    let active = true
-    const load = teamKind && teamId ? getTeamCalendar({ kind: teamKind, id: teamId }, grid.from, grid.to) : getCalendar(grid.from, grid.to)
-    load
-      .then((items) => { if (active) setState({ key, items, error: null }) })
-      .catch((failure: unknown) => { if (active) setState({ key, items: null, error: errorMessage(failure, 'The calendar could not be loaded.') }) })
-    return () => { active = false }
-  }, [grid.from, grid.to, key, teamKind, teamId])
+  // Keep last month's items on screen while the next month loads.
+  const calendar = useLoad(['calendar', teamKind, teamId, grid.from, grid.to, user?.id], () => teamKind && teamId ? getTeamCalendar({ kind: teamKind, id: teamId }, grid.from, grid.to) : getCalendar(grid.from, grid.to), 'The calendar could not be loaded.', { placeholderData: keepPreviousData })
+  const state = { items: calendar.data, error: calendar.error }
 
-  const loading = state.key !== key
+  const loading = calendar.query.isPlaceholderData || calendar.query.isPending
   const counts = new Map<Category, number>()
   for (const item of state.items ?? []) if (item.date >= grid.first && item.date <= grid.last) counts.set(categoryOf(item), (counts.get(categoryOf(item)) ?? 0) + 1)
   // Visitors only see the kinds of entry there are this month, so an empty "Departments & groups"
@@ -126,7 +120,7 @@ export function ChurchCalendar({ variant, team }: { variant: 'public' | 'portal'
       })}
     </div>}
 
-    {state.error && !loading ? <p className="calendar-error" role="alert">{state.error} <button type="button" className="btn btn-small btn-ghost" onClick={() => setAttempt((n) => n + 1)}>Try again</button></p> : <>
+    {state.error && !loading ? <p className="calendar-error" role="alert">{state.error} <button type="button" className="btn btn-small btn-ghost" onClick={calendar.reload}>Try again</button></p> : <>
       <div className="calendar-layout">
         <div className={`calendar-grid${loading ? ' is-loading' : ''}`} role="grid" aria-label={monthTitle(month)} aria-busy={loading}>
           <div className="calendar-weekdays" role="row">{WEEKDAY_HEADINGS.map((day) => <span key={day} role="columnheader">{day}</span>)}</div>
@@ -192,17 +186,10 @@ function Agenda({ items, empty }: { items: CalendarItem[]; empty: string }) {
 function Subscribe({ portal }: { portal: boolean }) {
   const confirm = useConfirmation()
   const [open, setOpen] = useState(false)
-  const [token, setToken] = useState<string | null>(null)
+  const feed = useLoad(['calendar', 'feed-token'], getFeedToken, 'Your calendar link could not be loaded.', { enabled: open && portal })
+  const token = feed.data?.token ?? null
+  const { error } = feed
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (!open || !portal || token) return
-    let active = true
-    getFeedToken().then((value) => { if (active) setToken(value.token) })
-      .catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'Your calendar link could not be loaded.')) })
-    return () => { active = false }
-  }, [open, portal, token])
 
   let links: ReturnType<typeof feedLinks> | null = null
   try { links = portal ? (token ? feedLinks(personalFeedPath(token)) : null) : feedLinks(publicFeedPath) } catch { links = null }
@@ -215,7 +202,7 @@ function Subscribe({ portal }: { portal: boolean }) {
   async function reset() {
     if (busy || !await confirm({ message: 'Make a new private link? Calendars using the old link will stop updating until you add the new one.', confirmLabel: 'Make a new link' })) return
     setBusy(true)
-    try { setToken((await resetFeedToken()).token); toast.success('New calendar link made.') } catch (failure) { toast.error(errorMessage(failure, 'Could not make a new link.')) } finally { setBusy(false) }
+    try { feed.setData(await resetFeedToken()); toast.success('New calendar link made.') } catch (failure) { toast.error(errorMessage(failure, 'Could not make a new link.')) } finally { setBusy(false) }
   }
 
   return <div className="calendar-subscribe">

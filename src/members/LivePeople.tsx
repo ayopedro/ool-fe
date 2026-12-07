@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Avatar } from '../components/Avatar'
 import { Pagination } from '../components/Pagination'
 import { PAGE_SIZE } from '../components/pageSize'
@@ -7,36 +7,17 @@ import { Link } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import type { MemberPage } from './types'
-import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
 
 export function LivePeople() {
   const { user, loading, request } = useAuth()
   const [query, setQuery] = useState('')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
-  const [result, setResult] = useState<MemberPage | null>(null)
-  const [fetching, setFetching] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [attempt, setAttempt] = useState(0)
-  const userId = user?.id
-
-  useEffect(() => {
-    if (loading || !userId) return
-    let active = true
-    // Reset the current page while a different query is loading.
-    // oxlint-disable-next-line react/set-state-in-effect
-    setFetching(true)
-    setError(null)
-    setResult(null)
-    const params = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) })
-    if (search) params.set('search', search)
-    request<MemberPage>(`members?${params}`, 'GET').then((value) => {
-      if (active) setResult(value)
-    }).catch((failure: unknown) => {
-      if (active) setError(errorMessage(failure, 'Could not load the directory.'))
-    }).finally(() => { if (active) setFetching(false) })
-    return () => { active = false }
-  }, [loading, userId, request, search, page, attempt])
+  const params = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) })
+  if (search) params.set('search', search)
+  const { data: result, error, reload, query: people } = useLoad(['members', 'directory', search, page], () => request<MemberPage>(`members?${params}`, 'GET'), 'Could not load the directory.', { enabled: !loading && Boolean(user) })
+  const fetching = people.isLoading
 
   return <div className="people-directory">
     <h1>People</h1>
@@ -47,7 +28,7 @@ export function LivePeople() {
         <button className="btn btn-small" type="submit">Search</button>
       </form>
       {fetching && <Loading>Loading people…</Loading>}
-      {error && <p className="profile-notice" role="alert">{error} <button className="btn btn-small" type="button" onClick={() => setAttempt((value) => value + 1)}>Try again</button></p>}
+      {error && <p className="profile-notice" role="alert">{error} <button className="btn btn-small" type="button" onClick={reload}>Try again</button></p>}
       {result && <>
         <p role="status">{result.total} {result.total === 1 ? 'person' : 'people'} found</p>
         {result.data.length ? <div className="people-list">{result.data.map((person) => <Link key={person.id} to={`/portal/people/${encodeURIComponent(person.id)}`}>

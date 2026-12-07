@@ -1,40 +1,30 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Loading } from './Loading'
 import { toast } from 'sonner'
 import { editorProblems, getAdminQuiz, getQuizResults, saveQuiz } from '../sunday-school/quizApi'
-import type { EditableQuestion, QuizResult } from '../sunday-school/quizApi'
+import type { EditableQuestion } from '../sunday-school/quizApi'
 import { Modal } from './Modal'
 import { useConfirmation } from './Confirmation'
 import { QuestionsEditor } from './QuestionsEditor'
 import { blankQuestion } from '../sunday-school/quizApi'
 import { errorMessage } from '../lib/errors'
+import { useLoad } from '../hooks/useLoad'
 import './QuizEditorModal.css'
 
 const MAX_QUESTIONS = 30
 
 export function QuizEditorModal({ lessonId, lessonTitle, onClose, onSaved }: { lessonId: string; lessonTitle: string; onClose: () => void; onSaved?: (count: number) => void }) {
   const [tab, setTab] = useState<'questions' | 'results'>('questions')
-  const [questions, setQuestions] = useState<EditableQuestion[] | null>(null)
-  const [results, setResults] = useState<QuizResult[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const quiz = useLoad(['lesson-quiz', lessonId, 'admin'], () => getAdminQuiz(lessonId), 'The quiz could not be loaded.')
+  const savedQuestions = quiz.data && (quiz.data.questions.length ? quiz.data.questions.map(({ prompt, options, correctIndex, explanation }) => ({ prompt, options, correctIndex, explanation: explanation ?? '' })) : [blankQuestion()])
+  // Changes being made; until there are any, the editor shows the saved quiz.
+  const [edited, setQuestions] = useState<EditableQuestion[] | null>(null)
+  const questions = edited ?? savedQuestions
+  const error = quiz.error
+  const results = useLoad(['lesson-quiz', lessonId, 'results'], () => getQuizResults(lessonId), 'Results could not be loaded.', { enabled: tab === 'results' })
   const [busy, setBusy] = useState(false)
   const [dirty, setDirty] = useState(false)
   const confirm = useConfirmation()
-
-  useEffect(() => {
-    let active = true
-    getAdminQuiz(lessonId).then((quiz) => {
-      if (active) setQuestions(quiz.questions.length ? quiz.questions.map(({ prompt, options, correctIndex, explanation }) => ({ prompt, options, correctIndex, explanation: explanation ?? '' })) : [blankQuestion()])
-    }).catch((failure: unknown) => { if (active) setError(errorMessage(failure, 'The quiz could not be loaded.')) })
-    return () => { active = false }
-  }, [lessonId])
-
-  useEffect(() => {
-    if (tab !== 'results' || results) return
-    let active = true
-    getQuizResults(lessonId).then((value) => { if (active) setResults(value) }).catch((failure: unknown) => { if (active) toast.error(errorMessage(failure, 'Results could not be loaded.')) })
-    return () => { active = false }
-  }, [tab, results, lessonId])
 
   async function save() {
     if (!questions || busy) return
@@ -67,11 +57,11 @@ export function QuizEditorModal({ lessonId, lessonTitle, onClose, onSaved }: { l
       <button type="button" role="tab" aria-selected={tab === 'results'} aria-pressed={tab === 'results'} onClick={() => setTab('results')}>Results</button>
     </div>
     {error ? <p className="error" role="alert">{error}</p>
-      : tab === 'results' ? (!results ? <Loading>Loading results…</Loading>
-        : results.length === 0 ? <p className="quiz-editor-empty">No one has taken this quiz yet.</p>
+      : tab === 'results' ? (results.error ? <p role="alert">{results.error}</p> : !results.data ? <Loading>Loading results…</Loading>
+        : results.data.length === 0 ? <p className="quiz-editor-empty">No one has taken this quiz yet.</p>
           : <div className="quiz-results-wrap"><table className="quiz-results">
             <thead><tr><th scope="col">Member</th><th scope="col">Best score</th><th scope="col">Attempts</th><th scope="col">Last taken</th></tr></thead>
-            <tbody>{results.map((row) => <tr key={row.name + row.lastAttemptAt}>
+            <tbody>{results.data.map((row) => <tr key={row.name + row.lastAttemptAt}>
               <th scope="row">{row.name}</th>
               <td><span className="quiz-results-score"><span style={{ width: `${(row.best.score / row.best.total) * 100}%` }} aria-hidden="true" /></span>{row.best.score}/{row.best.total}</td>
               <td>{row.attempts}</td>

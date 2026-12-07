@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Loading } from '../components/Loading'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -7,6 +7,7 @@ import { useAuth } from '../auth/useAuth'
 import { getPrayerWall, setPrayed } from '../prayer/api'
 import type { PrayerWallItem, PrayerWallStatus } from '../prayer/api'
 import { errorMessage } from '../lib/errors'
+import { usePagedList } from '../hooks/usePagedList'
 import './Prayer.css'
 
 type Status = PrayerWallStatus
@@ -25,38 +26,25 @@ function timeAgo(value: string) {
 export function PrayerWall({ embedded = false }: { embedded?: boolean }) {
   const { user } = useAuth()
   const [status, setStatus] = useState<Status>('open')
-  const [items, setItems] = useState<PrayerWallItem[] | null>(null)
-  const [nextOffset, setNextOffset] = useState<number | null>(null)
-  const [error, setError] = useState<{ message: string; forbidden: boolean } | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
-  const [attempt, setAttempt] = useState(0)
-
-  useEffect(() => {
-    let active = true
-    getPrayerWall(status).then((page) => {
-      if (!active) return
-      setItems(page.items); setNextOffset(page.nextOffset); setError(null)
-    }).catch((failure: unknown) => {
-      if (!active) return
-      const forbidden = typeof failure === 'object' && failure !== null && 'status' in failure && failure.status === 403
-      setError({ forbidden, message: errorMessage(failure, 'The prayer wall could not be loaded.') })
-    })
-    return () => { active = false }
-  }, [status, attempt, user?.id])
+  const wall = usePagedList(['prayer', 'wall', status, user?.id], (offset: number | null) => getPrayerWall(status, offset ?? 0), (page) => page.nextOffset, 'The prayer wall could not be loaded.')
+  // Requests move between the lists as people pray, so a later page can repeat one.
+  const items = wall.items && wall.items.filter((item, index, all) => all.findIndex((entry) => entry.id === item.id) === index)
+  const failure = wall.query.error
+  const forbidden = typeof failure === 'object' && failure !== null && 'status' in failure && failure.status === 403
+  const error = wall.error ? { forbidden, message: wall.error } : null
+  const setItems = wall.setItems
 
   function changeStatus(next: Status) {
-    if (next === status) return
-    setItems(null); setNextOffset(null); setStatus(next)
+    if (next !== status) setStatus(next)
   }
 
   async function loadMore() {
-    if (nextOffset === null || busy) return
+    if (busy) return
     setBusy('more')
-    try {
-      const page = await getPrayerWall(status, nextOffset)
-      setItems((current) => [...(current ?? []), ...page.items.filter((item) => !current?.some((entry) => entry.id === item.id))])
-      setNextOffset(page.nextOffset)
-    } catch (failure) { toast.error(errorMessage(failure, 'More requests could not be loaded.')) } finally { setBusy(null) }
+    const failed = await wall.loadMore('More requests could not be loaded.')
+    if (failed) toast.error(failed)
+    setBusy(null)
   }
 
   async function togglePrayed(item: PrayerWallItem) {
@@ -67,8 +55,8 @@ export function PrayerWall({ embedded = false }: { embedded?: boolean }) {
       // Your lists are your own: once you've prayed it moves to your "Prayed for", and back if you undo it.
       const moves = status === 'open' ? result.prayedByMe : !result.prayedByMe
       setItems((current) => moves
-        ? current?.filter((entry) => entry.id !== item.id) ?? null
-        : current?.map((entry) => entry.id === item.id ? { ...entry, ...result } : entry) ?? null)
+        ? current.filter((entry) => entry.id !== item.id)
+        : current.map((entry) => entry.id === item.id ? { ...entry, ...result } : entry))
       if (moves && status === 'open') toast.success('Thank you for praying. It’s now under “Prayed for”.')
     } catch (failure) { toast.error(errorMessage(failure, 'Could not update this request.')) } finally { setBusy(null) }
   }
@@ -86,7 +74,7 @@ export function PrayerWall({ embedded = false }: { embedded?: boolean }) {
     </div>
     {error ? (error.forbidden
       ? <div className="prayer-wall-state"><h2>This wall is for the Intercessors department</h2><p>Ask the department leader to add you if you’d like to pray with the team. Anyone can <Link className="link" to="/prayer">share a prayer request</Link>.</p></div>
-      : <div className="prayer-wall-state" role="alert"><p>{error.message}</p><button className="prayer-wall-more" type="button" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>Try again</button></div>)
+      : <div className="prayer-wall-state" role="alert"><p>{error.message}</p><button className="prayer-wall-more" type="button" onClick={wall.reload}>Try again</button></div>)
       : !items ? <Loading>Loading prayer requests…</Loading>
         : items.length === 0 ? <div className="prayer-wall-state"><h2>{status === 'open' ? 'You’ve prayed for every request' : 'Nothing here yet'}</h2><p>{status === 'open' ? 'New requests will appear here. Thank you for standing in the gap.' : 'Requests move here once you mark that you’ve prayed for them.'}</p></div>
           : <ul className="prayer-wall-list">
@@ -108,6 +96,6 @@ export function PrayerWall({ embedded = false }: { embedded?: boolean }) {
               </div>
             </li>)}
           </ul>}
-    {items && nextOffset !== null && <button className="prayer-wall-more" type="button" disabled={busy === 'more'} onClick={() => { void loadMore() }}>{busy === 'more' ? 'Loading…' : 'Load more'}</button>}
+    {items && wall.hasMore && <button className="prayer-wall-more" type="button" disabled={busy === 'more'} onClick={() => { void loadMore() }}>{busy === 'more' ? 'Loading…' : 'Load more'}</button>}
   </div>
 }

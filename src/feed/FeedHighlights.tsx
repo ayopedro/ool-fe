@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Loading } from '../components/Loading'
 import type { OwnCelebration } from './ownCelebrations'
 import { Link } from 'react-router-dom'
@@ -7,6 +7,7 @@ import { celebrationLabel, celebrationWhen, getCelebrations, greetingFor, localD
 import { Confetti } from '../components/Confetti'
 import type { Celebration } from './celebrations'
 import type { Mention } from './mentions'
+import { useQuery } from '@tanstack/react-query'
 
 export function FeedGreeting({ firstName }: { firstName?: string }) {
   const [now] = useState(() => new Date())
@@ -58,15 +59,10 @@ function CelebrationIcon({ type }: { type: Celebration['type'] }) {
 }
 
 export function FeedCelebrations({ enabled, sharing, selfMemberId, wishedIds, onSendWishes }: { enabled: boolean; sharing: boolean | null; selfMemberId?: string; wishedIds?: ReadonlySet<string>; onSendWishes: (message: string, mention: Mention) => void }) {
-  const [items, setItems] = useState<Celebration[] | null>(null)
-  const [failed, setFailed] = useState(false)
+  const celebrations = useQuery({ queryKey: ['celebrations', 7], queryFn: () => getCelebrations(7), enabled })
+  const items = celebrations.data ?? null
+  const failed = celebrations.isError
 
-  useEffect(() => {
-    if (!enabled) return
-    let active = true
-    getCelebrations(7).then((value) => { if (active) setItems(value) }).catch(() => { if (active) setFailed(true) })
-    return () => { active = false }
-  }, [enabled])
 
   if (!enabled || failed) return null
   const today = items?.filter((item) => item.daysAway === 0) ?? []

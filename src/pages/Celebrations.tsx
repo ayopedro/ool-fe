@@ -20,7 +20,7 @@ export function Celebrations() {
   // Your own birthday or anniversary: confetti, once per sign-in (shared with the feed).
   const own = useOwnCelebrations(true)
 
-  const { data: items, error, reload } = useLoad(() => getCelebrations(31), [], 'Celebrations could not be loaded.')
+  const { data: items, error, reload } = useLoad(['celebrations', 31], () => getCelebrations(31), 'Celebrations could not be loaded.')
 
   const days = new Map<string, Celebration[]>()
   for (const item of items ?? []) days.set(item.date, [...(days.get(item.date) ?? []), item])

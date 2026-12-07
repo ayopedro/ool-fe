@@ -31,7 +31,7 @@ export function AdminHelpBank() {
 
 function OfferReview() {
   const [status, setStatus] = useState<OfferStatus>('PENDING')
-  const { data: offers, setData: setOffers, error, reload } = useLoad(() => getReviewOffers(status), [status], 'Offers could not be loaded.')
+  const { data: offers, setData: setOffers, error, reload } = useLoad(['help-bank', 'review-offers', status], () => getReviewOffers(status), 'Offers could not be loaded.')
   const [deciding, setDeciding] = useState<{ offer: ReviewOffer; decision: Decision } | null>(null)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
@@ -42,7 +42,7 @@ function OfferReview() {
     setBusy(true)
     try {
       await decideOffer(deciding.offer.id, deciding.decision, note)
-      setOffers((current) => current?.filter((offer) => offer.id !== deciding.offer.id) ?? null)
+      setOffers((current) => current?.filter((offer) => offer.id !== deciding.offer.id))
       toast.success(deciding.decision === 'APPROVED' ? 'Offer approved and now live.' : deciding.decision === 'DECLINED' ? 'Offer declined.' : 'Changes requested.')
       setDeciding(null); setNote('')
     } catch (failure) { toast.error(errorMessage(failure, 'The decision could not be saved.')) } finally { setBusy(false) }
@@ -50,7 +50,7 @@ function OfferReview() {
 
   return <>
     <div className="directory-filters help-admin-status" role="group" aria-label="Offer status">
-      {offerTabs.map((value) => <button key={value} type="button" aria-pressed={status === value} onClick={() => { if (value !== status) { setOffers(null); setStatus(value) } }}>{offerStatusLabels[value]}</button>)}
+      {offerTabs.map((value) => <button key={value} type="button" aria-pressed={status === value} onClick={() => { if (value !== status) { setStatus(value) } }}>{offerStatusLabels[value]}</button>)}
     </div>
     {error ? <div className="admin-empty-state" role="alert"><p>{error}</p><button className="btn btn-small" type="button" onClick={reload}>Try again</button></div>
       : !offers ? <Loading>Loading offers…</Loading>
@@ -85,7 +85,7 @@ function OfferReview() {
 
 function RequestReview() {
   const [status, setStatus] = useState<RequestStatus | undefined>(undefined)
-  const { data: requests, setData: setRequests, error, reload } = useLoad(() => getReviewRequests(status), [status], 'Requests could not be loaded.')
+  const { data: requests, setData: setRequests, error, reload } = useLoad(['help-bank', 'review-requests', status], () => getReviewRequests(status), 'Requests could not be loaded.')
   const [busy, setBusy] = useState<string | null>(null)
 
   async function change(request: ReviewRequest, next: RequestStatus) {
@@ -93,7 +93,7 @@ function RequestReview() {
     setBusy(request.id)
     try {
       await setRequestStatus(request.id, next)
-      setRequests((current) => current?.map((item) => item.id === request.id ? { ...item, status: next } : item) ?? null)
+      setRequests((current) => current?.map((item) => item.id === request.id ? { ...item, status: next } : item))
       toast.success('Request updated.')
     } catch (failure) { toast.error(errorMessage(failure, 'The request could not be updated.')) } finally { setBusy(null) }
   }
@@ -101,8 +101,8 @@ function RequestReview() {
   return <>
     <p className="admin-access-notice help-admin-private">Requests are private. Only Help Bank moderators and super admins can see them.</p>
     <div className="directory-filters help-admin-status" role="group" aria-label="Request status">
-      <button type="button" aria-pressed={status === undefined} onClick={() => { setRequests(null); setStatus(undefined) }}>Needs attention</button>
-      {(['OPEN', 'IN_PROGRESS', 'RESOLVED'] as const).map((value) => <button key={value} type="button" aria-pressed={status === value} onClick={() => { if (value !== status) { setRequests(null); setStatus(value) } }}>{requestStatusLabels[value]}</button>)}
+      <button type="button" aria-pressed={status === undefined} onClick={() => { setStatus(undefined) }}>Needs attention</button>
+      {(['OPEN', 'IN_PROGRESS', 'RESOLVED'] as const).map((value) => <button key={value} type="button" aria-pressed={status === value} onClick={() => { if (value !== status) { setStatus(value) } }}>{requestStatusLabels[value]}</button>)}
     </div>
     {error ? <div className="admin-empty-state" role="alert"><p>{error}</p><button className="btn btn-small" type="button" onClick={reload}>Try again</button></div>
       : !requests ? <Loading>Loading requests…</Loading>
