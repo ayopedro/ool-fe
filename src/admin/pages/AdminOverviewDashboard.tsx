@@ -18,7 +18,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../auth/useAuth';
 import { getAdminDashboard } from '../dashboard';
-import { BarList, SegmentedBar, StackedColumns } from '../../components/Charts';
+import { BarList, SegmentedBar } from '../../components/Charts';
+import { StackedColumns } from '../../components/StackedColumns';
 import { greetingFor } from '../../feed/celebrations';
 import { canSeeAdminLink } from '../../auth/navigationAccess';
 import { ActivityFeed } from '../components/ActivityFeed';
@@ -26,101 +27,17 @@ import type { ActivityItem } from '../components/ActivityFeed';
 import { useLoad } from '../../hooks/useLoad';
 import './AdminDashboard.css';
 import './AdminOverviewDashboard.css';
-
-const activitySeries = [
-  { key: 'posts' as const, label: 'Member posts', color: '#0f8a6a' },
-  { key: 'recognitions' as const, label: 'Recognitions', color: '#e09a1e' },
-  { key: 'testimonies' as const, label: 'Testimonies', color: '#6a4ce2' },
-];
-const ageOrder = ['UNDER_18', 'AGE_18_24', 'AGE_25_34', 'AGE_35_44', 'AGE_45_54', 'AGE_55_PLUS'];
-const ageLabels: Record<string, string> = {
-  UNDER_18: 'Under 18',
-  AGE_18_24: '18–24',
-  AGE_25_34: '25–34',
-  AGE_35_44: '35–44',
-  AGE_45_54: '45–54',
-  AGE_55_PLUS: '55+',
-};
-const genderLabels: Record<string, string> = {
-  FEMALE: 'Female',
-  MALE: 'Male',
-  UNSPECIFIED: 'Not specified',
-};
-
-const shortDate = (value: string) =>
-  new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' }).format(
-    new Date(`${value}T12:00:00`),
-  );
-const percent = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : 0);
-const dayLabel = (value: string) =>
-  new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short' }).format(
-    new Date(`${value}T12:00:00`),
-  );
-
-function StatTile({
-  label,
-  value,
-  note,
-  icon: Icon,
-  hero = false,
-  meter,
-}: {
-  label: string;
-  value: number | string;
-  note?: string;
-  icon: typeof Users;
-  hero?: boolean;
-  meter?: number;
-}) {
-  return (
-    <article className={`overview-stat${hero ? ' is-hero' : ''}`}>
-      <span className="overview-stat-top">
-        <span className="overview-stat-icon" aria-hidden="true">
-          <Icon size={18} />
-        </span>
-        <span className="overview-stat-label">{label}</span>
-      </span>
-      <strong>{typeof value === 'number' ? value.toLocaleString() : value}</strong>
-      {meter !== undefined && (
-        <span className="overview-meter" aria-hidden="true">
-          <span style={{ width: `${Math.min(100, Math.max(0, meter))}%` }} />
-        </span>
-      )}
-      {note && <small>{note}</small>}
-    </article>
-  );
-}
-
-/** A small row of columns for a narrow panel, each with its value and a label underneath. */
-function MiniColumns({
-  items,
-  label,
-}: {
-  items: { label: string; value: number; title: string }[];
-  label: string;
-}) {
-  const max = Math.max(1, ...items.map((item) => item.value));
-  return (
-    <ol className="mini-columns" aria-label={label}>
-      {items.map((item, index) => (
-        <li key={item.label} title={item.title}>
-          <span className="mini-columns-value">{item.value}</span>
-          <span className="mini-columns-bar" aria-hidden="true">
-            <span
-              style={{ height: `${Math.max(item.value ? 6 : 2, (item.value / max) * 100)}%` }}
-            />
-          </span>
-          <span
-            className={`mini-columns-label${index % 2 && index !== items.length - 1 ? ' is-quiet' : ''}`}
-          >
-            {item.label}
-          </span>
-          <span className="sr-only">{item.title}</span>
-        </li>
-      ))}
-    </ol>
-  );
-}
+import {
+  activitySeries,
+  ageOrder,
+  ageLabels,
+  genderLabels,
+  shortDate,
+  percent,
+  dayLabel,
+} from '../dashboardFormat';
+import { StatTile } from '../components/StatTile';
+import { MiniColumns } from '../components/MiniColumns';
 
 export function AdminOverviewDashboard() {
   const { user, loading } = useAuth();

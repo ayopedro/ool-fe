@@ -5,29 +5,11 @@ import { toast } from 'sonner';
 import { HandHeart } from 'lucide-react';
 import { useAuth } from '../../auth/useAuth';
 import { getPrayerWall, setPrayed } from '../api/prayer';
-import type { PrayerWallItem, PrayerWallStatus } from '../api/prayer';
+import type { PrayerWallItem } from '../api/prayer';
 import { errorMessage } from '../../lib/errors';
 import { usePagedList } from '../../hooks/usePagedList';
 import './Prayer.css';
-
-type Status = PrayerWallStatus;
-
-function timeAgo(value: string) {
-  const date = new Date(value);
-  const seconds = Math.round((date.getTime() - Date.now()) / 1000);
-  const format = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
-  for (const [unit, size] of [
-    ['day', 86400],
-    ['hour', 3600],
-    ['minute', 60],
-  ] as const) {
-    if (Math.abs(seconds) >= size)
-      return Math.abs(seconds) >= 86400 * 7
-        ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(date)
-        : format.format(Math.round(seconds / size), unit);
-  }
-  return 'just now';
-}
+import { type Status, timeAgo } from '../timeAgo';
 
 /** Every prayer request: "Open" until someone prays, then "Prayed for". `embedded` drops the page heading (used as a tab on the Intercessors wall). */
 export function PrayerWall({ embedded = false }: { embedded?: boolean }) {

@@ -14,14 +14,21 @@ import { SiteLayout } from './layouts/SiteLayout';
 import { PortalLayout } from './layouts/PortalLayout';
 import { AdminLayout } from './layouts/AdminLayout';
 import { Home } from './site/pages/Home';
-import { GroupDetail, Groups } from './groups/pages/Groups';
+import { Groups } from './groups/pages/Groups';
+import { GroupDetail } from './groups/pages/GroupDetail';
 import { Login } from './auth/pages/Login';
 import { SignUp } from './auth/pages/SignUp';
 import { PasswordRecovery } from './auth/pages/PasswordRecovery';
 import { Notifications } from './notifications/pages/Notifications';
 import { PostDetail } from './site/pages/PostDetail';
-import { AnnouncementDetail, Visit, Events, Gallery, Pastors } from './site/pages/ChurchPages';
-import { Testimony, Give, Resources } from './site/pages/Connect';
+import { Pastors } from './site/pages/Pastors';
+import { Gallery } from './site/pages/Gallery';
+import { AnnouncementDetail } from './site/pages/AnnouncementDetail';
+import { Events } from './site/pages/Events';
+import { Visit } from './site/pages/Visit';
+import { Resources } from './site/pages/Resources';
+import { Give } from './site/pages/Give';
+import { Testimony } from './site/pages/Testimony';
 import { PrayerRequest } from './prayer/pages/Prayer';
 import { Editorial, EditorialDetail } from './site/pages/Editorial';
 import { WatchLive } from './site/pages/WatchLive';
@@ -36,28 +43,29 @@ import { Media } from './site/pages/Media';
 import { Care } from './site/pages/Care';
 import { Privacy } from './site/pages/Privacy';
 import { Terms } from './site/pages/Terms';
-import { Counselling, CounsellingStaff } from './counselling/pages/Counselling';
+import { Counselling } from './counselling/pages/Counselling';
+import { CounsellingStaff } from './counselling/pages/CounsellingStaff';
 import { About } from './site/pages/About';
 import { Recording } from './site/pages/Recording';
 import { ContentProvider } from './content/ContentContext';
 import { StudioRoute } from './studio/StudioRoute';
 import { AuthProvider } from './auth/AuthContext';
 import { RequireAuth } from './auth/components/RequireAuth';
-import { FellowshipDetail, FellowshipDirectory } from './fellowships/pages/Fellowships';
-import {
-  AdminFellowshipManual,
-  FellowshipManual,
-  FellowshipManualLesson,
-} from './fellowships/pages/FellowshipManual';
-import { AdminNewsletter, Newsletter, NewsletterTokenAction } from './newsletter/pages/Newsletter';
+import { FellowshipDirectory } from './fellowships/pages/Fellowships';
+import { FellowshipDetail } from './fellowships/pages/FellowshipDetail';
+import { FellowshipManual } from './fellowships/pages/FellowshipManual';
+import { AdminFellowshipManual } from './fellowships/pages/AdminFellowshipManual';
+import { FellowshipManualLesson } from './fellowships/pages/FellowshipManualLesson';
+import { Newsletter } from './newsletter/pages/Newsletter';
+import { AdminNewsletter } from './newsletter/pages/AdminNewsletter';
+import { NewsletterTokenAction } from './newsletter/pages/NewsletterTokenAction';
 import { EmailUnsubscribe } from './notifications/pages/EmailUnsubscribe';
-import { AdminTestimonies, SubmitTestimony } from './testimonies/pages/Testimonies';
-import {
-  FeedbackStaff,
-  RecognitionDetail,
-  RecognitionFeedback,
-  PublicFeedback,
-} from './recognition-feedback/pages/RecognitionFeedback';
+import { AdminTestimonies } from './testimonies/pages/AdminTestimonies';
+import { SubmitTestimony } from './testimonies/pages/SubmitTestimony';
+import { RecognitionFeedback } from './recognition-feedback/pages/RecognitionFeedback';
+import { PublicFeedback } from './recognition-feedback/pages/PublicFeedback';
+import { FeedbackStaff } from './recognition-feedback/pages/FeedbackStaff';
+import { RecognitionDetail } from './recognition-feedback/pages/RecognitionDetail';
 import { AdminEmailSettings } from './admin/pages/AdminEmailSettings';
 import { AdminLivestream } from './content/pages/AdminLivestream';
 import { AdminHomepage } from './content/pages/AdminHomepage';
@@ -84,13 +92,16 @@ import { AdminAudit } from './admin/pages/AdminAudit';
 import { NotFound } from './errors/pages/NotFound';
 import { PrayerWall } from './prayer/pages/PrayerWall';
 import { Celebrations } from './feed/pages/Celebrations';
-import { DepartmentPage, GroupPage } from './departments/pages/DepartmentWall';
+import { DepartmentPage } from './departments/pages/DepartmentWall';
+import { GroupPage } from './groups/pages/GroupPage';
 import { HelpBank } from './help-bank/pages/HelpBank';
-import { HelpBankOfferForm, HelpBankRequestForm } from './help-bank/pages/HelpBankForms';
+import { HelpBankOfferForm } from './help-bank/pages/HelpBankOfferForm';
+import { HelpBankRequestForm } from './help-bank/pages/HelpBankRequestForm';
 import { HelpBankActivity } from './help-bank/pages/HelpBankActivity';
 import { AdminHelpBank } from './help-bank/pages/AdminHelpBank';
 import { ConfirmationProvider } from './components/Confirmation';
-import { AdminBulletins, Bulletins } from './bulletins/pages/Bulletins';
+import { Bulletins } from './bulletins/pages/Bulletins';
+import { AdminBulletins } from './bulletins/pages/AdminBulletins';
 
 export default function App() {
   const [router] = useState(() => createBrowserRouter(createRoutesFromElements(routeElements())));

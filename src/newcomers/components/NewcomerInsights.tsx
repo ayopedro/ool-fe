@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { BarList, StackedColumns } from '../../components/Charts';
+import { BarList } from '../../components/Charts';
+import { StackedColumns } from '../../components/StackedColumns';
 import { getNewcomerInsights, interestLabel } from '../api/newcomers';
 
 const series = [

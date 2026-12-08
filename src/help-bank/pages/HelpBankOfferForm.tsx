@@ -1,83 +1,17 @@
-import { createElement, useRef, useState } from 'react';
-import { Loading } from '../../components/Loading';
-import { ChurchPhoneLink } from '../../settings/components/ChurchPhone';
 import { usePortalPath } from '../../hooks/usePortalPath';
-import type { FormEvent } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { toast } from 'sonner';
-import {
-  ArrowLeft,
-  BedDouble,
-  CheckCircle2,
-  Hammer,
-  ImagePlus,
-  Lock,
-  Package,
-  Phone,
-  X,
-} from 'lucide-react';
-import {
-  askForHelp,
-  createOffer,
-  getMyActivity,
-  offerCategories,
-  updateOffer,
-  uploadOfferPhoto,
-} from '../api/help-bank';
-import type { OfferFields, OfferType } from '../api/help-bank';
-import { errorMessage } from '../../lib/errors';
+import { useSearchParams, useNavigate, Link } from 'react-router-dom';
+import { useRef, useState, type FormEvent, createElement } from 'react';
 import { useLoad } from '../../hooks/useLoad';
+import { getMyActivity, uploadOfferPhoto, updateOffer, createOffer } from '../api/help-bank';
+import type { OfferFields } from '../api/types';
+import { empty, MAX_PHOTOS, types } from '../offerForm';
+import { toast } from 'sonner';
+import { errorMessage } from '../../lib/errors';
+import { FormShell } from '../components/FormShell';
+import { Loading } from '../../components/Loading';
+import { offerCategories } from '../labels';
+import { X, ImagePlus } from 'lucide-react';
 import './HelpBank.css';
-
-const MAX_PHOTOS = 4;
-const types: { value: OfferType; label: string; hint: string; icon: typeof Package }[] = [
-  {
-    value: 'ITEM',
-    label: 'An item',
-    hint: 'Furniture, clothes, books, kitchenware…',
-    icon: Package,
-  },
-  {
-    value: 'SERVICE',
-    label: 'A service',
-    hint: 'A lift, DIY, tutoring, babysitting…',
-    icon: Hammer,
-  },
-  { value: 'ROOM', label: 'A room', hint: 'A room to rent or a place to stay', icon: BedDouble },
-];
-const empty: OfferFields = {
-  type: 'ITEM',
-  title: '',
-  category: '',
-  description: '',
-  location: '',
-  roomPrice: '',
-  roomAvailability: '',
-  photos: [],
-};
-
-function FormShell({
-  title,
-  intro,
-  children,
-}: {
-  title: string;
-  intro: string;
-  children: React.ReactNode;
-}) {
-  const hb = usePortalPath();
-  return (
-    <div className="section help-form-page">
-      <Link className="directory-back" to={hb('/help-bank')}>
-        <ArrowLeft size={15} aria-hidden="true" />
-        Help Bank
-      </Link>
-      <h1>{title}</h1>
-      <p className="help-form-intro">{intro}</p>
-      {children}
-    </div>
-  );
-}
 
 export function HelpBankOfferForm() {
   const hb = usePortalPath();
@@ -351,108 +285,6 @@ export function HelpBankOfferForm() {
               Cancel
             </Link>
           </div>
-        </form>
-      )}
-    </FormShell>
-  );
-}
-
-export function HelpBankRequestForm() {
-  const hb = usePortalPath();
-  const [title, setTitle] = useState('');
-  const [details, setDetails] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [sent, setSent] = useState(false);
-
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    if (busy) return;
-    if (!title.trim() || !details.trim()) {
-      setError('Please tell us what you need and a little more about it.');
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    try {
-      await askForHelp(title.trim(), details.trim());
-      setSent(true);
-    } catch (failure) {
-      setError(errorMessage(failure, 'Your request could not be sent.'));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <FormShell
-      title="Ask for help"
-      intro="Whatever you’re facing, you don’t have to carry it alone."
-    >
-      {sent ? (
-        <div className="help-form help-sent" role="status">
-          <span aria-hidden="true">
-            <CheckCircle2 size={30} />
-          </span>
-          <h2>Your request has been sent</h2>
-          <p>The Help Bank team will be in touch. You can follow its progress in your activity.</p>
-          <div className="help-form-actions">
-            <Link className="btn" to={hb('/help-bank/activity')}>
-              My activity
-            </Link>
-            <Link className="btn btn-ghost" to={hb('/help-bank')}>
-              Back to the Help Bank
-            </Link>
-          </div>
-        </div>
-      ) : (
-        <form
-          className="help-form"
-          onSubmit={(event) => {
-            void submit(event);
-          }}
-          noValidate
-        >
-          <p className="help-private">
-            <Lock size={16} aria-hidden="true" />
-            Private. Only the Help Bank team and the pastor see requests. They never appear in the
-            public listings.
-          </p>
-          <label>
-            What do you need help with?
-            <input
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              maxLength={120}
-              required
-              placeholder="e.g. A lift to hospital appointments"
-            />
-          </label>
-          <label>
-            Tell us more
-            <textarea
-              value={details}
-              onChange={(event) => setDetails(event.target.value)}
-              rows={6}
-              maxLength={2000}
-              required
-              placeholder="When, where and anything else that would help us help you."
-            />
-          </label>
-          {error && (
-            <p className="error" role="alert">
-              {error}
-            </p>
-          )}
-          <div className="help-form-actions">
-            <button className="btn" type="submit" disabled={busy}>
-              {busy ? 'Sending…' : 'Send request'}
-            </button>
-          </div>
-          <p className="prayer-hint help-call">
-            <Phone size={14} aria-hidden="true" />
-            Need to talk now? Call <ChurchPhoneLink line="care" className="link" />.
-          </p>
         </form>
       )}
     </FormShell>

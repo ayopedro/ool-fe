@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Avatar } from '../../components/Avatar';
 import { TriviaNudge } from '../../trivia/components/TriviaWidgets';
 import type { FormEvent, MouseEvent } from 'react';
-import { Award, MessageCircle, Send, SmilePlus, Trash2, Users } from 'lucide-react';
+import { Award, MessageCircle, Send, Trash2, Users } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuth } from '../../auth/useAuth';
@@ -16,19 +16,20 @@ import {
   getFeedItem,
   isFeedType,
   mergeFeedItems,
-  REACTIONS,
   setFeedReaction,
-  reactionSummary,
 } from '../api/feed';
 import { deleteFellowshipPost } from '../../fellowships/api/fellowships';
 import { VerseOfTheDay } from '../../bible/components/VerseOfTheDay';
 import type { FeedItem, FeedReaction } from '../api/feed';
-import { FeedCelebrations, FeedGreeting, OwnCelebrationBanner } from '../components/FeedHighlights';
+import { FeedCelebrations } from '../components/FeedHighlights';
+import { OwnCelebrationBanner } from '../components/OwnCelebrationBanner';
+import { FeedGreeting } from '../components/FeedGreeting';
 import { FeedEvents } from '../components/FeedEvents';
 import { useOwnCelebrations } from '../ownCelebrations';
 import { CommentThread } from '../components/Comments';
 import { Modal } from '../../components/Modal';
-import { MentionText, MentionTextarea } from '../components/MentionField';
+import { MentionTextarea } from '../components/MentionField';
+import { MentionText } from '../components/MentionText';
 import { encodeMentions, plainMentions } from '../mentions';
 import type { Mention } from '../mentions';
 import './MemberFeed.css';
@@ -38,151 +39,10 @@ import { ProfileCompletion } from '../../members/components/ProfileCompletion';
 import { errorMessage } from '../../lib/errors';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePagedList } from '../../hooks/usePagedList';
-
-const labels: Record<FeedItem['type'], string> = {
-  ANNOUNCEMENT: 'Church announcement',
-  FELLOWSHIP_POST: 'Fellowship update',
-  RECOGNITION: 'Recognition',
-  MEMBER_POST: 'Member post',
-};
-
-const reactions = REACTIONS;
-
-function dateLabel(value: string) {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? 'Date unavailable'
-    : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
-}
-
-export function FeedTimestamp({ item }: { item: Pick<FeedItem, 'type' | 'createdAt'> }) {
-  return item.createdAt ? (
-    <time dateTime={item.createdAt}>{dateLabel(item.createdAt)}</time>
-  ) : (
-    <span>Publication date unavailable</span>
-  );
-}
-
-const avatarHues = [158, 200, 32, 280, 340, 120, 12, 230];
-
-/** Long posts are clamped in the feed; the full text shows when the post is opened. */
-function isLongPost(text: string) {
-  return text.length > 360 || text.split('\n').length > 6;
-}
-
-function initial(name: string) {
-  return name.trim().charAt(0).toUpperCase() || '?';
-}
-
-function avatarStyle(name: string) {
-  let hash = 0;
-  for (const character of name) hash = (hash * 31 + character.charCodeAt(0)) | 0;
-  const hue = avatarHues[Math.abs(hash) % avatarHues.length];
-  return { background: `hsl(${hue} 55% 92%)`, color: `hsl(${hue} 45% 28%)` };
-}
-
-function ReactionPicker({
-  item,
-  busy,
-  onReact,
-}: {
-  item: FeedItem;
-  busy: boolean;
-  onReact: (reaction: FeedReaction) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const container = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const total = reactions.reduce((sum, reaction) => sum + item.reactionCounts[reaction.type], 0);
-  const selected = reactions.find((reaction) => reaction.type === item.myReaction);
-
-  useEffect(() => {
-    if (!open) return;
-    function dismiss(event: PointerEvent) {
-      if (event.target instanceof Node && !container.current?.contains(event.target))
-        setOpen(false);
-    }
-    document.addEventListener('pointerdown', dismiss);
-    return () => document.removeEventListener('pointerdown', dismiss);
-  }, [open]);
-
-  return (
-    <div
-      className="member-feed-reaction-picker"
-      ref={container}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-      }}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape' && open) {
-          event.preventDefault();
-          setOpen(false);
-          trigger.current?.focus();
-        }
-      }}
-    >
-      <button
-        ref={trigger}
-        className={`member-feed-reaction-trigger${selected ? ' is-reacted' : ''}`}
-        type="button"
-        aria-expanded={open}
-        aria-label={`Choose a reaction, ${total} ${total === 1 ? 'reaction' : 'reactions'}${selected ? `, your reaction: ${selected.label}` : ''}`}
-        title="Choose a reaction"
-        onClick={() => setOpen(!open)}
-      >
-        {selected ? (
-          <>
-            <span aria-hidden="true">{selected.emoji}</span>
-            <span className="member-feed-reaction-done" style={{ color: selected.colour }}>
-              {selected.done}
-            </span>
-          </>
-        ) : (
-          <>
-            <SmilePlus size={20} aria-hidden="true" />
-            <span>React</span>
-          </>
-        )}
-      </button>
-      {total > 0 && (
-        <span className="member-feed-reaction-summary" aria-hidden="true">
-          <span className="member-feed-reaction-bubbles">
-            {reactions
-              .filter(({ type }) => item.reactionCounts[type] > 0)
-              .sort((a, b) => item.reactionCounts[b.type] - item.reactionCounts[a.type])
-              .slice(0, 3)
-              .map(({ type, emoji }) => (
-                <span key={type}>{emoji}</span>
-              ))}
-          </span>
-          {reactionSummary(total, Boolean(selected))}
-        </span>
-      )}
-      {open && (
-        <div className="member-feed-reactions" role="group" aria-label="Reactions">
-          {reactions.map(({ type, emoji, label }) => (
-            <button
-              className="member-feed-reaction"
-              type="button"
-              key={type}
-              aria-label={`${label}, ${item.reactionCounts[type]} ${item.reactionCounts[type] === 1 ? 'reaction' : 'reactions'}`}
-              aria-pressed={item.myReaction === type}
-              disabled={busy}
-              onClick={() => {
-                trigger.current?.focus();
-                setOpen(false);
-                onReact(type);
-              }}
-            >
-              <span aria-hidden="true">{emoji}</span>{' '}
-              <span aria-hidden="true">{item.reactionCounts[type]}</span>
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
+import { labels, isLongPost, initial, avatarStyle } from '../feedFormat';
+import { FeedTimestamp } from '../components/FeedTimestamp';
+import { ReactionPicker } from '../components/ReactionPicker';
+import { FeedSkeleton } from '../components/FeedSkeleton';
 
 export function MemberFeed() {
   const { user } = useAuth();
@@ -807,27 +667,6 @@ export function MemberFeed() {
           />
         </aside>
       </div>
-    </div>
-  );
-}
-
-function FeedSkeleton() {
-  return (
-    <div className="member-feed-list" role="status" aria-label="Loading your feed">
-      {[0, 1, 2].map((index) => (
-        <div className="member-feed-item member-feed-skeleton" key={index} aria-hidden="true">
-          <div className="member-feed-item-header">
-            <span className="member-feed-avatar" />
-            <div className="member-feed-meta">
-              <span className="skeleton-line short" />
-              <span className="skeleton-line tiny" />
-            </div>
-          </div>
-          <span className="skeleton-line" />
-          <span className="skeleton-line medium" />
-        </div>
-      ))}
-      <span className="sr-only">Loading your feed…</span>
     </div>
   );
 }

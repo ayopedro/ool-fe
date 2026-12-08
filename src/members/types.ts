@@ -28,3 +28,23 @@ export type MemberPage = {
   pageSize: number;
   totalPages: number;
 };
+
+// Admins always see contact details.
+export type AdminMember = Omit<Member, 'email'> & {
+  email: string;
+  status: 'ACTIVE' | 'INACTIVE' | 'SUSPENDED';
+  lastLogin: string | null;
+};
+
+export type AdminPage = Omit<MemberPage, 'data'> & { data: AdminMember[] };
+
+export type Overview = {
+  total: number;
+  active: number;
+  inactive: number;
+  suspended: number;
+  gender: { gender: string; _count: { _all: number } }[];
+  ageBands: { ageBand: string; _count: { _all: number } }[];
+};
+
+export type MemberFilters = { query: string; status: string; sort: string };

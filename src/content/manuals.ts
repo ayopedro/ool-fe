@@ -1,6 +1,6 @@
 import type { PortableTextProps } from '@portabletext/react';
-import { getManualLessons } from '../fellowships/api/fellowships';
-import type { ManualKind } from '../fellowships/api/fellowships';
+import { getManualLessons } from '../fellowships/api/manuals';
+import type { ManualKind } from '../fellowships/api/types';
 import { sanityClient, sanityConfigured } from './sanity';
 import { mergeLessons } from './manualsMerge';
 

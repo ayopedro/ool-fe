@@ -19,35 +19,7 @@ import './MemberProfile.css';
 import { ReportButton } from '../../safety/components/ReportButton';
 import { BlockButton } from '../../safety/components/Blocking';
 import { useLoad } from '../../hooks/useLoad';
-
-type Link_ = { id: string; slug: string | null; name: string };
-type DayMonth = { month: number; day: number };
-type Profile = {
-  id: string;
-  name: string;
-  firstName: string;
-  lastName: string;
-  photoUrl?: string | null;
-  email: string | null;
-  phone: string | null;
-  ageBand: string | null;
-  isSelf: boolean;
-  birthday: DayMonth | null;
-  weddingAnniversary: DayMonth | null;
-  groups: Link_[];
-  departments: Link_[];
-  fellowships: Link_[];
-  recentPosts: { id: string; content: string; createdAt: string }[];
-};
-
-const dayMonth = (value: DayMonth) =>
-  new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(
-    new Date(Date.UTC(2000, value.month - 1, value.day)),
-  );
-const postDate = (value: string) =>
-  new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(
-    new Date(value),
-  );
+import { type Link_, type Profile, dayMonth, postDate } from '../publicProfile';
 
 /** What members can see about each other. */
 export function MemberProfile() {

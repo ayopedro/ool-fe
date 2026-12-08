@@ -8,7 +8,6 @@ import {
   Info,
   Landmark,
   Megaphone,
-  PartyPopper,
   Phone,
   Plus,
   Trash2,
@@ -17,37 +16,12 @@ import { useAuth } from '../../auth/useAuth';
 import { hasAdminScope } from '../../auth/permissions';
 import { AdminPageHeader } from '../../layouts/AdminPageHeader';
 import { getChurchSettingsAdmin, saveChurchSettings } from '../church';
-import type { BannerTone, ChurchSettings, GivingAccount, GivingReason } from '../church';
+import type { ChurchSettings, GivingAccount, GivingReason } from '../church';
 import { errorMessage } from '../../lib/errors';
 import { useLoad } from '../../hooks/useLoad';
 import '../../layouts/SiteBanner.css';
 import './AdminChurchSettings.css';
-
-const suggestedReasons = [
-  'Tithe',
-  'Sunday offering',
-  'Thanksgiving offering',
-  'First fruits',
-  'Seed offering',
-  'Building fund',
-  'Missions offering',
-  'Welfare',
-  'Special offering',
-];
-const emptyAccount = (): GivingAccount => ({
-  label: 'Church account',
-  accountName: 'RCCG Oasis of Life',
-  bank: 'Barclays',
-  sortCode: null,
-  accountNumber: null,
-  reference: null,
-  note: null,
-});
-const tones: { value: BannerTone; label: string; icon: typeof Info }[] = [
-  { value: 'info', label: 'Information', icon: Info },
-  { value: 'celebration', label: 'Celebration', icon: PartyPopper },
-  { value: 'urgent', label: 'Important', icon: Megaphone },
-];
+import { suggestedReasons, emptyAccount, tones } from '../churchSettingsOptions';
 
 /** Banner, giving accounts and the prayer line, all in one place. */
 export function AdminChurchSettings() {

@@ -9,11 +9,11 @@ import { hasAdminScope } from '../../auth/permissions';
 import { AdminPageHeader } from '../../layouts/AdminPageHeader';
 import { Modal } from '../../components/Modal';
 import { CreateFellowshipForm } from '../components/CreateFellowshipForm';
-import { getMeetingLocation, listFellowships } from '../api/fellowships';
-import type { Fellowship } from '../api/fellowships';
-import { useLoad } from '../../hooks/useLoad';
+import { listFellowships } from '../api/fellowships';
+import type { Fellowship } from '../api/types';
 import { usePagedList } from '../../hooks/usePagedList';
 import './Fellowships.css';
+import { EditFellowship } from '../components/EditFellowship';
 
 const days = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'];
 const modes = { ONLINE: 'Online', IN_PERSON: 'In person', HYBRID: 'Online and in person' } as const;
@@ -187,43 +187,5 @@ export function AdminFellowships() {
         </Modal>
       )}
     </div>
-  );
-}
-
-function EditFellowship({
-  fellowship,
-  onCancel,
-  onSaved,
-}: {
-  fellowship: Fellowship;
-  onCancel: () => void;
-  onSaved: (fellowship: Fellowship) => void;
-}) {
-  const {
-    data: location,
-    error,
-    reload,
-  } = useLoad(
-    ['fellowships', fellowship.id, 'location'],
-    () => getMeetingLocation(fellowship.id),
-    'Meeting location could not be loaded.',
-  );
-  if (error)
-    return (
-      <div role="alert">
-        <p>{error}</p>
-        <button type="button" onClick={reload}>
-          Try again
-        </button>
-      </div>
-    );
-  if (!location) return <Loading>Loading fellowship details…</Loading>;
-  return (
-    <CreateFellowshipForm
-      fellowship={fellowship}
-      address={location.address}
-      onCancel={onCancel}
-      onCreated={onSaved}
-    />
   );
 }

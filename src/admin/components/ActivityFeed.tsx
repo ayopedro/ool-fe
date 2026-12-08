@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
-import { ACTIONS, MARKS, SELF, guess, pageName } from '../activityActions';
+import { ACTIONS, MARKS, SELF, guess } from '../activityActions';
+import { pageName } from '../activityPages';
 import type { ActivityItem } from '../activityActions';
 import './ActivityFeed.css';
 

@@ -1,35 +1,9 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { toast } from 'sonner';
-import {
-  Cake,
-  CalendarDays,
-  Church,
-  CalendarPlus,
-  ChevronLeft,
-  ChevronRight,
-  ClipboardList,
-  Copy,
-  HandHeart,
-  Heart,
-  House,
-  MapPin,
-  Repeat,
-  Users,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAuth } from '../../auth/useAuth';
-import { useConfirmation } from '../../components/useConfirmation';
 import { Loading } from '../../components/Loading';
-import {
-  feedLinks,
-  getCalendar,
-  getFeedToken,
-  getTeamCalendar,
-  personalFeedPath,
-  publicFeedPath,
-  resetFeedToken,
-} from '../api/calendar';
+import { getCalendar, getTeamCalendar } from '../api/calendar';
 import type { CalendarItem } from '../api/calendar';
 import {
   addMonths,
@@ -40,43 +14,12 @@ import {
   monthTitle,
   WEEKDAY_HEADINGS,
 } from '../month';
-import { errorMessage } from '../../lib/errors';
 import { useLoad } from '../../hooks/useLoad';
 import { keepPreviousData } from '@tanstack/react-query';
 import './ChurchCalendar.css';
-
-type Category = 'services' | 'church' | 'outreach' | 'teams' | 'fellowship' | 'celebrations';
-
-const CATEGORIES: { key: Category; label: string; icon: LucideIcon; membersOnly?: boolean }[] = [
-  { key: 'services', label: 'Services', icon: Church },
-  { key: 'church', label: 'Church events', icon: CalendarDays },
-  { key: 'outreach', label: 'Outreach', icon: HandHeart },
-  { key: 'teams', label: 'Departments & groups', icon: Users },
-  { key: 'fellowship', label: 'House fellowship', icon: House, membersOnly: true },
-  { key: 'celebrations', label: 'Celebrations', icon: Cake, membersOnly: true },
-];
-
-function categoryOf(item: CalendarItem): Category {
-  if (item.kind === 'fellowship') return 'fellowship';
-  if (item.kind === 'birthday' || item.kind === 'anniversary') return 'celebrations';
-  if (item.kind === 'duty') return 'teams';
-  if (item.isCsr) return 'outreach';
-  if (item.host) return 'teams';
-  return item.repeats || item.replaces ? 'services' : 'church';
-}
-
-/** "9am" or "7:30pm" from HH:mm. */
-function shortTime(time: string) {
-  const [hours, minutes] = time.split(':').map(Number);
-  const suffix = hours >= 12 ? 'pm' : 'am';
-  return `${hours % 12 || 12}${minutes ? `:${String(minutes).padStart(2, '0')}` : ''}${suffix}`;
-}
-
-function iconFor(item: CalendarItem) {
-  if (item.kind === 'anniversary') return Heart;
-  if (item.kind === 'duty') return ClipboardList;
-  return CATEGORIES.find((category) => category.key === categoryOf(item))?.icon ?? CalendarDays;
-}
+import { type Category, CATEGORIES, categoryOf, shortTime } from '../categories';
+import { Agenda } from './Agenda';
+import { Subscribe } from './Subscribe';
 
 /**
  * The church calendar. On the website it shows church events and those departments and groups
@@ -345,204 +288,6 @@ export function ChurchCalendar({
             )}
           </section>
         </>
-      )}
-    </div>
-  );
-}
-
-function Agenda({ items, empty }: { items: CalendarItem[]; empty: string }) {
-  if (!items.length) return empty ? <p className="calendar-empty">{empty}</p> : null;
-  return (
-    <ul className="calendar-items">
-      {items.map((item) => {
-        const Icon = iconFor(item);
-        return (
-          <li key={item.id} className={`is-${categoryOf(item)}`}>
-            <span className="calendar-item-icon" aria-hidden="true">
-              <Icon size={15} />
-            </span>
-            <div>
-              {item.path ? (
-                <Link className="calendar-item-title" to={item.path}>
-                  {item.title}
-                </Link>
-              ) : (
-                <span className="calendar-item-title">{item.title}</span>
-              )}
-              <p className="calendar-item-meta">
-                <span>{item.time ?? 'All day'}</span>
-                {item.location && (
-                  <span>
-                    <MapPin size={12} aria-hidden="true" />
-                    {item.location}
-                  </span>
-                )}
-                {item.host && (
-                  <span>
-                    <Users size={12} aria-hidden="true" />
-                    {item.host.name}
-                  </span>
-                )}
-                {item.repeats && item.kind === 'event' && (
-                  <span>
-                    <Repeat size={12} aria-hidden="true" />
-                    Regular
-                  </span>
-                )}
-                {item.replaces && (
-                  <span className="calendar-special">Instead of the usual {item.replaces}</span>
-                )}
-                {item.private && item.kind === 'event' && (
-                  <span className="calendar-private">Members only</span>
-                )}
-              </p>
-            </div>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-/** Add the calendar to Google, Apple or Outlook. Members get a private link that includes their own meetings. */
-function Subscribe({ portal }: { portal: boolean }) {
-  const confirm = useConfirmation();
-  const [open, setOpen] = useState(false);
-  const feed = useLoad(
-    ['calendar', 'feed-token'],
-    getFeedToken,
-    'Your calendar link could not be loaded.',
-    { enabled: open && portal },
-  );
-  const token = feed.data?.token ?? null;
-  const { error } = feed;
-  const [busy, setBusy] = useState(false);
-
-  let links: ReturnType<typeof feedLinks> | null = null;
-  try {
-    links = portal
-      ? token
-        ? feedLinks(personalFeedPath(token))
-        : null
-      : feedLinks(publicFeedPath);
-  } catch {
-    links = null;
-  }
-
-  async function copy() {
-    if (!links) return;
-    try {
-      await navigator.clipboard.writeText(links.https);
-      toast.success('Calendar link copied.');
-    } catch {
-      toast.error('Copy the link from the box instead.');
-    }
-  }
-
-  async function reset() {
-    if (
-      busy ||
-      !(await confirm({
-        message:
-          'Make a new private link? Calendars using the old link will stop updating until you add the new one.',
-        confirmLabel: 'Make a new link',
-      }))
-    )
-      return;
-    setBusy(true);
-    try {
-      feed.setData(await resetFeedToken());
-      toast.success('New calendar link made.');
-    } catch (failure) {
-      toast.error(errorMessage(failure, 'Could not make a new link.'));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className="calendar-subscribe">
-      <button
-        type="button"
-        className="btn btn-small"
-        aria-expanded={open}
-        aria-label="Add to my calendar"
-        onClick={() => setOpen(!open)}
-      >
-        <CalendarPlus size={16} aria-hidden="true" />
-        <span className="calendar-subscribe-full">Add to my calendar</span>
-        <span className="calendar-subscribe-short" aria-hidden="true">
-          Add
-        </span>
-      </button>
-      {open && (
-        <div className="calendar-subscribe-panel">
-          <p>
-            {portal
-              ? 'Your private calendar has church events plus your departments, groups and fellowship. It updates by itself.'
-              : 'Subscribe once and church events appear in your calendar app, kept up to date.'}
-          </p>
-          {error ? (
-            <p role="alert">{error}</p>
-          ) : !links ? (
-            <Loading>Getting your link…</Loading>
-          ) : (
-            <>
-              <div className="calendar-subscribe-apps">
-                <a
-                  className="btn btn-small btn-ghost"
-                  href={links.google}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Google Calendar
-                </a>
-                <a className="btn btn-small btn-ghost" href={links.webcal}>
-                  Apple Calendar
-                </a>
-                <a
-                  className="btn btn-small btn-ghost"
-                  href={links.outlook}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Outlook
-                </a>
-              </div>
-              <label className="calendar-subscribe-link">
-                Or copy the link
-                <span>
-                  <input readOnly value={links.https} onFocus={(event) => event.target.select()} />
-                  <button
-                    type="button"
-                    className="calendar-icon-button"
-                    aria-label="Copy link"
-                    onClick={() => {
-                      void copy();
-                    }}
-                  >
-                    <Copy size={16} aria-hidden="true" />
-                  </button>
-                </span>
-              </label>
-              {portal && (
-                <p className="calendar-subscribe-note">
-                  Keep this link to yourself: anyone with it can see your calendar.{' '}
-                  <button
-                    type="button"
-                    className="calendar-link-button"
-                    disabled={busy}
-                    onClick={() => {
-                      void reset();
-                    }}
-                  >
-                    Make a new link
-                  </button>
-                </p>
-              )}
-            </>
-          )}
-        </div>
       )}
     </div>
   );

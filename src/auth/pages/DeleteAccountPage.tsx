@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../useAuth';
-import { DeleteAccount } from '../../members/components/LiveProfile';
+import { DeleteAccount } from '../../members/components/DeleteAccount';
 import '../../members/pages/ProfileSetup.css';
 
 /**

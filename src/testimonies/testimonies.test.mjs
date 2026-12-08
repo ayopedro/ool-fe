@@ -19,8 +19,9 @@ before(async () => {
   server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
   api = await server.ssrLoadModule('/src/testimonies/api/testimonies.ts');
   ({ AuthContext } = await server.ssrLoadModule('/src/auth/useAuth.ts'));
-  ({ SubmitTestimony, AdminTestimonies } = await server.ssrLoadModule(
-    '/src/testimonies/pages/Testimonies.tsx',
+  ({ SubmitTestimony } = await server.ssrLoadModule('/src/testimonies/pages/SubmitTestimony.tsx'));
+  ({ AdminTestimonies } = await server.ssrLoadModule(
+    '/src/testimonies/pages/AdminTestimonies.tsx',
   ));
   ({ canSeeAdminLink } = await server.ssrLoadModule('/src/auth/navigationAccess.ts'));
   ({ ConfirmationProvider } = await server.ssrLoadModule('/src/components/Confirmation.tsx'));

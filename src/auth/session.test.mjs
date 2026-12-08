@@ -31,7 +31,7 @@ before(async () => {
   });
   session = await server.ssrLoadModule('/src/auth/session.ts');
   notifications = await server.ssrLoadModule('/src/notifications/api/notifications.ts');
-  manual = await server.ssrLoadModule('/src/fellowships/api/fellowships.ts');
+  manual = await server.ssrLoadModule('/src/fellowships/api/manuals.ts');
   newsletter = await server.ssrLoadModule('/src/newsletter/api/newsletter.ts');
 });
 

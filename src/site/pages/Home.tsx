@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { Loading } from '../../components/Loading';
 import { Link } from 'react-router-dom';
 import {
@@ -13,46 +13,12 @@ import {
 import { gsap } from 'gsap';
 import { communityPhoto, churchLogo } from '../../data/homeContent';
 import { useContent } from '../../content/ContentContext';
-import { getHomepageSettings } from '../../content/homepageApi';
 import { VerseOfTheDay } from '../../bible/components/VerseOfTheDay';
 import { useReveal } from '../../hooks/useReveal';
 import { HomeContent } from '../components/HomeContent';
 import { DailyLife } from '../components/DailyLife';
 import { EditorialHighlights } from '../components/EditorialHighlights';
-import { useQuery } from '@tanstack/react-query';
-
-const defaultHero = {
-  src: communityPhoto,
-  alt: 'The Oasis of Life church family gathered together',
-};
-// Past this, show the bundled photo rather than leave the hero empty.
-const HERO_SETTINGS_TIMEOUT_MS = 2500;
-
-/** The admin-chosen hero photo, or the bundled one. Null until known, so the default never flashes before a custom photo. */
-function useHeroImage() {
-  const hero = useQuery({
-    queryKey: ['homepage', 'hero'],
-    retry: false,
-    staleTime: Infinity,
-    queryFn: async ({ signal }) => {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), HERO_SETTINGS_TIMEOUT_MS);
-      signal.addEventListener('abort', () => controller.abort());
-      try {
-        const settings = await getHomepageSettings(controller.signal);
-        return settings.heroImageUrl && settings.heroImageAlt
-          ? { src: settings.heroImageUrl, alt: settings.heroImageAlt }
-          : defaultHero;
-      } finally {
-        clearTimeout(timeout);
-      }
-    },
-  });
-  // The chosen photo failed to load in the browser.
-  const [broken, setBroken] = useState(false);
-  const image = broken || hero.isError ? defaultHero : (hero.data ?? null);
-  return { image, fallBack: () => setBroken(true) };
-}
+import { useHeroImage } from '../useHeroImage';
 
 export function Home() {
   const page = useReveal<HTMLDivElement>();

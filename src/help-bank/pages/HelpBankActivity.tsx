@@ -5,14 +5,9 @@ import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ArrowLeft, Mail, Pencil, Plus, XCircle } from 'lucide-react';
 import { useConfirmation } from '../../components/useConfirmation';
-import {
-  closeOffer,
-  getMyActivity,
-  offerStatusLabels,
-  offerTypeLabels,
-  requestStatusLabels,
-} from '../api/help-bank';
-import { OfferCover } from './HelpBank';
+import { closeOffer, getMyActivity } from '../api/help-bank';
+import { offerStatusLabels, offerTypeLabels, requestStatusLabels } from '../labels';
+import { OfferCover } from '../components/OfferCover';
 import { errorMessage } from '../../lib/errors';
 import { useLoad } from '../../hooks/useLoad';
 import './HelpBank.css';

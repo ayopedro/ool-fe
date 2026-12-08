@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { actionName, pageName } from './activityActions.ts';
+import { actionName } from './activityActions.ts';
+import { pageName } from './activityPages.ts';
 
 test('pages read as places, not paths', () => {
   assert.equal(pageName('/portal/departments'), 'Departments');

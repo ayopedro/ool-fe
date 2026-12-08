@@ -17,7 +17,7 @@ before(async () => {
   };
   server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
   api = await server.ssrLoadModule('/src/feed/api/feed.ts');
-  ({ FeedTimestamp } = await server.ssrLoadModule('/src/feed/pages/MemberFeed.tsx'));
+  ({ FeedTimestamp } = await server.ssrLoadModule('/src/feed/components/FeedTimestamp.tsx'));
 });
 
 after(async () => {

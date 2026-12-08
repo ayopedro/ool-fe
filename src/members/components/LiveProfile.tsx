@@ -6,69 +6,23 @@ import { ProfileCompletion } from './ProfileCompletion';
 import { TriviaProfileSummary } from '../../trivia/components/TriviaWidgets';
 import { MyQuizzes } from '../../quizzes/components/MyQuizzes';
 import { Loading } from '../../components/Loading';
-import type { ReactNode } from 'react';
-import { Ban, Bell, Cake, ChevronDown, KeyRound, Trash2, UserRound } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { Ban, Bell, Cake, KeyRound, Trash2, UserRound } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { toast } from 'sonner';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { ApiError } from '../../auth/api/auth';
 import { useAuth } from '../../auth/useAuth';
-import {
-  firstNameField,
-  lastNameField,
-  optionalPhoneField,
-  newPasswordField,
-  PASSWORD_CHANGED_NOTICE,
-  PASSWORD_HINT,
-} from '../../auth/formSchemas';
-import { applyServerErrors, formErrorMessage, serverFieldMessage } from '../../auth/formErrors';
+import { applyServerErrors, formErrorMessage } from '../../auth/formErrors';
 import { FormError } from '../../components/FormError';
 import { NotificationPreferences } from '../../notifications/components/NotificationPreferences';
 import type { OwnMember } from '../types';
 import { BlockedPeople } from '../../safety/components/Blocking';
 import { errorMessage } from '../../lib/errors';
-
-const schema = z.object({
-  firstName: firstNameField,
-  lastName: lastNameField,
-  phone: optionalPhoneField,
-  gender: z.enum(['UNSPECIFIED', 'FEMALE', 'MALE']),
-  dateOfBirth: z.string(),
-  weddingDate: z.string(),
-  celebrationsVisible: z.boolean(),
-  emailVisible: z.boolean(),
-  phoneVisible: z.boolean(),
-});
-type Form = z.infer<typeof schema>;
-
-const empty: Form = {
-  firstName: '',
-  lastName: '',
-  phone: '',
-  gender: 'UNSPECIFIED',
-  dateOfBirth: '',
-  weddingDate: '',
-  celebrationsVisible: false,
-  emailVisible: true,
-  phoneVisible: true,
-};
-
-function toForm(member: OwnMember): Form {
-  return {
-    firstName: member.firstName,
-    lastName: member.lastName,
-    phone: member.phone ?? '',
-    gender: member.gender,
-    dateOfBirth: member.dateOfBirth ?? '',
-    weddingDate: member.weddingDate ?? '',
-    celebrationsVisible: member.celebrationsVisible ?? false,
-    emailVisible: member.emailVisible ?? true,
-    phoneVisible: member.phoneVisible ?? true,
-  };
-}
+import { schema, type Form, empty, toForm } from '../profileForm';
+import { DeleteAccount } from './DeleteAccount';
+import { ChangePassword } from './ChangePassword';
+import { ProfileSection } from './ProfileSection';
 
 export function LiveProfile() {
   const { user, loading, request } = useAuth();
@@ -390,191 +344,5 @@ export function LiveProfile() {
         </>
       )}
     </div>
-  );
-}
-
-export function DeleteAccount() {
-  const { request, clearSession } = useAuth();
-  const navigate = useNavigate();
-  const [password, setPassword] = useState('');
-  const [typed, setTyped] = useState('');
-  const [busy, setBusy] = useState(false);
-  async function submit(event: React.FormEvent) {
-    event.preventDefault();
-    if (busy || typed.trim().toUpperCase() !== 'DELETE') return;
-    setBusy(true);
-    try {
-      await request('members/me', 'DELETE', { password: password || undefined });
-      clearSession();
-      navigate('/', { replace: true });
-      toast.success('Your account has been deleted.');
-    } catch (failure) {
-      toast.error(errorMessage(failure, 'Could not delete your account.'));
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <form className="profile-fields" onSubmit={submit}>
-      <p role="note">
-        <strong>This is a destructive action and cannot be undone.</strong> Your account, personal
-        details, memberships and notifications are permanently removed and you will be signed out
-        everywhere. Anything you posted stays, shown as a deactivated account. Leaders and admins
-        must hand over their role first.
-      </p>
-      <label>
-        Password <span>(if you sign in with one)</span>
-        <input
-          type="password"
-          autoComplete="current-password"
-          maxLength={1024}
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
-      </label>
-      <label>
-        Type DELETE to confirm
-        <input
-          value={typed}
-          autoComplete="off"
-          onChange={(event) => setTyped(event.target.value)}
-        />
-      </label>
-      <button
-        className="btn btn-small"
-        type="submit"
-        disabled={busy || typed.trim().toUpperCase() !== 'DELETE'}
-      >
-        {busy ? 'Deleting…' : 'Delete my account'}
-      </button>
-    </form>
-  );
-}
-
-function ChangePassword() {
-  const { request, clearSession } = useAuth();
-  const navigate = useNavigate();
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  async function submit(event: React.FormEvent) {
-    event.preventDefault();
-    if (busy) return;
-    const parsed = newPasswordField.safeParse(newPassword);
-    if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? 'Enter a valid password.');
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      setError('The new passwords do not match.');
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    try {
-      await request('auth/password/change', 'POST', { currentPassword, newPassword });
-      // The API ends every session, including this one.
-      clearSession();
-      navigate('/login', { replace: true, state: { notice: PASSWORD_CHANGED_NOTICE } });
-    } catch (failure) {
-      const fieldMessage =
-        serverFieldMessage(failure, 'newPassword') ??
-        serverFieldMessage(failure, 'currentPassword');
-      if (fieldMessage) setError(fieldMessage);
-      else toast.error(errorMessage(failure, 'Could not change your password.'));
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <>
-      <p>Changing your password signs you out on every device.</p>
-      <form
-        className="profile-fields"
-        onSubmit={(event) => {
-          void submit(event);
-        }}
-      >
-        <label>
-          Current password
-          <input
-            type="password"
-            autoComplete="current-password"
-            required
-            maxLength={1024}
-            value={currentPassword}
-            onChange={(event) => setCurrentPassword(event.target.value)}
-          />
-        </label>
-        <label>
-          New password
-          <input
-            type="password"
-            autoComplete="new-password"
-            required
-            maxLength={1024}
-            aria-describedby="change-password-hint"
-            value={newPassword}
-            onChange={(event) => setNewPassword(event.target.value)}
-          />
-          <span id="change-password-hint">{PASSWORD_HINT}</span>
-        </label>
-        <label>
-          Confirm new password
-          <input
-            type="password"
-            autoComplete="new-password"
-            required
-            maxLength={1024}
-            value={confirmPassword}
-            onChange={(event) => setConfirmPassword(event.target.value)}
-          />
-        </label>
-        {error && (
-          <p role="alert" className="error">
-            {error}
-          </p>
-        )}
-        <button className="btn btn-small" type="submit" disabled={busy}>
-          {busy ? 'Changing…' : 'Change password'}
-        </button>
-      </form>
-      <Link className="link" to="/forgot-password">
-        Forgot your password?
-      </Link>
-    </>
-  );
-}
-
-/** One collapsible card on the profile page. Each section opens and closes on its own. */
-function ProfileSection({
-  icon: Icon,
-  title,
-  summary,
-  defaultOpen = false,
-  children,
-}: {
-  icon: LucideIcon;
-  title: string;
-  summary: string;
-  defaultOpen?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <details className="profile-panel profile-accordion" open={defaultOpen}>
-      <summary>
-        <span className="profile-accordion-icon" aria-hidden="true">
-          <Icon size={18} />
-        </span>
-        <span className="profile-accordion-title">
-          <strong>{title}</strong>
-          <small>{summary}</small>
-        </span>
-        <ChevronDown className="profile-accordion-chevron" size={18} aria-hidden="true" />
-      </summary>
-      <div className="profile-accordion-body">{children}</div>
-    </details>
   );
 }

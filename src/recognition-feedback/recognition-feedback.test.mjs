@@ -23,8 +23,11 @@ before(async () => {
   api = await server.ssrLoadModule('/src/recognition-feedback/api/recognition-feedback.ts');
   ({ AuthContext } = await server.ssrLoadModule('/src/auth/useAuth.ts'));
   ({ hasAdminScope } = await server.ssrLoadModule('/src/auth/permissions.ts'));
-  ({ RecognitionFeedback, FeedbackStaff } = await server.ssrLoadModule(
+  ({ RecognitionFeedback } = await server.ssrLoadModule(
     '/src/recognition-feedback/pages/RecognitionFeedback.tsx',
+  ));
+  ({ FeedbackStaff } = await server.ssrLoadModule(
+    '/src/recognition-feedback/pages/FeedbackStaff.tsx',
   ));
   ({ PortalLayout } = await server.ssrLoadModule('/src/layouts/PortalLayout.tsx'));
   ({ NotificationTarget } = await server.ssrLoadModule(

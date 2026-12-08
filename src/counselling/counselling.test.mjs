@@ -21,8 +21,9 @@ before(async () => {
   ({ counsellingSchema, submitCounsellingRequest } = await server.ssrLoadModule(
     '/src/counselling/api/counselling.ts',
   ));
-  ({ Counselling, CounsellingStaff } = await server.ssrLoadModule(
-    '/src/counselling/pages/Counselling.tsx',
+  ({ Counselling } = await server.ssrLoadModule('/src/counselling/pages/Counselling.tsx'));
+  ({ CounsellingStaff } = await server.ssrLoadModule(
+    '/src/counselling/pages/CounsellingStaff.tsx',
   ));
   ({ PortalLayout } = await server.ssrLoadModule('/src/layouts/PortalLayout.tsx'));
   ({ AuthContext } = await server.ssrLoadModule('/src/auth/useAuth.ts'));

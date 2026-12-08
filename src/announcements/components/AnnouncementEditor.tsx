@@ -1,31 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { applyServerErrors } from '../../auth/formErrors';
 import { FormError } from '../../components/FormError';
 import { Link } from 'react-router-dom';
-
-export type AnnouncementEdit = {
-  title: string;
-  body: string;
-  date: string;
-  time: string;
-  location: string;
-  imageAlt: string;
-  image: File | null;
-  removeImage: boolean;
-};
-
-const schema = z.object({
-  title: z.string().trim().min(1, 'Enter a title.').max(200),
-  body: z.string().max(5000),
-  date: z.string(),
-  time: z.string().regex(/^$|^([01]\d|2[0-3]):[0-5]\d$/, 'Enter a valid time.'),
-  location: z.string().max(500),
-  imageAlt: z.string().max(500),
-});
-type Values = z.infer<typeof schema>;
+import { type AnnouncementEdit, schema, type Values } from '../announcementForm';
 
 export function AnnouncementEditor({
   initial,

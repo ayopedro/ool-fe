@@ -1,64 +1,20 @@
-import { createElement, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Loading } from '../../components/Loading';
 import { usePortalPath } from '../../hooks/usePortalPath';
 import { Link, useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
-import {
-  BedDouble,
-  Check,
-  ClipboardList,
-  Hammer,
-  HandHeart,
-  Heart,
-  MapPin,
-  Package,
-  Plus,
-  Search,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { Check, ClipboardList, HandHeart, Heart, MapPin, Plus, Search } from 'lucide-react';
 import { useAuth } from '../../auth/useAuth';
 import { Modal } from '../../components/Modal';
-import {
-  listOfferCategories,
-  listOffers,
-  offerTypeLabels,
-  showInterest,
-  withdrawInterest,
-} from '../api/help-bank';
-import type { Offer, OfferType } from '../api/help-bank';
+import { listOfferCategories, listOffers, showInterest, withdrawInterest } from '../api/help-bank';
+import { offerTypeLabels } from '../labels';
+import type { Offer } from '../api/types';
 import { errorMessage } from '../../lib/errors';
 import { usePagedList } from '../../hooks/usePagedList';
 import { useQuery } from '@tanstack/react-query';
 import '../../site/pages/ChurchPages.css';
 import './HelpBank.css';
-
-const typeIcons: Record<OfferType, LucideIcon> = {
-  ITEM: Package,
-  SERVICE: Hammer,
-  ROOM: BedDouble,
-};
-
-export function OfferCover({ offer }: { offer: Pick<Offer, 'type' | 'photos' | 'title'> }) {
-  if (offer.photos.length)
-    return (
-      <div className="help-offer-photos">
-        {offer.photos.map((photo, index) => (
-          <img key={photo} src={photo} alt={index === 0 ? offer.title : ''} loading="lazy" />
-        ))}
-        {offer.photos.length > 1 && (
-          <span className="help-offer-photo-count">{offer.photos.length} photos</span>
-        )}
-      </div>
-    );
-  return (
-    <div
-      className={`help-offer-cover help-offer-cover-${offer.type.toLowerCase()}`}
-      aria-hidden="true"
-    >
-      <span>{createElement(typeIcons[offer.type], { size: 30, strokeWidth: 1.6 })}</span>
-    </div>
-  );
-}
+import { OfferCover } from '../components/OfferCover';
 
 export function HelpBank() {
   const hb = usePortalPath();

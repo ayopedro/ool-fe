@@ -5,7 +5,6 @@ import { Loading } from '../../components/Loading';
 import { toast } from 'sonner';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth/useAuth';
 import { hasAdminScope } from '../../auth/permissions';
@@ -45,58 +44,16 @@ import {
   type RepeatSettings,
 } from '../repeat';
 import { errorMessage } from '../../lib/errors';
-
-type EventView = 'upcoming' | 'past' | 'all';
-const VIEWS: { value: EventView; label: string }[] = [
-  { value: 'upcoming', label: 'Upcoming' },
-  { value: 'past', label: 'Past' },
-  { value: 'all', label: 'All' },
-];
-const localToday = () => {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-};
-/** Over: a one-off event after its last day, or a repeating one with no more dates. */
-const isPast = (item: Entry, today: string) =>
-  item.repeat ? !item.nextDate : (item.endDate || item.date) < today;
-
-const empty = {
-  title: '',
-  location: '',
-  description: '',
-  image: '',
-  imageAlt: '',
-  calendarUrl: '',
-  registrationUrl: '',
-};
-const optionalUrl = z
-  .string()
-  .max(2048)
-  .refine((value) => {
-    if (!value) return true;
-    try {
-      return ['http:', 'https:'].includes(new URL(value).protocol);
-    } catch {
-      return false;
-    }
-  }, 'Enter a link beginning with http:// or https://.');
-const schema = z.object({
-  title: z.string().trim().min(1, 'Enter a title.').max(200),
-  location: z.string().max(500),
-  description: z.string().max(5000),
-  image: optionalUrl,
-  imageAlt: z.string().max(500),
-  calendarUrl: optionalUrl,
-  registrationUrl: optionalUrl,
-});
-type EventForm = z.infer<typeof schema>;
-type PendingEvent = {
-  id: string;
-  title: string;
-  date: string;
-  times: string;
-  status: 'DRAFT' | 'PENDING_APPROVAL';
-};
+import {
+  type EventView,
+  VIEWS,
+  localToday,
+  isPast,
+  empty,
+  schema,
+  type EventForm,
+  type PendingEvent,
+} from '../eventForm';
 
 export function LiveEvents() {
   const { user, loading, request } = useAuth();

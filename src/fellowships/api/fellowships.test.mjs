@@ -17,7 +17,10 @@ before(async () => {
     server: { middlewareMode: true },
     appType: 'custom',
   });
-  api = await server.ssrLoadModule('/src/fellowships/api/fellowships.ts');
+  api = {
+    ...(await server.ssrLoadModule('/src/fellowships/api/fellowships.ts')),
+    ...(await server.ssrLoadModule('/src/fellowships/api/manuals.ts')),
+  };
 });
 
 after(async () => {
