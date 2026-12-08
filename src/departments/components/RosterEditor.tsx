@@ -5,13 +5,15 @@ import {
   saveRoster,
   deleteRoster,
 } from '../roster';
-import { type Member, cell, shortDate } from '../rosterFormat';
+import { type Member, cell } from '../rosterFormat';
+import { RosterSetup } from './RosterSetup';
+import { RosterGrid } from './RosterGrid';
 import { useConfirmation } from '../../components/useConfirmation';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { monthTitle } from '../../calendar/month';
 import { errorMessage } from '../../lib/errors';
-import { X, Plus, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 
 export function RosterEditor({
   team,
@@ -38,33 +40,7 @@ export function RosterEditor({
   );
   const [notes, setNotes] = useState(roster.notes ?? '');
   const [notify, setNotify] = useState(true);
-  const [newRole, setNewRole] = useState('');
-  const [newDate, setNewDate] = useState('');
   const [busy, setBusy] = useState(false);
-  const sorted = [...members].sort((a, b) =>
-    `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`),
-  );
-
-  function addRole() {
-    const role = newRole.trim();
-    if (!role) return;
-    if (roles.some((item) => item.toLowerCase() === role.toLowerCase())) {
-      toast.error('That role is already on the rota. Add it with a number, e.g. “Usher 2”.');
-      return;
-    }
-    setRoles([...roles, role]);
-    setNewRole('');
-  }
-
-  function addDate() {
-    if (!newDate) return;
-    if (!newDate.startsWith(roster.month)) {
-      toast.error(`Choose a date in ${monthTitle(roster.month)}.`);
-      return;
-    }
-    setDates([...new Set([...dates, newDate])].sort());
-    setNewDate('');
-  }
 
   async function save() {
     if (busy) return;
@@ -123,123 +99,21 @@ export function RosterEditor({
 
   return (
     <div className="dept-roster-editor">
-      <div className="dept-roster-setup">
-        <fieldset>
-          <legend>Roles</legend>
-          <ul className="dept-roster-chips">
-            {roles.map((role) => (
-              <li key={role}>
-                {role}
-                <button
-                  type="button"
-                  aria-label={`Remove ${role}`}
-                  onClick={() => setRoles(roles.filter((item) => item !== role))}
-                >
-                  <X size={13} aria-hidden="true" />
-                </button>
-              </li>
-            ))}
-          </ul>
-          <span className="dept-roster-add">
-            <input
-              value={newRole}
-              maxLength={60}
-              placeholder="e.g. Sound"
-              aria-label="New role"
-              onChange={(event) => setNewRole(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') {
-                  event.preventDefault();
-                  addRole();
-                }
-              }}
-            />
-            <button type="button" className="btn btn-small btn-ghost" onClick={addRole}>
-              <Plus size={14} aria-hidden="true" />
-              Add role
-            </button>
-          </span>
-        </fieldset>
-        <fieldset>
-          <legend>Dates</legend>
-          <ul className="dept-roster-chips">
-            {dates.map((date) => (
-              <li key={date}>
-                {shortDate(date)}
-                <button
-                  type="button"
-                  aria-label={`Remove ${shortDate(date)}`}
-                  onClick={() => setDates(dates.filter((item) => item !== date))}
-                >
-                  <X size={13} aria-hidden="true" />
-                </button>
-              </li>
-            ))}
-          </ul>
-          <span className="dept-roster-add">
-            <input
-              type="date"
-              value={newDate}
-              min={`${roster.month}-01`}
-              max={`${roster.month}-31`}
-              aria-label="Another date"
-              onChange={(event) => setNewDate(event.target.value)}
-            />
-            <button type="button" className="btn btn-small btn-ghost" onClick={addDate}>
-              <Plus size={14} aria-hidden="true" />
-              Add date
-            </button>
-          </span>
-        </fieldset>
-      </div>
+      <RosterSetup
+        month={roster.month}
+        roles={roles}
+        onRoles={setRoles}
+        dates={dates}
+        onDates={setDates}
+      />
       {roles.length > 0 && dates.length > 0 && (
-        <div
-          className="dept-roster-scroll"
-          role="region"
-          aria-label="Choose who serves"
-          tabIndex={0}
-        >
-          <table className="dept-roster-table is-editing">
-            <thead>
-              <tr>
-                <th scope="col">Date</th>
-                {roles.map((role) => (
-                  <th scope="col" key={role}>
-                    {role}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {dates.map((date) => (
-                <tr key={date}>
-                  <th scope="row">{shortDate(date)}</th>
-                  {roles.map((role) => (
-                    <td key={role}>
-                      <select
-                        aria-label={`${role} on ${shortDate(date)}`}
-                        value={slots.get(cell(date, role)) ?? ''}
-                        onChange={(event) => {
-                          const next = new Map(slots);
-                          if (event.target.value) next.set(cell(date, role), event.target.value);
-                          else next.delete(cell(date, role));
-                          setSlots(next);
-                        }}
-                      >
-                        <option value="">Nobody yet</option>
-                        {sorted.map((member) => (
-                          <option key={member.id} value={member.id}>
-                            {member.firstName} {member.lastName}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <RosterGrid
+          roles={roles}
+          dates={dates}
+          members={members}
+          slots={slots}
+          onSlots={setSlots}
+        />
       )}
       {!members.length && (
         <p className="dept-roster-empty">
