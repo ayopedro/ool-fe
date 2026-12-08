@@ -28,3 +28,6 @@ export const tones: { value: BannerTone; label: string; icon: typeof Info }[] = 
   { value: 'celebration', label: 'Celebration', icon: PartyPopper },
   { value: 'urgent', label: 'Important', icon: Megaphone },
 ];
+
+/** Blank inputs are saved as null. */
+export const optionalText = (value: string) => (value.trim() ? value : null);
