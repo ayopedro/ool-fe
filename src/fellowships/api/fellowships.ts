@@ -37,7 +37,7 @@ export function listFellowships(area: string, cursor?: string) {
     `fellowships${query.size ? `?${query}` : ''}`,
     'GET',
     undefined,
-    true,
+    !readTokens(),
   );
 }
 
