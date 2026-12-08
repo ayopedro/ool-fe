@@ -1,0 +1,96 @@
+import { useEffect, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { toast } from 'sonner';
+import { useAuth } from '../auth/useAuth';
+import { applyServerErrors, formErrorMessage } from '../auth/formErrors';
+import { queryClient } from '../lib/queryClient';
+import { errorMessage } from '../lib/errors';
+import { schema, type Form, empty, toForm } from './profileForm';
+import { useOwnProfile } from './queries';
+import type { OwnMember } from './types';
+
+const fields: (keyof Form)[] = [
+  'firstName',
+  'lastName',
+  'phone',
+  'gender',
+  'dateOfBirth',
+  'weddingDate',
+  'celebrationsVisible',
+  'emailVisible',
+  'phoneVisible',
+];
+
+/** Loading and saving the signed-in person's profile details. */
+export function useProfileForm() {
+  const { user, loading, request } = useAuth();
+  const form = useForm<Form>({ resolver: zodResolver(schema), defaultValues: empty });
+  const { reset } = form;
+  const [busy, setBusy] = useState(false);
+  const me = useOwnProfile(user?.id, !loading);
+  // What's saved, for the completion card: the last save, or what was loaded.
+  const [savedNow, setSavedMember] = useState<OwnMember | null>(null);
+  const savedMember = savedNow ?? me.data ?? null;
+  // Dates can't change once set (an admin corrects them).
+  const lockedDates = {
+    dateOfBirth: Boolean(savedMember?.dateOfBirth),
+    weddingDate: Boolean(savedMember?.weddingDate),
+  };
+  const loadFailed = me.isError && !me.isFetching;
+
+  // Fill the form once from what was loaded, not on later refreshes.
+  const filled = useRef(false);
+  useEffect(() => {
+    if (me.data === undefined || filled.current) return;
+    filled.current = true;
+    reset(me.data ? toForm(me.data) : empty);
+  }, [me.data, reset]);
+
+  async function save(values: Form) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const saved = await request<OwnMember>('members/me', 'PATCH', {
+        firstName: values.firstName.trim(),
+        lastName: values.lastName.trim(),
+        phone: values.phone.trim() || null,
+        // Locked dates are left out: they can't change once set (an admin corrects them).
+        gender: values.gender,
+        dateOfBirth: lockedDates.dateOfBirth ? undefined : values.dateOfBirth || null,
+        weddingDate: lockedDates.weddingDate ? undefined : values.weddingDate || null,
+        celebrationsVisible: values.celebrationsVisible,
+        emailVisible: values.emailVisible,
+        phoneVisible: values.phoneVisible,
+      });
+      reset(toForm(saved));
+      setSavedMember(saved);
+      // Other cards (celebrations, profile completion) read the same details.
+      void queryClient.invalidateQueries({ queryKey: ['members', 'me'] });
+      void queryClient.invalidateQueries({ queryKey: ['profile-completion'] });
+      toast.success('Your profile was saved.');
+    } catch (failure) {
+      applyServerErrors(failure, fields, form.setError);
+      toast.error(formErrorMessage(failure, 'Could not save your profile.', fields));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return {
+    form,
+    busy,
+    savedMember,
+    lockedDates,
+    fetching: me.isPending || (me.isFetching && me.isError),
+    loadFailed,
+    error: loadFailed ? errorMessage(me.error, 'Could not load your profile.') : null,
+    notice: !savedMember && me.data === null ? 'Add your name to create your profile.' : null,
+    retry: () => {
+      void me.refetch();
+    },
+    save: form.handleSubmit(save),
+  };
+}
+
+export type ProfileFormState = ReturnType<typeof useProfileForm>;
