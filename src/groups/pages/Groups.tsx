@@ -6,19 +6,21 @@ import { usePortalPath } from '../../hooks/usePortalPath';
 import { GroupCard } from '../components/GroupCard';
 import { ExploreHeading, YourMemberships } from '../../community/components/YourMemberships';
 import { useMyMemberships } from '../../community/memberships';
-import { ArrowRight, Clock, HandHelping, House, Search, Users } from 'lucide-react';
+import { Clock, HandHelping, House, Users } from 'lucide-react';
 import type { DirectoryKind } from '../../content/directory';
 import '../../site/pages/ChurchPages.css';
 import './Groups.css';
 import { accessFilters } from '../accessFilters';
 import { DirectoryState } from '../components/DirectoryState';
+import { DirectoryCrosslinks } from '../components/DirectoryCrosslinks';
+import { type AccessFilter, DirectoryToolbar } from '../components/DirectoryToolbar';
 
 export function Groups({ kind = 'groups' }: { kind?: DirectoryKind }) {
   const portalPath = usePortalPath();
   const ref = useReveal<HTMLDivElement>();
   const { content, directoryStatus } = useContent();
   const [query, setQuery] = useState('');
-  const [access, setAccess] = useState<(typeof accessFilters)[number]['value']>('all');
+  const [access, setAccess] = useState<AccessFilter>('all');
   const items = content[kind];
   const departments = kind === 'departments';
   const isPublicSite = portalPath('/groups') === '/groups';
@@ -95,35 +97,15 @@ export function Groups({ kind = 'groups' }: { kind?: DirectoryKind }) {
         {directoryStatus[kind] === 'ready' && !inAll && (
           <>
             {items.length > 0 && (
-              <div className="directory-toolbar">
-                <label className="directory-search">
-                  <span className="sr-only">Search {kind}</span>
-                  <Search size={18} aria-hidden="true" />
-                  <input
-                    type="search"
-                    value={query}
-                    onChange={(event) => setQuery(event.target.value)}
-                    placeholder={`Search ${kind}`}
-                  />
-                </label>
-                {!departments && availableFilters.length > 2 && (
-                  <div className="directory-filters" role="group" aria-label="Filter by membership">
-                    {availableFilters.map((filter) => (
-                      <button
-                        key={filter.value}
-                        type="button"
-                        aria-pressed={access === filter.value}
-                        onClick={() => setAccess(filter.value)}
-                      >
-                        {filter.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <p className="directory-count" role="status">
-                  {visible.length} {visible.length === 1 ? noun : `${noun}s`}
-                </p>
-              </div>
+              <DirectoryToolbar
+                kind={kind}
+                query={query}
+                onQuery={setQuery}
+                filters={availableFilters}
+                access={access}
+                onAccess={setAccess}
+                count={visible.length}
+              />
             )}
             {visible.length > 0 && (
               <div className="group-grid" data-stagger key={`${term}|${access}`}>
@@ -186,45 +168,11 @@ export function Groups({ kind = 'groups' }: { kind?: DirectoryKind }) {
               ))}
           </>
         )}
-        {(departments || isPublicSite) && (
-          <div className="directory-crosslinks">
-            {departments ? (
-              <Link to={portalPath('/groups')} className="directory-crosslink">
-                <span aria-hidden="true">
-                  <Users size={22} />
-                </span>
-                <span>
-                  <p className="directory-switch">Looking for fellowship?</p>
-                  <strong>Explore groups</strong>
-                </span>
-                <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-            ) : (
-              <Link to="/departments" className="directory-crosslink">
-                <span aria-hidden="true">
-                  <HandHelping size={22} />
-                </span>
-                <span>
-                  <p className="directory-switch">Looking for a place to serve?</p>
-                  <strong>Explore departments</strong>
-                </span>
-                <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-            )}
-            {!departments && isPublicSite && (
-              <Link to={portalPath('/fellowships')} className="directory-crosslink">
-                <span aria-hidden="true">
-                  <House size={22} />
-                </span>
-                <span>
-                  <p className="directory-switch">Looking for a local gathering?</p>
-                  <strong>Explore house fellowships</strong>
-                </span>
-                <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-            )}
-          </div>
-        )}
+        <DirectoryCrosslinks
+          departments={departments}
+          isPublicSite={isPublicSite}
+          portalPath={portalPath}
+        />
       </section>
     </div>
   );
