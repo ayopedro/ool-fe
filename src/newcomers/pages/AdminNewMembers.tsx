@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { Pagination } from '../../components/Pagination';
 import { useSearchParams } from 'react-router-dom';
-import { HandHeart, Plus, Search } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import { useAuth } from '../../auth/useAuth';
 import { hasAdminScope } from '../../auth/permissions';
 import { AdminPageHeader } from '../../layouts/AdminPageHeader';
 import { Loading } from '../../components/Loading';
-import { formatDateTime } from '../../lib/dates';
-import { interestLabel, listNewcomers, STATUS_LABELS } from '../api/newcomers';
+import { listNewcomers } from '../api/newcomers';
 import type { NewcomerStatus } from '../api/newcomers';
 import { NewcomerInsights } from '../components/NewcomerInsights';
 import { useLoad } from '../../hooks/useLoad';
@@ -15,10 +14,10 @@ import { keepPreviousData } from '@tanstack/react-query';
 import { queryClient } from '../../lib/queryClient';
 import '../../site/pages/NewHere.css';
 import './AdminNewMembers.css';
-import { StatusPill } from '../components/StatusPill';
-import { statuses } from '../statuses';
 import { AddNewMember } from '../components/AddNewMember';
 import { NewMemberDetail } from '../components/NewMemberDetail';
+import { NewcomerRow } from '../components/NewcomerRow';
+import { NewcomerStatusTabs } from '../components/NewcomerStatusTabs';
 
 /** The follow-up team's list of new members and first-time visitors. */
 export function AdminNewMembers() {
@@ -105,25 +104,14 @@ export function AdminNewMembers() {
             </button>
           </div>
           <NewcomerInsights />
-          <div className="new-members-tabs" role="tablist" aria-label="Filter by progress">
-            {(['', ...statuses] as const).map((value) => (
-              <button
-                key={value || 'all'}
-                type="button"
-                role="tab"
-                aria-selected={status === value}
-                onClick={() => {
-                  setPage(1);
-                  setStatus(value);
-                }}
-              >
-                {value ? STATUS_LABELS[value] : 'All'}
-                {value && list.data?.statusCounts[value] ? (
-                  <span>{list.data.statusCounts[value]}</span>
-                ) : null}
-              </button>
-            ))}
-          </div>
+          <NewcomerStatusTabs
+            status={status}
+            counts={list.data?.statusCounts}
+            onStatus={(value) => {
+              setPage(1);
+              setStatus(value);
+            }}
+          />
           {current.error ? (
             <p role="alert">
               {current.error}{' '}
@@ -141,44 +129,7 @@ export function AdminNewMembers() {
           ) : (
             <ul className="new-members-list">
               {current.value.data.map((person) => (
-                <li key={person.id}>
-                  <button type="button" onClick={() => open(person.id)}>
-                    <span className="new-members-avatar" aria-hidden="true">
-                      {`${person.firstName[0] ?? ''}${person.lastName[0] ?? ''}`.toUpperCase()}
-                    </span>
-                    <span className="new-members-main">
-                      <strong>
-                        {person.name}
-                        {person.wantsVisit && (
-                          <span className="new-members-flag">
-                            <HandHeart size={13} aria-hidden="true" />
-                            Wants a call or visit
-                          </span>
-                        )}
-                      </strong>
-                      <small>
-                        {[person.email, person.phone, person.area].filter(Boolean).join(' · ')}
-                      </small>
-                      {person.interests.length > 0 && (
-                        <span className="new-members-interests">
-                          {person.interests.map((item) => (
-                            <span key={item}>{interestLabel(item)}</span>
-                          ))}
-                        </span>
-                      )}
-                    </span>
-                    <span className="new-members-meta">
-                      <StatusPill status={person.status} />
-                      <small>
-                        {person.assignedTo ? `With ${person.assignedTo.name}` : 'Not assigned'}
-                      </small>
-                      <small>
-                        {formatDateTime(person.createdAt)}
-                        {person.source === 'team' ? ' · added by the team' : ''}
-                      </small>
-                    </span>
-                  </button>
-                </li>
+                <NewcomerRow key={person.id} person={person} onOpen={() => open(person.id)} />
               ))}
             </ul>
           )}
