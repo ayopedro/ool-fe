@@ -1,19 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
-import { Check, ChevronDown, Search, UserX, X } from 'lucide-react';
-import { authenticatedRequest } from '../auth/session';
+import { ChevronDown, Search, X } from 'lucide-react';
+import { MemberSelectOption } from './MemberSelectOption';
+import { MEMBER_PAGE, type MemberOption, initials, useMemberSearch } from './useMemberSearch';
 import './MemberSelect.css';
 
-export type MemberOption = { id: string; name: string };
-
-const PAGE = 8;
-
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
-    .join('') || '?';
+export type { MemberOption };
 
 /**
  * Choose one person from every member in Oasis Connect. Opens with the first few members by last
@@ -46,46 +38,8 @@ export function MemberSelect({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
-  const [results, setResults] = useState<{
-    term: string;
-    items: MemberOption[];
-    error: boolean;
-  } | null>(null);
   const term = query.trim();
-
-  useEffect(() => {
-    if (!open) return;
-    let live = true;
-    const timer = window.setTimeout(
-      () => {
-        const params = new URLSearchParams({
-          page: '1',
-          pageSize: String(PAGE),
-        });
-        if (term) params.set('search', term);
-        authenticatedRequest<{ data: MemberOption[] }>(`members?${params}`)
-          .then((page) => {
-            if (live)
-              setResults({
-                term,
-                items: page.data.map(({ id: memberId, name }) => ({
-                  id: memberId,
-                  name,
-                })),
-                error: false,
-              });
-          })
-          .catch(() => {
-            if (live) setResults({ term, items: [], error: true });
-          });
-      },
-      term ? 200 : 0,
-    );
-    return () => {
-      live = false;
-      window.clearTimeout(timer);
-    };
-  }, [open, term]);
+  const results = useMemberSearch(open, term);
 
   useEffect(() => {
     if (!open) return;
@@ -185,35 +139,16 @@ export function MemberSelect({
       {open && (
         <ul id={listId} role="listbox" className="member-select-list" aria-label="Members">
           {options.map((option, index) => (
-            <li
+            <MemberSelectOption
               key={option?.id ?? 'none'}
+              option={option}
               id={optionId(index)}
-              role="option"
-              aria-selected={option ? value?.id === option.id : !value}
-              className={`${index === Math.min(active, options.length - 1) ? 'is-active' : ''}${option ? '' : ' is-clear'}`}
-              onPointerEnter={() => setActive(index)}
-              onPointerDown={(event) => event.preventDefault()}
-              onClick={() => choose(option)}
-            >
-              {option ? (
-                <>
-                  <span className="member-select-avatar" aria-hidden="true">
-                    {initials(option.name)}
-                  </span>
-                  <span>{option.name}</span>
-                </>
-              ) : (
-                <>
-                  <span className="member-select-avatar is-none" aria-hidden="true">
-                    <UserX size={14} />
-                  </span>
-                  <span>{clearLabel}</span>
-                </>
-              )}
-              {(option ? value?.id === option.id : !value) && (
-                <Check size={15} aria-hidden="true" className="member-select-tick" />
-              )}
-            </li>
+              active={index === Math.min(active, options.length - 1)}
+              selected={option ? value?.id === option.id : !value}
+              clearLabel={clearLabel}
+              onActive={() => setActive(index)}
+              onChoose={() => choose(option)}
+            />
           ))}
           {loading && (
             <li className="member-select-note" role="presentation">
@@ -230,7 +165,7 @@ export function MemberSelect({
               {term ? `No members match “${term}”.` : 'No members yet.'}
             </li>
           )}
-          {!loading && items.length === PAGE && (
+          {!loading && items.length === MEMBER_PAGE && (
             <li className="member-select-note" role="presentation">
               Type to search everyone.
             </li>
