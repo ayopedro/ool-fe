@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Loading } from '../components/Loading';
 import { toast } from 'sonner';
-import { useConfirmation } from '../components/Confirmation';
+import { useConfirmation } from '../components/useConfirmation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';

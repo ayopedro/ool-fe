@@ -24,7 +24,7 @@ import { useAuth } from '../auth/useAuth';
 import { hasAdminScope } from '../auth/permissions';
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors';
 import { useContent } from '../content/ContentContext';
-import { useConfirmation } from '../components/Confirmation';
+import { useConfirmation } from '../components/useConfirmation';
 import { FormError } from '../components/FormError';
 import {
   addGroupMember,

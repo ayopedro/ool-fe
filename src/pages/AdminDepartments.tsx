@@ -19,7 +19,7 @@ import { RowActions } from '../components/RowActions';
 import { RequestBadge } from '../components/RequestBadge';
 import { useAuth } from '../auth/useAuth';
 import { hasAdminScope } from '../auth/permissions';
-import { useConfirmation } from '../components/Confirmation';
+import { useConfirmation } from '../components/useConfirmation';
 import { useContent } from '../content/ContentContext';
 import { departmentSchema } from '../departments/create';
 import './AdminContent.css';

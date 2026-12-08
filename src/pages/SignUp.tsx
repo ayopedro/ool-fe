@@ -6,7 +6,8 @@ import { toast } from 'sonner';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2, LockKeyhole, Mail, UserRound } from 'lucide-react';
 import { authRequest } from '../auth/api';
-import { GoogleSignIn, googleSignInEnabled } from '../auth/GoogleSignIn';
+import { GoogleSignIn } from '../auth/GoogleSignIn';
+import { googleSignInEnabled } from '../auth/googleConfig';
 import { useAuth } from '../auth/useAuth';
 import {
   codeField,

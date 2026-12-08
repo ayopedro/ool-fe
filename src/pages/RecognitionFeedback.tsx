@@ -601,24 +601,15 @@ function RecognitionPagination({
 
 export function RecognitionDetail() {
   const { id = '' } = useParams();
-  const [recognition, setRecognition] = useState<Recognition | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    setRecognition(null);
-    setError(null);
-    getRecognition(id, controller.signal)
-      .then((item) => {
-        if (!controller.signal.aborted) setRecognition(item);
-      })
-      .catch((failure: unknown) => {
-        if (!controller.signal.aborted)
-          setError(errorMessage(failure, 'This recognition could not be loaded.'));
-      });
-    return () => controller.abort();
-  }, [id, attempt]);
+  const {
+    data: recognition,
+    error,
+    reload,
+  } = useLoad(
+    ['recognitions', id],
+    () => getRecognition(id),
+    'This recognition could not be loaded.',
+  );
 
   return (
     <div className="section recognition-detail">
@@ -629,14 +620,7 @@ export function RecognitionDetail() {
       {error ? (
         <p className="recognition-error" role="alert">
           This recognition could not be loaded. {error}{' '}
-          <button
-            className="recognition-text-button"
-            type="button"
-            onClick={() => {
-              setError(null);
-              setAttempt((value) => value + 1);
-            }}
-          >
+          <button className="recognition-text-button" type="button" onClick={reload}>
             Try again
           </button>
         </p>

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { ImageUpload } from './ImageUpload';
 import { Loading } from './Loading';
 import { toast } from 'sonner';
@@ -142,7 +143,6 @@ export function LiveEvents() {
   const canWrite = hasAdminScope(user, 'events:write');
   const canAnnounce = hasAdminScope(user, 'announcements:write');
   const canPublish = hasAdminScope(user, 'content:publish');
-  const [pending, setPending] = useState<PendingEvent[]>([]);
   const [view, setView] = useState<EventView>('upcoming');
   const today = localToday();
   const counts = {
@@ -161,17 +161,17 @@ export function LiveEvents() {
           ),
     );
 
-  const loadPending = useCallback(async () => {
-    try {
-      const items = await request<PendingEvent[]>('events/pending', 'GET');
-      setPending(Array.isArray(items) ? items : []);
-    } catch {
-      setPending([]);
-    }
-  }, [request]);
-  useEffect(() => {
-    if (canWrite || canPublish) void loadPending();
-  }, [canWrite, canPublish, loadPending]);
+  // Events waiting for approval; a failed load just leaves the list empty.
+  const pendingQuery = useQuery({
+    queryKey: ['events', 'pending', user?.id],
+    enabled: canWrite || canPublish,
+    queryFn: () =>
+      request<PendingEvent[]>('events/pending', 'GET').then((items) =>
+        Array.isArray(items) ? items : [],
+      ),
+  });
+  const pending = pendingQuery.isError ? [] : (pendingQuery.data ?? []);
+  const loadPending = () => pendingQuery.refetch();
 
   async function move(
     item: PendingEvent,

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { ApiError } from '../auth/api';
 import { hasAdminScope } from '../auth/permissions';
 import { useAuth } from '../auth/useAuth';
-import { useConfirmation } from '../components/Confirmation';
+import { useConfirmation } from '../components/useConfirmation';
 import {
   bulletinPdfUrl,
   deleteBulletin,

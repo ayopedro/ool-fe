@@ -14,7 +14,7 @@ import { hasAdminScope } from '../auth/permissions';
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors';
 import { FormError } from '../components/FormError';
 import { NewTabIndicator } from '../components/NewTabIndicator';
-import { useConfirmation } from '../components/Confirmation';
+import { useConfirmation } from '../components/useConfirmation';
 import {
   approveMembershipRequest,
   createFellowshipPost,

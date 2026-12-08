@@ -5,7 +5,7 @@ import { ImageUp, RotateCcw } from 'lucide-react';
 import { useAuth } from '../auth/useAuth';
 import { hasAdminScope } from '../auth/permissions';
 import { formErrorMessage, serverFieldMessage } from '../auth/formErrors';
-import { useConfirmation } from '../components/Confirmation';
+import { useConfirmation } from '../components/useConfirmation';
 import { AdminPageHeader } from '../components/AdminPageHeader';
 import { communityPhoto } from '../data/homeContent';
 import {

@@ -228,6 +228,20 @@ export function MemberFeed() {
   const composer = useRef<HTMLTextAreaElement>(null);
   const [openPostId, setOpenPostId] = useState<string | null>(null);
   const [focusComposer, setFocusComposer] = useState(false);
+  // A different person or view starts afresh: drop the draft (new person only) and half-finished actions.
+  const scope = { userId: user?.id, mine };
+  const [shownScope, setShownScope] = useState(scope);
+  if (shownScope.userId !== scope.userId || shownScope.mine !== scope.mine) {
+    setShownScope(scope);
+    if (shownScope.userId !== scope.userId) {
+      setDraft('');
+      setDraftMentions([]);
+    }
+    setActionError(null);
+    setBusy(null);
+    setConfirmDelete(null);
+    setOpenPostId(null);
+  }
   const linkedPost = searchParams.get('post');
   const linkedTypeParam = searchParams.get('type');
   const linkedType = isFeedType(linkedTypeParam) ? linkedTypeParam : 'MEMBER_POST';
@@ -318,18 +332,9 @@ export function MemberFeed() {
   const authorOf = (item: FeedItem) =>
     item.author?.displayName ?? (item.type === 'ANNOUNCEMENT' ? 'Oasis of Life' : 'Anonymous');
 
-  useEffect(() => {
-    setDraft('');
-    setDraftMentions([]);
-  }, [user?.id]);
-
-  // A different person or view starts afresh: drop half-finished actions.
+  // Work still under way for another person or view must not touch this one.
   useEffect(() => {
     version.current += 1;
-    setActionError(null);
-    setBusy(null);
-    setConfirmDelete(null);
-    setOpenPostId(null);
     reactionPending.current = false;
   }, [user?.id, mine]);
 

@@ -5,9 +5,7 @@ import { useAuth } from './useAuth';
 import { isAdmin } from './permissions';
 import { errorMessage } from '../lib/errors';
 
-const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim();
-export const googleSignInEnabled =
-  import.meta.env.VITE_GOOGLE_SIGN_IN_ENABLED === 'true' && Boolean(clientId);
+import { googleClientId as clientId, googleSignInEnabled } from './googleConfig';
 
 declare global {
   interface Window {

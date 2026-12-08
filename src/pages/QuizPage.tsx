@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ArrowLeft, ArrowRight, Check, Clock, ListChecks, X } from 'lucide-react';
 import { useAuth } from '../auth/useAuth';
-import { useConfirmation } from '../components/Confirmation';
+import { useConfirmation } from '../components/useConfirmation';
 import { Loading } from '../components/Loading';
 import { getQuiz, saveToken, startQuiz, submitQuiz } from '../quizzes/api';
 import type { PublicQuiz, QuizEntry, QuizResultRow } from '../quizzes/api';

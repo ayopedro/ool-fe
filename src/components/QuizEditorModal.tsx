@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { editorProblems, getAdminQuiz, getQuizResults, saveQuiz } from '../sunday-school/quizApi';
 import type { EditableQuestion } from '../sunday-school/quizApi';
 import { Modal } from './Modal';
-import { useConfirmation } from './Confirmation';
+import { useConfirmation } from './useConfirmation';
 import { QuestionsEditor } from './QuestionsEditor';
 import { blankQuestion } from '../sunday-school/quizApi';
 import { errorMessage } from '../lib/errors';

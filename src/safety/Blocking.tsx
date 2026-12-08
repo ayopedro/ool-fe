@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Ban } from 'lucide-react';
-import { useConfirmation } from '../components/Confirmation';
+import { useConfirmation } from '../components/useConfirmation';
 import { blockMember, getBlocked, unblockMember } from './api';
 import type { BlockedPerson } from './api';
 import { errorMessage } from '../lib/errors';

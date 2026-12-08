@@ -4,7 +4,7 @@ import { BarChart3, Copy, Download, Lock, Pencil, Play, Plus, Square, Trash2 } f
 import { useAuth } from '../auth/useAuth';
 import { hasAdminScope } from '../auth/permissions';
 import { AdminPageHeader } from '../components/AdminPageHeader';
-import { useConfirmation } from '../components/Confirmation';
+import { useConfirmation } from '../components/useConfirmation';
 import { Loading } from '../components/Loading';
 import { Modal } from '../components/Modal';
 import { QuestionsEditor } from '../components/QuestionsEditor';

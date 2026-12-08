@@ -22,7 +22,7 @@ import type {
   NewsletterEmailSettings,
 } from '../auth/emailSettings';
 import { FormError } from '../components/FormError';
-import { useConfirmation } from '../components/Confirmation';
+import { useConfirmation } from '../components/useConfirmation';
 import { cancelCampaign } from '../newsletter/api';
 import './Newsletter.css';
 import './AdminEmailSettings.css';

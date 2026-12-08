@@ -1,17 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { ConfirmationContext } from './useConfirmation';
+import type { Confirm, Confirmation } from './useConfirmation';
 import './Confirmation.css';
-
-type Confirmation = { message: string; confirmLabel?: string };
-type Confirm = (options: Confirmation) => Promise<boolean>;
-
-const ConfirmationContext = createContext<Confirm | null>(null);
-
-export function useConfirmation() {
-  const confirm = useContext(ConfirmationContext);
-  if (!confirm) throw new Error('useConfirmation must be used within ConfirmationProvider');
-  return confirm;
-}
 
 export function ConfirmationProvider({ children }: { children: ReactNode }) {
   const [request, setRequest] = useState<Confirmation | null>(null);

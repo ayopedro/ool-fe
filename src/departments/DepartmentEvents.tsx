@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { toast } from 'sonner';
 import { BellRing, Clock, Globe, MapPin, Repeat as RepeatIcon, Trash2 } from 'lucide-react';
 import { useAuth } from '../auth/useAuth';
-import { useConfirmation } from '../components/Confirmation';
+import { useConfirmation } from '../components/useConfirmation';
 import { Modal } from '../components/Modal';
 import type { CommunityEvent } from '../content/community';
 import { formatEventDate } from '../content/events';

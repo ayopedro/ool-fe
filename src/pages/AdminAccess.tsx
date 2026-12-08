@@ -20,7 +20,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { useAuth } from '../auth/useAuth';
 import { hasAdminScope } from '../auth/permissions';
-import { useConfirmation } from '../components/Confirmation';
+import { useConfirmation } from '../components/useConfirmation';
 import { Modal } from '../components/Modal';
 import { AccessAccountSearch } from '../components/AccessAccountSearch';
 import { initials } from '../access/initials';

@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ApiError } from '../auth/api';
 import { cancelCampaign, getCampaign, retryCampaign, sendNewsletter } from '../newsletter/api';
 import type { Campaign } from '../newsletter/api';
 import type { CampaignRecord } from '../newsletter/campaigns';
-import { useConfirmation } from './Confirmation';
+import { useConfirmation } from './useConfirmation';
 import { errorMessage } from '../lib/errors';
 
 type Props = {
@@ -14,60 +15,65 @@ type Props = {
   starting: boolean;
 };
 
+function isFinished(campaign: Campaign | null | undefined) {
+  return (
+    campaign?.status === 'completed' ||
+    campaign?.status === 'completed_with_unknown' ||
+    campaign?.status === 'cancelled'
+  );
+}
+
 function messageFor(failure: unknown) {
   return errorMessage(failure, 'Something went wrong. Please try again.');
 }
 
 export function NewsletterCampaign({ record, update, remove, starting }: Props) {
   const confirm = useConfirmation();
-  const [campaign, setCampaign] = useState<Campaign | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  // An action's error shows until the status next loads successfully.
+  const [actionError, setActionError] = useState<{ message: string; at: number } | null>(null);
   const [cancelError, setCancelError] = useState<string | null>(null);
-  const [notFound, setNotFound] = useState(false);
   const [busy, setBusy] = useState(false);
-  const refreshVersion = useRef(0);
+  const queryClient = useQueryClient();
+  const queryKey = ['newsletter-campaign', record.requestId, record.campaignId ?? null];
 
-  const refresh = useCallback(async () => {
-    const version = ++refreshVersion.current;
-    try {
-      const current = await getCampaign(record.campaignId ?? record.requestId);
-      if (version !== refreshVersion.current) return;
-      if (
-        current.id !== record.requestId ||
-        current.documentId !== record.documentId ||
-        current.revision !== record.revision
-      ) {
-        throw new Error(
-          'The saved request belongs to a different newsletter. Check delivery before taking further action.',
-        );
+  const query = useQuery({
+    queryKey,
+    queryFn: async () => {
+      try {
+        const current = await getCampaign(record.campaignId ?? record.requestId);
+        if (
+          current.id !== record.requestId ||
+          current.documentId !== record.documentId ||
+          current.revision !== record.revision
+        ) {
+          throw new Error(
+            'The saved request belongs to a different newsletter. Check delivery before taking further action.',
+          );
+        }
+        if (!record.campaignId) update({ ...record, campaignId: current.id });
+        return { campaign: current, notFound: false };
+      } catch (failure) {
+        if (!record.campaignId && failure instanceof ApiError && failure.status === 404)
+          return { campaign: null, notFound: true };
+        throw failure;
       }
-      if (!record.campaignId) update({ ...record, campaignId: current.id });
-      setCampaign(current);
-      setNotFound(false);
-      setError(null);
-    } catch (failure) {
-      if (version !== refreshVersion.current) return;
-      if (!record.campaignId && failure instanceof ApiError && failure.status === 404) {
-        setNotFound(true);
-        return;
-      }
-      setError(messageFor(failure));
-    }
-  }, [record, update]);
-
-  useEffect(() => {
-    void refresh();
-    if (
-      campaign?.status === 'completed' ||
-      campaign?.status === 'completed_with_unknown' ||
-      campaign?.status === 'cancelled'
-    )
-      return;
-    const timer = window.setInterval(() => {
-      void refresh();
-    }, 5000);
-    return () => window.clearInterval(timer);
-  }, [refresh, campaign?.status]);
+    },
+    // Keep showing the last status while it reloads under a new key.
+    placeholderData: (previous) => (previous?.campaign ? previous : undefined),
+    // Live status: poll every five seconds until the campaign has finished.
+    staleTime: 0,
+    retry: false,
+    refetchInterval: (current) => (isFinished(current.state.data?.campaign) ? false : 5000),
+    refetchIntervalInBackground: true,
+  });
+  const campaign = query.data?.campaign ?? null;
+  const notFound = query.data?.notFound ?? false;
+  const loadError = query.isError ? messageFor(query.error) : null;
+  const error =
+    actionError && actionError.at >= query.dataUpdatedAt ? actionError.message : loadError;
+  const setError = (message: string | null) =>
+    setActionError(message === null ? null : { message, at: Date.now() });
+  const refresh = () => query.refetch();
 
   async function resume() {
     if (busy) return;
@@ -80,7 +86,6 @@ export function NewsletterCampaign({ record, update, remove, starting }: Props) 
           'The server returned an unexpected campaign ID. Check delivery before sending again.',
         );
       update({ ...record, campaignId: result.campaignId });
-      setNotFound(false);
       toast.success('Newsletter campaign started.');
     } catch (failure) {
       setError(
@@ -137,8 +142,8 @@ export function NewsletterCampaign({ record, update, remove, starting }: Props) 
       toast.success('Retry requested.');
       const { retryRequestId: _, ...next } = record;
       update(next);
-      setCampaign(null);
-      await refresh();
+      // Forget the old status and load it afresh.
+      await queryClient.resetQueries({ queryKey });
     } catch (failure) {
       setError(
         `${messageFor(failure)} Resume this retry using the same request to avoid duplicate retries.`,

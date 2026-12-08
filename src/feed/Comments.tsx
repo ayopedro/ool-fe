@@ -15,7 +15,7 @@ import {
   setCommentReaction,
 } from './api';
 import type { FeedComment, FeedItem, FeedReaction } from './api';
-import { useConfirmation } from '../components/Confirmation';
+import { useConfirmation } from '../components/useConfirmation';
 import { MentionText, MentionTextarea } from './MentionField';
 import { encodeMentions } from './mentions';
 import type { Mention } from './mentions';

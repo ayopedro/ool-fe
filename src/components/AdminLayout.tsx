@@ -8,7 +8,7 @@ import { useAuth } from '../auth/useAuth';
 import { canSeeAdminLink } from '../auth/navigationAccess';
 import { moduleLinks, workspaceLinks } from './adminNavigation';
 import { UnsavedChangesContext } from './UnsavedChanges';
-import { useConfirmation } from './Confirmation';
+import { useConfirmation } from './useConfirmation';
 import './AdminLayout.css';
 import './AdminSurface.css';
 import { usePageVisits } from '../auth/usePageVisits';

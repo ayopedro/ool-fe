@@ -9,7 +9,8 @@ import { ArrowLeft, Eye, EyeOff, LockKeyhole, Mail, UsersRound } from 'lucide-re
 import { gsap } from 'gsap';
 import { useAuth } from '../auth/useAuth';
 import { isAdmin } from '../auth/permissions';
-import { GoogleSignIn, googleSignInEnabled } from '../auth/GoogleSignIn';
+import { GoogleSignIn } from '../auth/GoogleSignIn';
+import { googleSignInEnabled } from '../auth/googleConfig';
 import { emailField, PASSWORD_CHANGED_NOTICE } from '../auth/formSchemas';
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors';
 import { FormError } from '../components/FormError';

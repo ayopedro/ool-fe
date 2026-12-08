@@ -15,7 +15,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useAuth } from '../auth/useAuth';
-import { useConfirmation } from '../components/Confirmation';
+import { useConfirmation } from '../components/useConfirmation';
 import { GroupCover } from '../components/GroupCard';
 import { DepartmentMembership, GroupDetail, GroupMembership } from './Groups';
 import { joinMode } from '../content/groupAccess';

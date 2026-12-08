@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
 import { isWorker } from '../auth/permissions';
-import { useConfirmation } from '../components/Confirmation';
+import { useConfirmation } from '../components/useConfirmation';
 import { useContent } from '../content/ContentContext';
 import { useReveal } from '../hooks/useReveal';
 import { usePortalPath } from '../hooks/usePortalPath';

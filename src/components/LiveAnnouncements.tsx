@@ -9,7 +9,7 @@ import type { Announcement } from '../content/community';
 import { isStreamUrl } from '../content/livestream';
 import { Modal } from './Modal';
 import { AnnouncementEditor, type AnnouncementEdit } from './AnnouncementEditor';
-import { useConfirmation } from './Confirmation';
+import { useConfirmation } from './useConfirmation';
 import { announcementEventPath } from '../content/announcementEvent';
 import { Link } from 'react-router-dom';
 import { RowActions } from './RowActions';

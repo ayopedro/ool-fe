@@ -28,7 +28,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
 import { hasAdminScope } from '../auth/permissions';
 import { firstNameField, lastNameField, optionalPhoneField } from '../auth/formSchemas';
-import { useConfirmation } from '../components/Confirmation';
+import { useConfirmation } from '../components/useConfirmation';
 import { Modal } from '../components/Modal';
 import type { Member, MemberPage } from './types';
 import { errorMessage } from '../lib/errors';

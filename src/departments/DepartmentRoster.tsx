@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { ChevronLeft, ChevronRight, ClipboardList, Plus, Trash2, X } from 'lucide-react';
 import { useAuth } from '../auth/useAuth';
-import { useConfirmation } from '../components/Confirmation';
+import { useConfirmation } from '../components/useConfirmation';
 import { Loading } from '../components/Loading';
 import { Modal } from '../components/Modal';
 import { addMonths, localToday, monthTitle } from '../calendar/month';

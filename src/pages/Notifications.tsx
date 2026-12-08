@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { usePagedList } from '../hooks/usePagedList';
 import { Loading } from '../components/Loading';
 import { Link } from 'react-router-dom';
 import { Check, CheckCheck } from 'lucide-react';
@@ -125,65 +126,41 @@ export function NotificationTarget({
 
 export function Notifications() {
   const { user, loading: authLoading, error: authError } = useAuth();
-  const [items, setItems] = useState<Notification[]>([]);
-  const [cursor, setCursor] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [listError, setListError] = useState<string | null>(null);
   const [moreError, setMoreError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
   const [tab, setTab] = useState<'all' | NotificationStatus>('all');
   const hasUnread = useUnreadNotifications(user?.id);
   const version = useRef(0);
   const status = tab === 'all' ? undefined : tab;
+  const list = usePagedList(
+    ['notifications', user?.id, status],
+    (cursor: string | null) => getNotifications(cursor ?? undefined, status),
+    (page) => page.nextCursor,
+    'Notifications could not be loaded.',
+    { enabled: Boolean(user) },
+  );
+  const items: Notification[] = list.items ?? [];
+  const setItems = list.setItems;
+  const listError = list.error;
+  const loading = Boolean(user) && list.items === null && !listError;
 
-  useEffect(() => {
-    const current = ++version.current;
-    setItems([]);
-    setCursor(null);
-    setListError(null);
-    setMoreError(null);
-    setBusy(null);
-    if (!user) {
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    getNotifications(undefined, status)
-      .then((page) => {
-        if (version.current === current) {
-          setItems(page.items);
-          setCursor(page.nextCursor);
-        }
-      })
-      .catch((failure: unknown) => {
-        if (version.current === current)
-          setListError(errorMessage(failure, 'Notifications could not be loaded.'));
-      })
-      .finally(() => {
-        if (version.current === current) setLoading(false);
-      });
-    return () => {
+  // Work still under way for another person or tab must not touch this one.
+  useEffect(
+    () => () => {
       version.current += 1;
-    };
-  }, [user, attempt, status]);
+    },
+    [user?.id, status],
+  );
 
   async function loadMore() {
-    if (!cursor || busy) return;
+    if (busy) return;
     const current = version.current;
     setBusy('more');
     setMoreError(null);
-    try {
-      const page = await getNotifications(cursor, status);
-      if (version.current === current) {
-        setItems((previous) => [...previous, ...page.items]);
-        setCursor(page.nextCursor);
-      }
-    } catch (failure) {
-      if (version.current === current)
-        setMoreError(errorMessage(failure, 'More notifications could not be loaded.'));
-    } finally {
-      if (version.current === current) setBusy(null);
+    const failure = await list.loadMore('More notifications could not be loaded.');
+    if (version.current === current) {
+      setMoreError(failure);
+      setBusy(null);
     }
   }
 
@@ -290,7 +267,10 @@ export function Notifications() {
                   type="button"
                   role="tab"
                   aria-selected={tab === value}
-                  onClick={() => setTab(value)}
+                  onClick={() => {
+                    setTab(value);
+                    setMoreError(null);
+                  }}
                 >
                   {value === 'all' ? 'All' : value === 'unread' ? 'Unread' : 'Read'}
                   {value === 'unread' && hasUnread && (
@@ -304,7 +284,7 @@ export function Notifications() {
             ) : listError ? (
               <div className="notifications-state" role="alert">
                 <p>{listError}</p>
-                <button type="button" onClick={() => setAttempt((value) => value + 1)}>
+                <button type="button" onClick={list.reload}>
                   Try again
                 </button>
               </div>
@@ -371,7 +351,7 @@ export function Notifications() {
                 {moreError}
               </p>
             )}
-            {cursor && !listError && (
+            {list.hasMore && !listError && (
               <button
                 className="notifications-more"
                 type="button"

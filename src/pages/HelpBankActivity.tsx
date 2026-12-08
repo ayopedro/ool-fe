@@ -4,7 +4,7 @@ import { usePortalPath } from '../hooks/usePortalPath';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ArrowLeft, Mail, Pencil, Plus, XCircle } from 'lucide-react';
-import { useConfirmation } from '../components/Confirmation';
+import { useConfirmation } from '../components/useConfirmation';
 import {
   closeOffer,
   getMyActivity,

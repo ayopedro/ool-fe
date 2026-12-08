@@ -13,7 +13,7 @@ import { applyServerErrors, formErrorMessage, serverFieldMessage } from '../auth
 import { FormError } from '../components/FormError';
 import { RichArticle } from '../components/RichArticle';
 import { NewsletterCampaign } from '../components/NewsletterCampaign';
-import { useConfirmation } from '../components/Confirmation';
+import { useConfirmation } from '../components/useConfirmation';
 import {
   getPublishedNewsletters,
   sendNewsletter,

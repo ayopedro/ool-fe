@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Camera, Trash2 } from 'lucide-react';
 import { useAuth } from '../auth/useAuth';
-import { useConfirmation } from '../components/Confirmation';
+import { useConfirmation } from '../components/useConfirmation';
 import { Avatar } from '../components/Avatar';
 import { errorMessage } from '../lib/errors';
 import './ProfilePhoto.css';
