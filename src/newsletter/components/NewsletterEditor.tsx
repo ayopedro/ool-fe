@@ -1,15 +1,11 @@
 import { useConfirmation } from '../../components/useConfirmation';
-import { useState, useCallback, useEffect } from 'react';
-import {
-  type PublishedNewsletter,
-  getPublishedNewsletters,
-  sendNewsletter,
-} from '../api/newsletter';
+import { useState, useCallback } from 'react';
+import { sendNewsletter } from '../api/newsletter';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { type CampaignRecord, readCampaigns, saveCampaign, removeCampaign } from '../campaigns';
-import { messageFor } from '../messages';
+import { usePublishedNewsletters } from '../usePublishedNewsletters';
+import { useSavedCampaigns } from '../useSavedCampaigns';
 import { toast } from 'sonner';
 import { serverFieldMessage, formErrorMessage } from '../../auth/formErrors';
 import { Link } from 'react-router-dom';
@@ -20,7 +16,6 @@ import { NewsletterCampaign } from './NewsletterCampaign';
 
 export function NewsletterEditor({ userId }: { userId: string }) {
   const confirm = useConfirmation();
-  const [newsletters, setNewsletters] = useState<PublishedNewsletter[]>([]);
   const {
     register,
     handleSubmit,
@@ -35,84 +30,19 @@ export function NewsletterEditor({ userId }: { userId: string }) {
     defaultValues: { selectedId: '' },
   });
   const selectedId = useWatch({ control, name: 'selectedId' });
-  const [listLoading, setListLoading] = useState(false);
-  const [listError, setListError] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  const clearSelection = useCallback(() => setValue('selectedId', ''), [setValue]);
+  const published = usePublishedNewsletters(clearSelection);
+  const { newsletters, loading: listLoading, error: listError } = published;
+  const saved = useSavedCampaigns(userId);
+  const updateCampaign = saved.update;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState<{ records: CampaignRecord[]; error: string | null }>(() => {
-    try {
-      return { records: readCampaigns(userId), error: null };
-    } catch (failure) {
-      return {
-        records: [],
-        error: `Cannot read saved campaigns: ${messageFor(failure)} Check delivery before sending.`,
-      };
-    }
-  });
   const selected = newsletters.find((item) => item.id === selectedId);
   const duplicate =
     selected &&
     saved.records.some(
       (record) => record.documentId === selected.id && record.revision === selected.revision,
     );
-
-  const updateCampaign = useCallback(
-    (record: CampaignRecord) => {
-      saveCampaign(userId, record);
-      setSaved((current) => ({
-        ...current,
-        records: [...current.records.filter((item) => item.requestId !== record.requestId), record],
-      }));
-    },
-    [userId],
-  );
-
-  const forgetCampaign = useCallback(
-    (requestId: string) => {
-      removeCampaign(userId, requestId);
-      setSaved((current) => ({
-        ...current,
-        records: current.records.filter((item) => item.requestId !== requestId),
-      }));
-    },
-    [userId],
-  );
-
-  useEffect(() => {
-    const controller = new AbortController();
-    setListLoading(true);
-    setListError(null);
-    setValue('selectedId', '');
-    Promise.resolve()
-      .then(() => getPublishedNewsletters(controller.signal))
-      .then((items) => {
-        if (!controller.signal.aborted) setNewsletters(items);
-      })
-      .catch((failure: unknown) => {
-        if (!controller.signal.aborted) setListError(messageFor(failure));
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setListLoading(false);
-      });
-    return () => controller.abort();
-  }, [attempt, setValue]);
-
-  useEffect(() => {
-    function sync(event: StorageEvent) {
-      if (event.storageArea !== localStorage) return;
-      try {
-        setSaved({ records: readCampaigns(userId), error: null });
-      } catch (failure) {
-        setSaved((current) => ({
-          ...current,
-          error: `Cannot read saved campaigns: ${messageFor(failure)} Check delivery before sending.`,
-        }));
-      }
-    }
-    window.addEventListener('storage', sync);
-    return () => window.removeEventListener('storage', sync);
-  }, [userId]);
 
   async function submit() {
     if (busy) return;
@@ -173,8 +103,7 @@ export function NewsletterEditor({ userId }: { userId: string }) {
           onClick={() => {
             setValue('selectedId', '');
             setError(null);
-            setListLoading(true);
-            setAttempt((value) => value + 1);
+            published.refresh();
           }}
         >
           Refresh published newsletters
@@ -249,7 +178,7 @@ export function NewsletterEditor({ userId }: { userId: string }) {
           key={record.requestId}
           record={record}
           update={updateCampaign}
-          remove={forgetCampaign}
+          remove={saved.forget}
           starting={busy}
         />
       ))}
