@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Loading } from '../../components/Loading';
+import { QuizEditorTabs, type QuizTab } from './QuizEditorTabs';
+import { QuizResults } from './QuizResults';
 import { toast } from 'sonner';
 import {
   editorProblems,
@@ -29,7 +31,7 @@ export function QuizEditorModal({
   onClose: () => void;
   onSaved?: (count: number) => void;
 }) {
-  const [tab, setTab] = useState<'questions' | 'results'>('questions');
+  const [tab, setTab] = useState<QuizTab>('questions');
   const quiz = useLoad(
     ['lesson-quiz', lessonId, 'admin'],
     () => getAdminQuiz(lessonId),
@@ -150,73 +152,13 @@ export function QuizEditorModal({
         )
       }
     >
-      <div className="directory-filters quiz-editor-tabs" role="tablist" aria-label="Quiz sections">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'questions'}
-          aria-pressed={tab === 'questions'}
-          onClick={() => setTab('questions')}
-        >
-          Questions
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'results'}
-          aria-pressed={tab === 'results'}
-          onClick={() => setTab('results')}
-        >
-          Results
-        </button>
-      </div>
+      <QuizEditorTabs tab={tab} onTab={setTab} />
       {error ? (
         <p className="error" role="alert">
           {error}
         </p>
       ) : tab === 'results' ? (
-        results.error ? (
-          <p role="alert">{results.error}</p>
-        ) : !results.data ? (
-          <Loading>Loading results…</Loading>
-        ) : results.data.length === 0 ? (
-          <p className="quiz-editor-empty">No one has taken this quiz yet.</p>
-        ) : (
-          <div className="quiz-results-wrap">
-            <table className="quiz-results">
-              <thead>
-                <tr>
-                  <th scope="col">Member</th>
-                  <th scope="col">Best score</th>
-                  <th scope="col">Attempts</th>
-                  <th scope="col">Last taken</th>
-                </tr>
-              </thead>
-              <tbody>
-                {results.data.map((row) => (
-                  <tr key={row.name + row.lastAttemptAt}>
-                    <th scope="row">{row.name}</th>
-                    <td>
-                      <span className="quiz-results-score">
-                        <span
-                          style={{ width: `${(row.best.score / row.best.total) * 100}%` }}
-                          aria-hidden="true"
-                        />
-                      </span>
-                      {row.best.score}/{row.best.total}
-                    </td>
-                    <td>{row.attempts}</td>
-                    <td>
-                      {new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(
-                        new Date(row.lastAttemptAt),
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )
+        <QuizResults rows={results.data} error={results.error} />
       ) : !questions ? (
         <Loading>Loading the quiz…</Loading>
       ) : (

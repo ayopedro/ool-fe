@@ -1,14 +1,10 @@
-import { useRef, useState } from 'react';
-import { Loading } from '../../components/Loading';
-import type { FormEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { toast } from 'sonner';
-import { CheckCircle2, CircleHelp, RotateCcw, Trophy, XCircle } from 'lucide-react';
+import { CircleHelp, RotateCcw, Trophy } from 'lucide-react';
+import { Loading } from '../../components/Loading';
 import { useAuth } from '../../auth/useAuth';
-import { getQuiz, submitQuiz } from '../../sunday-school/quizApi';
-import type { GradedQuiz, QuizSummary } from '../../sunday-school/quizApi';
-import { errorMessage } from '../../lib/errors';
-import { useLoad } from '../../hooks/useLoad';
+import type { QuizSummary } from '../../sunday-school/quizApi';
+import { useLessonQuiz } from '../useLessonQuiz';
+import { LessonQuizQuestion } from './LessonQuizQuestion';
 import './LessonQuiz.css';
 import { ScoreRing } from './ScoreRing';
 
@@ -24,71 +20,8 @@ function message(score: number, total: number) {
 export function LessonQuiz({ lessonId, summary }: { lessonId: string; summary: QuizSummary }) {
   const { user, loading } = useAuth();
   const location = useLocation();
-  const [open, setOpen] = useState(false);
-  const [answers, setAnswers] = useState<Record<string, number>>({});
-  const [result, setResult] = useState<GradedQuiz | null>(null);
-  const [busy, setBusy] = useState(false);
-  const top = useRef<HTMLElement>(null);
-
-  const {
-    data: quiz,
-    setData: setQuiz,
-    error,
-  } = useLoad(['lesson-quiz', lessonId], () => getQuiz(lessonId), 'The quiz could not be loaded.', {
-    enabled: open && Boolean(user),
-  });
-
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    if (!quiz || busy) return;
-    if (quiz.questions.some((question) => answers[question.id] === undefined)) {
-      toast.error('Answer every question before checking.');
-      return;
-    }
-    setBusy(true);
-    try {
-      const graded = await submitQuiz(
-        lessonId,
-        quiz.questions.map((question) => answers[question.id]),
-      );
-      setResult(graded);
-      setQuiz(
-        (current) =>
-          current && {
-            ...current,
-            attempts: {
-              count: current.attempts.count + 1,
-              last: {
-                score: graded.score,
-                total: graded.total,
-                createdAt: new Date().toISOString(),
-              },
-              best:
-                !current.attempts.best ||
-                graded.score / graded.total >=
-                  current.attempts.best.score / current.attempts.best.total
-                  ? {
-                      score: graded.score,
-                      total: graded.total,
-                      createdAt: new Date().toISOString(),
-                    }
-                  : current.attempts.best,
-            },
-          },
-      );
-      top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } catch (failure) {
-      toast.error(errorMessage(failure, 'Your answers could not be checked.'));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  function retry() {
-    setResult(null);
-    setAnswers({});
-    top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
+  const { open, setOpen, answers, choose, result, busy, top, quiz, error, submit, retry } =
+    useLessonQuiz(lessonId);
 
   const best = quiz?.attempts.best ?? summary.myBest;
   const outcomes = new Map(result?.results.map((item) => [item.questionId, item]));
@@ -164,61 +97,17 @@ export function LessonQuiz({ lessonId, summary }: { lessonId: string; summary: Q
             }}
             noValidate
           >
-            {quiz.questions.map((question, index) => {
-              const outcome = outcomes.get(question.id);
-              return (
-                <fieldset
-                  key={question.id}
-                  className={`lesson-quiz-question${outcome ? (outcome.correct ? ' is-correct' : ' is-wrong') : ''}`}
-                  disabled={Boolean(result)}
-                >
-                  <legend>
-                    <span>Question {index + 1}</span>
-                    {question.prompt}
-                  </legend>
-                  <div className="lesson-quiz-options">
-                    {question.options.map((option, optionIndex) => {
-                      const state = outcome
-                        ? optionIndex === outcome.correctIndex
-                          ? 'correct'
-                          : optionIndex === outcome.chosen
-                            ? 'wrong'
-                            : ''
-                        : '';
-                      return (
-                        <label
-                          key={optionIndex}
-                          className={`lesson-quiz-option${state ? ` is-${state}` : ''}`}
-                        >
-                          <input
-                            type="radio"
-                            name={question.id}
-                            checked={answers[question.id] === optionIndex}
-                            onChange={() =>
-                              setAnswers((current) => ({ ...current, [question.id]: optionIndex }))
-                            }
-                          />
-                          <span className="lesson-quiz-letter" aria-hidden="true">
-                            {String.fromCharCode(65 + optionIndex)}
-                          </span>
-                          <span>{option}</span>
-                          {state === 'correct' && (
-                            <CheckCircle2 size={18} aria-label="Correct answer" />
-                          )}
-                          {state === 'wrong' && <XCircle size={18} aria-label="Your answer" />}
-                        </label>
-                      );
-                    })}
-                  </div>
-                  {outcome && (
-                    <p className="lesson-quiz-feedback">
-                      <strong>{outcome.correct ? 'Correct.' : 'Not quite.'}</strong>
-                      {outcome.explanation ? ` ${outcome.explanation}` : ''}
-                    </p>
-                  )}
-                </fieldset>
-              );
-            })}
+            {quiz.questions.map((question, index) => (
+              <LessonQuizQuestion
+                key={question.id}
+                question={question}
+                index={index}
+                outcome={outcomes.get(question.id)}
+                locked={Boolean(result)}
+                answer={answers[question.id]}
+                onChoose={(option) => choose(question.id, option)}
+              />
+            ))}
             {!result && (
               <div className="lesson-quiz-actions">
                 <span>
