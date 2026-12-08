@@ -61,6 +61,22 @@ test('public search and paginated threaded wall use the backend contract', async
   assert.equal(requests[2].headers.Authorization, undefined);
 });
 
+test('the fellowship list is sent signed in when there is a session', async () => {
+  const requests = [];
+  globalThis.fetch = async (url, options) => {
+    requests.push({ url, ...options });
+    return new Response(
+      JSON.stringify({ message: 'Success', data: { items: [], nextCursor: null } }),
+      { status: 200 },
+    );
+  };
+  token = 'access';
+  await api.listFellowships('', undefined);
+  token = null;
+  assert.equal(requests[0].url, 'http://localhost:3000/fellowships');
+  assert.equal(requests[0].headers.Authorization, 'Bearer access');
+});
+
 test('reply pages preserve chronological order and deduplicate newly submitted replies', () => {
   const reply = (id, createdAt) => ({ id, createdAt });
   const early = reply('a', '2026-01-01T00:00:00.000Z');
