@@ -1,20 +1,11 @@
 import { useId, useState } from 'react';
+import { ChartTable } from './ChartTable';
+import { ChartTooltip } from './ChartTooltip';
+import { type ColumnRow, type Series, niceMax, segmentPath, ticksFor } from './chartScale';
 
 /* Shared chart pieces for the admin overview. Colours are validated (see Charts.css). */
 
-export type Series<K extends string> = { key: K; label: string; color: string };
-
-function niceMax(value: number) {
-  if (value <= 4) return 4;
-  const magnitude = 10 ** Math.floor(Math.log10(value));
-  for (const step of [1, 2, 2.5, 5, 10]) if (step * magnitude >= value) return step * magnitude;
-  return 10 * magnitude;
-}
-
-function ticksFor(max: number) {
-  const step = max / 4;
-  return [0, 1, 2, 3, 4].map((index) => Math.round(step * index));
-}
+export type { Series };
 
 /**
  * Stacked columns (weekly by default) with a per-column tooltip, a legend (when there's more
@@ -31,7 +22,7 @@ export function StackedColumns<K extends string>({
   notesFor,
 }: {
   title: string;
-  data: (Record<K, number> & { weekStart: string })[];
+  data: ColumnRow<K>[];
   series: Series<K>[];
   labelFor: (weekStart: string) => string;
   /** Show an axis label on every nth column (and always the last). */
@@ -57,7 +48,6 @@ export function StackedColumns<K extends string>({
   const band = plotW / data.length;
   const barW = Math.min(24, band * 0.5);
   const y = (value: number) => pad.top + plotH - (value / max) * plotH;
-  const GAP = 2;
 
   return (
     <figure className="chart" aria-labelledby={`${id}-title`}>
@@ -91,32 +81,13 @@ export function StackedColumns<K extends string>({
         </button>
       </figcaption>
       {showTable ? (
-        <div className="chart-table-wrap">
-          <table className="chart-table">
-            <thead>
-              <tr>
-                <th scope="col">{periodLabel}</th>
-                {series.map((item) => (
-                  <th scope="col" key={item.key}>
-                    {item.label}
-                  </th>
-                ))}
-                <th scope="col">Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.map((row, index) => (
-                <tr key={row.weekStart}>
-                  <th scope="row">{labelFor(row.weekStart)}</th>
-                  {series.map((item) => (
-                    <td key={item.key}>{row[item.key]}</td>
-                  ))}
-                  <td>{totals[index]}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ChartTable
+          data={data}
+          series={series}
+          totals={totals}
+          labelFor={labelFor}
+          periodLabel={periodLabel}
+        />
       ) : (
         <div className="chart-plot" onPointerLeave={() => setActive(null)}>
           <svg
@@ -154,16 +125,11 @@ export function StackedColumns<K extends string>({
                     const h = (row[item.key] / max) * plotH;
                     const top = base - h;
                     const isTop = position === visible.length - 1;
-                    const drawH = Math.max(0, h - (position > 0 ? GAP : 0));
                     const rect = (
                       <path
                         key={item.key}
                         fill={item.color}
-                        d={
-                          isTop
-                            ? `M${x},${base - (position > 0 ? GAP : 0)} V${top + Math.min(4, drawH)} Q${x},${top} ${x + Math.min(4, barW / 2)},${top} H${x + barW - Math.min(4, barW / 2)} Q${x + barW},${top} ${x + barW},${top + Math.min(4, drawH)} V${base - (position > 0 ? GAP : 0)} Z`
-                            : `M${x},${base - (position > 0 ? GAP : 0)} V${top} H${x + barW} V${base - (position > 0 ? GAP : 0)} Z`
-                        }
+                        d={segmentPath(x, base, top, barW, position, isTop)}
                       />
                     );
                     base = top;
@@ -206,34 +172,17 @@ export function StackedColumns<K extends string>({
             })}
           </svg>
           {active !== null && (
-            <div
-              className="chart-tooltip"
-              role="status"
-              style={{
-                left: `${((pad.left + band * active + band / 2) / width) * 100}%`,
-              }}
-            >
-              <p className="chart-tooltip-title">
-                {titleFor
+            <ChartTooltip
+              row={data[active]}
+              series={series}
+              left={`${((pad.left + band * active + band / 2) / width) * 100}%`}
+              title={
+                titleFor
                   ? titleFor(data[active].weekStart)
-                  : `Week of ${labelFor(data[active].weekStart)}`}
-              </p>
-              {series.map((item) => (
-                <p key={item.key}>
-                  <span
-                    className="chart-line-key"
-                    style={{ background: item.color }}
-                    aria-hidden="true"
-                  />
-                  <strong>{data[active][item.key]}</strong> {item.label}
-                </p>
-              ))}
-              {notesFor?.(active).map((note) => (
-                <p key={note} className="chart-tooltip-note">
-                  {note}
-                </p>
-              ))}
-            </div>
+                  : `Week of ${labelFor(data[active].weekStart)}`
+              }
+              notes={notesFor?.(active)}
+            />
           )}
         </div>
       )}
