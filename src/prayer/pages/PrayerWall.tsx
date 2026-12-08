@@ -106,7 +106,8 @@ export function PrayerWall({ embedded = false }: { embedded?: boolean }) {
           <div className="prayer-wall-state">
             <h2>This wall is for the Intercessors department</h2>
             <p>
-              Ask the department leader to add you if you’d like to pray with the team. Anyone can{' '}
+              Ask the department leader to add you if you&rsquo;d like to pray with the team. Anyone
+              can{' '}
               <Link className="link" to="/prayer">
                 share a prayer request
               </Link>

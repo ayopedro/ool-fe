@@ -59,7 +59,7 @@ export function AddNewMember({
       open
       size="large"
       title="Add a new member"
-      description="For example, from a welcome card on Sunday. Make sure they’re happy for the church to keep their details."
+      description="For example, from a welcome card on Sunday. Make sure they&rsquo;re happy for the church to keep their details."
       onClose={() => {
         if (!busy) onClose();
       }}
@@ -96,13 +96,13 @@ export function AddNewMember({
             onChange={(event) => setConsent(event.target.checked)}
           />
           <span>
-            <strong>They’re happy for the church to keep their details</strong>
+            <strong>They&rsquo;re happy for the church to keep their details</strong>
             <small>
               For example, they ticked the box on the welcome card. We use them to follow up, as our{' '}
               <Link className="link" to="/privacy" target="_blank">
                 privacy policy
               </Link>{' '}
-              explains. If they gave an email address, they’ll get a thank-you email on Sunday
+              explains. If they gave an email address, they&rsquo;ll get a thank-you email on Sunday
               evening.
             </small>
           </span>

@@ -86,8 +86,8 @@ export function Give({ variant = 'public' }: { variant?: 'public' | 'portal' }) 
           <div className="connect-panel">
             <h3>Giving details are coming soon</h3>
             <p>
-              The church is setting up online giving. In the meantime, email us and we’ll help you
-              give.
+              The church is setting up online giving. In the meantime, email us and we&rsquo;ll help
+              you give.
             </p>
             <a className="btn" href="mailto:info@rccgsouthampton.org?subject=Giving%20enquiry">
               Email about giving

@@ -19,7 +19,7 @@ export function PublishedAnswers() {
       <div className="ask-section-head">
         <h2 id="ask-published-title">
           <HelpCircle size={20} aria-hidden="true" />
-          Questions we’ve answered
+          Questions we&rsquo;ve answered
         </h2>
         <div className="directory-filters" role="group" aria-label="Show answers from">
           {(['', 'PASTOR', 'SUNDAY_SCHOOL'] as const).map((value) => (

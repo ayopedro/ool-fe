@@ -36,7 +36,7 @@ export function LessonQuiz({ lessonId, summary }: { lessonId: string; summary: Q
           <h2 id="lesson-quiz-title">Lesson quiz</h2>
           <p>
             {summary.questionCount} {summary.questionCount === 1 ? 'question' : 'questions'} to
-            check what you’ve learned
+            check what you&rsquo;ve learned
             {best ? ` · Your best: ${best.score}/${best.total}` : ''}
           </p>
         </div>

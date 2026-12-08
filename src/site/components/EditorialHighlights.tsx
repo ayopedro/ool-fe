@@ -25,7 +25,7 @@ export function EditorialHighlights() {
           <span className="editorial-illustration" aria-hidden="true">
             <Mail size={26} />
           </span>
-          <p>From the pastor’s desk</p>
+          <p>From the pastor&rsquo;s desk</p>
           <h3>{pastor?.title || 'A word from the pastor'}</h3>
           {pastor && (
             <>
@@ -37,7 +37,7 @@ export function EditorialHighlights() {
             <p>Messages from our pastor will appear here.</p>
           )}
           <Link to={pastor ? `/pastors-desk/${pastor.id}` : '/pastors-desk'}>
-            Read the pastor’s desk
+            Read the pastor&rsquo;s desk
           </Link>
         </article>
         <article className="editorial-feature editorial-feature-devotional">

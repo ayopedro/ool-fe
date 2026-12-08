@@ -57,8 +57,8 @@ export function RepeatFields({
       {value.repeat && (
         <>
           <p className="repeat-fields-hint">
-            Shown on the calendar every time it happens. Repeating events don’t send day-before
-            reminders.
+            Shown on the calendar every time it happens. Repeating events don&rsquo;t send
+            day-before reminders.
           </p>
           <div className="repeat-fields-row">
             <label>

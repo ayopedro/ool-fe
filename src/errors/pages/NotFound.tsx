@@ -13,9 +13,9 @@ export function NotFound() {
         <em>This page, though, is just missing.</em>
       </h1>
       <p className="not-found-body">
-        The Good Shepherd leaves the ninety-nine to find the one that wandered away. You haven’t
-        wandered from Him, you’ve only wandered onto the wrong page. Let’s get you back to the
-        flock.
+        The Good Shepherd leaves the ninety-nine to find the one that wandered away. You
+        haven&rsquo;t wandered from Him, you&rsquo;ve only wandered onto the wrong page. Let&rsquo;s
+        get you back to the flock.
       </p>
       <figure className="not-found-verse">
         <blockquote>“For the Son of Man came to seek and to save the lost.”</blockquote>

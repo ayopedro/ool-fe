@@ -49,7 +49,7 @@ export function Trivia() {
           <BookOpenCheck size={16} aria-hidden="true" />
           Bible trivia
         </p>
-        <h1>Today’s question</h1>
+        <h1>Today&rsquo;s question</h1>
         <p>One question a day for the whole church. You get one go, so take your time.</p>
       </header>
 
@@ -61,7 +61,7 @@ export function Trivia() {
           </button>
         </p>
       ) : !today ? (
-        <Loading>Loading today’s question…</Loading>
+        <Loading>Loading today&rsquo;s question…</Loading>
       ) : (
         <>
           <TriviaStatTiles stats={today.stats} />

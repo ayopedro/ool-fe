@@ -59,15 +59,15 @@ export function NewHere() {
   return (
     <>
       <div className="church-page-hero" data-eyebrow="New here?">
-        <h1>We’re so glad you came.</h1>
+        <h1>We&rsquo;re so glad you came.</h1>
         <p>Tell us a little about yourself and our welcome team will help you settle in.</p>
       </div>
       <section className="section newcomer-layout">
         <div className="newcomer-intro">
           <h2>Welcome to the family</h2>
           <p>
-            Whether this was your first Sunday or you’ve been coming for a while, we’d love to get
-            to know you.
+            Whether this was your first Sunday or you&rsquo;ve been coming for a while, we&rsquo;d
+            love to get to know you.
           </p>
           <ul className="newcomer-promises">
             <li>
@@ -84,8 +84,8 @@ export function NewHere() {
                 <Users size={18} />
               </span>
               <div>
-                <strong>Find your place</strong>We’ll help you find a group, a house fellowship near
-                you or a team to serve in.
+                <strong>Find your place</strong>We&rsquo;ll help you find a group, a house
+                fellowship near you or a team to serve in.
               </div>
             </li>
             <li>
@@ -93,8 +93,8 @@ export function NewHere() {
                 <HeartHandshake size={18} />
               </span>
               <div>
-                <strong>Prayer and care</strong>Share anything you’d like us to pray about. It stays
-                with our pastoral team.
+                <strong>Prayer and care</strong>Share anything you&rsquo;d like us to pray about. It
+                stays with our pastoral team.
               </div>
             </li>
           </ul>
@@ -112,7 +112,7 @@ export function NewHere() {
               <p>Our welcome team has your details and will be in touch soon.</p>
               {sent.account === 'invited' && (
                 <p className="newcomer-account-note">
-                  We’ve emailed you a link to choose a password and finish your Oasis Connect
+                  We&rsquo;ve emailed you a link to choose a password and finish your Oasis Connect
                   profile. Check your inbox (and spam folder).
                 </p>
               )}
@@ -155,8 +155,8 @@ export function NewHere() {
                     <Link className="link" to="/privacy" target="_blank">
                       privacy policy
                     </Link>{' '}
-                    explains. If you give an email address, we’ll send you a thank-you on Sunday
-                    evening. Ask us any time to remove your details.
+                    explains. If you give an email address, we&rsquo;ll send you a thank-you on
+                    Sunday evening. Ask us any time to remove your details.
                   </small>
                 </span>
               </label>

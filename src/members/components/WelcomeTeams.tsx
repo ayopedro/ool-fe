@@ -12,11 +12,11 @@ export function WelcomeDepartments({ welcome }: { welcome: WelcomeState }) {
       id="welcome-serve-title"
       icon={HandHeart}
       title="Do you serve in a department?"
-      intro="Pick every department you serve in at Oasis of Life. Each leader will confirm you, and you’ll get a notification when they do."
+      intro="Pick every department you serve in at Oasis of Life. Each leader will confirm you, and you&rsquo;ll get a notification when they do."
     >
       {welcome.departmentsFailed ? (
         <p role="alert" className="welcome-serve-wide">
-          Departments couldn’t be loaded. You can ask to join them later from Departments.
+          Departments couldn&rsquo;t be loaded. You can ask to join them later from Departments.
         </p>
       ) : !departments ? (
         <div className="welcome-serve-wide">
@@ -52,7 +52,7 @@ export function WelcomeGroups({ welcome }: { welcome: WelcomeState }) {
     >
       {welcome.groupsFailed ? (
         <p role="alert" className="welcome-serve-wide">
-          Groups couldn’t be loaded. You can join them later from Groups.
+          Groups couldn&rsquo;t be loaded. You can join them later from Groups.
         </p>
       ) : !joinable ? (
         <div className="welcome-serve-wide">
@@ -60,7 +60,7 @@ export function WelcomeGroups({ welcome }: { welcome: WelcomeState }) {
         </div>
       ) : joinable.length === 0 ? (
         <p className="welcome-serve-wide">
-          There are no groups to join here yet. You’ll find them all under Groups.
+          There are no groups to join here yet. You&rsquo;ll find them all under Groups.
         </p>
       ) : (
         <ul className="welcome-departments welcome-serve-wide">
@@ -78,8 +78,8 @@ export function WelcomeGroups({ welcome }: { welcome: WelcomeState }) {
       )}
       {joinable && joinable.length > 0 && (
         <p className="welcome-serve-wide welcome-serve-note">
-          Men’s and women’s groups, and groups for workers, are under Groups once your profile is
-          set up.
+          Men&rsquo;s and women&rsquo;s groups, and groups for workers, are under Groups once your
+          profile is set up.
         </p>
       )}
     </WelcomeSection>

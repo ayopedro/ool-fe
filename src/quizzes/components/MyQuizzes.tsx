@@ -13,7 +13,7 @@ export function MyQuizzes() {
       <div className="trivia-summary-head">
         <h2 id="my-quizzes-title">
           <ListChecks size={19} aria-hidden="true" />
-          Quizzes you’ve taken
+          Quizzes you&rsquo;ve taken
         </h2>
       </div>
       <ul className="my-quizzes">

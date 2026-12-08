@@ -119,7 +119,7 @@ export function TermsStep() {
         </button>
       </footer>
       <p className="terms-step-note">
-        Don’t want to agree? You can{' '}
+        Don&rsquo;t want to agree? You can{' '}
         <Link className="link" to="/portal/delete-account">
           delete your account
         </Link>{' '}

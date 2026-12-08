@@ -45,13 +45,13 @@ export function Newsletter() {
       </Link>
       <h1>Stay in touch</h1>
       <p className="newsletter-intro">
-        Receive news and updates from Oasis of Life. You don’t need an account to subscribe.
+        Receive news and updates from Oasis of Life. You don&rsquo;t need an account to subscribe.
       </p>
       {submitted ? (
         <div className="newsletter-result" role="status">
           <h2>Check your inbox</h2>
           <p>
-            If your address is eligible, we’ll send a confirmation email. Follow its link to
+            If your address is eligible, we&rsquo;ll send a confirmation email. Follow its link to
             complete your subscription.
           </p>
           <button
@@ -81,7 +81,8 @@ export function Newsletter() {
             <FormError id="newsletter-email-error" message={errors.email?.message} />
           </label>
           <p>
-            We’ll ask you to confirm by email. You can unsubscribe using the link in any newsletter.
+            We&rsquo;ll ask you to confirm by email. You can unsubscribe using the link in any
+            newsletter.
           </p>
           <button className="btn" type="submit" disabled={busy}>
             {busy ? 'Submitting…' : 'Subscribe'}

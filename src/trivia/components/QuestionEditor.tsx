@@ -161,7 +161,7 @@ export function QuestionEditor({
             checked={form.active}
             onChange={(event) => setForm({ ...form, active: event.target.checked })}
           />{' '}
-          In use <small>Untick to retire it so it’s never asked again</small>
+          In use <small>Untick to retire it so it&rsquo;s never asked again</small>
         </label>
         <div className="cms-actions">
           <button className="admin-outline-button" type="button" disabled={busy} onClick={onClose}>

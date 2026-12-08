@@ -129,7 +129,7 @@ export function PrayerForm({
         <span className="prayer-switch-track" aria-hidden="true" />
         <span>
           <strong>Share anonymously</strong>
-          <small>Your name won’t be shown to the Intercessors.</small>
+          <small>Your name won&rsquo;t be shown to the Intercessors.</small>
         </span>
       </label>
       <label className="prayer-trap" aria-hidden="true">
@@ -151,8 +151,8 @@ export function PrayerForm({
         {busy ? 'Sending…' : 'Send prayer request'}
       </button>
       <p className="prayer-hint">
-        Please don’t share anything that could put you or someone else at risk. If you’re in danger,
-        contact emergency services. Members can also{' '}
+        Please don&rsquo;t share anything that could put you or someone else at risk. If
+        you&rsquo;re in danger, contact emergency services. Members can also{' '}
         <Link className="link" to="/portal/testimony">
           share a testimony
         </Link>{' '}

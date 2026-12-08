@@ -26,7 +26,7 @@ export function Csr() {
         <div>
           <h2>Serving our city</h2>
           <p>
-            Christian social responsibility (CSR) is how Oasis of Life shows God’s love beyond
+            Christian social responsibility (CSR) is how Oasis of Life shows God&rsquo;s love beyond
             Sunday: caring for families, sharing hope at Christmas and putting the Word into young
             hands. Everyone can be part of it, whether you give, volunteer or pray.
           </p>

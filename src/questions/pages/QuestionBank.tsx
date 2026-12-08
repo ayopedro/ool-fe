@@ -49,7 +49,7 @@ export function QuestionBank({ variant = 'admin' }: { variant?: 'admin' | 'porta
       </header>
       {forbidden ? (
         <p role="alert">
-          The question bank is for the pastor’s team and the Sunday school department.
+          The question bank is for the pastor&rsquo;s team and the Sunday school department.
         </p>
       ) : (
         <>

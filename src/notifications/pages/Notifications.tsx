@@ -156,7 +156,7 @@ export function Notifications() {
                   </>
                 ) : (
                   <>
-                    <h3>You’re all caught up</h3>
+                    <h3>You&rsquo;re all caught up</h3>
                     <p>New notifications will appear here.</p>
                   </>
                 )}

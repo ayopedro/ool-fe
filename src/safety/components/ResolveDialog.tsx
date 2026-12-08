@@ -97,7 +97,8 @@ export function ResolveDialog({
             <span>
               <strong>Suspend {person!.displayName}</strong>
               <small>
-                They are signed out everywhere and can’t sign in until reinstated from Members.
+                They are signed out everywhere and can&rsquo;t sign in until reinstated from
+                Members.
               </small>
             </span>
           </label>
@@ -107,7 +108,7 @@ export function ResolveDialog({
         )}
         {person?.admin && (
           <p className="report-meta">
-            {person.displayName} is an admin, so can’t be suspended here.
+            {person.displayName} is an admin, so can&rsquo;t be suspended here.
           </p>
         )}
       </div>

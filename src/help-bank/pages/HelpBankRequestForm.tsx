@@ -38,7 +38,7 @@ export function HelpBankRequestForm() {
   return (
     <FormShell
       title="Ask for help"
-      intro="Whatever you’re facing, you don’t have to carry it alone."
+      intro="Whatever you&rsquo;re facing, you don&rsquo;t have to carry it alone."
     >
       {sent ? (
         <div className="help-form help-sent" role="status">

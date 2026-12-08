@@ -16,7 +16,7 @@ export function HelpBankOfferForm() {
   return (
     <FormShell
       title={editId ? 'Edit your offer' : 'Share an offer'}
-      intro="Every offer is checked by the Help Bank team before it appears. You’ll be told if anything needs changing."
+      intro="Every offer is checked by the Help Bank team before it appears. You&rsquo;ll be told if anything needs changing."
     >
       {form.loading ? (
         <Loading>Loading your offer…</Loading>

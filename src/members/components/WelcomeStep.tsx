@@ -44,8 +44,8 @@ export function WelcomeStep() {
         <span>
           <strong>Email me a weekly summary and event reminders</strong>
           <small>
-            What’s on each week, and a reminder the day before events. You can change this any time
-            in your profile.
+            What&rsquo;s on each week, and a reminder the day before events. You can change this any
+            time in your profile.
           </small>
         </span>
       </label>

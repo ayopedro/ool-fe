@@ -19,7 +19,7 @@ export function SignUp() {
   return (
     <div className="auth">
       <AuthWelcome
-        title="There’s room for you here."
+        title="There&rsquo;s room for you here."
         body="One account to stay connected with your church family."
       />
       <main className="auth-card signup-card">

@@ -87,7 +87,7 @@ export function DepartmentEditor({
         folder="departments"
         value={values.image}
         disabled={busy}
-        hint="Shown on the department’s card and page. Without one, the hue is used."
+        hint="Shown on the department&rsquo;s card and page. Without one, the hue is used."
         onChange={(url) => setValues((current) => ({ ...current, image: url }))}
       />
       <div className="dept-leader-field">

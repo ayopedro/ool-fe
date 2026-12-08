@@ -69,8 +69,9 @@ export function DepartmentCreateModal({ onClose, onCreated }: Props) {
           <legend>Leadership</legend>
           {/* Only members can lead, and a new department has none yet. */}
           <p className="dept-hint">
-            Choose a leader after you’ve added members: open the department’s Edit and pick one of
-            them. The leader can moderate its wall, add events, plan the rota and approve requests.
+            Choose a leader after you&rsquo;ve added members: open the department&rsquo;s Edit and
+            pick one of them. The leader can moderate its wall, add events, plan the rota and
+            approve requests.
           </p>
         </fieldset>
 

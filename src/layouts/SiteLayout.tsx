@@ -37,7 +37,7 @@ export function SiteLayout() {
               Live
             </span>
             <p>
-              <strong>We’re worshipping together right now.</strong>{' '}
+              <strong>We&rsquo;re worshipping together right now.</strong>{' '}
               <span>Come as you are, wherever you are.</span>
             </p>
           </div>
@@ -54,7 +54,7 @@ export function SiteLayout() {
         <div className="footer-inner">
           <div className="footer-main">
             <div className="footer-invitation">
-              <strong>There’s a place for you here.</strong>
+              <strong>There&rsquo;s a place for you here.</strong>
               <p>Come and celebrate Jesus Christ with us.</p>
               <Link className="footer-button" to="/visit">
                 Plan your visit <ArrowRight size={18} aria-hidden="true" />

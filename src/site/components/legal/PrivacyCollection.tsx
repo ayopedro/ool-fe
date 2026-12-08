@@ -57,7 +57,7 @@ export function PrivacyCollection() {
         <ul>
           <li>
             <strong>New here:</strong> your name, how to contact you, the area you live in, how you
-            heard about us, what you’re interested in, and anything else you tell us
+            heard about us, what you&rsquo;re interested in, and anything else you tell us
           </li>
           <li>
             <strong>Prayer and counselling requests:</strong> your email address, optionally your
@@ -95,8 +95,8 @@ export function PrivacyCollection() {
         <h3>Technical information</h3>
         <p>
           When something goes wrong, the website and the system behind it record errors and how long
-          pages take to load, so we can fix problems. We keep you signed in using your browser’s
-          storage. We don’t use advertising or tracking cookies.
+          pages take to load, so we can fix problems. We keep you signed in using your
+          browser&rsquo;s storage. We don&rsquo;t use advertising or tracking cookies.
         </p>
       </Section>
 
@@ -109,13 +109,13 @@ export function PrivacyCollection() {
         </p>
         <p>
           As a not-for-profit body with a religious aim, we may use this information about our
-          members and the people in regular contact with us, for the church’s work. We never share
-          it outside the church without your permission. When you write a prayer or counselling
-          request, please share only what you are comfortable with.
+          members and the people in regular contact with us, for the church&rsquo;s work. We never
+          share it outside the church without your permission. When you write a prayer or
+          counselling request, please share only what you are comfortable with.
         </p>
       </Section>
 
-      <Section id="how-we-use-it" title="How we use it, and why we’re allowed to">
+      <Section id="how-we-use-it" title="How we use it, and why we&rsquo;re allowed to">
         <div className="privacy-table-wrap">
           <table className="privacy-table">
             <thead>
@@ -149,7 +149,9 @@ export function PrivacyCollection() {
               </tr>
               <tr>
                 <td>Send app notifications</td>
-                <td>Your consent, which you give and can withdraw in your phone’s settings</td>
+                <td>
+                  Your consent, which you give and can withdraw in your phone&rsquo;s settings
+                </td>
               </tr>
               <tr>
                 <td>Show your birthday or wedding anniversary to members</td>

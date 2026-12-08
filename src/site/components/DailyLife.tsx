@@ -46,8 +46,8 @@ export function DailyLife() {
         <Link to="/resources">Explore hymns &amp; declarations</Link>
       </div>
       <div className="daily-actions">
-        <h2>We’re here for you.</h2>
-        <p>Wherever you are on your journey, you don’t have to walk it alone.</p>
+        <h2>We&rsquo;re here for you.</h2>
+        <p>Wherever you are on your journey, you don&rsquo;t have to walk it alone.</p>
         <Link to="/prayer">
           <span className="daily-action-icon" aria-hidden="true">
             <HandHeart size={20} />

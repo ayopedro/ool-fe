@@ -57,7 +57,7 @@ export function HelpBankActivity() {
       </Link>
       <h1>My Help Bank activity</h1>
       <p className="help-form-intro">
-        Your offers, the things you’re interested in and your requests for help.
+        Your offers, the things you&rsquo;re interested in and your requests for help.
       </p>
       {error ? (
         <div className="directory-empty" role="alert">
@@ -79,7 +79,7 @@ export function HelpBankActivity() {
               </Link>
             </div>
             {activity.offers.length === 0 ? (
-              <p className="help-activity-empty">You haven’t shared anything yet.</p>
+              <p className="help-activity-empty">You haven&rsquo;t shared anything yet.</p>
             ) : (
               <ul className="help-activity-list">
                 {activity.offers.map((offer) => (
@@ -97,7 +97,7 @@ export function HelpBankActivity() {
           </section>
           <section aria-labelledby="my-interests">
             <div className="help-activity-heading">
-              <h2 id="my-interests">Things I’m interested in</h2>
+              <h2 id="my-interests">Things I&rsquo;m interested in</h2>
             </div>
             {activity.interests.length === 0 ? (
               <p className="help-activity-empty">

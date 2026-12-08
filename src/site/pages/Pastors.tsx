@@ -19,7 +19,7 @@ export function Pastors() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            Read the pastor’s welcome <NewTabIndicator />
+            Read the pastor&rsquo;s welcome <NewTabIndicator />
           </a>
         </div>
         <div className="leader-grid">

@@ -63,7 +63,7 @@ export function FeedUpdates({
       ) : items.length === 0 ? (
         mine ? (
           <div className="member-feed-state">
-            <h3>You haven’t posted yet</h3>
+            <h3>You haven&rsquo;t posted yet</h3>
             <p>Posts you share here and on your fellowship wall will show up in this list.</p>
             <button type="button" onClick={onWriteFirst}>
               Write your first post

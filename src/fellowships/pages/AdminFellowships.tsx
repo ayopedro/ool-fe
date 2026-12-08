@@ -167,7 +167,7 @@ export function AdminFellowships() {
           open
           size="large"
           title={`Edit ${editing.name}`}
-          description="Update the fellowship’s details and leader."
+          description="Update the fellowship&rsquo;s details and leader."
           onClose={() => setEditing(null)}
         >
           <EditFellowship

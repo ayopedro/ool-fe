@@ -107,7 +107,7 @@ export function GroupEditor({
           folder="groups"
           value={image ?? ''}
           disabled={busy}
-          hint="Shown on the group’s card and page. Without one, the colour below is used."
+          hint="Shown on the group&rsquo;s card and page. Without one, the colour below is used."
           onChange={(url) => setValue('image', url, { shouldDirty: true, shouldValidate: true })}
         />
         <FormError id="group-image-error" message={errors.image?.message} />

@@ -58,12 +58,12 @@ export function QuizCover({
         </li>
         <li>
           <Check size={16} aria-hidden="true" />
-          One go only: you can’t retake it
+          One go only: you can&rsquo;t retake it
         </li>
       </ul>
       {!quiz.open ? (
         <p className="quiz-closed" role="status">
-          This quiz isn’t open at the moment. Ask your teacher when it starts.
+          This quiz isn&rsquo;t open at the moment. Ask your teacher when it starts.
         </p>
       ) : (
         <form

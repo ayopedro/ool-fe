@@ -56,7 +56,7 @@ export function Welcome() {
     <div className="auth">
       <AuthWelcome
         title="Welcome to the family."
-        body="Your church family is glad you’re here. Finish your profile to join groups, share prayer requests and stay connected."
+        body="Your church family is glad you&rsquo;re here. Finish your profile to join groups, share prayer requests and stay connected."
       />
       <form
         className="auth-card"

@@ -8,7 +8,8 @@ export function RosterTable({ roster, myMemberId }: { roster: Roster; myMemberId
     <>
       {mine.length > 0 && (
         <p className="dept-roster-mine">
-          You’re on: {mine.map((item) => `${item.role} on ${shortDate(item.date)}`).join(', ')}.
+          You&rsquo;re on:{' '}
+          {mine.map((item) => `${item.role} on ${shortDate(item.date)}`).join(', ')}.
         </p>
       )}
       <div className="dept-roster-scroll" role="region" aria-label="Rota" tabIndex={0}>

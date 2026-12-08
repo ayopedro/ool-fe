@@ -113,7 +113,9 @@ export function AskForm({ signedIn, onSent }: { signedIn: boolean; onSent: () =>
           />
           <span>
             <strong>Ask anonymously</strong>
-            <small>Those answering won’t see your name. You’ll still get the answer.</small>
+            <small>
+              Those answering won&rsquo;t see your name. You&rsquo;ll still get the answer.
+            </small>
           </span>
         </label>
       ) : (
@@ -138,7 +140,8 @@ export function AskForm({ signedIn, onSent }: { signedIn: boolean; onSent: () =>
             />
           </label>
           <p className="ask-note">
-            Leave both empty to ask anonymously. Without an email we can’t reply to you directly.
+            Leave both empty to ask anonymously. Without an email we can&rsquo;t reply to you
+            directly.
           </p>
         </div>
       )}

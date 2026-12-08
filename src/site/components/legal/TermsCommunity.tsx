@@ -25,12 +25,12 @@ export function TermsCommunity() {
       <Section id="your-account" title="Your account">
         <ul>
           <li>
-            Accounts are for adults. Children’s and youth ministry is handled separately by the
-            church, with parents and guardians involved.
+            Accounts are for adults. Children&rsquo;s and youth ministry is handled separately by
+            the church, with parents and guardians involved.
           </li>
           <li>
-            Use your real name, and keep your account to yourself. Don’t share your password or sign
-            in as someone else.
+            Use your real name, and keep your account to yourself. Don&rsquo;t share your password
+            or sign in as someone else.
           </li>
           <li>
             You are responsible for what is posted from your account. If you think someone else has
@@ -48,13 +48,13 @@ export function TermsCommunity() {
           </li>
           <li>
             <strong>Keep confidences.</strong> Prayer requests and personal news are shared in
-            trust. Don’t pass them on outside the app or share someone else’s story without their
-            permission.
+            trust. Don&rsquo;t pass them on outside the app or share someone else&rsquo;s story
+            without their permission.
           </li>
           <li>
             <strong>Think about who will see it.</strong> Posts can be seen by other members of the
-            church, your groups or your departments. Don’t post anything you wouldn’t want them to
-            read.
+            church, your groups or your departments. Don&rsquo;t post anything you wouldn&rsquo;t
+            want them to read.
           </li>
           <li>
             <strong>Look out for one another.</strong> If something worries you, report it rather
@@ -63,7 +63,7 @@ export function TermsCommunity() {
         </ul>
       </Section>
 
-      <Section id="not-allowed" title="What isn’t allowed">
+      <Section id="not-allowed" title="What isn&rsquo;t allowed">
         <p>
           <strong>We do not tolerate objectionable content or abusive behaviour.</strong> Do not
           post, share or send anything that:
@@ -79,11 +79,12 @@ export function TermsCommunity() {
             puts anyone at risk, including children or vulnerable adults, or encourages self-harm
           </li>
           <li>
-            shares someone’s private information, photos or contact details without their permission
+            shares someone&rsquo;s private information, photos or contact details without their
+            permission
           </li>
           <li>pretends to be someone else, or misleads people</li>
           <li>advertises, sells, asks for money for yourself or others, or is spam</li>
-          <li>is illegal, or breaks someone else’s rights, such as copyright</li>
+          <li>is illegal, or breaks someone else&rsquo;s rights, such as copyright</li>
         </ul>
         <p>
           If you break these rules, we may remove what you posted and suspend or close your account,
@@ -97,8 +98,8 @@ export function TermsCommunity() {
         <ul>
           <li>
             <strong>Report</strong> a post, reply, comment or person from its menu (⋯) in the app or
-            on the website. Reports go to the church team, and the person isn’t told who reported
-            them.
+            on the website. Reports go to the church team, and the person isn&rsquo;t told who
+            reported them.
           </li>
           <li>
             We aim to look at every report within 24 hours. We will remove anything that breaks
@@ -106,7 +107,7 @@ export function TermsCommunity() {
           </li>
           <li>
             <strong>Block</strong> someone to stop seeing their posts, replies and comments. They
-            aren’t told. You can unblock them at any time from your profile.
+            aren&rsquo;t told. You can unblock them at any time from your profile.
           </li>
           <li>
             If someone is in danger, call 999. For safeguarding concerns, contact the church

@@ -17,7 +17,7 @@ export function GivingAccounts({ accounts, set, setItem, moveItem }: Props) {
       id="giving-settings"
       icon={Landmark}
       title="Bank account"
-      description="The church’s Barclays details for bank transfers. The first account is shown with each offering type and its reference; add more only if a fund has its own account."
+      description="The church&rsquo;s Barclays details for bank transfers. The first account is shown with each offering type and its reference; add more only if a fund has its own account."
     >
       {accounts.length === 0 && (
         <p className="church-settings-hint">

@@ -69,7 +69,7 @@ export function FellowshipMembership({
       )}
       {user && (status === 'MEMBER' || status === 'LEADER') && (
         <p className="fellowship-approved">
-          You’re {status === 'LEADER' ? 'the leader' : 'a member'} of this fellowship.
+          You&rsquo;re {status === 'LEADER' ? 'the leader' : 'a member'} of this fellowship.
         </p>
       )}
       {user && status === null && (

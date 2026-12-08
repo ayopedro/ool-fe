@@ -135,7 +135,7 @@ function ReportDialog({
       }
     >
       <fieldset className="report-reasons">
-        <legend>What’s wrong with it?</legend>
+        <legend>What&rsquo;s wrong with it?</legend>
         {REPORT_REASONS.map((item) => (
           <label key={item.value}>
             <input
@@ -167,7 +167,7 @@ function ReportDialog({
           />
           <span>
             <strong>Also block {author!.displayName}</strong>
-            <small>You won’t see their posts or comments. They aren’t told.</small>
+            <small>You won&rsquo;t see their posts or comments. They aren&rsquo;t told.</small>
           </span>
         </label>
       )}

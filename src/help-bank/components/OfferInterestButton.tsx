@@ -42,7 +42,7 @@ export function OfferInterestButton({ offer, state }: { offer: Offer; state: Hel
       onClick={() => state.setInterestFor(offer)}
     >
       <Heart size={16} aria-hidden="true" />
-      I’m interested
+      I&rsquo;m interested
     </button>
   );
 }

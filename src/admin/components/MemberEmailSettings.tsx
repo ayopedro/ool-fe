@@ -59,8 +59,8 @@ export function MemberEmailSettings() {
       <h2 id="member-emails-heading">Member emails</h2>
       <p>
         The weekly summary and event reminders members can choose to get. Nobody gets them until
-        they turn them on in their profile. They’re sent with the newsletter’s delivery settings
-        below.
+        they turn them on in their profile. They&rsquo;re sent with the newsletter&rsquo;s delivery
+        settings below.
       </p>
       {error ? (
         <p className="error" role="alert">
@@ -80,7 +80,7 @@ export function MemberEmailSettings() {
             <span>
               <strong>Send the weekly summary</strong>
               <small>
-                Each member’s events and rota duties for the week ahead, and the week’s
+                Each member&rsquo;s events and rota duties for the week ahead, and the week&rsquo;s
                 announcements. A calendar file comes with it.
               </small>
             </span>

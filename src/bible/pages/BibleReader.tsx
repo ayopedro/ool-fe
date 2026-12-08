@@ -66,7 +66,7 @@ export function BibleReader() {
 
       {unavailable ? (
         <div className="bible-state" role="status">
-          <h2>The Bible isn’t available right now</h2>
+          <h2>The Bible isn&rsquo;t available right now</h2>
           <p>{bibleErrorMessage(booksError, 'Please try again later.')}</p>
           <button
             className="btn btn-small"

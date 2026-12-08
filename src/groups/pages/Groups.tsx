@@ -162,7 +162,7 @@ export function Groups({ kind = 'groups' }: { kind?: DirectoryKind }) {
                 </div>
               ) : (
                 <div className="directory-empty">
-                  <h2>You’re part of every {noun} already.</h2>
+                  <h2>You&rsquo;re part of every {noun} already.</h2>
                   <p>Thank you for being so involved.</p>
                 </div>
               ))}

@@ -117,7 +117,7 @@ export function QuestionCard({
           <div className="trivia-share">
             <p>
               {result.correct ? 'Think others can get it too?' : 'See how others get on.'} Challenge
-              a friend to today’s question.
+              a friend to today&rsquo;s question.
             </p>
             <button
               type="button"
@@ -127,7 +127,7 @@ export function QuestionCard({
               }}
             >
               <Share2 size={16} aria-hidden="true" />
-              Share today’s trivia
+              Share today&rsquo;s trivia
             </button>
           </div>
         </div>

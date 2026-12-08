@@ -164,7 +164,7 @@ export function AnswerModal({
           <span>
             <strong>Share on the public questions page</strong>
             <small>
-              Without who asked. Only if it might help others and the person wouldn’t mind.
+              Without who asked. Only if it might help others and the person wouldn&rsquo;t mind.
             </small>
           </span>
         </label>

@@ -106,7 +106,7 @@ export function EventScheduleFields({ schedule }: { schedule: EventSchedule }) {
               </option>
             ))}
             <option value="">
-              No, it’s in addition to{' '}
+              No, it&rsquo;s in addition to{' '}
               {candidates.length === 1 ? `the ${candidates[0].title}` : 'the regular events'}
             </option>
           </select>

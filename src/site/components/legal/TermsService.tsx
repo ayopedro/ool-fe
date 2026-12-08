@@ -30,20 +30,20 @@ export function TermsService() {
       <Section id="church-content" title="Sermons and church content">
         <p>
           Sermons, devotionals, music and other church material in the website and app are for your
-          own encouragement. Please share links to them freely, but don’t copy, change or sell them
-          without our permission.
+          own encouragement. Please share links to them freely, but don&rsquo;t copy, change or sell
+          them without our permission.
         </p>
       </Section>
 
       <Section id="the-service" title="The website and app">
         <p>
           The website and app are free, and run by the church with the help of volunteers. We work
-          hard to keep them running and accurate, but we can’t promise they will always be available
-          or free of mistakes, and we may change or remove features.
+          hard to keep them running and accurate, but we can&rsquo;t promise they will always be
+          available or free of mistakes, and we may change or remove features.
         </p>
         <p>
-          Please don’t try to break, overload or get round the security of the website or app, or
-          collect information about other members.
+          Please don&rsquo;t try to break, overload or get round the security of the website or app,
+          or collect information about other members.
         </p>
         <p>
           Nothing in these terms takes away rights you have by law. These terms are governed by the

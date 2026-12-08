@@ -82,11 +82,11 @@ export function BlockedPeople() {
   return (
     <>
       <p>
-        You don’t see posts, replies or comments from people you block, and they aren’t told. Block
-        someone from their profile or when you report something they wrote.
+        You don&rsquo;t see posts, replies or comments from people you block, and they aren&rsquo;t
+        told. Block someone from their profile or when you report something they wrote.
       </p>
       {people.length === 0 ? (
-        <p className="profile-hint">You haven’t blocked anyone.</p>
+        <p className="profile-hint">You haven&rsquo;t blocked anyone.</p>
       ) : (
         <ul className="blocked-list">
           {people.map((person) => (

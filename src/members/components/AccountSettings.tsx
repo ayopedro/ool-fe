@@ -12,10 +12,18 @@ export function AccountSettings({ isSuperAdmin }: { isSuperAdmin: boolean }) {
       <ProfileSection icon={KeyRound} title="Password & security" summary="Change your password">
         <ChangePassword />
       </ProfileSection>
-      <ProfileSection icon={Bell} title="Notifications" summary="Choose what you’re told about">
+      <ProfileSection
+        icon={Bell}
+        title="Notifications"
+        summary="Choose what you&rsquo;re told about"
+      >
         <NotificationPreferences />
       </ProfileSection>
-      <ProfileSection icon={Ban} title="Blocked people" summary="People whose posts you don’t see">
+      <ProfileSection
+        icon={Ban}
+        title="Blocked people"
+        summary="People whose posts you don&rsquo;t see"
+      >
         <BlockedPeople />
       </ProfileSection>
       <ProfileSection

@@ -54,7 +54,7 @@ export function EventDetailsFields({
           folder="events"
           value={image ?? ''}
           disabled={busy}
-          hint="Shown on the event page, the calendar and the feed’s Coming up list."
+          hint="Shown on the event page, the calendar and the feed&rsquo;s Coming up list."
           onChange={(url) => setValue('image', url, { shouldDirty: true, shouldValidate: true })}
         />
         <FormError id="event-image-error" message={errors.image?.message} />

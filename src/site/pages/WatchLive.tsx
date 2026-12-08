@@ -28,7 +28,7 @@ export function WatchLive() {
           ) : livestreamStatus !== 'ready' ? (
             <div className="watch-offline" role="alert">
               <h2>Livestream unavailable</h2>
-              <p>We couldn’t load the livestream. Please try again.</p>
+              <p>We couldn&rsquo;t load the livestream. Please try again.</p>
               <button className="btn watch-retry" type="button" onClick={retryLivestream}>
                 Try again
               </button>

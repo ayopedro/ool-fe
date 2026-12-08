@@ -53,8 +53,8 @@ export function DepartmentEvents({
           {canManage && (
             <p className="dept-events-note">
               Members see these on their calendar in Oasis Connect. Only this{' '}
-              {kind === 'groups' ? 'group' : 'department'}’s members can see them unless you share
-              them on the website.
+              {kind === 'groups' ? 'group' : 'department'}&rsquo;s members can see them unless you
+              share them on the website.
             </p>
           )}
         </section>

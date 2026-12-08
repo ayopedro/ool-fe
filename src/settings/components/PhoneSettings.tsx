@@ -38,7 +38,7 @@ export function PhoneSettings({
       id="phone-settings"
       icon={Phone}
       title="Phone numbers"
-      description="Every “Call…” button on the website uses these. Leave one empty to use the church’s main number."
+      description="Every “Call…” button on the website uses these. Leave one empty to use the church&rsquo;s main number."
     >
       <div className="church-settings-row is-three">
         {lines.map(({ key, label, placeholder, hint }) => (

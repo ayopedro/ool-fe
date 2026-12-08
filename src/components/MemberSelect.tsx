@@ -157,7 +157,7 @@ export function MemberSelect({
           )}
           {!loading && results?.error && (
             <li className="member-select-note" role="presentation">
-              Members couldn’t be loaded. Try typing again.
+              Members couldn&rsquo;t be loaded. Try typing again.
             </li>
           )}
           {!loading && !results?.error && !items.length && (

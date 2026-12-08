@@ -16,8 +16,8 @@ export function PrivacySharing() {
             group, department and fellowship walls are seen by the people who can view that wall.
           </li>
           <li>
-            <strong>Prayer requests</strong> go to the church’s prayer team, who are asked to keep
-            them confidential. <strong>Counselling requests</strong> go only to authorised
+            <strong>Prayer requests</strong> go to the church&rsquo;s prayer team, who are asked to
+            keep them confidential. <strong>Counselling requests</strong> go only to authorised
             counselling staff.
           </li>
           <li>
@@ -31,8 +31,8 @@ export function PrivacySharing() {
           </li>
         </ul>
         <p>
-          People you block can’t see that you blocked them. When you report something, the person
-          isn’t told who reported it.
+          People you block can&rsquo;t see that you blocked them. When you report something, the
+          person isn&rsquo;t told who reported it.
         </p>
       </Section>
 
@@ -40,11 +40,12 @@ export function PrivacySharing() {
         <p>
           We use trusted services to run the website and the app. They handle information only on
           our instructions and must keep it secure. Some may store it outside the UK. Where they do,
-          the transfer is protected by UK adequacy regulations or the UK’s approved contract terms.
+          the transfer is protected by UK adequacy regulations or the UK&rsquo;s approved contract
+          terms.
         </p>
         <ul>
           <li>
-            <strong>Railway:</strong> hosts the website, the app’s system and its database
+            <strong>Railway:</strong> hosts the website, the app&rsquo;s system and its database
           </li>
           <li>
             <strong>Our email provider:</strong> sends account, notification and newsletter emails
@@ -65,9 +66,9 @@ export function PrivacySharing() {
         </ul>
         <p>
           Some pages also load things from other companies. The Bible reader gets Bible text from
-          YouVersion, sermons and livestreams play through YouTube’s privacy-enhanced mode, and our
-          fonts come from Google Fonts. When your browser loads these, the company can see your IP
-          address. We don’t send them your account details.
+          YouVersion, sermons and livestreams play through YouTube&rsquo;s privacy-enhanced mode,
+          and our fonts come from Google Fonts. When your browser loads these, the company can see
+          your IP address. We don&rsquo;t send them your account details.
         </p>
         <p>
           We may also share information when the law requires it, or to protect someone from serious
@@ -83,8 +84,9 @@ export function PrivacySharing() {
             account, so conversations still make sense.
           </li>
           <li>
-            <strong>Unfinished sign-ups:</strong> if you start creating an account but don’t finish,
-            we email you up to two reminders, then delete the details you gave us after 30 days.
+            <strong>Unfinished sign-ups:</strong> if you start creating an account but don&rsquo;t
+            finish, we email you up to two reminders, then delete the details you gave us after 30
+            days.
           </li>
           <li>
             <strong>Form submissions, prayer and counselling requests, and questions</strong> are
@@ -100,7 +102,7 @@ export function PrivacySharing() {
           </li>
           <li>
             <strong>Records of changes made by administrators, and reports</strong> are kept so we
-            can show how the church’s information was handled.
+            can show how the church&rsquo;s information was handled.
           </li>
         </ul>
       </Section>

@@ -15,7 +15,7 @@ export function PasswordRecovery() {
   return (
     <div className="auth">
       <AuthWelcome
-        title="Let’s get you back in."
+        title="Let&rsquo;s get you back in."
         body="Reset your password and reconnect with your church family."
       />
       <main className="auth-card signup-card">
@@ -27,7 +27,7 @@ export function PasswordRecovery() {
             <LockKeyhole size={23} aria-hidden="true" />
           </span>
           <h1>Reset your password</h1>
-          <p>We’ll help you get back into your account.</p>
+          <p>We&rsquo;ll help you get back into your account.</p>
         </div>
         <form className="signup-step" onSubmit={recovery.onSubmit} noValidate>
           {step === 1 ? (

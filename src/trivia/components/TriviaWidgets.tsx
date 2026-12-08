@@ -84,7 +84,7 @@ export function TriviaNudge() {
         <BookOpenCheck size={20} />
       </span>
       <div>
-        <strong>Today’s Bible trivia is waiting</strong>
+        <strong>Today&rsquo;s Bible trivia is waiting</strong>
         <small>
           {stats.streak
             ? `Keep your ${stats.streak}-day streak going.`

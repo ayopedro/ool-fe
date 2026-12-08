@@ -12,7 +12,7 @@ export function StudioRoute() {
       <main className="studio-setup">
         <h1>Content editor</h1>
         <p>
-          The editor isn’t connected yet. Ask your site administrator to complete the setup
+          The editor isn&rsquo;t connected yet. Ask your site administrator to complete the setup
           described in the project README.
         </p>
         <Link className="link" to="/">

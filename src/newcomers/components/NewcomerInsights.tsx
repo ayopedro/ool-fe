@@ -74,7 +74,7 @@ export function NewcomerInsights() {
           />
         </section>
         <section>
-          <h3>What they’re interested in</h3>
+          <h3>What they&rsquo;re interested in</h3>
           <BarList
             label="New members' interests"
             emptyText="No interests chosen yet."

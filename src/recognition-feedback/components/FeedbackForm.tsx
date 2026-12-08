@@ -65,8 +65,8 @@ export function FeedbackForm() {
       <div>
         <h2>Share private feedback</h2>
         <p>
-          Tell the church team what’s working and what we could do better. Only authorised staff
-          read it.
+          Tell the church team what&rsquo;s working and what we could do better. Only authorised
+          staff read it.
         </p>
       </div>
       <label htmlFor="feedback-content">Your feedback</label>

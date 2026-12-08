@@ -44,7 +44,7 @@ export function DepartmentLookFields({ create }: { create: DepartmentCreateState
           folder="departments"
           value={values.image ?? ''}
           disabled={busy}
-          hint="Shown on the department’s card and page. Without one, the colour above is used."
+          hint="Shown on the department&rsquo;s card and page. Without one, the colour above is used."
           onChange={create.setImage}
         />
         <FormError id="dept-image-error" message={form.formState.errors.image?.message} />

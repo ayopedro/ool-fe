@@ -45,8 +45,9 @@ export function PrivacyRights() {
           . We will reply within one month.
         </p>
         <p>
-          If you’re unhappy with how we have handled your information, please tell us first so we
-          can put it right. You can also complain to the Information Commissioner’s Office at{' '}
+          If you&rsquo;re unhappy with how we have handled your information, please tell us first so
+          we can put it right. You can also complain to the Information Commissioner&rsquo;s Office
+          at{' '}
           <a
             className="link"
             href="https://ico.org.uk/make-a-complaint/"
@@ -62,19 +63,19 @@ export function PrivacyRights() {
       <Section id="keeping-it-safe" title="Keeping it safe">
         <p>
           Information is sent over encrypted connections and passwords are stored hashed. Church
-          volunteers and staff can only see what their role needs, and administrators’ changes are
-          logged. In the app you can add Face ID or fingerprint unlock. No system is perfectly
+          volunteers and staff can only see what their role needs, and administrators&rsquo; changes
+          are logged. In the app you can add Face ID or fingerprint unlock. No system is perfectly
           secure. If we ever discover a breach that puts you at risk, we will tell you and the
-          Information Commissioner’s Office as the law requires.
+          Information Commissioner&rsquo;s Office as the law requires.
         </p>
       </Section>
 
       <Section id="children" title="Children and young people">
         <p>
-          Oasis Connect is designed for adults. Children’s and youth ministry is handled by the
-          church separately, under our safeguarding arrangements and with parents’ or guardians’
-          involvement. If you believe a child has given us information without a parent’s or
-          guardian’s knowledge, please contact us and we will deal with it.
+          Oasis Connect is designed for adults. Children&rsquo;s and youth ministry is handled by
+          the church separately, under our safeguarding arrangements and with parents&rsquo; or
+          guardians&rsquo; involvement. If you believe a child has given us information without a
+          parent&rsquo;s or guardian&rsquo;s knowledge, please contact us and we will deal with it.
         </p>
       </Section>
 

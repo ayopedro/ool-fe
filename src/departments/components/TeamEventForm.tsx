@@ -13,7 +13,7 @@ export function TeamEventForm({ team }: { team: TeamEvents }) {
       }}
     >
       <label className="is-wide">
-        What’s happening
+        What&rsquo;s happening
         <input
           value={form.title}
           onChange={(event) => setForm({ ...form, title: event.target.value })}

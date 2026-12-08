@@ -45,7 +45,7 @@ export function OfferDetailsFields({ form }: { form: OfferFormState }) {
           rows={5}
           maxLength={2000}
           required
-          placeholder="Condition, size, when you’re available, anything helpful to know…"
+          placeholder="Condition, size, when you&rsquo;re available, anything helpful to know…"
         />
       </label>
       <label>

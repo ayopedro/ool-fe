@@ -20,8 +20,8 @@ export function AskQuestion({ variant = 'public' }: { variant?: 'public' | 'port
         <div className="church-page-hero" data-eyebrow="Question bank">
           <h1>Ask a question.</h1>
           <p>
-            About the Bible, faith or life. Ask the pastor, or the Sunday school teachers, and we’ll
-            do our best to answer.
+            About the Bible, faith or life. Ask the pastor, or the Sunday school teachers, and
+            we&rsquo;ll do our best to answer.
           </p>
         </div>
       ) : (
