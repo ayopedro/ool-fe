@@ -20,13 +20,13 @@ const originalFetch = globalThis.fetch;
 before(async () => {
   process.env.VITE_API_URL = 'http://localhost:3000';
   server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
-  api = await server.ssrLoadModule('/src/recognition-feedback/api.ts');
+  api = await server.ssrLoadModule('/src/recognition-feedback/api/recognition-feedback.ts');
   ({ AuthContext } = await server.ssrLoadModule('/src/auth/useAuth.ts'));
   ({ hasAdminScope } = await server.ssrLoadModule('/src/auth/permissions.ts'));
   ({ RecognitionFeedback, FeedbackStaff } = await server.ssrLoadModule(
-    '/src/pages/RecognitionFeedback.tsx',
+    '/src/recognition-feedback/pages/RecognitionFeedback.tsx',
   ));
-  ({ PortalLayout } = await server.ssrLoadModule('/src/components/PortalLayout.tsx'));
+  ({ PortalLayout } = await server.ssrLoadModule('/src/layouts/PortalLayout.tsx'));
   ({ NotificationTarget } = await server.ssrLoadModule(
     '/src/notifications/components/NotificationTarget.tsx',
   ));

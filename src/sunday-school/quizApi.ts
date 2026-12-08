@@ -1,4 +1,4 @@
-import { ApiError, apiRequest, getAccessToken } from '../auth/api';
+import { ApiError, apiRequest, getAccessToken } from '../auth/api/auth';
 import { authenticatedRequest } from '../auth/session';
 
 export type QuizSummary = {

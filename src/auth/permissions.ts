@@ -1,4 +1,4 @@
-import type { AuthUser } from './api';
+import type { AuthUser } from './api/auth';
 
 export function isWorker(user: Pick<AuthUser, 'role' | 'roles'> | null): boolean {
   return user !== null && (user.roles ? user.roles.includes('worker') : user.role === 'worker');

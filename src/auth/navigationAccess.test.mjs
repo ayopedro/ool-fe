@@ -24,16 +24,16 @@ before(async () => {
   ({ canSeeAdminLink } = await server.ssrLoadModule('/src/auth/navigationAccess.ts'));
   ({ hasAdminScope } = await server.ssrLoadModule('/src/auth/permissions.ts'));
   ({ AuthContext } = await server.ssrLoadModule('/src/auth/useAuth.ts'));
-  ({ AdminLayout } = await server.ssrLoadModule('/src/components/AdminLayout.tsx'));
-  ({ PortalLayout } = await server.ssrLoadModule('/src/components/PortalLayout.tsx'));
-  ({ SiteNavigation } = await server.ssrLoadModule('/src/components/SiteNavigation.tsx'));
-  ({ SiteLayout } = await server.ssrLoadModule('/src/components/SiteLayout.tsx'));
+  ({ AdminLayout } = await server.ssrLoadModule('/src/layouts/AdminLayout.tsx'));
+  ({ PortalLayout } = await server.ssrLoadModule('/src/layouts/PortalLayout.tsx'));
+  ({ SiteNavigation } = await server.ssrLoadModule('/src/layouts/SiteNavigation.tsx'));
+  ({ SiteLayout } = await server.ssrLoadModule('/src/layouts/SiteLayout.tsx'));
   ({ NotificationTarget } = await server.ssrLoadModule(
     '/src/notifications/components/NotificationTarget.tsx',
   ));
-  ({ Login } = await server.ssrLoadModule('/src/pages/Login.tsx'));
+  ({ Login } = await server.ssrLoadModule('/src/auth/pages/Login.tsx'));
   ({ AppRoutes } = await server.ssrLoadModule('/src/App.tsx'));
-  ({ FellowshipDirectory } = await server.ssrLoadModule('/src/pages/Fellowships.tsx'));
+  ({ FellowshipDirectory } = await server.ssrLoadModule('/src/fellowships/pages/Fellowships.tsx'));
   ({ ConfirmationProvider } = await server.ssrLoadModule('/src/components/Confirmation.tsx'));
 });
 

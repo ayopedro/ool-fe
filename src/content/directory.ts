@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { apiRequest } from '../auth/api';
+import { apiRequest } from '../auth/api/auth';
 import type { Entry } from './schema';
 
 export type DirectoryKind = 'groups' | 'departments';

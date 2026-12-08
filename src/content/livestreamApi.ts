@@ -1,4 +1,4 @@
-import { apiRequest } from '../auth/api';
+import { apiRequest } from '../auth/api/auth';
 import { authenticatedRequest } from '../auth/session';
 import { isStreamUrl } from './livestream';
 import type { Livestream } from './schema';

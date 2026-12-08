@@ -1,4 +1,4 @@
-import type { NewcomerDetails } from './api';
+import type { NewcomerDetails } from './api/newcomers';
 
 /** Turns the form into what the API expects: empty text becomes null. */
 export function cleanNewcomer(value: NewcomerDetails): NewcomerDetails {

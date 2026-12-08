@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { authenticatedRequest } from './session';
-import { ApiError } from './api';
+import { ApiError } from './api/auth';
 
 const providerSchema = z.enum(['resend', 'sendgrid', 'smtp']);
 const emailSettingsResponseSchema = z.object({

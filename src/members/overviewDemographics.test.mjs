@@ -9,7 +9,9 @@ let OverviewDemographics;
 
 before(async () => {
   server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
-  ({ OverviewDemographics } = await server.ssrLoadModule('/src/members/LiveAdminMembers.tsx'));
+  ({ OverviewDemographics } = await server.ssrLoadModule(
+    '/src/members/components/LiveAdminMembers.tsx',
+  ));
 });
 
 after(async () => {

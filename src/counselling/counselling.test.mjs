@@ -18,10 +18,13 @@ const originalFetch = globalThis.fetch;
 before(async () => {
   process.env.VITE_API_URL = 'http://localhost:3000';
   server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
-  ({ counsellingSchema, submitCounsellingRequest } =
-    await server.ssrLoadModule('/src/counselling/api.ts'));
-  ({ Counselling, CounsellingStaff } = await server.ssrLoadModule('/src/pages/Counselling.tsx'));
-  ({ PortalLayout } = await server.ssrLoadModule('/src/components/PortalLayout.tsx'));
+  ({ counsellingSchema, submitCounsellingRequest } = await server.ssrLoadModule(
+    '/src/counselling/api/counselling.ts',
+  ));
+  ({ Counselling, CounsellingStaff } = await server.ssrLoadModule(
+    '/src/counselling/pages/Counselling.tsx',
+  ));
+  ({ PortalLayout } = await server.ssrLoadModule('/src/layouts/PortalLayout.tsx'));
   ({ AuthContext } = await server.ssrLoadModule('/src/auth/useAuth.ts'));
   ({ AppRoutes } = await server.ssrLoadModule('/src/App.tsx'));
 });

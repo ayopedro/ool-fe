@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { initialContent } from './seed';
 import { fetchEditorial, sanityConfigured, sanityIncomplete, type RichBodies } from './sanity';
 import type { Content } from './schema';
-import { apiRequest } from '../auth/api';
+import { apiRequest } from '../auth/api/auth';
 import { eventEntry, type Announcement, type CommunityEvent } from './community';
 import { fetchDirectory, type DirectoryKind } from './directory';
 import { getLivestream } from './livestreamApi';

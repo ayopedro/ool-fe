@@ -1,5 +1,5 @@
-import { ApiError, AuthError, apiRequest, authRequest, getMe } from './api';
-import type { AuthUser, Tokens } from './api';
+import { ApiError, AuthError, apiRequest, authRequest, getMe } from './api/auth';
+import type { AuthUser, Tokens } from './api/auth';
 
 const storageKey = 'ool-auth-tokens';
 let sessionVersion = 0;

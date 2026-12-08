@@ -25,10 +25,12 @@ test('Google sign-in requires an explicit opt-in and a client ID on both auth pa
         appType: 'custom',
       });
       try {
-        const { Login } = await server.ssrLoadModule('/src/pages/Login.tsx');
-        const { SignUp } = await server.ssrLoadModule('/src/pages/SignUp.tsx');
+        const { Login } = await server.ssrLoadModule('/src/auth/pages/Login.tsx');
+        const { SignUp } = await server.ssrLoadModule('/src/auth/pages/SignUp.tsx');
         const { AuthContext } = await server.ssrLoadModule('/src/auth/useAuth.ts');
-        const { GoogleSignIn } = await server.ssrLoadModule('/src/auth/GoogleSignIn.tsx');
+        const { GoogleSignIn } = await server.ssrLoadModule(
+          '/src/auth/components/GoogleSignIn.tsx',
+        );
         const { googleSignInEnabled } = await server.ssrLoadModule('/src/auth/googleConfig.ts');
         const auth = {
           user: null,

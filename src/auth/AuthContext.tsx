@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { AuthError, authRequest } from './api';
-import type { AuthSession, AuthUser } from './api';
+import { AuthError, authRequest } from './api/auth';
+import type { AuthSession, AuthUser } from './api/auth';
 import { AuthContext } from './useAuth';
 import {
   authenticatedRequest,

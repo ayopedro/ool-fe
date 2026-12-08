@@ -17,10 +17,10 @@ const originalFetch = globalThis.fetch;
 before(async () => {
   process.env.VITE_API_URL = 'http://localhost:3000';
   server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
-  api = await server.ssrLoadModule('/src/testimonies/api.ts');
+  api = await server.ssrLoadModule('/src/testimonies/api/testimonies.ts');
   ({ AuthContext } = await server.ssrLoadModule('/src/auth/useAuth.ts'));
   ({ SubmitTestimony, AdminTestimonies } = await server.ssrLoadModule(
-    '/src/pages/Testimonies.tsx',
+    '/src/testimonies/pages/Testimonies.tsx',
   ));
   ({ canSeeAdminLink } = await server.ssrLoadModule('/src/auth/navigationAccess.ts'));
   ({ ConfirmationProvider } = await server.ssrLoadModule('/src/components/Confirmation.tsx'));

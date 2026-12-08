@@ -1,4 +1,4 @@
-import { ApiError } from './api';
+import { ApiError } from './api/auth';
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form';
 import { errorMessage } from '../lib/errors';
 

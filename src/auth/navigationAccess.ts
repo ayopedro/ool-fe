@@ -1,4 +1,4 @@
-import type { AuthUser } from './api';
+import type { AuthUser } from './api/auth';
 import { hasAdminScope } from './permissions';
 
 // These checks mirror the destination's access requirements, not authorization.

@@ -10,7 +10,7 @@ import { csrInitiativeSchema } from './csrInitiativeSchema';
 import { newsletterSchema } from './newsletterSchema';
 import { manualLessonSchema } from './manualLessonSchema';
 import { useAuth } from '../auth/useAuth';
-import { adminLandingPath } from '../components/adminNavigation';
+import { adminLandingPath } from '../layouts/adminNavigation';
 import './StudioPage.css';
 
 export default function StudioPage() {

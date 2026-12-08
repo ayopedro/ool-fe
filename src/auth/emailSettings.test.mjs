@@ -18,7 +18,7 @@ before(async () => {
     appType: 'custom',
   });
   settings = await server.ssrLoadModule('/src/auth/emailSettings.ts');
-  ({ ApiError } = await server.ssrLoadModule('/src/auth/api.ts'));
+  ({ ApiError } = await server.ssrLoadModule('/src/auth/api/auth.ts'));
 });
 
 after(async () => {

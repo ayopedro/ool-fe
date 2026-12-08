@@ -21,10 +21,10 @@ before(async () => {
   server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
   ({ ContentProvider } = await server.ssrLoadModule('/src/content/ContentContext.tsx'));
   ({ initialContent } = await server.ssrLoadModule('/src/content/seed.ts'));
-  ({ Events, Visit } = await server.ssrLoadModule('/src/pages/ChurchPages.tsx'));
-  ({ Resources, Testimony } = await server.ssrLoadModule('/src/pages/Connect.tsx'));
-  ({ Editorial } = await server.ssrLoadModule('/src/pages/Editorial.tsx'));
-  ({ Groups } = await server.ssrLoadModule('/src/pages/Groups.tsx'));
+  ({ Events, Visit } = await server.ssrLoadModule('/src/site/pages/ChurchPages.tsx'));
+  ({ Resources, Testimony } = await server.ssrLoadModule('/src/site/pages/Connect.tsx'));
+  ({ Editorial } = await server.ssrLoadModule('/src/site/pages/Editorial.tsx'));
+  ({ Groups } = await server.ssrLoadModule('/src/groups/pages/Groups.tsx'));
 });
 
 after(async () => {

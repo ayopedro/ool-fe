@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { feedPostLink } from '../../feed/api';
+import { feedPostLink } from '../../feed/api/feed';
 import type { Notification } from '../api/types';
 
 /** The link from a notification to what it is about, or nothing when there is nowhere to go. */
