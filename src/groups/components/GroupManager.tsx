@@ -6,13 +6,12 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { message } from '../groupForm';
 import { Link } from 'react-router-dom';
-import { Plus, Users, CalendarDays, Pencil, Archive, Trash2 } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { Modal } from '../../components/Modal';
 import { GroupEditor } from './GroupEditor';
 import { Loading } from '../../components/Loading';
-import { RequestBadge } from './RequestBadge';
-import { RowActions } from '../../components/RowActions';
 import { GroupMembers } from './GroupMembers';
+import { GroupRow } from './GroupRow';
 
 export function GroupManager({
   canWrite,
@@ -37,22 +36,28 @@ export function GroupManager({
   const [editing, setEditing] = useState<Group | 'new' | null>(null);
   const [selected, setSelected] = useState<Group | null>(null);
 
-  async function archive(group: Group) {
-    if (
-      busy ||
-      !(await confirm({
-        message: `Archive “${group.name}”? It will no longer appear in the directory.`,
-        confirmLabel: 'Archive group',
-      }))
-    )
-      return;
+  const can = {
+    readMembers: canReadMembers,
+    writeMembers: canWriteMembers,
+    write: canWrite,
+    delete: canDelete,
+  };
+
+  /** Archive or delete a group after confirming, then take it off the list. */
+  async function drop(
+    group: Group,
+    question: { message: string; confirmLabel: string },
+    action: (id: string) => Promise<unknown>,
+    done: string,
+  ) {
+    if (busy || !(await confirm(question))) return;
     setBusy(true);
     try {
-      await archiveGroup(group.id);
+      await action(group.id);
       setGroups((previous) => previous?.filter((item) => item.id !== group.id));
       if (selected?.id === group.id) setSelected(null);
       if (editing !== 'new' && editing?.id === group.id) setEditing(null);
-      toast.success('Group archived.');
+      toast.success(done);
       retryDirectory('groups');
     } catch (failure) {
       toast.error(message(failure));
@@ -61,29 +66,26 @@ export function GroupManager({
     }
   }
 
-  async function remove(group: Group) {
-    if (
-      busy ||
-      !(await confirm({
+  const archive = (group: Group) =>
+    drop(
+      group,
+      {
+        message: `Archive “${group.name}”? It will no longer appear in the directory.`,
+        confirmLabel: 'Archive group',
+      },
+      archiveGroup,
+      'Group archived.',
+    );
+  const remove = (group: Group) =>
+    drop(
+      group,
+      {
         message: `Permanently delete “${group.name}”? Its posts, members, requests and rotas will be removed. This cannot be undone.`,
         confirmLabel: 'Delete group',
-      }))
-    )
-      return;
-    setBusy(true);
-    try {
-      await deleteGroup(group.id);
-      setGroups((previous) => previous?.filter((item) => item.id !== group.id));
-      if (selected?.id === group.id) setSelected(null);
-      if (editing !== 'new' && editing?.id === group.id) setEditing(null);
-      toast.success('Group deleted.');
-      retryDirectory('groups');
-    } catch (failure) {
-      toast.error(message(failure));
-    } finally {
-      setBusy(false);
-    }
-  }
+      },
+      deleteGroup,
+      'Group deleted.',
+    );
 
   return (
     <div className="admin-groups">
@@ -150,57 +152,20 @@ export function GroupManager({
       {groups && groups.length > 0 && (
         <div className="cms-list">
           {groups.map((group) => (
-            <article className="cms-row" key={group.id}>
-              <div className="cms-row-main">
-                <h2>
-                  {group.name}
-                  {group.isPrivate ? ' (Private)' : ''}
-                  <RequestBadge count={group.pendingRequests} />
-                </h2>
-                <p>{group.tagline}</p>
-              </div>
-              <RowActions
-                label={group.name}
-                disabled={busy}
-                actions={[
-                  {
-                    label: 'Manage members',
-                    icon: Users,
-                    hidden: !(canReadMembers || canWriteMembers),
-                    onSelect: () => setSelected(group),
-                  },
-                  {
-                    label: 'Events & rota',
-                    icon: CalendarDays,
-                    hidden: !canReadMembers,
-                    to: `/portal/groups/${encodeURIComponent(group.slug ?? group.id)}`,
-                  },
-                  {
-                    label: 'Edit',
-                    icon: Pencil,
-                    hidden: !canWrite,
-                    onSelect: () => setEditing(group),
-                  },
-                  {
-                    label: 'Archive',
-                    icon: Archive,
-                    hidden: !canWrite,
-                    onSelect: () => {
-                      void archive(group);
-                    },
-                  },
-                  {
-                    label: 'Delete',
-                    icon: Trash2,
-                    danger: true,
-                    hidden: !canDelete,
-                    onSelect: () => {
-                      void remove(group);
-                    },
-                  },
-                ]}
-              />
-            </article>
+            <GroupRow
+              key={group.id}
+              group={group}
+              busy={busy}
+              can={can}
+              onMembers={() => setSelected(group)}
+              onEdit={() => setEditing(group)}
+              onArchive={() => {
+                void archive(group);
+              }}
+              onDelete={() => {
+                void remove(group);
+              }}
+            />
           ))}
         </div>
       )}
