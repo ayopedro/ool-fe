@@ -1,51 +1,36 @@
 import { useEffect, useId, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { BookOpenText } from 'lucide-react';
 import { Loading } from '../../components/Loading';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { BookOpenText, ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   adjacentChapters,
   bibleErrorMessage,
   bibleReaderPath,
   bibleUnavailable,
   chapterOf,
-  getBooks,
-  getPassage,
-  getVersions,
-  groupByCanon,
   savedVersion,
-  saveVersion,
 } from '../api/bible';
-import { PassageText } from '../components/PassageText';
+import { useBibleBooks, useBibleVersions, usePassage } from '../queries';
 import { BibleCopyright } from '../components/BibleCopyright';
-import { useQuery } from '@tanstack/react-query';
+import { BiblePager } from '../components/BiblePager';
+import { BiblePicker } from '../components/BiblePicker';
+import { PassageText } from '../components/PassageText';
 import '../components/Bible.css';
 
 const DEFAULT_PASSAGE = 'JHN.1';
 
 export function BibleReader() {
   const id = useId();
-  const navigate = useNavigate();
   const { passageId = DEFAULT_PASSAGE } = useParams();
   const chapterId = chapterOf(passageId);
   const [chosenVersion, setVersion] = useState<number | undefined>(() => savedVersion());
-  const { data: versions = null } = useQuery({
-    queryKey: ['bible', 'versions'],
-    queryFn: () =>
-      getVersions().then((value) => {
-        const saved = savedVersion();
-        if (saved && !value.versions.some((item) => item.id === saved)) saveVersion(undefined);
-        return value;
-      }),
-  });
+  const { data: versions = null } = useBibleVersions();
   // A remembered version that is no longer licensed falls back to the church's default.
   const version =
     chosenVersion && versions && !versions.versions.some((item) => item.id === chosenVersion)
       ? undefined
       : chosenVersion;
-  const booksQuery = useQuery({
-    queryKey: ['bible', 'books', version],
-    queryFn: () => getBooks(version),
-  });
+  const booksQuery = useBibleBooks(version);
   const books = booksQuery.data ?? null;
   const booksError = booksQuery.isError ? booksQuery.error : null;
 
@@ -54,10 +39,7 @@ export function BibleReader() {
     window.scrollTo(0, 0);
   }, [chapterId]);
 
-  const passageQuery = useQuery({
-    queryKey: ['bible', 'passage', passageId, version],
-    queryFn: () => getPassage(passageId, version),
-  });
+  const passageQuery = usePassage(passageId, version);
   const current = passageQuery.data ?? null;
   const failure = passageQuery.isError ? passageQuery.error : null;
   const activeVersion = version ?? versions?.defaultId;
@@ -100,65 +82,14 @@ export function BibleReader() {
       ) : (
         <>
           {books && (
-            <nav className="bible-picker" aria-label="Choose a chapter">
-              <label htmlFor={`${id}-book`}>Book</label>
-              <select
-                id={`${id}-book`}
-                value={book?.id ?? ''}
-                onChange={(event) => {
-                  const chosen = books.find((item) => item.id === event.target.value);
-                  if (chosen?.chapters[0]) navigate(bibleReaderPath(chosen.chapters[0].passageId));
-                }}
-              >
-                {!book && <option value="">Choose a book</option>}
-                {groupByCanon(books).map((group) => (
-                  <optgroup key={group.canon} label={group.label}>
-                    {group.books.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.title}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-              <label htmlFor={`${id}-chapter`}>Chapter</label>
-              <select
-                id={`${id}-chapter`}
-                value={chapter?.passageId ?? ''}
-                disabled={!book}
-                onChange={(event) => navigate(bibleReaderPath(event.target.value))}
-              >
-                {!chapter && <option value="">–</option>}
-                {book?.chapters.map((item) => (
-                  <option key={item.passageId} value={item.passageId}>
-                    {item.number}
-                  </option>
-                ))}
-              </select>
-              {versions && versions.versions.length > 1 && (
-                <>
-                  <label htmlFor={`${id}-version`}>Version</label>
-                  <select
-                    id={`${id}-version`}
-                    className="bible-version-select"
-                    value={activeVersion ?? ''}
-                    onChange={(event) => {
-                      const chosen = Number(event.target.value);
-                      const next = chosen === versions.defaultId ? undefined : chosen;
-                      saveVersion(next);
-                      setVersion(next);
-                    }}
-                  >
-                    {versions.versions.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.abbreviation} · {item.title}
-                        {item.id === versions.defaultId ? ' (church default)' : ''}
-                      </option>
-                    ))}
-                  </select>
-                </>
-              )}
-            </nav>
+            <BiblePicker
+              books={books}
+              book={book}
+              chapter={chapter}
+              versions={versions}
+              activeVersion={activeVersion}
+              onVersion={setVersion}
+            />
           )}
           {booksError !== null && !books && (
             <p className="bible-notice" role="alert">
@@ -213,30 +144,7 @@ export function BibleReader() {
             )}
           </article>
 
-          {(previous || next) && (
-            <nav className="bible-pager" aria-label="Chapters">
-              {previous ? (
-                <Link to={bibleReaderPath(previous.passageId)} rel="prev">
-                  <ChevronLeft size={18} aria-hidden="true" />
-                  <span>
-                    <small>Previous</small>
-                    {previous.book.title} {previous.number}
-                  </span>
-                </Link>
-              ) : (
-                <span />
-              )}
-              {next && (
-                <Link className="bible-pager-next" to={bibleReaderPath(next.passageId)} rel="next">
-                  <span>
-                    <small>Next</small>
-                    {next.book.title} {next.number}
-                  </span>
-                  <ChevronRight size={18} aria-hidden="true" />
-                </Link>
-              )}
-            </nav>
-          )}
+          <BiblePager previous={previous} next={next} />
         </>
       )}
     </div>
