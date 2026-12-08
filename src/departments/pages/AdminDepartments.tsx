@@ -2,6 +2,7 @@ import { Loading } from '../../components/Loading';
 import { useAuth } from '../../auth/useAuth';
 import { hasAdminScope } from '../../auth/permissions';
 import '../../admin/pages/AdminContent.css';
+import '../../admin/pages/AdminDashboard.css';
 import '../../newsletter/pages/Newsletter.css';
 import '../../groups/pages/AdminGroups.css';
 import { AdminPageHeader } from '../../layouts/AdminPageHeader';

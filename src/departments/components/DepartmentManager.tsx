@@ -100,24 +100,43 @@ export function DepartmentManager({
           </p>
         </div>
       )}
-      {departments && (
-        <div className="cms-list">
-          {departments.map((item) => (
-            <DepartmentRow
-              key={item.id}
-              item={item}
-              busy={busy}
-              can={can}
-              onMembers={() => setSelected(item)}
-              onEdit={() => setEditing(item)}
-              onArchive={() => {
-                void toggleArchive(item);
-              }}
-              onDelete={() => {
-                void remove(item);
-              }}
-            />
-          ))}
+      {departments && departments.length > 0 && (
+        <div
+          className="admin-panel admin-table-scroll"
+          tabIndex={0}
+          role="region"
+          aria-label="Departments"
+        >
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th scope="col">Department</th>
+                <th scope="col">Visibility</th>
+                <th scope="col">Leader</th>
+                <th scope="col" className="table-actions-cell">
+                  <span className="sr-only">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {departments.map((item) => (
+                <DepartmentRow
+                  key={item.id}
+                  item={item}
+                  busy={busy}
+                  can={can}
+                  onMembers={() => setSelected(item)}
+                  onEdit={() => setEditing(item)}
+                  onArchive={() => {
+                    void toggleArchive(item);
+                  }}
+                  onDelete={() => {
+                    void remove(item);
+                  }}
+                />
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
       {editing && (

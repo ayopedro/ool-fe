@@ -2,20 +2,20 @@ import { useState } from 'react';
 import { Loading } from '../../components/Loading';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
-import { CalendarClock, ExternalLink, MapPin, Pencil, Plus, Users } from 'lucide-react';
-import { RowActions } from '../../components/RowActions';
+import { Plus } from 'lucide-react';
 import { useAuth } from '../../auth/useAuth';
 import { hasAdminScope } from '../../auth/permissions';
 import { AdminPageHeader } from '../../layouts/AdminPageHeader';
 import { Modal } from '../../components/Modal';
 import { CreateFellowshipForm } from '../components/CreateFellowshipForm';
 import type { Fellowship } from '../api/types';
+import '../../admin/pages/AdminDashboard.css';
 import './Fellowships.css';
 import { EditFellowship } from '../components/EditFellowship';
+import { FellowshipMembers } from '../components/FellowshipMembers';
+import { FellowshipRow } from '../components/FellowshipRow';
+import '../../groups/pages/AdminGroups.css';
 import { useAdminFellowshipList } from '../queries';
-
-const days = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'];
-const modes = { ONLINE: 'Online', IN_PERSON: 'In person', HYBRID: 'Online and in person' } as const;
 
 export function AdminFellowships() {
   const { user, loading } = useAuth();
@@ -26,6 +26,7 @@ export function AdminFellowships() {
   const cursor = list.hasMore;
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<Fellowship | null>(null);
+  const [viewing, setViewing] = useState<Fellowship | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function loadMore() {
@@ -85,46 +86,36 @@ export function AdminFellowships() {
             </div>
           )}
           {items && items.length > 0 && (
-            <div className="cms-list">
-              {items.map((item) => (
-                <article className="cms-row" key={item.id}>
-                  <div className="cms-row-main">
-                    <h2>{item.name}</h2>
-                    <p className="admin-fellowship-facts">
-                      <span>
-                        <MapPin size={14} aria-hidden="true" />
-                        {item.area}
-                      </span>
-                      <span>
-                        <CalendarClock size={14} aria-hidden="true" />
-                        {days[item.meetingDayOfWeek] ?? 'Weekly'} at {item.meetingStartTime} ·{' '}
-                        {modes[item.meetingMode]}
-                      </span>
-                      <span>
-                        <Users size={14} aria-hidden="true" />
-                        {item.memberCount} {item.memberCount === 1 ? 'member' : 'members'} ·{' '}
-                        {item.leader ? `Led by ${item.leader.displayName}` : 'No leader assigned'}
-                      </span>
-                    </p>
-                  </div>
-                  <RowActions
-                    label={item.name}
-                    actions={[
-                      {
-                        label: 'Edit',
-                        icon: Pencil,
-                        hidden: !canManage,
-                        onSelect: () => setEditing(item),
-                      },
-                      {
-                        label: 'Open',
-                        icon: ExternalLink,
-                        to: `/portal/fellowships/${encodeURIComponent(item.id)}`,
-                      },
-                    ]}
-                  />
-                </article>
-              ))}
+            <div
+              className="admin-panel admin-table-scroll"
+              tabIndex={0}
+              role="region"
+              aria-label="House fellowships"
+            >
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Fellowship</th>
+                    <th scope="col">Meets</th>
+                    <th scope="col">Members</th>
+                    <th scope="col">Leader</th>
+                    <th scope="col" className="table-actions-cell">
+                      <span className="sr-only">Actions</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map((item) => (
+                    <FellowshipRow
+                      key={item.id}
+                      item={item}
+                      canManage={canManage}
+                      onMembers={() => setViewing(item)}
+                      onEdit={() => setEditing(item)}
+                    />
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
           {cursor && (
@@ -160,6 +151,20 @@ export function AdminFellowships() {
               );
             }}
           />
+        </Modal>
+      )}
+      {viewing && (
+        <Modal
+          open
+          size="large"
+          title={`Members of ${viewing.name}`}
+          description="Approve join requests, choose the leader and remove members."
+          onClose={() => {
+            setViewing(null);
+            reload();
+          }}
+        >
+          <FellowshipMembers key={viewing.id} fellowship={viewing} canLead={canManage} />
         </Modal>
       )}
       {editing && (

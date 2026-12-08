@@ -10,7 +10,7 @@ import { Modal } from '../../components/Modal';
 import { GroupEditor } from './GroupEditor';
 import { Loading } from '../../components/Loading';
 import { GroupMembers } from './GroupMembers';
-import { GroupRow } from './GroupRow';
+import { GroupTable } from './GroupTable';
 import { useAdminGroups } from '../queries';
 
 export function GroupManager({
@@ -145,24 +145,15 @@ export function GroupManager({
         </div>
       )}
       {groups && groups.length > 0 && (
-        <div className="cms-list">
-          {groups.map((group) => (
-            <GroupRow
-              key={group.id}
-              group={group}
-              busy={busy}
-              can={can}
-              onMembers={() => setSelected(group)}
-              onEdit={() => setEditing(group)}
-              onArchive={() => {
-                void archive(group);
-              }}
-              onDelete={() => {
-                void remove(group);
-              }}
-            />
-          ))}
-        </div>
+        <GroupTable
+          groups={groups}
+          busy={busy}
+          can={can}
+          setSelected={setSelected}
+          setEditing={setEditing}
+          archive={archive}
+          remove={remove}
+        />
       )}
       {selected && (
         <Modal

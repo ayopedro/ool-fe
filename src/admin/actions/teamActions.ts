@@ -1,4 +1,5 @@
 import {
+  Crown,
   Building2,
   ClipboardList,
   Flag,
@@ -113,6 +114,18 @@ export const teamActions = {
     Users,
     'decline',
     'declined a fellowship request',
+  ),
+  fellowship_leader_change: action(
+    'changed the leader of',
+    Crown,
+    'edit',
+    'changed a fellowship leader',
+  ),
+  fellowship_member_remove: action(
+    'removed someone from',
+    Users,
+    'remove',
+    'removed a fellowship member',
   ),
   fellowship_post_create: action(
     'posted in',

@@ -1,0 +1,87 @@
+.table-actions-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+.table-action {
+  display: inline-grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  padding: 0;
+  border: 1px solid #e5dfe9;
+  border-radius: 0.6rem;
+  background: #fff;
+  color: #4a3d5a;
+  cursor: pointer;
+}
+.table-action:hover {
+  border-color: #cdbfdb;
+  background: #f6f1fa;
+  color: #3c1076;
+}
+.table-action.is-danger {
+  color: #a3242f;
+}
+.table-action.is-danger:hover {
+  border-color: #f0c9cd;
+  background: #fdf1f2;
+  color: #8a1c26;
+}
+.table-action:focus-visible {
+  outline: 3px solid #6d28a5;
+  outline-offset: 2px;
+}
+.table-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.table-actions-menu {
+  display: none;
+}
+.admin-table .table-actions-cell {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* On phones the buttons fold into the menu, and the column stays in view while the table scrolls. */
+@media (max-width: 760px) {
+  .table-actions-buttons {
+    display: none;
+  }
+  .table-actions-menu {
+    display: block;
+  }
+  .admin-table .table-actions-cell {
+    position: sticky;
+    right: 0;
+    padding-right: 0.6rem;
+    padding-left: 0.6rem;
+    background: #fff;
+    box-shadow: -8px 0 10px -10px #1f0f3e40;
+  }
+  .admin-table thead .table-actions-cell {
+    background: #f9f8fa;
+  }
+}
+
+/* A row's name with a short line under it, for the admin group, department and fellowship tables. */
+.admin-table .table-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.admin-table .table-subtitle {
+  display: block;
+  max-width: 28rem;
+  margin-top: 0.2rem;
+  color: #72647c;
+  font-size: 0.82rem;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.admin-table .table-muted {
+  color: #9a8fa3;
+}
