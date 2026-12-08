@@ -1,9 +1,5 @@
 import type { Department } from '../types';
-import { useAuth } from '../../auth/useAuth';
-import { useConfirmation } from '../../components/useConfirmation';
-import { useState } from 'react';
-import { toast } from 'sonner';
-import { errorMessage } from '../../lib/errors';
+import { useDepartmentRoster } from '../useDepartmentRoster';
 import { DepartmentRequests } from './DepartmentRequests';
 import {
   RosterSection,
@@ -13,47 +9,28 @@ import {
   RosterPager,
 } from '../../groups/components/MemberRoster';
 import { Loading } from '../../components/Loading';
-import { UserMinus, UserPlus } from 'lucide-react';
-import { useMemberSearchPage, useDepartmentMembers } from '../queries';
+import { Crown, UserMinus, UserPlus } from 'lucide-react';
 
 export function DepartmentMembers({ department }: { department: Department }) {
-  const { request } = useAuth();
-  const confirm = useConfirmation();
-  const detail = useDepartmentMembers(department.id);
-  const members = detail.data?.members ?? null;
-  const { error } = detail;
-  const [query, setQuery] = useState('');
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState<string | null>(null);
-  const found = useMemberSearchPage(search, page);
-  const results = found.data?.data ?? null;
-  const totalPages = found.data?.totalPages ?? 0;
-  const searchError = found.error;
-  const [busy, setBusy] = useState(false);
-  async function change(memberId: string, adding: boolean, name: string) {
-    if (
-      busy ||
-      (!adding &&
-        !(await confirm({
-          message: `Remove ${name} from ${department.name}?`,
-          confirmLabel: 'Remove member',
-        })))
-    )
-      return;
-    setBusy(true);
-    try {
-      await request(
-        `departments/${encodeURIComponent(department.id)}/members/${encodeURIComponent(memberId)}`,
-        adding ? 'PUT' : 'DELETE',
-      );
-      toast.success(adding ? 'Member added.' : 'Member removed.');
-      detail.reload();
-    } catch (failure) {
-      toast.error(errorMessage(failure, 'Could not update membership.'));
-    } finally {
-      setBusy(false);
-    }
-  }
+  const {
+    detail,
+    members,
+    error,
+    query,
+    setQuery,
+    page,
+    setPage,
+    search,
+    setSearch,
+    found,
+    results,
+    totalPages,
+    searchError,
+    busy,
+    leaderId,
+    lead,
+    change,
+  } = useDepartmentRoster(department);
   return (
     <div className="admin-group-members">
       {error && (
@@ -76,19 +53,42 @@ export function DepartmentMembers({ department }: { department: Department }) {
               people={members.map((member) => ({
                 id: member.id,
                 name: `${member.firstName} ${member.lastName}`,
+                note:
+                  member.id === leaderId
+                    ? 'Leader · approves requests, moderates the wall and manages the rota'
+                    : undefined,
               }))}
-              actions={(person) => (
-                <RosterButton
-                  label={`Remove ${person.name}`}
-                  tone="danger"
-                  disabled={busy}
-                  onClick={() => {
-                    void change(person.id, false, person.name);
-                  }}
-                >
-                  <UserMinus size={17} aria-hidden="true" />
-                </RosterButton>
-              )}
+              actions={(person) => {
+                const isLeader = person.id === leaderId;
+                return (
+                  <>
+                    <RosterButton
+                      label={
+                        isLeader
+                          ? `Stop ${person.name} leading the department`
+                          : `Make ${person.name} the leader`
+                      }
+                      tone={isLeader ? 'danger' : 'add'}
+                      disabled={busy}
+                      onClick={() => {
+                        void lead(isLeader ? null : person.id, person.name);
+                      }}
+                    >
+                      <Crown size={17} aria-hidden="true" />
+                    </RosterButton>
+                    <RosterButton
+                      label={`Remove ${person.name}`}
+                      tone="danger"
+                      disabled={busy}
+                      onClick={() => {
+                        void change(person.id, false, person.name);
+                      }}
+                    >
+                      <UserMinus size={17} aria-hidden="true" />
+                    </RosterButton>
+                  </>
+                );
+              }}
             />
           )
         )}

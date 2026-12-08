@@ -1,8 +1,9 @@
 import { Archive, ArchiveRestore, Pencil, Trash2, Users } from 'lucide-react';
-import { RowActions } from '../../components/RowActions';
+import { TableActions } from '../../components/TableActions';
 import { RequestBadge } from '../../groups/components/RequestBadge';
 import type { Department } from '../types';
 
+/** One department in the admin table, with its actions. */
 export function DepartmentRow({
   item,
   busy,
@@ -21,47 +22,50 @@ export function DepartmentRow({
   onDelete: () => void;
 }) {
   return (
-    <article className="cms-row">
-      <div className="cms-row-main">
-        <h2>
+    <tr>
+      <th scope="row">
+        <span className="table-title">
           {item.name}
-          {!item.isPublic && <span className="admin-status">Internal</span>}
           {item.archived && <span className="admin-status">Archived</span>}
           <RequestBadge count={item.pendingRequests} />
-        </h2>
-        <p>{item.tagline}</p>
-      </div>
-      <RowActions
-        label={item.name}
-        disabled={busy}
-        actions={[
-          {
-            label: 'Manage members',
-            icon: Users,
-            hidden: !(can.manageMembers && !item.archived),
-            onSelect: onMembers,
-          },
-          {
-            label: 'Edit',
-            icon: Pencil,
-            hidden: !(can.edit && !item.archived),
-            onSelect: onEdit,
-          },
-          {
-            label: item.archived ? 'Restore' : 'Archive',
-            icon: item.archived ? ArchiveRestore : Archive,
-            hidden: !can.archive,
-            onSelect: onArchive,
-          },
-          {
-            label: 'Delete',
-            icon: Trash2,
-            danger: true,
-            hidden: !can.delete,
-            onSelect: onDelete,
-          },
-        ]}
-      />
-    </article>
+        </span>
+        {item.tagline && <span className="table-subtitle">{item.tagline}</span>}
+      </th>
+      <td>{item.isPublic ? 'Public' : 'Internal'}</td>
+      <td>{item.leaderName || <span className="table-muted">No leader</span>}</td>
+      <td className="table-actions-cell">
+        <TableActions
+          label={item.name}
+          disabled={busy}
+          actions={[
+            {
+              label: 'Members',
+              icon: Users,
+              hidden: !(can.manageMembers && !item.archived),
+              onSelect: onMembers,
+            },
+            {
+              label: 'Edit',
+              icon: Pencil,
+              hidden: !(can.edit && !item.archived),
+              onSelect: onEdit,
+            },
+            {
+              label: item.archived ? 'Restore' : 'Archive',
+              icon: item.archived ? ArchiveRestore : Archive,
+              hidden: !can.archive,
+              onSelect: onArchive,
+            },
+            {
+              label: 'Delete',
+              icon: Trash2,
+              danger: true,
+              hidden: !can.delete,
+              onSelect: onDelete,
+            },
+          ]}
+        />
+      </td>
+    </tr>
   );
 }

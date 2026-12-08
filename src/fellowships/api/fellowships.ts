@@ -3,6 +3,7 @@ import { authenticatedRequest, readTokens } from '../../auth/session';
 import type {
   Page,
   Fellowship,
+  FellowshipMember,
   FellowshipPost,
   MembershipRequest,
   CreateFellowshipInput,
@@ -120,6 +121,22 @@ export function approveMembershipRequest(id: string, memberId: string) {
 export function rejectMembershipRequest(id: string, memberId: string) {
   return request<void>(
     `fellowships/${encodeURIComponent(id)}/membership-requests/${encodeURIComponent(memberId)}`,
+    'DELETE',
+  );
+}
+
+export function listFellowshipMembers(id: string) {
+  return request<FellowshipMember[]>(`fellowships/${encodeURIComponent(id)}/members`);
+}
+
+/** Make a member of the fellowship its leader, or leave it without one. */
+export function setFellowshipLeader(id: string, memberId: string | null) {
+  return request<Fellowship>(`fellowships/${encodeURIComponent(id)}/leader`, 'PUT', { memberId });
+}
+
+export function removeFellowshipMember(id: string, memberId: string) {
+  return request<null>(
+    `fellowships/${encodeURIComponent(id)}/members/${encodeURIComponent(memberId)}`,
     'DELETE',
   );
 }

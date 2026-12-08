@@ -7,6 +7,7 @@ import {
   getFellowshipWall,
   getMeetingLocation,
   getMembershipRequests,
+  listFellowshipMembers,
   listFellowships,
 } from './api/fellowships';
 
@@ -82,5 +83,14 @@ export function useMeetingLocationDetails(fellowshipId: string) {
     ['fellowships', fellowshipId, 'location'],
     () => getMeetingLocation(fellowshipId),
     'Meeting location could not be loaded.',
+  );
+}
+
+/** Everyone in a fellowship, its leader first: for its leader and fellowship managers. */
+export function useFellowshipMembers(fellowshipId: string) {
+  return useLoad(
+    ['fellowships', fellowshipId, 'members'],
+    () => listFellowshipMembers(fellowshipId),
+    'The fellowship’s members could not be loaded.',
   );
 }

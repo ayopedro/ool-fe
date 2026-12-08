@@ -1,8 +1,13 @@
 import { Archive, CalendarDays, Pencil, Trash2, Users } from 'lucide-react';
-import { RowActions } from '../../components/RowActions';
+import { TableActions } from '../../components/TableActions';
+import { accessFilters } from '../accessFilters';
 import type { Group } from '../api/groups';
 import { RequestBadge } from './RequestBadge';
 
+const accessLabel = (access: Group['access']) =>
+  accessFilters.find((filter) => filter.value === access)?.label ?? 'Not set';
+
+/** One group in the admin table, with its actions. */
 export function GroupRow({
   group,
   busy,
@@ -21,52 +26,56 @@ export function GroupRow({
   onDelete: () => void;
 }) {
   return (
-    <article className="cms-row">
-      <div className="cms-row-main">
-        <h2>
+    <tr>
+      <th scope="row">
+        <span className="table-title">
           {group.name}
-          {group.isPrivate ? ' (Private)' : ''}
+          {group.isPrivate && <span className="admin-status">Private</span>}
           <RequestBadge count={group.pendingRequests} />
-        </h2>
-        <p>{group.tagline}</p>
-      </div>
-      <RowActions
-        label={group.name}
-        disabled={busy}
-        actions={[
-          {
-            label: 'Manage members',
-            icon: Users,
-            hidden: !(can.readMembers || can.writeMembers),
-            onSelect: onMembers,
-          },
-          {
-            label: 'Events & rota',
-            icon: CalendarDays,
-            hidden: !can.readMembers,
-            to: `/portal/groups/${encodeURIComponent(group.slug ?? group.id)}`,
-          },
-          {
-            label: 'Edit',
-            icon: Pencil,
-            hidden: !can.write,
-            onSelect: onEdit,
-          },
-          {
-            label: 'Archive',
-            icon: Archive,
-            hidden: !can.write,
-            onSelect: onArchive,
-          },
-          {
-            label: 'Delete',
-            icon: Trash2,
-            danger: true,
-            hidden: !can.delete,
-            onSelect: onDelete,
-          },
-        ]}
-      />
-    </article>
+        </span>
+        {group.tagline && <span className="table-subtitle">{group.tagline}</span>}
+      </th>
+      <td>{accessLabel(group.access)}</td>
+      <td>{group.leader || <span className="table-muted">No leader</span>}</td>
+      <td className="table-actions-cell">
+        <TableActions
+          label={group.name}
+          disabled={busy}
+          actions={[
+            {
+              label: 'Members',
+              icon: Users,
+              hidden: !(can.readMembers || can.writeMembers),
+              onSelect: onMembers,
+            },
+            {
+              label: 'Events & rota',
+              icon: CalendarDays,
+              hidden: !can.readMembers,
+              to: `/portal/groups/${encodeURIComponent(group.slug ?? group.id)}`,
+            },
+            {
+              label: 'Edit',
+              icon: Pencil,
+              hidden: !can.write,
+              onSelect: onEdit,
+            },
+            {
+              label: 'Archive',
+              icon: Archive,
+              hidden: !can.write,
+              onSelect: onArchive,
+            },
+            {
+              label: 'Delete',
+              icon: Trash2,
+              danger: true,
+              hidden: !can.delete,
+              onSelect: onDelete,
+            },
+          ]}
+        />
+      </td>
+    </tr>
   );
 }

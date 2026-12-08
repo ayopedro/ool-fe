@@ -30,6 +30,16 @@ export type FellowshipPost = {
   repliesNextCursor?: string | null;
 };
 
+/** Someone in a fellowship, as its leader and fellowship managers see them. */
+export type FellowshipMember = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  /** Null for a leader set before memberships were recorded. */
+  joinedAt: string | null;
+  isLeader: boolean;
+};
+
 export type MembershipRequest = {
   createdAt: string;
   member: { id: string; userId: string; firstName: string; lastName: string };
