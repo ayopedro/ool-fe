@@ -219,6 +219,25 @@
   text-decoration: underline;
   cursor: pointer;
 }
+.leader-access-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  background: #f4effa;
+  color: #493a5c;
+}
+.leader-access-note button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.leader-access-note button[aria-label='Dismiss'] {
+  display: inline-flex;
+  margin-left: auto;
+  color: #766980;
+}
 @media (prefers-reduced-motion: reduce) {
   .roster-button {
     transition: none;

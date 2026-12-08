@@ -1,6 +1,7 @@
 import type { Department } from '../types';
 import { useDepartmentRoster } from '../useDepartmentRoster';
 import { DepartmentRequests } from './DepartmentRequests';
+import { LeaderAccessNote } from './LeaderAccessNote';
 import {
   RosterSection,
   RosterList,
@@ -29,6 +30,8 @@ export function DepartmentMembers({ department }: { department: Department }) {
     busy,
     leaderId,
     lead,
+    newLeader,
+    dismissNewLeader,
     change,
   } = useDepartmentRoster(department);
   return (
@@ -42,6 +45,11 @@ export function DepartmentMembers({ department }: { department: Department }) {
         </p>
       )}
       <DepartmentRequests departmentId={department.id} onResolved={detail.reload} />
+      <LeaderAccessNote
+        leader={newLeader}
+        departmentName={department.name}
+        onDismiss={dismissNewLeader}
+      />
       <RosterSection title="Members" count={members?.length}>
         {!members && !error ? (
           <Loading className="roster-status">Loading members…</Loading>
