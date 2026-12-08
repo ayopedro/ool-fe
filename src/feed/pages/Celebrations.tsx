@@ -1,12 +1,12 @@
 import { Loading } from '../../components/Loading';
 import { Link } from 'react-router-dom';
 import { Cake, Heart, PartyPopper } from 'lucide-react';
-import { getCelebrations, celebrationLabel, localDate } from '../celebrations';
+import { celebrationLabel, localDate } from '../celebrations';
 import { useOwnCelebrations } from '../ownCelebrations';
 import { Confetti } from '../../components/Confetti';
 import type { Celebration } from '../celebrations';
-import { useLoad } from '../../hooks/useLoad';
 import './Celebrations.css';
+import { useMonthCelebrations } from '../queries';
 
 function dayHeading(item: Celebration) {
   if (item.daysAway === 0) return 'Today';
@@ -24,11 +24,7 @@ export function Celebrations() {
   // Your own birthday or anniversary: confetti, once per sign-in (shared with the feed).
   const own = useOwnCelebrations(true);
 
-  const {
-    data: items,
-    error,
-    reload,
-  } = useLoad(['celebrations', 31], () => getCelebrations(31), 'Celebrations could not be loaded.');
+  const { data: items, error, reload } = useMonthCelebrations();
 
   const days = new Map<string, Celebration[]>();
   for (const item of items ?? []) days.set(item.date, [...(days.get(item.date) ?? []), item]);

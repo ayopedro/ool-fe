@@ -4,8 +4,8 @@ import { CheckCircle2, ChevronRight, Circle, X } from 'lucide-react';
 import { useAuth } from '../../auth/useAuth';
 import { completionPercent, completionSteps, type CompletionStep } from '../completion';
 import type { OwnMember } from '../types';
-import { useQuery } from '@tanstack/react-query';
 import './ProfileCompletion.css';
+import { useProfileCompletion } from '../queries';
 
 type Details = Pick<OwnMember, 'phone' | 'gender' | 'dateOfBirth'>;
 
@@ -32,7 +32,7 @@ export function ProfileCompletion({
   details?: Details | null;
   onProfilePage?: boolean;
 }) {
-  const { user, request } = useAuth();
+  const { user } = useAuth();
   const userId = user?.id;
   // Hidden from the feed once dismissed; it stays on the profile page.
   const [dismissedFor, setDismissedFor] = useState<string | null>(null);
@@ -41,18 +41,7 @@ export function ProfileCompletion({
   const fetchMember = details === undefined;
 
   // If anything fails to load, it stays hidden.
-  const { data: loaded } = useQuery({
-    queryKey: ['profile-completion', userId, fetchMember],
-    enabled: Boolean(userId) && !dismissed,
-    queryFn: async () => {
-      const [member, groups, departments] = await Promise.all([
-        fetchMember ? request<OwnMember>('members/me') : Promise.resolve(null),
-        request<unknown[]>('groups/mine'),
-        request<unknown[]>('departments/mine'),
-      ]);
-      return { member, teams: groups.length + departments.length };
-    },
-  });
+  const { data: loaded } = useProfileCompletion(userId, fetchMember, dismissed);
 
   const member = details === undefined ? loaded?.member : details;
   if (dismissed || !user?.profile || !loaded || !member) return null;

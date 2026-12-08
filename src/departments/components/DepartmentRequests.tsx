@@ -4,12 +4,7 @@ import { Check, X } from 'lucide-react';
 import { useAuth } from '../../auth/useAuth';
 import { RosterButton, RosterList, RosterSection } from '../../groups/components/MemberRoster';
 import { errorMessage } from '../../lib/errors';
-import { useLoad } from '../../hooks/useLoad';
-
-type JoinRequest = {
-  createdAt: string;
-  member: { id: string; firstName: string; lastName: string };
-};
+import { useJoinRequests } from '../queries';
 
 /**
  * Requests to join a department or group, for its leader and admins who manage members. Renders
@@ -28,15 +23,7 @@ export function DepartmentRequests({
 }) {
   const { request } = useAuth();
   // Someone who may not see the requests gets an error: then show nothing.
-  const {
-    data: items,
-    setData: setItems,
-    query,
-  } = useLoad(
-    [kind, departmentId, 'requests'],
-    () => request<JoinRequest[]>(`${kind}/${encodeURIComponent(departmentId)}/requests`),
-    'Could not load requests.',
-  );
+  const { data: items, setData: setItems, query } = useJoinRequests(kind, departmentId);
   const [busy, setBusy] = useState(false);
 
   async function resolve(memberId: string, name: string, approve: boolean) {

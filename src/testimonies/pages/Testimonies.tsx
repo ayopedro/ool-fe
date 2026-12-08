@@ -1,18 +1,9 @@
 import { Loading } from '../../components/Loading';
-import { getPublicTestimonies } from '../api/testimonies';
 import './Testimonies.css';
-import { useLoad } from '../../hooks/useLoad';
+import { usePublicTestimonies } from '../queries';
 
 export function PublicTestimonies() {
-  const {
-    data: items,
-    error,
-    reload,
-  } = useLoad(
-    ['testimonies', 'public'],
-    () => getPublicTestimonies(),
-    'Something went wrong. Please try again.',
-  );
+  const { data: items, error, reload } = usePublicTestimonies();
 
   return (
     <section className="section testimony-public" aria-labelledby="testimonies-heading">

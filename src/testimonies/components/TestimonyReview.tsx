@@ -1,20 +1,16 @@
 import { useConfirmation } from '../../components/useConfirmation';
 import { useAuth } from '../../auth/useAuth';
-import { useLoad } from '../../hooks/useLoad';
 import type { PendingTestimony } from '../api/testimonies';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { message } from '../messages';
 import { Loading } from '../../components/Loading';
+import { usePendingTestimonies } from '../queries';
 
 export function TestimonyReview() {
   const confirm = useConfirmation();
   const { request } = useAuth();
-  const pending = useLoad(
-    ['testimonies', 'pending'],
-    () => request<PendingTestimony[]>('testimonies/pending', 'GET'),
-    'Something went wrong. Please try again.',
-  );
+  const pending = usePendingTestimonies();
   const { data: items, setData: setItems } = pending;
   // A failed review is shown here too, until the queue is refreshed.
   const [reviewError, setError] = useState<string | null>(null);

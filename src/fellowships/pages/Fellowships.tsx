@@ -2,13 +2,12 @@ import { useState } from 'react';
 import { Loading } from '../../components/Loading';
 import { Link } from 'react-router-dom';
 import { usePortalPath } from '../../hooks/usePortalPath';
-import { listFellowships } from '../api/fellowships';
 import './Fellowships.css';
 import { ExploreHeading, YourMemberships } from '../../community/components/YourMemberships';
 import { useMyMemberships } from '../../community/memberships';
-import { usePagedList } from '../../hooks/usePagedList';
 import { FellowshipResult } from '../components/FellowshipResult';
 import { FellowshipSearch } from '../components/FellowshipSearch';
+import { useFellowshipList } from '../queries';
 
 export function FellowshipDirectory() {
   const portalPath = usePortalPath();
@@ -18,12 +17,7 @@ export function FellowshipDirectory() {
     (mine.items ?? []).filter((item) => !item.pending).map((item) => item.id),
   );
   const [area, setArea] = useState('');
-  const list = usePagedList(
-    ['fellowships', 'list', area],
-    (cursor: string | null) => listFellowships(area, cursor ?? undefined),
-    (page) => page.nextCursor,
-    'House fellowships could not be loaded.',
-  );
+  const list = useFellowshipList(area);
   const fellowships = list.items ?? [];
   const loading = !list.items && !list.error;
   const { error } = list;

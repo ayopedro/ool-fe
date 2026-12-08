@@ -1,20 +1,11 @@
 import { useParams, Link } from 'react-router-dom';
-import { useLoad } from '../../hooks/useLoad';
-import { getRecognition } from '../api/recognition-feedback';
 import { Loading } from '../../components/Loading';
 import { RecognitionItem } from '../components/RecognitionItem';
+import { useRecognition } from '../queries';
 
 export function RecognitionDetail() {
   const { id = '' } = useParams();
-  const {
-    data: recognition,
-    error,
-    reload,
-  } = useLoad(
-    ['recognitions', id],
-    () => getRecognition(id),
-    'This recognition could not be loaded.',
-  );
+  const { data: recognition, error, reload } = useRecognition(id);
 
   return (
     <div className="section recognition-detail">

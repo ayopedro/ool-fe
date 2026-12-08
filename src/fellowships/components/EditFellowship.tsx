@@ -1,8 +1,7 @@
 import type { Fellowship } from '../api/types';
-import { useLoad } from '../../hooks/useLoad';
-import { getMeetingLocation } from '../api/fellowships';
 import { Loading } from '../../components/Loading';
 import { CreateFellowshipForm } from './CreateFellowshipForm';
+import { useMeetingLocationDetails } from '../queries';
 
 export function EditFellowship({
   fellowship,
@@ -13,15 +12,7 @@ export function EditFellowship({
   onCancel: () => void;
   onSaved: (fellowship: Fellowship) => void;
 }) {
-  const {
-    data: location,
-    error,
-    reload,
-  } = useLoad(
-    ['fellowships', fellowship.id, 'location'],
-    () => getMeetingLocation(fellowship.id),
-    'Meeting location could not be loaded.',
-  );
+  const { data: location, error, reload } = useMeetingLocationDetails(fellowship.id);
   if (error)
     return (
       <div role="alert">

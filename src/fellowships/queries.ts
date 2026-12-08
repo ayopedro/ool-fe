@@ -7,6 +7,7 @@ import {
   getFellowshipWall,
   getMeetingLocation,
   getMembershipRequests,
+  listFellowships,
 } from './api/fellowships';
 
 export function useManualLessons(kind: ManualKind) {
@@ -54,5 +55,32 @@ export function useMembershipRequests(fellowshipId: string | undefined, enabled:
     () => getMembershipRequests(fellowshipId ?? ''),
     'Membership requests could not be loaded.',
     { enabled },
+  );
+}
+
+export function useAdminFellowshipList() {
+  return usePagedList(
+    ['fellowships', 'admin'],
+    (cursor: string | null) => listFellowships('', cursor ?? undefined),
+    (page) => page.nextCursor,
+    'Fellowships could not be loaded.',
+  );
+}
+
+export function useFellowshipList(area: string) {
+  return usePagedList(
+    ['fellowships', 'list', area],
+    (cursor: string | null) => listFellowships(area, cursor ?? undefined),
+    (page) => page.nextCursor,
+    'House fellowships could not be loaded.',
+  );
+}
+
+/** The full meeting location, for editing it. */
+export function useMeetingLocationDetails(fellowshipId: string) {
+  return useLoad(
+    ['fellowships', fellowshipId, 'location'],
+    () => getMeetingLocation(fellowshipId),
+    'Meeting location could not be loaded.',
   );
 }

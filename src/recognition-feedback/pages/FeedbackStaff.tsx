@@ -2,11 +2,10 @@ import { useAuth } from '../../auth/useAuth';
 import { hasAdminScope } from '../../auth/permissions';
 import { Loading } from '../../components/Loading';
 import { useState } from 'react';
-import { useLoad } from '../../hooks/useLoad';
-import { getFeedback } from '../api/recognition-feedback';
 import { ApiError } from '../../auth/api/auth';
 import { dateLabel } from '../format';
 import { Pagination } from '../../components/Pagination';
+import { useFeedback } from '../queries';
 
 export function FeedbackStaff() {
   const { user, loading: authLoading, error: authError } = useAuth();
@@ -36,14 +35,9 @@ export function FeedbackStaff() {
 }
 
 export function FeedbackList() {
-  const { request } = useAuth();
   const [offset, setOffset] = useState(0);
   const [history, setHistory] = useState<number[]>([]);
-  const feedback = useLoad(
-    ['feedback', offset],
-    () => getFeedback(request, offset),
-    'Private feedback could not be loaded.',
-  );
+  const feedback = useFeedback(offset);
   const page = feedback.data;
   const forbidden = feedback.query.error instanceof ApiError && feedback.query.error.status === 403;
   const error =

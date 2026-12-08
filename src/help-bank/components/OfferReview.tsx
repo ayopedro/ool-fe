@@ -1,25 +1,15 @@
 import { useState } from 'react';
 import type { OfferStatus, ReviewOffer } from '../api/types';
-import { useLoad } from '../../hooks/useLoad';
-import { getReviewOffers } from '../api/help-bank';
 import { type Decision, offerTabs } from '../reviewFormat';
 import { offerStatusLabels } from '../labels';
 import { Loading } from '../../components/Loading';
 import { OfferDecisionModal } from './OfferDecisionModal';
 import { ReviewOfferCard } from './ReviewOfferCard';
+import { useReviewOffers } from '../queries';
 
 export function OfferReview() {
   const [status, setStatus] = useState<OfferStatus>('PENDING');
-  const {
-    data: offers,
-    setData: setOffers,
-    error,
-    reload,
-  } = useLoad(
-    ['help-bank', 'review-offers', status],
-    () => getReviewOffers(status),
-    'Offers could not be loaded.',
-  );
+  const { data: offers, setData: setOffers, error, reload } = useReviewOffers(status);
   const [deciding, setDeciding] = useState<{ offer: ReviewOffer; decision: Decision } | null>(null);
 
   return (

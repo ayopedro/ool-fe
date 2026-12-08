@@ -1,13 +1,10 @@
-import { useQuery } from '@tanstack/react-query';
-import { getMyQuestions, AUDIENCE_LABELS } from '../api/questions';
+import { AUDIENCE_LABELS } from '../api/questions';
 import { dateLabel } from '../format';
+import { useMyQuestions } from '../queries';
 
 export function MyQuestions() {
   // If they can't load, the section is left out.
-  const { data: questions } = useQuery({
-    queryKey: ['questions', 'mine'],
-    queryFn: getMyQuestions,
-  });
+  const { data: questions } = useMyQuestions();
   if (!questions?.length) return null;
   return (
     <section className="ask-section" id="mine" aria-labelledby="ask-mine-title">

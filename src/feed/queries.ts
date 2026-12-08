@@ -1,3 +1,5 @@
+import { useLoad } from '../hooks/useLoad';
+import { getCelebrations } from './celebrations';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -66,4 +68,20 @@ export function useLinkedFeedPost(items: FeedItem[], loading: boolean) {
     key,
     clearLink,
   };
+}
+
+export function useWeekCelebrations(enabled: boolean) {
+  return useQuery({
+    queryKey: ['celebrations', 7],
+    queryFn: () => getCelebrations(7),
+    enabled,
+  });
+}
+
+export function useMonthCelebrations() {
+  return useLoad(
+    ['celebrations', 31],
+    () => getCelebrations(31),
+    'Celebrations could not be loaded.',
+  );
 }

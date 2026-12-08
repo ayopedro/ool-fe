@@ -1,3 +1,5 @@
+import { getFeedToken } from './api/calendar';
+import { useLoad } from '../hooks/useLoad';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../auth/useAuth';
 import type { PendingEvent } from './eventForm';
@@ -21,4 +23,13 @@ export function usePendingEvents(enabled: boolean) {
     pending: query.isError ? [] : (query.data ?? []),
     reload: () => query.refetch(),
   };
+}
+
+export function useFeedToken(enabled: boolean) {
+  return useLoad(
+    ['calendar', 'feed-token'],
+    getFeedToken,
+    'Your calendar link could not be loaded.',
+    { enabled },
+  );
 }

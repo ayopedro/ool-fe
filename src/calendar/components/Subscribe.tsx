@@ -1,28 +1,17 @@
 import { useConfirmation } from '../../components/useConfirmation';
 import { useState } from 'react';
-import { useLoad } from '../../hooks/useLoad';
-import {
-  getFeedToken,
-  feedLinks,
-  personalFeedPath,
-  publicFeedPath,
-  resetFeedToken,
-} from '../api/calendar';
+import { feedLinks, personalFeedPath, publicFeedPath, resetFeedToken } from '../api/calendar';
 import { toast } from 'sonner';
 import { errorMessage } from '../../lib/errors';
 import { CalendarPlus, Copy } from 'lucide-react';
 import { Loading } from '../../components/Loading';
+import { useFeedToken } from '../queries';
 
 /** Add the calendar to Google, Apple or Outlook. Members get a private link that includes their own meetings. */
 export function Subscribe({ portal }: { portal: boolean }) {
   const confirm = useConfirmation();
   const [open, setOpen] = useState(false);
-  const feed = useLoad(
-    ['calendar', 'feed-token'],
-    getFeedToken,
-    'Your calendar link could not be loaded.',
-    { enabled: open && portal },
-  );
+  const feed = useFeedToken(open && portal);
   const token = feed.data?.token ?? null;
   const { error } = feed;
   const [busy, setBusy] = useState(false);

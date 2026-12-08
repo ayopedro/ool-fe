@@ -4,13 +4,12 @@ import { useAuth } from '../../auth/useAuth';
 import { Loading } from '../../components/Loading';
 import { Modal } from '../../components/Modal';
 import { addMonths, localToday, monthTitle } from '../../calendar/month';
-import { getRoster } from '../roster';
 import type { RosterTeam } from '../roster';
-import { useLoad } from '../../hooks/useLoad';
 import './DepartmentRoster.css';
 import type { Member } from '../rosterFormat';
 import { RosterTable } from './RosterTable';
 import { RosterEditor } from './RosterEditor';
+import { useRoster } from '../queries';
 
 /**
  * A department's or group's monthly duty rota: dates down the side, roles across the top, a
@@ -36,17 +35,7 @@ export function DepartmentRoster({
   const [month, setMonth] = useState(localToday().slice(0, 7));
   const { kind, id } = team;
   const section = useRef<HTMLElement>(null);
-  const {
-    data: roster,
-    setData: setRoster,
-    error,
-    reload,
-    query,
-  } = useLoad(
-    ['roster', kind, id, month],
-    () => getRoster({ kind, id }, month),
-    'The rota could not be loaded.',
-  );
+  const { data: roster, setData: setRoster, error, reload, query } = useRoster(kind, id, month);
   const loading = query.isPending;
   if (!canManage && !loading && roster && !roster.exists && !editing) return null;
 

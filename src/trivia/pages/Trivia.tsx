@@ -2,26 +2,21 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { BookOpenCheck } from 'lucide-react';
 import { Loading } from '../../components/Loading';
-import { answerTrivia, getTriviaToday } from '../api/trivia';
+import { answerTrivia } from '../api/trivia';
 import { TriviaStatTiles } from '../components/TriviaWidgets';
 import { errorMessage } from '../../lib/errors';
-import { useLoad } from '../../hooks/useLoad';
 import { queryClient } from '../../lib/queryClient';
 import '../components/Trivia.css';
 import { QuestionCard } from '../components/QuestionCard';
 import { TriviaHistory } from '../components/TriviaHistory';
+import { useTriviaToday } from '../queries';
 
 /** Daily Bible trivia: the same question for the whole church, one go each. */
 export function Trivia() {
   const [choice, setChoice] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const {
-    data: today,
-    setData: setToday,
-    error,
-    reload,
-  } = useLoad(['trivia', 'today'], () => getTriviaToday(), 'Today’s question could not be loaded.');
+  const { data: today, setData: setToday, error, reload } = useTriviaToday();
 
   async function submit() {
     if (!today || choice === null || busy) return;

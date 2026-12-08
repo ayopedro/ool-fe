@@ -1,14 +1,13 @@
 import { useState } from 'react';
-import { keepPreviousData } from '@tanstack/react-query';
 import { Globe, MessageCircleQuestion } from 'lucide-react';
 import { Loading } from '../../components/Loading';
 import { Pagination } from '../../components/Pagination';
-import { AUDIENCE_LABELS, AUDIENCE_NAMES, getQuestionBank } from '../api/questions';
+import { AUDIENCE_LABELS, AUDIENCE_NAMES } from '../api/questions';
 import type { QuestionAudience, QuestionStatus, StaffQuestion } from '../api/questions';
-import { useLoad } from '../../hooks/useLoad';
 import '../components/Questions.css';
 import { when, STATUS_LABELS, askerLabel } from '../format';
 import { AnswerModal } from '../components/AnswerModal';
+import { useQuestionBank } from '../queries';
 
 /**
  * Questions sent to the pastor or the Sunday school. Each person only sees the questions they
@@ -21,17 +20,7 @@ export function QuestionBank({ variant = 'admin' }: { variant?: 'admin' | 'porta
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState<StaffQuestion | null>(null);
   // Keep the last page while the next loads, so the tabs and counts stay put.
-  const {
-    data: latest,
-    error,
-    reload,
-    query,
-  } = useLoad(
-    ['question-bank', audience, status, page],
-    () => getQuestionBank({ page, audience, status }),
-    'Questions could not be loaded.',
-    { placeholderData: keepPreviousData },
-  );
+  const { data: latest, error, reload, query } = useQuestionBank(audience, status, page);
   const bank = query.isPlaceholderData ? null : latest;
   const audiences = latest?.audiences ?? [];
   const forbidden = /forbidden/i.test(error ?? '');

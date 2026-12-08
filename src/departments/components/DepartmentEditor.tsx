@@ -1,11 +1,11 @@
-import type { Department, DepartmentMember } from '../types';
+import type { Department } from '../types';
 import { useAuth } from '../../auth/useAuth';
 import { useState } from 'react';
-import { useLoad } from '../../hooks/useLoad';
 import { departmentSchema } from '../create';
 import { toast } from 'sonner';
 import { errorMessage } from '../../lib/errors';
 import { ImageUpload } from '../../components/ImageUpload';
+import { useDepartmentMembers } from '../queries';
 
 export function DepartmentEditor({
   department,
@@ -28,12 +28,7 @@ export function DepartmentEditor({
     isPublic: department.isPublic,
   });
   // Only members can lead: the choice is from the department's own members.
-  const detail = useLoad(
-    ['departments', department.id, 'detail'],
-    () =>
-      request<{ members: DepartmentMember[] }>(`departments/${encodeURIComponent(department.id)}`),
-    'Could not load members.',
-  );
+  const detail = useDepartmentMembers(department.id);
   const members = detail.data?.members ?? null;
   const membersFailed = Boolean(detail.error);
   const [leaderId, setLeaderId] = useState(department.leaderMemberId ?? '');

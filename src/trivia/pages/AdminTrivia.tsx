@@ -5,16 +5,14 @@ import { hasAdminScope } from '../../auth/permissions';
 import { AdminPageHeader } from '../../layouts/AdminPageHeader';
 import { Loading } from '../../components/Loading';
 import { Pagination } from '../../components/Pagination';
-import { getTriviaBank } from '../api/trivia';
 import type { TriviaQuestion } from '../api/trivia';
-import { useLoad } from '../../hooks/useLoad';
-import { keepPreviousData } from '@tanstack/react-query';
 import '../../admin/pages/AdminDashboard.css';
 import '../components/Trivia.css';
 import { QuestionEditor } from '../components/QuestionEditor';
 import { TriviaBankItem } from '../components/TriviaBankItem';
 import { TriviaBankMetrics } from '../components/TriviaBankMetrics';
 import { type TriviaFilterValues as Filters, TriviaFilters } from '../components/TriviaFilters';
+import { useTriviaBank } from '../queries';
 
 /** Review, edit, add and retire the daily Bible trivia questions. */
 export function AdminTrivia() {
@@ -25,17 +23,7 @@ export function AdminTrivia() {
   const [editing, setEditing] = useState<TriviaQuestion | 'new' | null>(null);
 
   // Keep the last page while the next loads, so the counts stay put.
-  const {
-    data: latest,
-    error,
-    reload,
-    query,
-  } = useLoad(
-    ['trivia', 'bank', page, filters],
-    () => getTriviaBank({ page, ...filters }),
-    'The questions could not be loaded.',
-    { enabled: allowed, placeholderData: keepPreviousData },
-  );
+  const { data: latest, error, reload, query } = useTriviaBank(page, filters, allowed);
   const bank = query.isPlaceholderData ? null : latest;
   const filter = (change: Partial<Filters>) => {
     setPage(1);

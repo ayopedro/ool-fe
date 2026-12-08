@@ -1,10 +1,10 @@
 import { Loading } from '../../components/Loading';
 import { Link } from 'react-router-dom';
 import { Cake, Check, Heart, PartyPopper } from 'lucide-react';
-import { celebrationLabel, celebrationWhen, getCelebrations, wishesFor } from '../celebrations';
+import { celebrationLabel, celebrationWhen, wishesFor } from '../celebrations';
 import type { Celebration } from '../celebrations';
 import type { Mention } from '../mentions';
-import { useQuery } from '@tanstack/react-query';
+import { useWeekCelebrations } from '../queries';
 
 function CelebrationIcon({ type }: { type: Celebration['type'] }) {
   return (
@@ -30,11 +30,7 @@ export function FeedCelebrations({
   wishedIds?: ReadonlySet<string>;
   onSendWishes: (message: string, mention: Mention) => void;
 }) {
-  const celebrations = useQuery({
-    queryKey: ['celebrations', 7],
-    queryFn: () => getCelebrations(7),
-    enabled,
-  });
+  const celebrations = useWeekCelebrations(enabled);
   const items = celebrations.data ?? null;
   const failed = celebrations.isError;
 

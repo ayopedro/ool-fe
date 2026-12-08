@@ -1,31 +1,19 @@
 import { useParams } from 'react-router-dom';
 import { useAuth } from '../../auth/useAuth';
-import { useQueryClient, useQuery } from '@tanstack/react-query';
-import { getGroup } from '../api/groups';
-import { getWallAccess } from '../../departments/wall';
 import { useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { groupMembershipChanged } from '../membershipEvents';
 import { GroupDetail } from './GroupDetail';
 import { Loading } from '../../components/Loading';
 import { CommunityWall } from '../../departments/components/CommunityWall';
+import { useGroupPage } from '../queries';
 
 /** Portal group page: the group wall for members, otherwise the group's details with join or request to join. */
 export function GroupPage() {
   const { slug = '' } = useParams();
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const page = useQuery({
-    queryKey: ['groups', slug, 'page', user?.id],
-    enabled: Boolean(user && slug),
-    queryFn: async () => {
-      try {
-        const group = await getGroup(slug);
-        return { group, access: await getWallAccess({ kind: 'groups', ref: group.id }) };
-      } catch {
-        return { group: null, access: null };
-      }
-    },
-  });
+  const page = useGroupPage(slug, user?.id);
 
   useEffect(() => {
     const refresh = () => {

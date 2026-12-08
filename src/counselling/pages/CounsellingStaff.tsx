@@ -2,12 +2,10 @@ import { useAuth } from '../../auth/useAuth';
 import { hasAdminScope } from '../../auth/permissions';
 import { Loading } from '../../components/Loading';
 import { useState } from 'react';
-import { useLoad } from '../../hooks/useLoad';
-import type { CounsellingPage } from '../api/counselling';
-import { PAGE_SIZE } from '../../components/pageSize';
 import { ApiError } from '../../auth/api/auth';
 import { formatDateTime } from '../../lib/dates';
 import { Pagination } from '../../components/Pagination';
+import { useCounsellingRequests } from '../queries';
 
 export function CounsellingStaff() {
   const { user, loading, error } = useAuth();
@@ -35,15 +33,9 @@ export function CounsellingStaff() {
 }
 
 export function CounsellingList() {
-  const { request } = useAuth();
   const [offset, setOffset] = useState(0);
   const [history, setHistory] = useState<number[]>([]);
-  const loaded = useLoad(
-    ['counselling', 'requests', offset],
-    () =>
-      request<CounsellingPage>(`counselling/requests?offset=${offset}&limit=${PAGE_SIZE}`, 'GET'),
-    'Could not load requests. Please try again.',
-  );
+  const loaded = useCounsellingRequests(offset);
   const page = loaded.data;
   const forbidden = loaded.query.error instanceof ApiError && loaded.query.error.status === 403;
   const error =

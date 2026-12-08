@@ -1,26 +1,17 @@
 import { useState } from 'react';
 import type { RequestStatus, ReviewRequest } from '../api/types';
-import { useLoad } from '../../hooks/useLoad';
-import { getReviewRequests, setRequestStatus } from '../api/help-bank';
+import { setRequestStatus } from '../api/help-bank';
 import { toast } from 'sonner';
 import { errorMessage } from '../../lib/errors';
 import { requestStatusLabels } from '../labels';
 import { Loading } from '../../components/Loading';
 import { date } from '../reviewFormat';
 import { Mail, Phone } from 'lucide-react';
+import { useReviewRequests } from '../queries';
 
 export function RequestReview() {
   const [status, setStatus] = useState<RequestStatus | undefined>(undefined);
-  const {
-    data: requests,
-    setData: setRequests,
-    error,
-    reload,
-  } = useLoad(
-    ['help-bank', 'review-requests', status],
-    () => getReviewRequests(status),
-    'Requests could not be loaded.',
-  );
+  const { data: requests, setData: setRequests, error, reload } = useReviewRequests(status);
   const [busy, setBusy] = useState<string | null>(null);
 
   async function change(request: ReviewRequest, next: RequestStatus) {

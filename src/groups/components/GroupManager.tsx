@@ -1,7 +1,6 @@
 import { useConfirmation } from '../../components/useConfirmation';
 import { useContent } from '../../content/ContentContext';
-import { useLoad } from '../../hooks/useLoad';
-import { listGroups, type Group, archiveGroup, deleteGroup } from '../api/groups';
+import { type Group, archiveGroup, deleteGroup } from '../api/groups';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { message } from '../groupForm';
@@ -12,6 +11,7 @@ import { GroupEditor } from './GroupEditor';
 import { Loading } from '../../components/Loading';
 import { GroupMembers } from './GroupMembers';
 import { GroupRow } from './GroupRow';
+import { useAdminGroups } from '../queries';
 
 export function GroupManager({
   canWrite,
@@ -26,12 +26,7 @@ export function GroupManager({
 }) {
   const confirm = useConfirmation();
   const { retryDirectory } = useContent();
-  const {
-    data: groups,
-    error,
-    reload,
-    setData: setGroups,
-  } = useLoad(['groups', 'admin'], listGroups, 'Could not load groups.');
+  const { data: groups, error, reload, setData: setGroups } = useAdminGroups();
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<Group | 'new' | null>(null);
   const [selected, setSelected] = useState<Group | null>(null);

@@ -5,13 +5,13 @@ import { hasAdminScope } from '../../auth/permissions';
 import { AdminPageHeader } from '../../layouts/AdminPageHeader';
 import { Loading } from '../../components/Loading';
 import { Pagination } from '../../components/Pagination';
-import { getReports, OUTCOME_LABELS, reasonLabel } from '../api/safety';
+import { OUTCOME_LABELS, reasonLabel } from '../api/safety';
 import type { AdminReport } from '../api/safety';
-import { useLoad } from '../../hooks/useLoad';
 import '../../admin/pages/AdminDashboard.css';
 import '../components/safety.css';
 import { date } from '../format';
 import { ResolveDialog } from '../components/ResolveDialog';
+import { useReports } from '../queries';
 
 /**
  * What members have reported. The app stores expect reports to be looked at
@@ -24,15 +24,7 @@ export function AdminReports() {
   const [page, setPage] = useState(1);
   const [reviewing, setReviewing] = useState<AdminReport | null>(null);
 
-  const {
-    data: result,
-    error,
-    reload,
-  } = useLoad(
-    ['reports', status, page],
-    () => getReports(status, page),
-    'Reports could not be loaded.',
-  );
+  const { data: result, error, reload } = useReports(status, page);
 
   function show(next: 'OPEN' | 'RESOLVED') {
     if (next === status) return;

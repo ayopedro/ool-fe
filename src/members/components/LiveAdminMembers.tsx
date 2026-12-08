@@ -1,21 +1,20 @@
 import { useState } from 'react';
-import { keepPreviousData } from '@tanstack/react-query';
 import { Pagination } from '../../components/Pagination';
 import { PAGE_SIZE } from '../../components/pageSize';
 import { Loading } from '../../components/Loading';
 import { useAuth } from '../../auth/useAuth';
 import { hasAdminScope } from '../../auth/permissions';
-import { useLoad } from '../../hooks/useLoad';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { queryClient } from '../../lib/queryClient';
 import '../../groups/pages/AdminGroups.css';
 import '../../admin/pages/AdminContent.css';
-import type { AdminPage, MemberFilters } from '../types';
+import type { MemberFilters } from '../types';
 import { DEFAULT_SORT } from '../memberSort';
 import { MemberTable } from './MemberTable';
+import { useAdminMembers } from '../queries';
 
 export function LiveAdminDirectory() {
-  const { user, loading, request } = useAuth();
+  const { user, loading } = useAuth();
   const [filters, setFilters] = useState<MemberFilters>({
     query: '',
     status: '',
@@ -28,12 +27,7 @@ export function LiveAdminDirectory() {
   if (filters.status) params.set('status', filters.status);
   if (filters.sort !== DEFAULT_SORT) params.set('sort', filters.sort);
   // The last page stays on screen while the next loads, so the header controls keep focus.
-  const members = useLoad(
-    ['members', 'admin', params.toString()],
-    () => request<AdminPage>(`members/admin?${params}`, 'GET'),
-    'Could not load members.',
-    { enabled: Boolean(user) && !loading, placeholderData: keepPreviousData },
-  );
+  const members = useAdminMembers(params, Boolean(user) && !loading);
   const data = members.data;
   const changeFilters = (next: Partial<MemberFilters>) => {
     setPage(1);

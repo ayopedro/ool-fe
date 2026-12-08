@@ -9,11 +9,10 @@ import { hasAdminScope } from '../../auth/permissions';
 import { AdminPageHeader } from '../../layouts/AdminPageHeader';
 import { Modal } from '../../components/Modal';
 import { CreateFellowshipForm } from '../components/CreateFellowshipForm';
-import { listFellowships } from '../api/fellowships';
 import type { Fellowship } from '../api/types';
-import { usePagedList } from '../../hooks/usePagedList';
 import './Fellowships.css';
 import { EditFellowship } from '../components/EditFellowship';
+import { useAdminFellowshipList } from '../queries';
 
 const days = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'];
 const modes = { ONLINE: 'Online', IN_PERSON: 'In person', HYBRID: 'Online and in person' } as const;
@@ -22,12 +21,7 @@ export function AdminFellowships() {
   const { user, loading } = useAuth();
   const canCreate = hasAdminScope(user, 'fellowships:create');
   const canManage = hasAdminScope(user, 'fellowships:manage');
-  const list = usePagedList(
-    ['fellowships', 'admin'],
-    (cursor: string | null) => listFellowships('', cursor ?? undefined),
-    (page) => page.nextCursor,
-    'Fellowships could not be loaded.',
-  );
+  const list = useAdminFellowshipList();
   const { items, error, reload } = list;
   const cursor = list.hasMore;
   const [creating, setCreating] = useState(false);

@@ -2,16 +2,16 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { Ban } from 'lucide-react';
 import { useConfirmation } from '../../components/useConfirmation';
-import { blockMember, getBlocked, unblockMember } from '../api/safety';
+import { blockMember, unblockMember } from '../api/safety';
 import type { BlockedPerson } from '../api/safety';
 import { errorMessage } from '../../lib/errors';
-import { useLoad } from '../../hooks/useLoad';
 import './safety.css';
+import { useBlocked } from '../queries';
 
 /** Block or unblock someone from their profile. */
 export function BlockButton({ memberId, name }: { memberId: string; name: string }) {
   const confirm = useConfirmation();
-  const blockedList = useLoad(['blocked'], getBlocked, 'Could not load the people you’ve blocked.');
+  const blockedList = useBlocked();
   // If the list can't load, offer to block.
   const blocked = blockedList.data
     ? blockedList.data.some((person) => person.memberId === memberId)
@@ -60,11 +60,7 @@ export function BlockButton({ memberId, name }: { memberId: string; name: string
 
 /** The people you've blocked, for your profile settings. */
 export function BlockedPeople() {
-  const {
-    data: people,
-    setData: setPeople,
-    error,
-  } = useLoad(['blocked'], getBlocked, 'Could not load the people you’ve blocked.');
+  const { data: people, setData: setPeople, error } = useBlocked();
   const [busy, setBusy] = useState<string | null>(null);
 
   async function unblock(person: BlockedPerson) {

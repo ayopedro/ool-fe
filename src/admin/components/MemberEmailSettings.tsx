@@ -3,7 +3,6 @@ import { toast } from 'sonner';
 import { Send } from 'lucide-react';
 import { Loading } from '../../components/Loading';
 import {
-  getMemberEmailSettings,
   saveMemberEmailSettings,
   scheduleLabel,
   sendTestSummary,
@@ -11,22 +10,14 @@ import {
 } from '../../notifications/api/emails';
 import type { MemberEmailSettings as Settings } from '../../notifications/api/types';
 import { errorMessage } from '../../lib/errors';
-import { useLoad } from '../../hooks/useLoad';
+import { useMemberEmailSettings } from '../queries';
 
 /**
  * When the weekly summary goes out, and pausing summaries or reminder emails. Members choose
  * whether to get them in their profile.
  */
 export function MemberEmailSettings() {
-  const {
-    data: saved,
-    setData: setSaved,
-    error,
-  } = useLoad(
-    ['member-email-settings'],
-    getMemberEmailSettings,
-    'Member email settings could not be loaded.',
-  );
+  const { data: saved, setData: setSaved, error } = useMemberEmailSettings();
   // Unsaved changes; until there are any, the form shows what's saved.
   const [draft, setDraft] = useState<Settings | null>(null);
   const form = draft ?? saved;

@@ -1,6 +1,14 @@
+import { useLoad } from '../hooks/useLoad';
+import type { OfferStatus, RequestStatus } from './api/types';
 import { useQuery } from '@tanstack/react-query';
 import { usePagedList } from '../hooks/usePagedList';
-import { listOfferCategories, listOffers } from './api/help-bank';
+import {
+  listOfferCategories,
+  listOffers,
+  getReviewOffers,
+  getReviewRequests,
+  getMyActivity,
+} from './api/help-bank';
 
 /** Categories people have offered things in, with counts. Empty until loaded or if unavailable. */
 export function useOfferCategories() {
@@ -23,5 +31,29 @@ export function useOffers(
     (page) => page.nextOffset,
     'The Help Bank could not be loaded.',
     { enabled },
+  );
+}
+
+export function useReviewOffers(status: OfferStatus) {
+  return useLoad(
+    ['help-bank', 'review-offers', status],
+    () => getReviewOffers(status),
+    'Offers could not be loaded.',
+  );
+}
+
+export function useReviewRequests(status: RequestStatus | undefined) {
+  return useLoad(
+    ['help-bank', 'review-requests', status],
+    () => getReviewRequests(status),
+    'Requests could not be loaded.',
+  );
+}
+
+export function useMyActivity() {
+  return useLoad(
+    ['help-bank', 'my-activity'],
+    () => getMyActivity(),
+    'Your activity could not be loaded.',
   );
 }

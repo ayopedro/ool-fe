@@ -3,20 +3,15 @@ import { Loading } from '../../components/Loading';
 import { QuizEditorTabs, type QuizTab } from './QuizEditorTabs';
 import { QuizResults } from './QuizResults';
 import { toast } from 'sonner';
-import {
-  editorProblems,
-  getAdminQuiz,
-  getQuizResults,
-  saveQuiz,
-} from '../../sunday-school/quizApi';
+import { editorProblems, saveQuiz } from '../../sunday-school/quizApi';
 import type { EditableQuestion } from '../../sunday-school/quizApi';
 import { Modal } from '../../components/Modal';
 import { useConfirmation } from '../../components/useConfirmation';
 import { QuestionsEditor } from './QuestionsEditor';
 import { blankQuestion } from '../../sunday-school/quizApi';
 import { errorMessage } from '../../lib/errors';
-import { useLoad } from '../../hooks/useLoad';
 import './QuizEditorModal.css';
+import { useLessonQuizResults, useLessonQuizAdmin } from '../queries';
 
 const MAX_QUESTIONS = 30;
 
@@ -32,11 +27,7 @@ export function QuizEditorModal({
   onSaved?: (count: number) => void;
 }) {
   const [tab, setTab] = useState<QuizTab>('questions');
-  const quiz = useLoad(
-    ['lesson-quiz', lessonId, 'admin'],
-    () => getAdminQuiz(lessonId),
-    'The quiz could not be loaded.',
-  );
+  const quiz = useLessonQuizAdmin(lessonId);
   const savedQuestions =
     quiz.data &&
     (quiz.data.questions.length
@@ -51,12 +42,7 @@ export function QuizEditorModal({
   const [edited, setQuestions] = useState<EditableQuestion[] | null>(null);
   const questions = edited ?? savedQuestions;
   const error = quiz.error;
-  const results = useLoad(
-    ['lesson-quiz', lessonId, 'results'],
-    () => getQuizResults(lessonId),
-    'Results could not be loaded.',
-    { enabled: tab === 'results' },
-  );
+  const results = useLessonQuizResults(lessonId, tab === 'results');
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
   const confirm = useConfirmation();

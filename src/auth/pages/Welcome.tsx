@@ -7,10 +7,10 @@ import { useAuth } from '../useAuth';
 import { newPasswordField, PASSWORD_HINT } from '../formSchemas';
 import { AuthWelcome } from '../components/AuthWelcome';
 import { Loading } from '../../components/Loading';
-import { acceptInvite, describeInvite } from '../../newcomers/api/newcomers';
+import { acceptInvite } from '../../newcomers/api/newcomers';
 import { errorMessage } from '../../lib/errors';
-import { useLoad } from '../../hooks/useLoad';
 import './Login.css';
+import { useInvite } from '../queries';
 
 /** The link in an invitation email: choose a password, then go straight to finishing the profile. */
 export function Welcome() {
@@ -18,12 +18,7 @@ export function Welcome() {
   const { login } = useAuth();
   const navigate = useNavigate();
   // A broken or used link won't start working, so don't retry.
-  const { data: invite, error: problem } = useLoad(
-    ['invite', token],
-    () => describeInvite(token),
-    'This link isn’t working.',
-    { retry: false },
-  );
+  const { data: invite, error: problem } = useInvite(token);
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [show, setShow] = useState(false);

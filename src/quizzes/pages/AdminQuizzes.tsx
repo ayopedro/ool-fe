@@ -5,26 +5,19 @@ import { useAuth } from '../../auth/useAuth';
 import { hasAdminScope } from '../../auth/permissions';
 import { AdminPageHeader } from '../../layouts/AdminPageHeader';
 import { Loading } from '../../components/Loading';
-import { listQuizzes } from '../api/quizzes';
 import { errorMessage } from '../../lib/errors';
-import { useLoad } from '../../hooks/useLoad';
 import '../../admin/pages/AdminDashboard.css';
 import '../components/Quiz.css';
 import { QuizAdminItem } from '../components/QuizAdminItem';
 import { QuizEditor } from '../components/QuizEditor';
 import { ResultsModal } from '../components/ResultsModal';
+import { useAdminQuizzes } from '../queries';
 
 /** Quizzes to share by link, e.g. for a Sunday school quiz day. */
 export function AdminQuizzes() {
   const { user, loading } = useAuth();
   const allowed = hasAdminScope(user, 'quizzes:manage');
-  const {
-    data: quizzes,
-    error,
-    reload,
-  } = useLoad(['quizzes', 'admin'], listQuizzes, 'Quizzes could not be loaded.', {
-    enabled: allowed,
-  });
+  const { data: quizzes, error, reload } = useAdminQuizzes(allowed);
   const [editing, setEditing] = useState<string | 'new' | null>(null);
   const [viewing, setViewing] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);

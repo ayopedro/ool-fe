@@ -1,9 +1,7 @@
-import type { Department, DepartmentMember } from '../types';
+import type { Department } from '../types';
 import { useAuth } from '../../auth/useAuth';
 import { useConfirmation } from '../../components/useConfirmation';
-import { useLoad } from '../../hooks/useLoad';
 import { useState } from 'react';
-import { PAGE_SIZE } from '../../components/pageSize';
 import { toast } from 'sonner';
 import { errorMessage } from '../../lib/errors';
 import { DepartmentRequests } from './DepartmentRequests';
@@ -16,30 +14,18 @@ import {
 } from '../../groups/components/MemberRoster';
 import { Loading } from '../../components/Loading';
 import { UserMinus, UserPlus } from 'lucide-react';
+import { useMemberSearchPage, useDepartmentMembers } from '../queries';
 
 export function DepartmentMembers({ department }: { department: Department }) {
   const { request } = useAuth();
   const confirm = useConfirmation();
-  const detail = useLoad(
-    ['departments', department.id, 'detail'],
-    () =>
-      request<{ members: DepartmentMember[] }>(`departments/${encodeURIComponent(department.id)}`),
-    'Could not load members.',
-  );
+  const detail = useDepartmentMembers(department.id);
   const members = detail.data?.members ?? null;
   const { error } = detail;
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState<string | null>(null);
-  const found = useLoad(
-    ['members', 'search', search, page],
-    () =>
-      request<{ data: { id: string; name: string }[]; totalPages: number }>(
-        `members?${new URLSearchParams({ search: search ?? '', page: String(page), pageSize: String(PAGE_SIZE) })}`,
-      ),
-    'Could not search members.',
-    { enabled: search !== null },
-  );
+  const found = useMemberSearchPage(search, page);
   const results = found.data?.data ?? null;
   const totalPages = found.data?.totalPages ?? 0;
   const searchError = found.error;

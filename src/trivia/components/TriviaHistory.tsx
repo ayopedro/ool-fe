@@ -1,17 +1,13 @@
 import { useState } from 'react';
-import { useLoad } from '../../hooks/useLoad';
-import { getTriviaHistory, triviaDate } from '../api/trivia';
+import { triviaDate } from '../api/trivia';
 import { Loading } from '../../components/Loading';
 import { Check, X } from 'lucide-react';
 import { Pagination } from '../../components/Pagination';
+import { useTriviaHistory } from '../queries';
 
 export function TriviaHistory() {
   const [page, setPage] = useState(1);
-  const { data, error } = useLoad(
-    ['trivia', 'history', page],
-    () => getTriviaHistory(page),
-    'Your answers could not be loaded.',
-  );
+  const { data, error } = useTriviaHistory(page);
   if (!error && data && data.total === 0) return null;
   return (
     <section className="trivia-history" aria-labelledby="trivia-history-title">

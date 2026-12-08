@@ -2,13 +2,13 @@ import { useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { useAuth } from '../../auth/useAuth';
 import { Loading } from '../../components/Loading';
-import { getQuiz, saveToken } from '../api/quizzes';
+import { saveToken } from '../api/quizzes';
 import type { PublicQuiz } from '../api/quizzes';
-import { useLoad } from '../../hooks/useLoad';
 import '../components/Quiz.css';
 import { QuizCover } from '../components/QuizCover';
 import { QuizRunner } from '../components/QuizRunner';
 import { QuizResult } from '../components/QuizResult';
+import { usePublicQuiz } from '../queries';
 
 /** A quiz shared by link: members start straight away, guests give a name and email. One go each. */
 export function QuizPage() {
@@ -19,9 +19,7 @@ export function QuizPage() {
     setData: setQuiz,
     error,
     reload,
-  } = useLoad(['quiz', code, user?.id], () => getQuiz(code), 'This quiz could not be loaded.', {
-    enabled: !authLoading,
-  });
+  } = usePublicQuiz(code, user?.id, !authLoading);
 
   const update = useCallback(
     (value: PublicQuiz) => {

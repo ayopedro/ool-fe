@@ -1,5 +1,4 @@
 import { Link, NavLink } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import {
   Award,
   Bell,
@@ -22,8 +21,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../auth/useAuth';
 import { hasAdminScope } from '../../auth/permissions';
-import { getPrayerAccess } from '../../prayer/api/prayer';
-import { getQuestionAccess } from '../../questions/api/questions';
+import { useQuestionAccess } from '../../questions/queries';
+import { usePrayerAccess } from '../../prayer/queries';
 
 type Props = { open: boolean; onNavigate: () => void };
 
@@ -40,18 +39,8 @@ const community = [
 export function PortalNavigation({ open, onNavigate }: Props) {
   const { user, loading } = useAuth();
   const userId = loading ? undefined : user?.id;
-  const prayerAccess = useQuery({
-    queryKey: ['prayer', 'access', userId],
-    queryFn: getPrayerAccess,
-    enabled: Boolean(userId),
-  }).data;
-  const answersQuestions = Boolean(
-    useQuery({
-      queryKey: ['question-bank', 'access', userId],
-      queryFn: getQuestionAccess,
-      enabled: Boolean(userId),
-    }).data?.audiences.length,
-  );
+  const prayerAccess = usePrayerAccess(userId).data;
+  const answersQuestions = Boolean(useQuestionAccess(userId).data?.audiences.length);
   const counselling = hasAdminScope(user, 'counselling:read');
   const feedback = hasAdminScope(user, 'feedback:read');
   return (

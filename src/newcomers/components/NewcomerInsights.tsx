@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { BarList } from '../../components/Charts';
 import { StackedColumns } from '../../components/StackedColumns';
-import { getNewcomerInsights, interestLabel } from '../api/newcomers';
+import { interestLabel } from '../api/newcomers';
+import { useNewcomerInsights } from '../queries';
 
 const series = [
   { key: 'joined' as const, label: 'Joined', color: '#0f8a6a' },
@@ -15,7 +15,7 @@ const percent = (value: number) => `${Math.round(value * 100)}%`;
 /** How the church is doing at welcoming people, for the follow-up team. */
 export function NewcomerInsights() {
   // The list still works without insights, so a failure just hides them.
-  const { data } = useQuery({ queryKey: ['newcomers', 'insights'], queryFn: getNewcomerInsights });
+  const { data } = useNewcomerInsights();
   const [open, setOpen] = useState(true);
   if (!data || data.total === 0) return null;
   return (

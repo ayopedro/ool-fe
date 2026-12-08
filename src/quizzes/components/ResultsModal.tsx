@@ -1,10 +1,8 @@
-import { type QuizResults, getQuizResults } from '../api/quizzes';
-import { useQuery } from '@tanstack/react-query';
-import { toast } from 'sonner';
-import { errorMessage } from '../../lib/errors';
+import { type QuizResults } from '../api/quizzes';
 import { Modal } from '../../components/Modal';
 import { Download } from 'lucide-react';
 import { Loading } from '../../components/Loading';
+import { useQuizResults } from '../queries';
 
 function csv(results: QuizResults) {
   const cell = (value: string | number | null) => {
@@ -29,16 +27,7 @@ function csv(results: QuizResults) {
 }
 
 export function ResultsModal({ id, onClose }: { id: string; onClose: () => void }) {
-  const { data: results = null, refetch } = useQuery({
-    queryKey: ['quizzes', 'admin', id, 'results'],
-    retry: false,
-    queryFn: () =>
-      getQuizResults(id).catch((failure: unknown) => {
-        toast.error(errorMessage(failure, 'Results could not be loaded.'));
-        onClose();
-        throw failure;
-      }),
-  });
+  const { data: results = null, refetch } = useQuizResults(id, onClose);
 
   function download() {
     if (!results) return;

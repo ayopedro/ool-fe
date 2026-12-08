@@ -12,28 +12,18 @@ import {
   Users,
   UsersRound,
 } from 'lucide-react';
-import { useAuth } from '../../auth/useAuth';
 import { plainMentions } from '../../feed/mentions';
 import { feedPostLink } from '../../feed/api/feed';
 import './MemberProfile.css';
 import { ReportButton } from '../../safety/components/ReportButton';
 import { BlockButton } from '../../safety/components/Blocking';
-import { useLoad } from '../../hooks/useLoad';
-import { type Link_, type Profile, dayMonth, postDate } from '../publicProfile';
+import { type Link_, dayMonth, postDate } from '../publicProfile';
+import { useMemberProfile } from '../queries';
 
 /** What members can see about each other. */
 export function MemberProfile() {
   const { id = '' } = useParams();
-  const { request } = useAuth();
-  const {
-    data: profile,
-    error,
-    reload,
-  } = useLoad(
-    ['members', id, 'profile'],
-    () => request<Profile>(`members/${encodeURIComponent(id)}/profile`),
-    'This profile could not be loaded.',
-  );
+  const { data: profile, error, reload } = useMemberProfile(id);
   const initials = profile
     ? `${profile.firstName[0] ?? ''}${profile.lastName[0] ?? ''}`.toUpperCase()
     : '';

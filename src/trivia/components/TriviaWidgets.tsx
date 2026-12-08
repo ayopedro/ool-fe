@@ -1,9 +1,8 @@
-import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { BookOpenCheck, Check, Flame, Trophy } from 'lucide-react';
-import { getTriviaStats } from '../api/trivia';
 import type { TriviaStats } from '../api/trivia';
 import './Trivia.css';
+import { useTriviaStatsQuery } from '../queries';
 
 /** Score, current streak and best streak. */
 export function TriviaStatTiles({ stats }: { stats: TriviaStats }) {
@@ -51,7 +50,7 @@ export function TriviaStatTiles({ stats }: { stats: TriviaStats }) {
 
 /** Trivia is optional: if the stats can't load, the widgets are left out. */
 function useTriviaStats() {
-  return useQuery({ queryKey: ['trivia', 'stats'], queryFn: getTriviaStats }).data ?? null;
+  return useTriviaStatsQuery().data ?? null;
 }
 
 /** The member's own trivia score on their profile. Only they see it. */

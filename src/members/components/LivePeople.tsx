@@ -6,11 +6,10 @@ import { Loading } from '../../components/Loading';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { useAuth } from '../../auth/useAuth';
-import type { MemberPage } from '../types';
-import { useLoad } from '../../hooks/useLoad';
+import { useMemberDirectory } from '../queries';
 
 export function LivePeople() {
-  const { user, loading, request } = useAuth();
+  const { user, loading } = useAuth();
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
@@ -21,12 +20,7 @@ export function LivePeople() {
     error,
     reload,
     query: people,
-  } = useLoad(
-    ['members', 'directory', search, page],
-    () => request<MemberPage>(`members?${params}`, 'GET'),
-    'Could not load the directory.',
-    { enabled: !loading && Boolean(user) },
-  );
+  } = useMemberDirectory(search, page, params, !loading && Boolean(user));
   const fetching = people.isLoading;
 
   return (

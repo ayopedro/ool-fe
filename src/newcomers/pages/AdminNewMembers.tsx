@@ -6,11 +6,8 @@ import { useAuth } from '../../auth/useAuth';
 import { hasAdminScope } from '../../auth/permissions';
 import { AdminPageHeader } from '../../layouts/AdminPageHeader';
 import { Loading } from '../../components/Loading';
-import { listNewcomers } from '../api/newcomers';
 import type { NewcomerStatus } from '../api/newcomers';
 import { NewcomerInsights } from '../components/NewcomerInsights';
-import { useLoad } from '../../hooks/useLoad';
-import { keepPreviousData } from '@tanstack/react-query';
 import { queryClient } from '../../lib/queryClient';
 import '../../site/pages/NewHere.css';
 import './AdminNewMembers.css';
@@ -18,6 +15,7 @@ import { AddNewMember } from '../components/AddNewMember';
 import { NewMemberDetail } from '../components/NewMemberDetail';
 import { NewcomerRow } from '../components/NewcomerRow';
 import { NewcomerStatusTabs } from '../components/NewcomerStatusTabs';
+import { useNewcomerList } from '../queries';
 
 /** The follow-up team's list of new members and first-time visitors. */
 export function AdminNewMembers() {
@@ -33,12 +31,7 @@ export function AdminNewMembers() {
   const openId = params.get('open');
 
   // Keep the last page while the next loads, so the counts stay put.
-  const list = useLoad(
-    ['newcomers', 'list', status, search, mine, page],
-    () => listNewcomers({ status: status || undefined, search, mine, page }),
-    'New members could not be loaded.',
-    { enabled: allowed, placeholderData: keepPreviousData },
-  );
+  const list = useNewcomerList(status, search, mine, page, allowed);
   const current = { value: list.query.isPlaceholderData ? null : list.data, error: list.error };
   // The list, its counts and the insights all change together.
   const refresh = () => {

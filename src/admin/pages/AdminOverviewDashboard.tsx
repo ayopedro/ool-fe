@@ -1,8 +1,6 @@
 import { Loading } from '../../components/Loading';
 import { StackedColumns } from '../../components/StackedColumns';
 import { useAuth } from '../../auth/useAuth';
-import { useLoad } from '../../hooks/useLoad';
-import { getAdminDashboard } from '../dashboard';
 import { activitySeries, shortDate } from '../dashboardFormat';
 import { OverviewHero } from '../components/overview/OverviewHero';
 import { OverviewStats } from '../components/overview/OverviewStats';
@@ -15,15 +13,11 @@ import { ComingUpPanel } from '../components/overview/ComingUpPanel';
 import { LatestUpdatesPanel } from '../components/overview/LatestUpdatesPanel';
 import './AdminDashboard.css';
 import './AdminOverviewDashboard.css';
+import { useAdminDashboard } from '../queries';
 
 export function AdminOverviewDashboard() {
   const { user, loading } = useAuth();
-  const { data, error, reload } = useLoad(
-    ['admin', 'dashboard'],
-    getAdminDashboard,
-    'The overview could not be loaded.',
-    { enabled: !loading && Boolean(user) },
-  );
+  const { data, error, reload } = useAdminDashboard(!loading && Boolean(user));
   const attention = data?.attention.reduce((sum, item) => sum + item.count, 0) ?? 0;
 
   return (

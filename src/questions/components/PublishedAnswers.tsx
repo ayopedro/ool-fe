@@ -1,18 +1,15 @@
 import { useState } from 'react';
-import { type QuestionAudience, getPublished, AUDIENCE_LABELS } from '../api/questions';
-import { useQuery } from '@tanstack/react-query';
+import { type QuestionAudience, AUDIENCE_LABELS } from '../api/questions';
 import { HelpCircle, ChevronDown } from 'lucide-react';
 import { Loading } from '../../components/Loading';
 import { Pagination } from '../../components/Pagination';
+import { usePublishedAnswers } from '../queries';
 
 export function PublishedAnswers() {
   const [audience, setAudience] = useState<QuestionAudience | ''>('');
   const [page, setPage] = useState(1);
   // If answers can't load, show none rather than an error.
-  const published = useQuery({
-    queryKey: ['questions', 'published', audience, page],
-    queryFn: () => getPublished(audience, page),
-  });
+  const published = usePublishedAnswers(audience, page);
   const data = published.isError
     ? { data: [], total: 0, page: 1, pageSize: 25, totalPages: 0 }
     : (published.data ?? null);

@@ -8,36 +8,20 @@ import { Pagination } from '../../components/Pagination';
 import { PAGE_SIZE } from '../../components/pageSize';
 import { ActivityFeed } from '../components/ActivityFeed';
 import { actionName } from '../activityActions';
-import { useLoad } from '../../hooks/useLoad';
-import { useQuery } from '@tanstack/react-query';
 import '../components/ActivityFeed.css';
+import { useAuditEvents, useAuditActions } from '../queries';
 
-type AuditEvent = {
-  id: string;
-  action: string;
-  userId: string;
-  actor?: string;
-  targetLabel?: string | null;
-  targetId?: string | null;
-  createdAt: string;
-};
-type ActionCount = { action: string; count: number };
 const limit = PAGE_SIZE;
 
 export function AdminAudit() {
-  const { user, loading, request } = useAuth();
+  const { user, loading } = useAuth();
   const allowed = hasAdminScope(user, 'audit:read');
   const [offset, setOffset] = useState(0);
   const [action, setAction] = useState('');
   // One person's trail, page visits included: where they went and where they got stuck.
   const [person, setPerson] = useState<{ id: string; name: string } | null>(null);
   // The action filter still works without counts, so a failure just leaves it short.
-  const actions =
-    useQuery({
-      queryKey: ['audit', 'actions'],
-      queryFn: () => request<ActionCount[]>('audit/actions'),
-      enabled: allowed,
-    }).data ?? null;
+  const actions = useAuditActions(allowed).data ?? null;
   const query = new URLSearchParams({ limit: String(limit), offset: String(offset) });
   if (action) query.set('action', action);
   if (person) query.set('userId', person.id);
@@ -45,12 +29,7 @@ export function AdminAudit() {
     data: events,
     error,
     reload,
-  } = useLoad(
-    ['audit', 'events', limit, offset, action, person?.id],
-    () => request<AuditEvent[]>(`audit?${query}`),
-    'Could not load audit events.',
-    { enabled: allowed },
-  );
+  } = useAuditEvents(query, limit, offset, action, person?.id, allowed);
 
   const options = [...(actions ?? [])].sort((a, b) =>
     actionName(a.action).localeCompare(actionName(b.action)),

@@ -5,29 +5,20 @@ import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ArrowLeft, Plus } from 'lucide-react';
 import { useConfirmation } from '../../components/useConfirmation';
-import { closeOffer, getMyActivity } from '../api/help-bank';
+import { closeOffer } from '../api/help-bank';
 import { offerTypeLabels, requestStatusLabels } from '../labels';
 import { MyOfferItem } from '../components/MyOfferItem';
 import { dayDate as date } from '../reviewFormat';
 import { errorMessage } from '../../lib/errors';
-import { useLoad } from '../../hooks/useLoad';
 import './HelpBank.css';
+import { useMyActivity } from '../queries';
 
 export function HelpBankActivity() {
   const hb = usePortalPath();
   const confirm = useConfirmation();
   const [busy, setBusy] = useState<string | null>(null);
 
-  const {
-    data: activity,
-    setData: setActivity,
-    error,
-    reload,
-  } = useLoad(
-    ['help-bank', 'my-activity'],
-    () => getMyActivity(),
-    'Your activity could not be loaded.',
-  );
+  const { data: activity, setData: setActivity, error, reload } = useMyActivity();
 
   async function close(id: string, title: string) {
     if (

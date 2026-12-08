@@ -4,24 +4,19 @@ import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { HandHeart } from 'lucide-react';
 import { useAuth } from '../../auth/useAuth';
-import { getPrayerWall, setPrayed } from '../api/prayer';
+import { setPrayed } from '../api/prayer';
 import type { PrayerWallItem } from '../api/prayer';
 import { errorMessage } from '../../lib/errors';
-import { usePagedList } from '../../hooks/usePagedList';
 import './Prayer.css';
 import { type Status, timeAgo } from '../timeAgo';
+import { usePrayerWall } from '../queries';
 
 /** Every prayer request: "Open" until someone prays, then "Prayed for". `embedded` drops the page heading (used as a tab on the Intercessors wall). */
 export function PrayerWall({ embedded = false }: { embedded?: boolean }) {
   const { user } = useAuth();
   const [status, setStatus] = useState<Status>('open');
   const [busy, setBusy] = useState<string | null>(null);
-  const wall = usePagedList(
-    ['prayer', 'wall', status, user?.id],
-    (offset: number | null) => getPrayerWall(status, offset ?? 0),
-    (page) => page.nextOffset,
-    'The prayer wall could not be loaded.',
-  );
+  const wall = usePrayerWall(status, user?.id);
   // Requests move between the lists as people pray, so a later page can repeat one.
   const items =
     wall.items &&
