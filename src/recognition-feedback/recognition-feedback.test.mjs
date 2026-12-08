@@ -27,9 +27,11 @@ before(async () => {
     '/src/pages/RecognitionFeedback.tsx',
   ));
   ({ PortalLayout } = await server.ssrLoadModule('/src/components/PortalLayout.tsx'));
-  ({ NotificationTarget } = await server.ssrLoadModule('/src/pages/Notifications.tsx'));
+  ({ NotificationTarget } = await server.ssrLoadModule(
+    '/src/notifications/components/NotificationTarget.tsx',
+  ));
   ({ AppRoutes } = await server.ssrLoadModule('/src/App.tsx'));
-  notificationsApi = await server.ssrLoadModule('/src/notifications/api.ts');
+  notificationsApi = await server.ssrLoadModule('/src/notifications/api/notifications.ts');
 });
 
 after(async () => {

@@ -17,7 +17,7 @@ before(async () => {
     server: { middlewareMode: true },
     appType: 'custom',
   });
-  api = await server.ssrLoadModule('/src/notifications/api.ts');
+  api = await server.ssrLoadModule('/src/notifications/api/notifications.ts');
 });
 
 after(async () => {

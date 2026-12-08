@@ -31,7 +31,7 @@ import { churchLogo } from '../data/homeContent';
 import { useAuth } from '../auth/useAuth';
 import { hasAdminScope } from '../auth/permissions';
 import { adminLandingPath } from './adminNavigation';
-import { useUnreadNotifications } from '../notifications/useUnreadNotifications';
+import { useUnreadNotifications } from '../notifications/queries';
 import { getPrayerAccess } from '../prayer/api';
 import { getQuestionAccess } from '../questions/api';
 import { WelcomeStep } from '../members/WelcomeStep';

@@ -1,65 +1,16 @@
-import { authenticatedRequest } from '../auth/session';
-
-export type NotificationType =
-  | 'ANNOUNCEMENT'
-  | 'EVENT_REMINDER'
-  | 'FELLOWSHIP_POST'
-  | 'FELLOWSHIP_REPLY'
-  | 'RECOGNITION'
-  | 'REACTION'
-  | 'COMMENT'
-  | 'DEPARTMENT_POST'
-  | 'MEMBERSHIP'
-  | 'MENTION'
-  | 'GROUP_POST'
-  | 'NEWCOMER'
-  | 'ROSTER'
-  | 'QUESTION_ASKED'
-  | 'QUESTION_ANSWERED'
-  | 'REPORT';
-
-export type Notification = {
-  id: string;
-  type: NotificationType;
-  title: string;
-  body: string;
-  createdAt: string;
-  readAt: string | null;
-  target: {
-    kind:
-      | 'ANNOUNCEMENT'
-      | 'EVENT'
-      | 'FELLOWSHIP_POST'
-      | 'RECOGNITION'
-      | 'MEMBER_POST'
-      | 'TESTIMONY'
-      | 'DEPARTMENT_POST'
-      | 'GROUP'
-      | 'FELLOWSHIP'
-      | 'DEPARTMENT'
-      | 'NEWCOMER'
-      | 'QUESTION'
-      | 'REPORT';
-    id: string;
-    fellowshipId?: string;
-  };
-};
-
-export type NotificationPage = {
-  items: Notification[];
-  nextCursor: string | null;
-};
-export type NotificationPreferences = {
-  mutedTypes: NotificationType[];
-  mutedFellowshipIds: string[];
-};
-export type NotificationFellowship = { id: string; name: string; slug: string };
+import { authenticatedRequest } from '../../auth/session';
+import type {
+  Notification,
+  NotificationFellowship,
+  NotificationPage,
+  NotificationPreferences,
+  NotificationStatus,
+  NotificationType,
+} from './types';
 
 async function request<T>(path: string, method: 'GET' | 'PATCH' | 'PUT' = 'GET', body?: object) {
   return authenticatedRequest<T>(path, method, body);
 }
-
-export type NotificationStatus = 'unread' | 'read';
 
 export function getNotifications(cursor?: string, status?: NotificationStatus, limit = 20) {
   const query = new URLSearchParams({ limit: String(limit) });

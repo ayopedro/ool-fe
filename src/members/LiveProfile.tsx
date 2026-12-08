@@ -26,7 +26,7 @@ import {
 } from '../auth/formSchemas';
 import { applyServerErrors, formErrorMessage, serverFieldMessage } from '../auth/formErrors';
 import { FormError } from '../components/FormError';
-import { NotificationPreferences } from '../notifications/NotificationPreferences';
+import { NotificationPreferences } from '../notifications/components/NotificationPreferences';
 import type { OwnMember } from './types';
 import { BlockedPeople } from '../safety/Blocking';
 import { errorMessage } from '../lib/errors';

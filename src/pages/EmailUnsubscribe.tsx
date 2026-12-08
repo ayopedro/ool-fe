@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ApiError } from '../auth/api';
-import { unsubscribeFromEmail } from '../notifications/emails';
+import { unsubscribeFromEmail } from '../notifications/api/emails';
 import { errorMessage } from '../lib/errors';
 import './Newsletter.css';
 

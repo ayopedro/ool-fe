@@ -1,22 +1,6 @@
-import { apiRequest } from '../auth/api';
-import { authenticatedRequest } from '../auth/session';
-
-/** What a member chose, and whether the church sends each kind at all. */
-export type EmailPreferences = {
-  weeklySummary: boolean;
-  eventReminders: boolean;
-  summaryEnabled: boolean;
-  /** 0 = Sunday … 6 = Saturday, UK time. */
-  summaryDay: number;
-  summaryTime: string;
-  remindersEnabled: boolean;
-};
-
-/** When the weekly summary goes, set by admins. */
-export type MemberEmailSettings = Pick<
-  EmailPreferences,
-  'summaryEnabled' | 'summaryDay' | 'summaryTime' | 'remindersEnabled'
->;
+import { apiRequest } from '../../auth/api';
+import { authenticatedRequest } from '../../auth/session';
+import type { EmailPreferences, MemberEmailSettings } from './types';
 
 export const WEEKDAYS = [
   'Sunday',

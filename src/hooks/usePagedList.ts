@@ -1,10 +1,34 @@
 import {
   type InfiniteData,
+  type QueryClient,
   type QueryKey,
   useInfiniteQuery,
   useQueryClient,
 } from '@tanstack/react-query';
 import { errorMessage } from '../lib/errors';
+
+/**
+ * Changes the items of a list loaded with `usePagedList`, outside the hook
+ * (from a mutation, say). All loaded items move to the first page, so later
+ * pages keep loading from where they were.
+ */
+export function setPagedItems<P extends { items: unknown[] }, C>(
+  queryClient: QueryClient,
+  queryKey: QueryKey,
+  update: (items: P['items'][number][]) => P['items'][number][],
+) {
+  queryClient.setQueryData<InfiniteData<P, C | null>>(
+    queryKey,
+    (data) =>
+      data && {
+        pages: data.pages.map((page, index) => ({
+          ...page,
+          items: index === 0 ? update(data.pages.flatMap((each) => each.items)) : [],
+        })),
+        pageParams: data.pageParams,
+      },
+  );
+}
 
 /**
  * A list loaded a page at a time ("Load more") through the shared TanStack
@@ -46,17 +70,7 @@ export function usePagedList<P extends { items: unknown[] }, C>(
     },
     /** Changes the loaded items in place (after adding, editing or removing one). */
     setItems(update: (items: Item[]) => Item[]) {
-      queryClient.setQueryData<InfiniteData<P, C | null>>(
-        queryKey,
-        (data) =>
-          data && {
-            pages: data.pages.map((page, index) => ({
-              ...page,
-              items: index === 0 ? update(data.pages.flatMap((each) => each.items as Item[])) : [],
-            })),
-            pageParams: data.pageParams,
-          },
-      );
+      setPagedItems<P, C>(queryClient, queryKey, update);
     },
     query,
   };

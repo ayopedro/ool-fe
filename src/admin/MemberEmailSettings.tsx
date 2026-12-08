@@ -8,8 +8,8 @@ import {
   scheduleLabel,
   sendTestSummary,
   WEEKDAYS,
-} from '../notifications/emails';
-import type { MemberEmailSettings as Settings } from '../notifications/emails';
+} from '../notifications/api/emails';
+import type { MemberEmailSettings as Settings } from '../notifications/api/types';
 import { errorMessage } from '../lib/errors';
 import { useLoad } from '../hooks/useLoad';
 

@@ -6,7 +6,7 @@ import { isWorker } from '../auth/permissions';
 import { GroupCover } from '../components/GroupCard';
 import { Loading } from '../components/Loading';
 import { ProfilePhoto } from './ProfilePhoto';
-import { saveEmailPreferences } from '../notifications/emails';
+import { saveEmailPreferences } from '../notifications/api/emails';
 import { errorMessage } from '../lib/errors';
 import { useQuery } from '@tanstack/react-query';
 import './WelcomeStep.css';

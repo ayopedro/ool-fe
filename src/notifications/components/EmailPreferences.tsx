@@ -1,30 +1,23 @@
-import { useState } from 'react';
 import { toast } from 'sonner';
-import { Loading } from '../components/Loading';
-import { getEmailPreferences, saveEmailPreferences, scheduleLabel } from './emails';
-import { errorMessage } from '../lib/errors';
-import { useLoad } from '../hooks/useLoad';
+import { Loading } from '../../components/Loading';
+import { errorMessage } from '../../lib/errors';
+import { scheduleLabel } from '../api/emails';
+import { useSaveEmailPreferences } from '../mutations';
+import { useEmailPreferences } from '../queries';
 
 /** The weekly summary and event reminder emails: both off until the member turns them on. */
 export function EmailPreferences() {
-  const {
-    data: preferences,
-    setData: setPreferences,
-    error,
-  } = useLoad(['email-preferences'], getEmailPreferences, 'Email settings could not be loaded.');
-  const [busy, setBusy] = useState(false);
+  const { data: preferences, error } = useEmailPreferences();
+  const save = useSaveEmailPreferences();
+  const busy = save.isPending;
 
-  async function change(changes: Parameters<typeof saveEmailPreferences>[0]) {
+  function change(changes: Parameters<typeof save.mutate>[0]) {
     if (busy) return;
-    setBusy(true);
-    try {
-      setPreferences(await saveEmailPreferences(changes));
-      toast.success('Email settings saved.');
-    } catch (failure) {
-      toast.error(errorMessage(failure, 'Your email settings could not be saved.'));
-    } finally {
-      setBusy(false);
-    }
+    save.mutate(changes, {
+      onSuccess: () => toast.success('Email settings saved.'),
+      onError: (failure) =>
+        toast.error(errorMessage(failure, 'Your email settings could not be saved.')),
+    });
   }
 
   if (error)
@@ -65,9 +58,7 @@ export function EmailPreferences() {
               type="checkbox"
               checked={option.on}
               disabled={busy}
-              onChange={(event) => {
-                void change({ [option.key]: event.target.checked });
-              }}
+              onChange={(event) => change({ [option.key]: event.target.checked })}
             />{' '}
             Email me
           </span>

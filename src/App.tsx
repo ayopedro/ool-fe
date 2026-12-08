@@ -18,7 +18,7 @@ import { GroupDetail, Groups } from './pages/Groups';
 import { Login } from './pages/Login';
 import { SignUp } from './pages/SignUp';
 import { PasswordRecovery } from './pages/PasswordRecovery';
-import { Notifications } from './pages/Notifications';
+import { Notifications } from './notifications/pages/Notifications';
 import { PostDetail } from './pages/PostDetail';
 import { AnnouncementDetail, Visit, Events, Gallery, Pastors } from './pages/ChurchPages';
 import { Testimony, Give, Resources } from './pages/Connect';

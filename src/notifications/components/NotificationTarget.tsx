@@ -1,0 +1,102 @@
+import { Link } from 'react-router-dom';
+import { feedPostLink } from '../../feed/api';
+import type { Notification } from '../api/types';
+
+/** The link from a notification to what it is about, or nothing when there is nowhere to go. */
+export function NotificationTarget({
+  target,
+  type,
+  onOpen,
+}: {
+  target: Notification['target'];
+  type?: Notification['type'];
+  onOpen?: () => void;
+}) {
+  // Comments and mentions open the post itself, with its comments, on the feed.
+  if (
+    target.id &&
+    (type === 'COMMENT' || type === 'MENTION') &&
+    (target.kind === 'ANNOUNCEMENT' ||
+      target.kind === 'RECOGNITION' ||
+      target.kind === 'MEMBER_POST')
+  ) {
+    return (
+      <Link onClick={onOpen} to={feedPostLink(target.kind, target.id)}>
+        View post →
+      </Link>
+    );
+  }
+  if (target.kind === 'FELLOWSHIP_POST' && target.fellowshipId) {
+    return (
+      <Link onClick={onOpen} to={`/fellowships/${encodeURIComponent(target.fellowshipId)}`}>
+        Visit fellowship wall →
+      </Link>
+    );
+  }
+  if (!target.id) return null;
+  if (target.kind === 'QUESTION')
+    return type === 'QUESTION_ASKED' ? (
+      <Link onClick={onOpen} to="/portal/question-bank">
+        Open the question bank →
+      </Link>
+    ) : (
+      <Link onClick={onOpen} to="/portal/ask">
+        See the answer →
+      </Link>
+    );
+  if (target.kind === 'EVENT')
+    return (
+      <Link onClick={onOpen} to={`/events/${encodeURIComponent(target.id)}`}>
+        View event →
+      </Link>
+    );
+  if (target.kind === 'ANNOUNCEMENT')
+    return (
+      <Link onClick={onOpen} to={`/announcements/${encodeURIComponent(target.id)}`}>
+        View announcement →
+      </Link>
+    );
+  if (target.kind === 'GROUP')
+    return (
+      <Link onClick={onOpen} to={`/portal/groups/${encodeURIComponent(target.id)}`}>
+        View group →
+      </Link>
+    );
+  if (target.kind === 'FELLOWSHIP')
+    return (
+      <Link onClick={onOpen} to={`/portal/fellowships/${encodeURIComponent(target.id)}`}>
+        View fellowship →
+      </Link>
+    );
+  if (target.kind === 'DEPARTMENT' || target.kind === 'DEPARTMENT_POST')
+    return (
+      <Link onClick={onOpen} to={`/portal/departments/${encodeURIComponent(target.id)}`}>
+        Open department wall →
+      </Link>
+    );
+  if (target.kind === 'RECOGNITION')
+    return (
+      <Link onClick={onOpen} to={`/portal/recognitions/${encodeURIComponent(target.id)}`}>
+        View recognition →
+      </Link>
+    );
+  if (target.kind === 'MEMBER_POST')
+    return (
+      <Link onClick={onOpen} to={feedPostLink('MEMBER_POST', target.id)}>
+        View post →
+      </Link>
+    );
+  if (target.kind === 'REPORT')
+    return (
+      <Link onClick={onOpen} to="/admin/reports">
+        Review →
+      </Link>
+    );
+  if (target.kind === 'NEWCOMER')
+    return (
+      <Link onClick={onOpen} to={`/admin/new-members?open=${encodeURIComponent(target.id)}`}>
+        Follow up →
+      </Link>
+    );
+  return null;
+}

@@ -28,7 +28,9 @@ before(async () => {
   ({ PortalLayout } = await server.ssrLoadModule('/src/components/PortalLayout.tsx'));
   ({ SiteNavigation } = await server.ssrLoadModule('/src/components/SiteNavigation.tsx'));
   ({ SiteLayout } = await server.ssrLoadModule('/src/components/SiteLayout.tsx'));
-  ({ NotificationTarget } = await server.ssrLoadModule('/src/pages/Notifications.tsx'));
+  ({ NotificationTarget } = await server.ssrLoadModule(
+    '/src/notifications/components/NotificationTarget.tsx',
+  ));
   ({ Login } = await server.ssrLoadModule('/src/pages/Login.tsx'));
   ({ AppRoutes } = await server.ssrLoadModule('/src/App.tsx'));
   ({ FellowshipDirectory } = await server.ssrLoadModule('/src/pages/Fellowships.tsx'));
