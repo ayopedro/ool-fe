@@ -6,6 +6,7 @@ export type Department = {
   description: string;
   leaderName: string;
   leaderMemberId: string | null;
+  leaderUserId?: string | null;
   activities: string[];
   image: string | null;
   hue: string | null;

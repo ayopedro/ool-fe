@@ -1,7 +1,7 @@
 import { useAuth } from '../auth/useAuth';
 import { useLoad } from '../hooks/useLoad';
 import type { Scope } from './scopes';
-import type { AccountTypeCounts, Profile } from './types';
+import type { AccountTypeCounts, Profile, UserAccess } from './types';
 
 export function useAccessSettings() {
   const { request } = useAuth();
@@ -24,5 +24,16 @@ export function useAccountTypeCounts() {
     ['access', 'account-types'],
     () => request<AccountTypeCounts>('access/account-types'),
     'Could not load account types.',
+  );
+}
+
+/** One person's account type and roles, when they're known up front rather than searched for. */
+export function useUserAccess(userId: string | null) {
+  const { request } = useAuth();
+  return useLoad(
+    ['access', 'user', userId],
+    () => request<UserAccess>(`access/users/${encodeURIComponent(userId ?? '')}`),
+    'Could not load their access.',
+    { enabled: Boolean(userId) },
   );
 }

@@ -7,16 +7,21 @@ import { accessRoles } from './accessOptions';
 import type { AccessAccount } from './components/AccessAccountSearch';
 import type { AccessRole, Profile, UserAccess } from './types';
 
+/** Someone already chosen, such as a new department leader, so there's no need to search. */
+export type AccessStart = { account: AccessAccount; target: UserAccess };
+
 /** Finding a person and changing their account type and permission roles. */
-export function useAssignAccess(profiles: Profile[], onDone: () => void) {
+export function useAssignAccess(profiles: Profile[], onDone: () => void, start?: AccessStart) {
   const { request } = useAuth();
   const confirm = useConfirmation();
   const [busy, setBusy] = useState(false);
   const [lookupError, setLookupError] = useState<string | null>(null);
-  const [account, setAccount] = useState<AccessAccount | null>(null);
-  const [target, setTarget] = useState<UserAccess | null>(null);
-  const [roles, setRoles] = useState<AccessRole[]>(['member']);
-  const [profileIds, setProfileIds] = useState<string[]>([]);
+  const [account, setAccount] = useState<AccessAccount | null>(start?.account ?? null);
+  const [target, setTarget] = useState<UserAccess | null>(start?.target ?? null);
+  const [roles, setRoles] = useState<AccessRole[]>(start ? accessRoles(start.target) : ['member']);
+  const [profileIds, setProfileIds] = useState<string[]>(
+    start?.target.permissionProfiles.map(({ id }) => id) ?? [],
+  );
 
   async function findUser(id: string, selected: AccessAccount | null = null) {
     if (busy || !id) return;
@@ -72,7 +77,7 @@ export function useAssignAccess(profiles: Profile[], onDone: () => void) {
     const summary = `${roles[0]} account${isAdminTarget ? ` with ${assignedProfiles.map((profile) => `“${profile.name}”`).join(', ')}` : ''}`;
     if (
       !(await confirm({
-        message: `Make ${account ? `${account.name} (${account.email})` : `user ${target.id}`} ${summary}?`,
+        message: `Make ${account ? `${account.name}${account.email ? ` (${account.email})` : ''}` : `user ${target.id}`} ${summary}?`,
         confirmLabel: 'Change access',
       }))
     )

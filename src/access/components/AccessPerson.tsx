@@ -14,7 +14,7 @@ export function AccessPerson({ state, target }: { state: AssignAccessState; targ
       </span>
       <div className="access-account-text">
         <strong>{displayName}</strong>
-        {account && <span>{account.email}</span>}
+        {account?.email && <span>{account.email}</span>}
         <span className="access-badges">
           {!target.isSuperAdmin &&
             currentRoles.map((item) => (

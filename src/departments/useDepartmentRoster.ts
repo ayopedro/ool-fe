@@ -22,6 +22,8 @@ export function useDepartmentRoster(department: Department) {
   const searchError = found.error;
   const [busy, setBusy] = useState(false);
   const [leaderId, setLeaderId] = useState(department.leaderMemberId ?? null);
+  /** The leader just chosen here, so whoever manages access can review theirs. */
+  const [newLeader, setNewLeader] = useState<{ userId: string; name: string } | null>(null);
 
   /** Choose the department's leader from its members, or leave it without one. */
   async function lead(memberId: string | null, name: string) {
@@ -39,10 +41,13 @@ export function useDepartmentRoster(department: Department) {
       return;
     setBusy(true);
     try {
-      await request(`departments/${encodeURIComponent(department.id)}`, 'PATCH', {
-        leaderMemberId: memberId,
-      });
+      const saved = await request<Department>(
+        `departments/${encodeURIComponent(department.id)}`,
+        'PATCH',
+        { leaderMemberId: memberId },
+      );
       setLeaderId(memberId);
+      setNewLeader(memberId && saved.leaderUserId ? { userId: saved.leaderUserId, name } : null);
       toast.success(
         memberId ? `${name} now leads the department.` : 'The department has no leader now.',
       );
@@ -98,6 +103,8 @@ export function useDepartmentRoster(department: Department) {
     busy,
     leaderId,
     lead,
+    newLeader,
+    dismissNewLeader: () => setNewLeader(null),
     change,
   };
 }

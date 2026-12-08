@@ -1,14 +1,20 @@
 import type { Profile } from '../types';
 import { Modal } from '../../components/Modal';
-import { useAssignAccess } from '../useAssignAccess';
+import { type AccessStart, useAssignAccess } from '../useAssignAccess';
 import { AccessLookup } from './AccessLookup';
 import { AccessPerson } from './AccessPerson';
 import { AccessRoleFields } from './AccessRoleFields';
 
-type Props = { profiles: Profile[]; canManage: boolean; onClose: () => void };
+type Props = {
+  profiles: Profile[];
+  canManage: boolean;
+  onClose: () => void;
+  /** Opens on this person instead of the search. */
+  start?: AccessStart;
+};
 
-export function AssignAccessModal({ profiles, canManage, onClose }: Props) {
-  const state = useAssignAccess(profiles, onClose);
+export function AssignAccessModal({ profiles, canManage, onClose, start }: Props) {
+  const state = useAssignAccess(profiles, onClose, start);
   const { target, busy } = state;
   const editing = target && canManage && !target.isSuperAdmin;
   return (
