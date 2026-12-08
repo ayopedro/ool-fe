@@ -1,68 +1,10 @@
-import {
-  type WallPost,
-  type WallTarget,
-  type WallThread,
-  replyToWallPost,
-  getWallReplies,
-} from '../wall';
-import { Avatar } from '../../components/Avatar';
-import { when } from '../wallFormat';
-import { ReportButton } from '../../safety/components/ReportButton';
-import { Trash2, Send, MessageCircle } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { type WallPost, type WallTarget, type WallThread, getWallReplies } from '../wall';
+import { MessageCircle } from 'lucide-react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { errorMessage } from '../../lib/errors';
-
-export function PostBody({
-  post,
-  busy,
-  onDelete,
-  reportKind,
-  onBlocked,
-}: {
-  post: WallPost;
-  busy: string | null;
-  onDelete: (post: WallPost) => void;
-  reportKind: 'GROUP_POST' | 'DEPARTMENT_POST';
-  onBlocked: () => void;
-}) {
-  return (
-    <>
-      <Avatar
-        className="dept-wall-avatar"
-        name={post.author.name}
-        photoUrl={post.author.photoUrl}
-      />
-      <div className="dept-wall-post-main">
-        <p className="dept-wall-byline">
-          <strong>{post.author.name}</strong>
-          <time dateTime={post.createdAt}>{when(post.createdAt)}</time>
-        </p>
-        <p className="dept-wall-content">{post.content}</p>
-      </div>
-      {!post.isOwner && (
-        <ReportButton
-          kind={reportKind}
-          id={post.id}
-          author={{ memberId: post.author.id, displayName: post.author.name }}
-          onBlocked={onBlocked}
-        />
-      )}
-      {post.canDelete && (
-        <button
-          className="dept-wall-delete"
-          type="button"
-          aria-label={post.parentId ? 'Delete reply' : 'Delete post'}
-          title={post.parentId ? 'Delete reply' : 'Delete post'}
-          disabled={busy === post.id}
-          onClick={() => onDelete(post)}
-        >
-          <Trash2 size={15} aria-hidden="true" />
-        </button>
-      )}
-    </>
-  );
-}
+import { PostBody } from './WallPostBody';
+import { WallReplyForm } from './WallReplyForm';
 
 export function WallThreadItem({
   department,
@@ -83,30 +25,8 @@ export function WallThreadItem({
 }) {
   const reportKind = department.kind === 'groups' ? 'GROUP_POST' : 'DEPARTMENT_POST';
   const [replying, setReplying] = useState(false);
-  const [draft, setDraft] = useState('');
-  const [sending, setSending] = useState(false);
   const [loading, setLoading] = useState(false);
   const hidden = thread.replyCount - thread.replies.length;
-
-  async function send(event: FormEvent) {
-    event.preventDefault();
-    const content = draft.trim();
-    if (!content || sending) return;
-    setSending(true);
-    try {
-      const reply = await replyToWallPost(department, thread.id, content);
-      onChange((current) => ({
-        ...current,
-        replies: [...current.replies, reply],
-        replyCount: current.replyCount + 1,
-      }));
-      setDraft('');
-    } catch (failure) {
-      toast.error(errorMessage(failure, 'Your reply could not be sent.'));
-    } finally {
-      setSending(false);
-    }
-  }
 
   async function more() {
     if (loading || !thread.repliesNextCursor) return;
@@ -170,33 +90,17 @@ export function WallThreadItem({
       )}
       {canPost &&
         (replying ? (
-          <form
-            className="dept-wall-reply-form"
-            onSubmit={(event) => {
-              void send(event);
-            }}
-          >
-            <label className="sr-only" htmlFor={`reply-${thread.id}`}>
-              Reply to {thread.author.name}
-            </label>
-            <textarea
-              id={`reply-${thread.id}`}
-              rows={1}
-              value={draft}
-              autoFocus
-              placeholder="Write a reply…"
-              onChange={(event) => setDraft(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' && !event.shiftKey) {
-                  event.preventDefault();
-                  event.currentTarget.form?.requestSubmit();
-                }
-              }}
-            />
-            <button type="submit" aria-label="Send reply" disabled={!draft.trim() || sending}>
-              <Send size={15} aria-hidden="true" />
-            </button>
-          </form>
+          <WallReplyForm
+            department={department}
+            thread={thread}
+            onReply={(reply) =>
+              onChange((current) => ({
+                ...current,
+                replies: [...current.replies, reply],
+                replyCount: current.replyCount + 1,
+              }))
+            }
+          />
         ) : (
           <button
             className="dept-wall-link dept-wall-reply-toggle"
