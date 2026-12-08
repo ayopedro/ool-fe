@@ -25,9 +25,10 @@ import { readCampaigns, removeCampaign, saveCampaign } from '../newsletter/campa
 import type { CampaignRecord } from '../newsletter/campaigns';
 import './Newsletter.css';
 import { AdminPageHeader } from '../components/AdminPageHeader';
+import { errorMessage } from '../lib/errors';
 
 function messageFor(failure: unknown) {
-  return failure instanceof Error ? failure.message : 'Something went wrong. Please try again.';
+  return errorMessage(failure, 'Something went wrong. Please try again.');
 }
 
 export function Newsletter() {
@@ -39,10 +40,7 @@ export function Newsletter() {
     reset,
     setError: setFieldError,
     formState: { errors },
-  } = useForm<Values>({
-    resolver: zodResolver(schema),
-    defaultValues: { email: '' },
-  });
+  } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { email: '' } });
   const [busy, setBusy] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
@@ -238,9 +236,7 @@ function NewsletterEditor({ userId }: { userId: string }) {
     formState: { errors },
   } = useForm<{ selectedId: string }>({
     resolver: zodResolver(
-      z.object({
-        selectedId: z.string().min(1, 'Select a published newsletter.'),
-      }),
+      z.object({ selectedId: z.string().min(1, 'Select a published newsletter.') }),
     ),
     defaultValues: { selectedId: '' },
   });
@@ -250,10 +246,7 @@ function NewsletterEditor({ userId }: { userId: string }) {
   const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState<{
-    records: CampaignRecord[];
-    error: string | null;
-  }>(() => {
+  const [saved, setSaved] = useState<{ records: CampaignRecord[]; error: string | null }>(() => {
     try {
       return { records: readCampaigns(userId), error: null };
     } catch (failure) {

@@ -11,8 +11,8 @@ test('reads a clock time the way people write it', () => {
 
 test('adds the end time when the event has a length', () => {
   assert.equal(timesLabel('19:00'), '7pm');
-  assert.equal(timesLabel('19:00', 120), '7pm - 9pm');
-  assert.equal(timesLabel('09:00', 105), '9am - 10:45am');
-  assert.equal(timesLabel('23:30', 60), '11:30pm - 12:30am');
+  assert.equal(timesLabel('19:00', 120), '7pm – 9pm');
+  assert.equal(timesLabel('09:00', 105), '9am – 10:45am');
+  assert.equal(timesLabel('23:30', 60), '11:30pm – 12:30am');
   assert.equal(timesLabel(''), '');
 });

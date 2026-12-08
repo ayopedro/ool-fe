@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Loading } from '../components/Loading';
 import { usePortalPath } from '../hooks/usePortalPath';
 import { Link } from 'react-router-dom';
@@ -12,8 +12,9 @@ import {
   offerTypeLabels,
   requestStatusLabels,
 } from '../help-bank/api';
-import type { MyActivity } from '../help-bank/api';
 import { OfferCover } from './HelpBank';
+import { errorMessage } from '../lib/errors';
+import { useLoad } from '../hooks/useLoad';
 import './HelpBank.css';
 
 const date = (value: string) =>
@@ -22,30 +23,18 @@ const date = (value: string) =>
 export function HelpBankActivity() {
   const hb = usePortalPath();
   const confirm = useConfirmation();
-  const [activity, setActivity] = useState<MyActivity | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    getMyActivity()
-      .then((value) => {
-        if (active) {
-          setActivity(value);
-          setError(null);
-        }
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setError(
-            failure instanceof Error ? failure.message : 'Your activity could not be loaded.',
-          );
-      });
-    return () => {
-      active = false;
-    };
-  }, [attempt]);
+  const {
+    data: activity,
+    setData: setActivity,
+    error,
+    reload,
+  } = useLoad(
+    ['help-bank', 'my-activity'],
+    () => getMyActivity(),
+    'Your activity could not be loaded.',
+  );
 
   async function close(id: string, title: string) {
     if (
@@ -70,7 +59,7 @@ export function HelpBankActivity() {
       );
       toast.success('Offer closed.');
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'The offer could not be closed.');
+      toast.error(errorMessage(failure, 'The offer could not be closed.'));
     } finally {
       setBusy(null);
     }
@@ -89,14 +78,7 @@ export function HelpBankActivity() {
       {error ? (
         <div className="directory-empty" role="alert">
           <p>{error}</p>
-          <button
-            className="btn btn-small"
-            type="button"
-            onClick={() => {
-              setError(null);
-              setAttempt((n) => n + 1);
-            }}
-          >
+          <button className="btn btn-small" type="button" onClick={reload}>
             Try again
           </button>
         </div>

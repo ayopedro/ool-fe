@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Loading } from '../components/Loading';
 import { toast } from 'sonner';
 import {
@@ -18,6 +18,8 @@ import { hasAdminScope } from '../auth/permissions';
 import { AdminPageHeader } from '../components/AdminPageHeader';
 import { getChurchSettingsAdmin, saveChurchSettings } from '../settings/church';
 import type { BannerTone, ChurchSettings, GivingAccount, GivingReason } from '../settings/church';
+import { errorMessage } from '../lib/errors';
+import { useLoad } from '../hooks/useLoad';
 import '../components/SiteBanner.css';
 import './AdminChurchSettings.css';
 
@@ -51,29 +53,23 @@ const tones: { value: BannerTone; label: string; icon: typeof Info }[] = [
 export function AdminChurchSettings() {
   const { user, loading } = useAuth();
   const allowed = hasAdminScope(user, 'settings:manage');
-  const [form, setForm] = useState<ChurchSettings | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  const {
+    data: saved,
+    setData: setSaved,
+    error,
+    reload,
+  } = useLoad(
+    ['church-settings', 'admin'],
+    getChurchSettingsAdmin,
+    'Settings could not be loaded.',
+    { enabled: allowed },
+  );
+  // Unsaved changes; until there are any, the form shows what's saved.
+  const [draft, setDraft] = useState<ChurchSettings | null>(null);
+  const form = draft ?? saved;
+  const setForm = (update: (current: ChurchSettings | null) => ChurchSettings | null) =>
+    setDraft((current) => update(current ?? saved));
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    if (!allowed) return;
-    let active = true;
-    getChurchSettingsAdmin()
-      .then((value) => {
-        if (active) {
-          setForm(value);
-          setError(null);
-        }
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setError(failure instanceof Error ? failure.message : 'Settings could not be loaded.');
-      });
-    return () => {
-      active = false;
-    };
-  }, [allowed, attempt]);
 
   const set = <K extends keyof ChurchSettings>(key: K, value: ChurchSettings[K]) =>
     setForm((current) => current && { ...current, [key]: value });
@@ -140,10 +136,11 @@ export function AdminChurchSettings() {
     try {
       const { bannerUpdatedAt: _ignored, ...rest } = form;
       void _ignored;
-      setForm(await saveChurchSettings(rest));
+      setSaved(await saveChurchSettings(rest));
+      setDraft(null);
       toast.success('Church settings saved.');
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'Settings could not be saved.');
+      toast.error(errorMessage(failure, 'Settings could not be saved.'));
     } finally {
       setSaving(false);
     }
@@ -163,13 +160,7 @@ export function AdminChurchSettings() {
       ) : error ? (
         <p role="alert">
           {error}{' '}
-          <button
-            type="button"
-            onClick={() => {
-              setError(null);
-              setAttempt((n) => n + 1);
-            }}
-          >
+          <button type="button" onClick={reload}>
             Try again
           </button>
         </p>
@@ -393,9 +384,7 @@ export function AdminChurchSettings() {
                     <input
                       value={reason.reference ?? ''}
                       onChange={(event) =>
-                        setReason(index, {
-                          reference: text(event.target.value.toUpperCase()),
-                        })
+                        setReason(index, { reference: text(event.target.value.toUpperCase()) })
                       }
                       placeholder="TITHE"
                       maxLength={18}
@@ -417,9 +406,7 @@ export function AdminChurchSettings() {
                   <input
                     value={reason.description ?? ''}
                     onChange={(event) =>
-                      setReason(index, {
-                        description: text(event.target.value),
-                      })
+                      setReason(index, { description: text(event.target.value) })
                     }
                     placeholder="e.g. A tenth of your income, given to God"
                     maxLength={160}
@@ -434,12 +421,7 @@ export function AdminChurchSettings() {
                 onClick={() =>
                   set('givingReasons', [
                     ...reasons,
-                    {
-                      label: '',
-                      description: null,
-                      url: null,
-                      reference: null,
-                    },
+                    { label: '', description: null, url: null, reference: null },
                   ])
                 }
               >
@@ -536,9 +518,7 @@ export function AdminChurchSettings() {
                     <input
                       value={account.sortCode ?? ''}
                       onChange={(event) =>
-                        setAccount(index, {
-                          sortCode: text(event.target.value),
-                        })
+                        setAccount(index, { sortCode: text(event.target.value) })
                       }
                       placeholder="12-34-56"
                       maxLength={20}
@@ -550,9 +530,7 @@ export function AdminChurchSettings() {
                     <input
                       value={account.accountNumber ?? ''}
                       onChange={(event) =>
-                        setAccount(index, {
-                          accountNumber: text(event.target.value),
-                        })
+                        setAccount(index, { accountNumber: text(event.target.value) })
                       }
                       maxLength={34}
                       inputMode="numeric"
@@ -565,9 +543,7 @@ export function AdminChurchSettings() {
                     <input
                       value={account.reference ?? ''}
                       onChange={(event) =>
-                        setAccount(index, {
-                          reference: text(event.target.value),
-                        })
+                        setAccount(index, { reference: text(event.target.value) })
                       }
                       placeholder="TITHE + your name"
                       maxLength={60}

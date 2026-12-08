@@ -1,4 +1,5 @@
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { AuthContext } from '../auth/useAuth';
 import type { Celebration } from './celebrations';
 
@@ -7,35 +8,20 @@ type OwnMember = {
   dateOfBirth?: string | null;
   weddingDate?: string | null;
 };
-export type OwnCelebration = {
-  type: Celebration['type'];
-  years: number | null;
-};
+export type OwnCelebration = { type: Celebration['type']; years: number | null };
 
 /** The signed-in member's own celebration settings, and what (if anything) they celebrate today. */
 export function useOwnCelebrations(enabled: boolean) {
   const auth = useContext(AuthContext);
   const userId = auth?.user?.id;
   const request = auth?.request;
-  const [state, setState] = useState<{
-    userId?: string;
-    member: OwnMember | null;
-  }>({ member: null });
-  useEffect(() => {
-    if (!enabled || !userId || !request) return;
-    let active = true;
-    request<OwnMember>('members/me')
-      .then((member) => {
-        if (active) setState({ userId, member });
-      })
-      .catch(() => {
-        /* leave the prompt and banner hidden */
-      });
-    return () => {
-      active = false;
-    };
-  }, [enabled, userId, request]);
-  const member = state.userId === userId ? state.member : null;
+  // On failure the prompt and banner stay hidden.
+  const { data } = useQuery({
+    queryKey: ['members', 'me', userId],
+    queryFn: () => request!<OwnMember>('members/me'),
+    enabled: enabled && Boolean(userId && request),
+  });
+  const member = data ?? null;
   const [now] = useState(() => new Date());
   const onToday = (value?: string | null) => {
     const match = value ? /^(\d{4})-(\d{2})-(\d{2})/.exec(value) : null;
@@ -49,13 +35,7 @@ export function useOwnCelebrations(enabled: boolean) {
     birthday !== null
       ? { type: 'BIRTHDAY', years: null }
       : anniversary !== null
-        ? {
-            type: 'WEDDING_ANNIVERSARY',
-            years: anniversary > 0 ? anniversary : null,
-          }
+        ? { type: 'WEDDING_ANNIVERSARY', years: anniversary > 0 ? anniversary : null }
         : null;
-  return {
-    sharing: member ? Boolean(member.celebrationsVisible) : null,
-    today,
-  };
+  return { sharing: member ? Boolean(member.celebrationsVisible) : null, today };
 }

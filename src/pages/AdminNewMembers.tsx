@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Pagination } from '../components/Pagination';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
   HandHeart,
@@ -30,15 +30,14 @@ import {
   STATUS_LABELS,
   updateNewcomer,
 } from '../newcomers/api';
-import type {
-  NewcomerDetail,
-  NewcomerDetails,
-  NewcomerPage,
-  NewcomerStatus,
-} from '../newcomers/api';
+import type { NewcomerDetail, NewcomerDetails, NewcomerStatus } from '../newcomers/api';
 import { NewcomerFields } from '../newcomers/NewcomerFields';
 import { NewcomerInsights } from '../newcomers/NewcomerInsights';
 import { cleanNewcomer, newcomerProblem } from '../newcomers/form';
+import { errorMessage } from '../lib/errors';
+import { useLoad } from '../hooks/useLoad';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { queryClient } from '../lib/queryClient';
 import './NewHere.css';
 import './AdminNewMembers.css';
 
@@ -62,37 +61,21 @@ export function AdminNewMembers() {
   const [search, setSearch] = useState('');
   const [mine, setMine] = useState(false);
   const [page, setPage] = useState(1);
-  const [data, setData] = useState<{
-    key: string;
-    value: NewcomerPage | null;
-    error: string | null;
-  }>({ key: '', value: null, error: null });
-  const [attempt, setAttempt] = useState(0);
   const [adding, setAdding] = useState(false);
   const openId = params.get('open');
-  const key = `${status}|${search}|${mine}|${page}|${attempt}`;
 
-  useEffect(() => {
-    if (!allowed) return;
-    let active = true;
-    listNewcomers({ status: status || undefined, search, mine, page })
-      .then((value) => {
-        if (active) setData({ key, value, error: null });
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setData({
-            key,
-            value: null,
-            error: failure instanceof Error ? failure.message : 'New members could not be loaded.',
-          });
-      });
-    return () => {
-      active = false;
-    };
-  }, [allowed, status, search, mine, page, key]);
-
-  const current = data.key === key ? data : { value: null, error: null };
+  // Keep the last page while the next loads, so the counts stay put.
+  const list = useLoad(
+    ['newcomers', 'list', status, search, mine, page],
+    () => listNewcomers({ status: status || undefined, search, mine, page }),
+    'New members could not be loaded.',
+    { enabled: allowed, placeholderData: keepPreviousData },
+  );
+  const current = { value: list.query.isPlaceholderData ? null : list.data, error: list.error };
+  // The list, its counts and the insights all change together.
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: ['newcomers'] });
+  };
   const open = (id: string | null) =>
     setParams((existing) => {
       const next = new URLSearchParams(existing);
@@ -152,7 +135,7 @@ export function AdminNewMembers() {
               Add a new member
             </button>
           </div>
-          <NewcomerInsights refreshKey={attempt} />
+          <NewcomerInsights />
           <div className="new-members-tabs" role="tablist" aria-label="Filter by progress">
             {(['', ...statuses] as const).map((value) => (
               <button
@@ -166,8 +149,8 @@ export function AdminNewMembers() {
                 }}
               >
                 {value ? STATUS_LABELS[value] : 'All'}
-                {value && current.value?.statusCounts[value] ? (
-                  <span>{current.value.statusCounts[value]}</span>
+                {value && list.data?.statusCounts[value] ? (
+                  <span>{list.data.statusCounts[value]}</span>
                 ) : null}
               </button>
             ))}
@@ -175,11 +158,7 @@ export function AdminNewMembers() {
           {current.error ? (
             <p role="alert">
               {current.error}{' '}
-              <button
-                className="admin-outline-button"
-                type="button"
-                onClick={() => setAttempt((n) => n + 1)}
-              >
+              <button className="admin-outline-button" type="button" onClick={list.reload}>
                 Try again
               </button>
             </p>
@@ -250,18 +229,13 @@ export function AdminNewMembers() {
           onClose={() => setAdding(false)}
           onAdded={(person) => {
             setAdding(false);
-            setAttempt((n) => n + 1);
+            refresh();
             open(person.id);
           }}
         />
       )}
       {openId && allowed && (
-        <NewMemberDetail
-          key={openId}
-          id={openId}
-          onClose={() => open(null)}
-          onChanged={() => setAttempt((n) => n + 1)}
-        />
+        <NewMemberDetail key={openId} id={openId} onClose={() => open(null)} onChanged={refresh} />
       )}
     </div>
   );
@@ -285,8 +259,13 @@ function AddNewMember({
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [consent, setConsent] = useState(false);
   async function save() {
-    const problem = newcomerProblem(form);
+    const problem =
+      newcomerProblem(form) ??
+      (consent
+        ? null
+        : 'Tick the box to confirm they’re happy for the church to keep their details.');
     if (problem) {
       setError(problem);
       return;
@@ -294,7 +273,7 @@ function AddNewMember({
     setBusy(true);
     setError(null);
     try {
-      const person = await addNewcomer(cleanNewcomer(form));
+      const person = await addNewcomer({ ...cleanNewcomer(form), consent });
       toast.success(
         person.account === 'invited'
           ? `${person.firstName} was added and emailed an invitation.`
@@ -304,7 +283,7 @@ function AddNewMember({
       );
       onAdded(person);
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'They could not be added.');
+      setError(errorMessage(failure, 'They could not be added.'));
     } finally {
       setBusy(false);
     }
@@ -343,6 +322,25 @@ function AddNewMember({
     >
       <div className="newcomer-team-form">
         <NewcomerFields value={form} onChange={setForm} team />
+        <label className="newcomer-check is-consent">
+          <input
+            type="checkbox"
+            checked={consent}
+            disabled={busy}
+            onChange={(event) => setConsent(event.target.checked)}
+          />
+          <span>
+            <strong>They’re happy for the church to keep their details</strong>
+            <small>
+              For example, they ticked the box on the welcome card. We use them to follow up, as our{' '}
+              <Link className="link" to="/privacy" target="_blank">
+                privacy policy
+              </Link>{' '}
+              explains. If they gave an email address, they’ll get a thank-you email on Sunday
+              evening.
+            </small>
+          </span>
+        </label>
         {error && (
           <p className="error" role="alert">
             {error}
@@ -362,33 +360,19 @@ function NewMemberDetail({
   onClose: () => void;
   onChanged: () => void;
 }) {
-  const [person, setPerson] = useState<NewcomerDetail | null>(null);
-  const [team, setTeam] = useState<{ id: string; name: string }[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    data: person,
+    setData: setPerson,
+    error,
+  } = useLoad(
+    ['newcomers', 'detail', id],
+    () => getNewcomer(id),
+    'This person could not be loaded.',
+  );
+  // Assigning is optional: without the team, there's no one to choose.
+  const team = useQuery({ queryKey: ['newcomers', 'team'], queryFn: getFollowUpTeam }).data ?? [];
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    getNewcomer(id)
-      .then((value) => {
-        if (active) setPerson(value);
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setError(failure instanceof Error ? failure.message : 'This person could not be loaded.');
-      });
-    getFollowUpTeam()
-      .then((value) => {
-        if (active) setTeam(value);
-      })
-      .catch(() => {
-        /* assigning is optional */
-      });
-    return () => {
-      active = false;
-    };
-  }, [id]);
 
   async function run(
     label: string,
@@ -403,9 +387,7 @@ function NewMemberDetail({
       toast.success(success(value));
       onChanged();
     } catch (failure) {
-      toast.error(
-        failure instanceof Error ? failure.message : 'That didn’t work. Please try again.',
-      );
+      toast.error(errorMessage(failure, 'That didn’t work. Please try again.'));
     } finally {
       setBusy(null);
     }

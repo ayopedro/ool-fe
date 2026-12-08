@@ -1,7 +1,7 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToStaticMarkup } from '../test/render.mjs';
 import { MemoryRouter } from 'react-router-dom';
 import { createServer } from 'vite';
 
@@ -52,9 +52,7 @@ function render(Component, currentUser) {
   return renderToStaticMarkup(
     React.createElement(
       AuthContext.Provider,
-      {
-        value: { user: currentUser, loading: false, error: null },
-      },
+      { value: { user: currentUser, loading: false, error: null } },
       React.createElement(MemoryRouter, null, React.createElement(Component)),
     ),
   );
@@ -64,9 +62,7 @@ function renderPath(path, currentUser) {
   return renderToStaticMarkup(
     React.createElement(
       AuthContext.Provider,
-      {
-        value: { user: currentUser, loading: false, error: null },
-      },
+      { value: { user: currentUser, loading: false, error: null } },
       React.createElement(MemoryRouter, { initialEntries: [path] }, React.createElement(AppRoutes)),
     ),
   );
@@ -125,10 +121,7 @@ test('submission schemas validate content and self-declared named attribution', 
     { content: 'Thank you', anonymous: false, authorName: 'Sam' },
   );
   assert.equal(
-    api.feedbackSubmissionSchema.safeParse({
-      content: 'x'.repeat(5001),
-      anonymous: true,
-    }).success,
+    api.feedbackSubmissionSchema.safeParse({ content: 'x'.repeat(5001), anonymous: true }).success,
     false,
   );
 });

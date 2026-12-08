@@ -1,47 +1,29 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { hasUnreadNotifications } from './api';
 
 export const notificationsChanged = 'notifications-changed';
 
+const unreadKey = ['notifications', 'unread'];
+
+/** Whether there are unread notifications: checked every minute while the tab is visible, on focus, and when they change. */
 export function useUnreadNotifications(userId: string | undefined) {
-  const [result, setResult] = useState<{
-    userId: string;
-    unread: boolean;
-  } | null>(null);
+  const queryClient = useQueryClient();
+  const { data } = useQuery({
+    queryKey: [...unreadKey, userId],
+    queryFn: hasUnreadNotifications,
+    enabled: Boolean(userId),
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
+  });
 
   useEffect(() => {
-    if (!userId) return;
-    const currentUserId = userId;
-    let active = true;
-    let version = 0;
-
-    function refresh() {
-      const current = ++version;
-      hasUnreadNotifications()
-        .then((unread) => {
-          if (active && current === version) setResult({ userId: currentUserId, unread });
-        })
-        .catch((error: unknown) => {
-          if (active && current === version)
-            console.error('Could not check unread notifications.', error);
-        });
-    }
-
-    function refreshWhenVisible() {
-      if (document.visibilityState === 'visible') refresh();
-    }
-
-    refresh();
-    const interval = window.setInterval(refreshWhenVisible, 60_000);
-    window.addEventListener('focus', refreshWhenVisible);
-    window.addEventListener(notificationsChanged, refresh);
-    return () => {
-      active = false;
-      window.clearInterval(interval);
-      window.removeEventListener('focus', refreshWhenVisible);
-      window.removeEventListener(notificationsChanged, refresh);
+    const refresh = () => {
+      void queryClient.invalidateQueries({ queryKey: unreadKey });
     };
-  }, [userId]);
+    window.addEventListener(notificationsChanged, refresh);
+    return () => window.removeEventListener(notificationsChanged, refresh);
+  }, [queryClient]);
 
-  return result !== null && result.userId === userId && result.unread;
+  return Boolean(userId && data);
 }

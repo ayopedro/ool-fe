@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Loading } from '../components/Loading';
 import type { OwnCelebration } from './ownCelebrations';
 import { Link } from 'react-router-dom';
@@ -20,10 +20,13 @@ import {
   celebrationWhen,
   getCelebrations,
   greetingFor,
+  localDate,
   wishesFor,
 } from './celebrations';
+import { Confetti } from '../components/Confetti';
 import type { Celebration } from './celebrations';
 import type { Mention } from './mentions';
+import { useQuery } from '@tanstack/react-query';
 
 export function FeedGreeting({ firstName }: { firstName?: string }) {
   const [now] = useState(() => new Date());
@@ -95,6 +98,7 @@ export function OwnCelebrationBanner({
       aria-label={birthday ? 'Happy birthday' : 'Happy anniversary'}
     >
       <span className="own-celebration-confetti" aria-hidden="true" />
+      <Confetti onceKey={`${celebration.type}:${localDate()}`} />
       <span className="own-celebration-icon" aria-hidden="true">
         {birthday ? <Cake size={26} /> : <Heart size={26} />}
       </span>
@@ -138,23 +142,13 @@ export function FeedCelebrations({
   wishedIds?: ReadonlySet<string>;
   onSendWishes: (message: string, mention: Mention) => void;
 }) {
-  const [items, setItems] = useState<Celebration[] | null>(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    if (!enabled) return;
-    let active = true;
-    getCelebrations(7)
-      .then((value) => {
-        if (active) setItems(value);
-      })
-      .catch(() => {
-        if (active) setFailed(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, [enabled]);
+  const celebrations = useQuery({
+    queryKey: ['celebrations', 7],
+    queryFn: () => getCelebrations(7),
+    enabled,
+  });
+  const items = celebrations.data ?? null;
+  const failed = celebrations.isError;
 
   if (!enabled || failed) return null;
   const today = items?.filter((item) => item.daysAway === 0) ?? [];
@@ -213,10 +207,7 @@ export function FeedCelebrations({
                       <button
                         type="button"
                         onClick={() =>
-                          onSendWishes(wishesFor(item), {
-                            id: item.memberId,
-                            name: item.name,
-                          })
+                          onSendWishes(wishesFor(item), { id: item.memberId, name: item.name })
                         }
                         aria-label={`Send wishes to ${item.name}`}
                       >

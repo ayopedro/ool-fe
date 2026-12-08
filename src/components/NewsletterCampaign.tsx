@@ -5,6 +5,7 @@ import { cancelCampaign, getCampaign, retryCampaign, sendNewsletter } from '../n
 import type { Campaign } from '../newsletter/api';
 import type { CampaignRecord } from '../newsletter/campaigns';
 import { useConfirmation } from './Confirmation';
+import { errorMessage } from '../lib/errors';
 
 type Props = {
   record: CampaignRecord;
@@ -14,7 +15,7 @@ type Props = {
 };
 
 function messageFor(failure: unknown) {
-  return failure instanceof Error ? failure.message : 'Something went wrong. Please try again.';
+  return errorMessage(failure, 'Something went wrong. Please try again.');
 }
 
 export function NewsletterCampaign({ record, update, remove, starting }: Props) {

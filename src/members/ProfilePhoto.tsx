@@ -4,6 +4,7 @@ import { Camera, Trash2 } from 'lucide-react';
 import { useAuth } from '../auth/useAuth';
 import { useConfirmation } from '../components/Confirmation';
 import { Avatar } from '../components/Avatar';
+import { errorMessage } from '../lib/errors';
 import './ProfilePhoto.css';
 
 const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -36,7 +37,7 @@ export function ProfilePhoto() {
       updateProfile({ photoUrl: result.photoUrl });
       toast.success('Profile photo saved.');
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'Your photo could not be saved.');
+      toast.error(errorMessage(failure, 'Your photo could not be saved.'));
     } finally {
       setBusy(false);
       if (input.current) input.current.value = '';
@@ -58,7 +59,7 @@ export function ProfilePhoto() {
       updateProfile({ photoUrl: null });
       toast.success('Profile photo removed.');
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'Your photo could not be removed.');
+      toast.error(errorMessage(failure, 'Your photo could not be removed.'));
     } finally {
       setBusy(false);
     }

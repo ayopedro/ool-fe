@@ -1,7 +1,7 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToStaticMarkup } from '../test/render.mjs';
 import { MemoryRouter } from 'react-router-dom';
 import { createServer } from 'vite';
 
@@ -42,9 +42,7 @@ function render(Component, currentUser) {
   return renderToStaticMarkup(
     React.createElement(
       AuthContext.Provider,
-      {
-        value: { user: currentUser, loading: false, error: null },
-      },
+      { value: { user: currentUser, loading: false, error: null } },
       React.createElement(
         ConfirmationProvider,
         null,

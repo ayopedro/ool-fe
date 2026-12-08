@@ -13,6 +13,7 @@ import type {
   NotificationType,
 } from './api';
 import { EmailPreferences } from './EmailPreferences';
+import { errorMessage } from '../lib/errors';
 import './NotificationPreferences.css';
 
 const types: { type: NotificationType; label: string; description: string }[] = [
@@ -46,11 +47,7 @@ const types: { type: NotificationType; label: string; description: string }[] = 
     label: 'Reactions',
     description: 'When someone reacts to your posts or testimonies.',
   },
-  {
-    type: 'COMMENT',
-    label: 'Comments',
-    description: 'When someone comments on your posts.',
-  },
+  { type: 'COMMENT', label: 'Comments', description: 'When someone comments on your posts.' },
   {
     type: 'MENTION',
     label: 'Mentions',
@@ -99,10 +96,6 @@ const types: { type: NotificationType; label: string; description: string }[] = 
   },
 ];
 
-function message(error: unknown, fallback: string) {
-  return error instanceof Error ? error.message : fallback;
-}
-
 export function NotificationPreferences() {
   const [preferences, setPreferences] = useState<Preferences | null>(null);
   const [preferencesError, setPreferencesError] = useState<string | null>(null);
@@ -120,7 +113,9 @@ export function NotificationPreferences() {
       })
       .catch((failure: unknown) => {
         if (version.current === current)
-          setPreferencesError(message(failure, 'Notification preferences could not be loaded.'));
+          setPreferencesError(
+            errorMessage(failure, 'Notification preferences could not be loaded.'),
+          );
       });
     getNotificationFellowships()
       .then((result) => {
@@ -128,7 +123,7 @@ export function NotificationPreferences() {
       })
       .catch((failure: unknown) => {
         if (version.current === current)
-          setFellowshipError(message(failure, 'Your fellowships could not be loaded.'));
+          setFellowshipError(errorMessage(failure, 'Your fellowships could not be loaded.'));
       });
     return () => {
       version.current += 1;
@@ -156,7 +151,7 @@ export function NotificationPreferences() {
       }
     } catch (failure) {
       if (version.current === current)
-        toast.error(message(failure, 'Your preference could not be saved.'));
+        toast.error(errorMessage(failure, 'Your preference could not be saved.'));
     } finally {
       if (version.current === current) setPreferenceBusy(false);
     }

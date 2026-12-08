@@ -34,15 +34,13 @@ import {
   scopeIdsToSave,
 } from '../access/scopes';
 import type { Scope } from '../access/scopes';
+import { errorMessage } from '../lib/errors';
+import { useLoad } from '../hooks/useLoad';
+import { queryClient } from '../lib/queryClient';
 import './AdminDashboard.css';
 import './AdminAccess.css';
 
-type Profile = {
-  id: string;
-  name: string;
-  description: string | null;
-  scopes: Scope[];
-};
+type Profile = { id: string; name: string; description: string | null; scopes: Scope[] };
 type UserAccess = {
   id: string;
   role: string;
@@ -53,52 +51,40 @@ type UserAccess = {
 type AccountType = 'member' | 'worker' | 'admin' | 'owner';
 type AccountTypeCounts = Record<AccountType, number>;
 type AccountTypePage = {
-  data: {
-    id: string;
-    name: string;
-    email?: string;
-    permissionProfiles: string[];
-  }[];
+  data: { id: string; name: string; email?: string; permissionProfiles: string[] }[];
   page: number;
   totalPages: number;
   total?: number;
 };
 
-const ACCOUNT_TYPES: {
-  type: AccountType;
-  label: string;
-  description: string;
-  icon: LucideIcon;
-}[] = [
-  {
-    type: 'member',
-    label: 'Members',
-    description: 'Everyone with an Oasis Connect account.',
-    icon: UsersRound,
-  },
-  {
-    type: 'worker',
-    label: 'Workers',
-    description: 'Members who serve. They can join departments and private groups, and plan rotas.',
-    icon: HandHeart,
-  },
-  {
-    type: 'admin',
-    label: 'Admins',
-    description: 'Can open the church workspace, with the permissions of their roles.',
-    icon: ShieldCheck,
-  },
-  {
-    type: 'owner',
-    label: 'Account owner',
-    description: 'Has full administrative access. This account type cannot be assigned here.',
-    icon: ShieldCheck,
-  },
-];
-
-function message(failure: unknown, fallback: string) {
-  return failure instanceof Error ? failure.message : fallback;
-}
+const ACCOUNT_TYPES: { type: AccountType; label: string; description: string; icon: LucideIcon }[] =
+  [
+    {
+      type: 'member',
+      label: 'Members',
+      description: 'Everyone with an Oasis Connect account.',
+      icon: UsersRound,
+    },
+    {
+      type: 'worker',
+      label: 'Workers',
+      description:
+        'Members who serve. They can join departments and private groups, and plan rotas.',
+      icon: HandHeart,
+    },
+    {
+      type: 'admin',
+      label: 'Admins',
+      description: 'Can open the church workspace, with the permissions of their roles.',
+      icon: ShieldCheck,
+    },
+    {
+      type: 'owner',
+      label: 'Account owner',
+      description: 'Has full administrative access. This account type cannot be assigned here.',
+      icon: ShieldCheck,
+    },
+  ];
 
 export function AdminAccess() {
   const { user, loading } = useAuth();
@@ -140,51 +126,35 @@ function AccessHeading({ children }: { children?: React.ReactNode }) {
 function AccessManager({ canManage, canDelete }: { canManage: boolean; canDelete: boolean }) {
   const { request } = useAuth();
   const confirm = useConfirmation();
-  const [profiles, setProfiles] = useState<Profile[] | null>(null);
-  const [accountCounts, setAccountCounts] = useState<AccountTypeCounts | null>(null);
-  const [accountError, setAccountError] = useState<string | null>(null);
-  const [scopes, setScopes] = useState<Scope[]>([]);
-  const [attempt, setAttempt] = useState(0);
-  const [error, setError] = useState<string | null>(null);
+  const settings = useLoad(
+    ['access', 'settings'],
+    async () => {
+      const [profiles, scopes] = await Promise.all([
+        request<Profile[]>('access/profiles'),
+        request<Scope[]>('access/scopes'),
+      ]);
+      return { profiles, scopes };
+    },
+    'Could not load access settings.',
+  );
+  const profiles = settings.data?.profiles ?? null;
+  const scopes = settings.data?.scopes ?? [];
+  const { error } = settings;
+  const counts = useLoad(
+    ['access', 'account-types'],
+    () => request<AccountTypeCounts>('access/account-types'),
+    'Could not load account types.',
+  );
+  const accountCounts = counts.data;
+  const accountError = counts.error;
+  // Roles and who holds them change together.
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: ['access'] });
+  };
   const [busy, setBusy] = useState(false);
   const [editorProfile, setEditorProfile] = useState<Profile | 'new' | null>(null);
   const [assignOpen, setAssignOpen] = useState(false);
   const [openType, setOpenType] = useState<(typeof ACCOUNT_TYPES)[number] | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    Promise.all([request<Profile[]>('access/profiles'), request<Scope[]>('access/scopes')])
-      .then(([profiles, scopes]) => {
-        if (active) {
-          setProfiles(profiles);
-          setScopes(scopes);
-          setError(null);
-        }
-      })
-      .catch((failure: unknown) => {
-        if (active) setError(message(failure, 'Could not load access settings.'));
-      });
-    return () => {
-      active = false;
-    };
-  }, [request, attempt]);
-
-  useEffect(() => {
-    let active = true;
-    request<AccountTypeCounts>('access/account-types')
-      .then((counts) => {
-        if (active) {
-          setAccountCounts(counts);
-          setAccountError(null);
-        }
-      })
-      .catch((failure: unknown) => {
-        if (active) setAccountError(message(failure, 'Could not load account types.'));
-      });
-    return () => {
-      active = false;
-    };
-  }, [request, attempt]);
 
   async function remove(profile: Profile) {
     if (
@@ -199,9 +169,9 @@ function AccessManager({ canManage, canDelete }: { canManage: boolean; canDelete
     try {
       await request(`access/profiles/${encodeURIComponent(profile.id)}`, 'DELETE');
       toast.success('Role deleted.');
-      setAttempt((n) => n + 1);
+      refresh();
     } catch (failure) {
-      toast.error(message(failure, 'Could not delete the role.'));
+      toast.error(errorMessage(failure, 'Could not delete the role.'));
     } finally {
       setBusy(false);
     }
@@ -243,14 +213,7 @@ function AccessManager({ canManage, canDelete }: { canManage: boolean; canDelete
         <p className="access-notice error" role="alert">
           {error}{' '}
           {!profiles && (
-            <button
-              className="access-link-button"
-              type="button"
-              onClick={() => {
-                setError(null);
-                setAttempt((n) => n + 1);
-              }}
-            >
+            <button className="access-link-button" type="button" onClick={settings.reload}>
               Try again
             </button>
           )}
@@ -259,14 +222,7 @@ function AccessManager({ canManage, canDelete }: { canManage: boolean; canDelete
       {accountError && (
         <p className="access-notice error" role="alert">
           {accountError}{' '}
-          <button
-            className="access-link-button"
-            type="button"
-            onClick={() => {
-              setAccountError(null);
-              setAttempt((n) => n + 1);
-            }}
-          >
+          <button className="access-link-button" type="button" onClick={counts.reload}>
             Try again
           </button>
         </p>
@@ -365,7 +321,7 @@ function AccessManager({ canManage, canDelete }: { canManage: boolean; canDelete
           onClose={() => setEditorProfile(null)}
           onSaved={() => {
             setEditorProfile(null);
-            setAttempt((n) => n + 1);
+            refresh();
           }}
         />
       )}
@@ -411,12 +367,6 @@ function AccountTypeModal({
   const [typed, setTyped] = useState('');
   // What's searched: what was typed, once they pause.
   const [search, setSearch] = useState('');
-  const [state, setState] = useState<{
-    key: string;
-    result: AccountTypePage | null;
-    error: string | null;
-  }>({ key: '', result: null, error: null });
-  const key = `${page}:${search}`;
 
   useEffect(() => {
     const next = typed.trim();
@@ -428,29 +378,13 @@ function AccountTypeModal({
     return () => clearTimeout(timer);
   }, [typed, search]);
 
-  useEffect(() => {
-    let active = true;
-    const query = new URLSearchParams({ page: String(page) });
-    if (search) query.set('search', search);
-    request<AccountTypePage>(`access/account-types/${type}/users?${query}`)
-      .then((result) => {
-        if (active) setState({ key, result, error: null });
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setState({
-            key,
-            result: null,
-            error: message(failure, `Could not load ${label.toLowerCase()}.`),
-          });
-      });
-    return () => {
-      active = false;
-    };
-  }, [key, label, page, request, search, type]);
-
-  const result = state.key === key ? state.result : null;
-  const error = state.key === key ? state.error : null;
+  const query = new URLSearchParams({ page: String(page) });
+  if (search) query.set('search', search);
+  const { data: result, error } = useLoad(
+    ['access', 'account-types', type, page, search],
+    () => request<AccountTypePage>(`access/account-types/${type}/users?${query}`),
+    `Could not load ${label.toLowerCase()}.`,
+  );
   const showRoles = type === 'admin';
   return (
     <Modal
@@ -818,7 +752,7 @@ function RoleEditorModal({
       toast.success(profile ? 'Role updated.' : 'Role created.');
       onSaved();
     } catch (failure) {
-      toast.error(message(failure, 'Could not save the role.'));
+      toast.error(errorMessage(failure, 'Could not save the role.'));
     } finally {
       setBusy(false);
     }
@@ -1016,7 +950,7 @@ function AssignAccessModal({
       setRoles(accessRoles(result));
       setProfileIds(result.permissionProfiles.map(({ id }) => id));
     } catch (failure) {
-      setLookupError(message(failure, 'Could not find this user.'));
+      setLookupError(errorMessage(failure, 'Could not find this user.'));
     } finally {
       setBusy(false);
     }
@@ -1069,7 +1003,7 @@ function AssignAccessModal({
       toast.success(`Access updated for ${displayName}.`);
       onClose();
     } catch (failure) {
-      toast.error(message(failure, 'Could not change user access.'));
+      toast.error(errorMessage(failure, 'Could not change user access.'));
     } finally {
       setBusy(false);
     }

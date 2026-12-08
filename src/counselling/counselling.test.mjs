@@ -1,7 +1,7 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToStaticMarkup } from '../test/render.mjs';
 import { MemoryRouter } from 'react-router-dom';
 import { createServer } from 'vite';
 
@@ -35,9 +35,7 @@ function render(Component, user = null, path = '/') {
   return renderToStaticMarkup(
     React.createElement(
       AuthContext.Provider,
-      {
-        value: { user, loading: false, error: null },
-      },
+      { value: { user, loading: false, error: null } },
       React.createElement(MemoryRouter, { initialEntries: [path] }, React.createElement(Component)),
     ),
   );

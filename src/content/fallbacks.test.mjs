@@ -1,7 +1,7 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToStaticMarkup } from '../test/render.mjs';
 import { MemoryRouter } from 'react-router-dom';
 import { createServer } from 'vite';
 
@@ -18,10 +18,7 @@ let Groups;
 before(async () => {
   delete process.env.VITE_SANITY_PROJECT_ID;
   delete process.env.VITE_SANITY_DATASET;
-  server = await createServer({
-    server: { middlewareMode: true, hmr: false },
-    appType: 'custom',
-  });
+  server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
   ({ ContentProvider } = await server.ssrLoadModule('/src/content/ContentContext.tsx'));
   ({ initialContent } = await server.ssrLoadModule('/src/content/seed.ts'));
   ({ Events, Visit } = await server.ssrLoadModule('/src/pages/ChurchPages.tsx'));

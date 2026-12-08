@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { toast } from 'sonner';
 import { Plus, Search } from 'lucide-react';
@@ -9,20 +9,14 @@ import { Loading } from '../components/Loading';
 import { Modal } from '../components/Modal';
 import { Pagination } from '../components/Pagination';
 import { DIFFICULTY_LABELS, getTriviaBank, LETTERS, saveTriviaQuestion } from '../trivia/api';
-import type {
-  TriviaBank,
-  TriviaDifficulty,
-  TriviaQuestion,
-  TriviaQuestionInput,
-} from '../trivia/api';
+import type { TriviaDifficulty, TriviaQuestion, TriviaQuestionInput } from '../trivia/api';
+import { errorMessage } from '../lib/errors';
+import { useLoad } from '../hooks/useLoad';
+import { keepPreviousData } from '@tanstack/react-query';
 import './AdminDashboard.css';
 import '../trivia/Trivia.css';
 
-type Filters = {
-  search: string;
-  difficulty: TriviaDifficulty | '';
-  active: 'true' | 'false' | '';
-};
+type Filters = { search: string; difficulty: TriviaDifficulty | ''; active: 'true' | 'false' | '' };
 
 /** Review, edit, add and retire the daily Bible trivia questions. */
 export function AdminTrivia() {
@@ -30,42 +24,22 @@ export function AdminTrivia() {
   const allowed = hasAdminScope(user, 'trivia:manage');
   const [page, setPage] = useState(1);
   const [draft, setDraft] = useState('');
-  const [filters, setFilters] = useState<Filters>({
-    search: '',
-    difficulty: '',
-    active: '',
-  });
-  const [state, setState] = useState<{
-    key: string;
-    bank: TriviaBank | null;
-    error: string | null;
-  }>({ key: '', bank: null, error: null });
-  const [attempt, setAttempt] = useState(0);
+  const [filters, setFilters] = useState<Filters>({ search: '', difficulty: '', active: '' });
   const [editing, setEditing] = useState<TriviaQuestion | 'new' | null>(null);
-  const key = JSON.stringify({ page, filters, attempt });
 
-  useEffect(() => {
-    if (!allowed) return;
-    let active = true;
-    getTriviaBank({ page, ...filters })
-      .then((bank) => {
-        if (active) setState({ key, bank, error: null });
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setState({
-            key,
-            bank: null,
-            error:
-              failure instanceof Error ? failure.message : 'The questions could not be loaded.',
-          });
-      });
-    return () => {
-      active = false;
-    };
-  }, [allowed, page, filters, key]);
-
-  const bank = state.key === key ? state.bank : null;
+  // Keep the last page while the next loads, so the counts stay put.
+  const {
+    data: latest,
+    error,
+    reload,
+    query,
+  } = useLoad(
+    ['trivia', 'bank', page, filters],
+    () => getTriviaBank({ page, ...filters }),
+    'The questions could not be loaded.',
+    { enabled: allowed, placeholderData: keepPreviousData },
+  );
+  const bank = query.isPlaceholderData ? null : latest;
   const filter = (change: Partial<Filters>) => {
     setPage(1);
     setFilters((current) => ({ ...current, ...change }));
@@ -92,23 +66,23 @@ export function AdminTrivia() {
         <p role="alert">The trivia:manage permission is required.</p>
       ) : (
         <>
-          {state.bank && (
+          {latest && (
             <div className="admin-metrics trivia-bank-metrics">
               <div className="admin-metric">
                 <span>In use</span>
-                <strong>{state.bank.bank.active}</strong>
+                <strong>{latest.bank.active}</strong>
               </div>
               <div className="admin-metric">
                 <span>Retired</span>
-                <strong>{state.bank.bank.retired}</strong>
+                <strong>{latest.bank.retired}</strong>
               </div>
               <div className="admin-metric">
                 <span>Days asked so far</span>
-                <strong>{state.bank.bank.daysAsked}</strong>
+                <strong>{latest.bank.daysAsked}</strong>
               </div>
               <div className="admin-metric">
                 <span>Days left before repeats</span>
-                <strong>{Math.max(0, state.bank.bank.active - state.bank.bank.daysAsked)}</strong>
+                <strong>{Math.max(0, latest.bank.active - latest.bank.daysAsked)}</strong>
               </div>
             </div>
           )}
@@ -141,9 +115,7 @@ export function AdminTrivia() {
                 <select
                   value={filters.difficulty}
                   onChange={(event) =>
-                    filter({
-                      difficulty: event.target.value as Filters['difficulty'],
-                    })
+                    filter({ difficulty: event.target.value as Filters['difficulty'] })
                   }
                 >
                   <option value="">All</option>
@@ -166,14 +138,10 @@ export function AdminTrivia() {
                 </select>
               </label>
             </form>
-            {state.error && state.key === key ? (
+            {error ? (
               <p role="alert">
-                {state.error}{' '}
-                <button
-                  className="admin-outline-button"
-                  type="button"
-                  onClick={() => setAttempt((n) => n + 1)}
-                >
+                {error}{' '}
+                <button className="admin-outline-button" type="button" onClick={reload}>
                   Try again
                 </button>
               </p>
@@ -243,7 +211,7 @@ export function AdminTrivia() {
           onClose={() => setEditing(null)}
           onSaved={() => {
             setEditing(null);
-            setAttempt((n) => n + 1);
+            reload();
           }}
         />
       )}
@@ -303,7 +271,7 @@ function QuestionEditor({
       toast.success(question ? 'Question saved.' : 'Question added.');
       onSaved();
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'The question could not be saved.');
+      toast.error(errorMessage(failure, 'The question could not be saved.'));
     } finally {
       setBusy(false);
     }
@@ -384,10 +352,7 @@ function QuestionEditor({
             <select
               value={form.difficulty}
               onChange={(event) =>
-                setForm({
-                  ...form,
-                  difficulty: event.target.value as TriviaDifficulty,
-                })
+                setForm({ ...form, difficulty: event.target.value as TriviaDifficulty })
               }
             >
               {(Object.keys(DIFFICULTY_LABELS) as TriviaDifficulty[]).map((level) => (

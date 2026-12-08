@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { queryClient } from '../lib/queryClient';
 import type { FormEvent } from 'react';
 import { toast } from 'sonner';
 import {
@@ -13,19 +15,14 @@ import { useAuth } from '../auth/useAuth';
 import { Loading } from '../components/Loading';
 import { Pagination } from '../components/Pagination';
 import { askQuestion, AUDIENCE_LABELS, getMyQuestions, getPublished } from '../questions/api';
-import type { MyQuestion, Page, PublishedQuestion, QuestionAudience } from '../questions/api';
+import type { QuestionAudience } from '../questions/api';
+import { errorMessage } from '../lib/errors';
 import '../questions/Questions.css';
 
-function message(failure: unknown, fallback: string) {
-  return failure instanceof Error ? failure.message : fallback;
-}
-
 const dateLabel = (value: string) =>
-  new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(new Date(value));
+  new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(
+    new Date(value),
+  );
 
 /**
  * Ask the pastor or the Sunday school a question. Open to everyone; members can ask anonymously,
@@ -35,7 +32,6 @@ const dateLabel = (value: string) =>
 export function AskQuestion({ variant = 'public' }: { variant?: 'public' | 'portal' }) {
   const { user } = useAuth();
   const signedIn = Boolean(user);
-  const [sentVersion, setSentVersion] = useState(0);
   return (
     <div className={variant === 'portal' ? 'ask-page is-portal' : 'ask-page'}>
       {variant === 'public' ? (
@@ -57,8 +53,13 @@ export function AskQuestion({ variant = 'public' }: { variant?: 'public' | 'port
         </header>
       )}
       <div className={variant === 'public' ? 'section ask-body' : 'ask-body'}>
-        <AskForm signedIn={signedIn} onSent={() => setSentVersion((n) => n + 1)} />
-        {signedIn && <MyQuestions key={sentVersion} />}
+        <AskForm
+          signedIn={signedIn}
+          onSent={() => {
+            void queryClient.invalidateQueries({ queryKey: ['questions', 'mine'] });
+          }}
+        />
+        {signedIn && <MyQuestions />}
         <PublishedAnswers />
       </div>
     </div>
@@ -97,7 +98,7 @@ function AskForm({ signedIn, onSent }: { signedIn: boolean; onSent: () => void }
       setQuestion('');
       onSent();
     } catch (failure) {
-      toast.error(message(failure, 'Your question could not be sent.'));
+      toast.error(errorMessage(failure, 'Your question could not be sent.'));
     } finally {
       setBusy(false);
     }
@@ -212,20 +213,11 @@ function AskForm({ signedIn, onSent }: { signedIn: boolean; onSent: () => void }
 }
 
 function MyQuestions() {
-  const [questions, setQuestions] = useState<MyQuestion[] | null>(null);
-  useEffect(() => {
-    let active = true;
-    getMyQuestions()
-      .then((value) => {
-        if (active) setQuestions(value);
-      })
-      .catch(() => {
-        if (active) setQuestions([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  // If they can't load, the section is left out.
+  const { data: questions } = useQuery({
+    queryKey: ['questions', 'mine'],
+    queryFn: getMyQuestions,
+  });
   if (!questions?.length) return null;
   return (
     <section className="ask-section" id="mine" aria-labelledby="ask-mine-title">
@@ -263,31 +255,14 @@ function MyQuestions() {
 function PublishedAnswers() {
   const [audience, setAudience] = useState<QuestionAudience | ''>('');
   const [page, setPage] = useState(1);
-  const [state, setState] = useState<{
-    key: string;
-    data: Page<PublishedQuestion> | null;
-  }>({ key: '', data: null });
-  const key = `${audience}:${page}`;
-
-  useEffect(() => {
-    let active = true;
-    getPublished(audience, page)
-      .then((data) => {
-        if (active) setState({ key, data });
-      })
-      .catch(() => {
-        if (active)
-          setState({
-            key,
-            data: { data: [], total: 0, page: 1, pageSize: 25, totalPages: 0 },
-          });
-      });
-    return () => {
-      active = false;
-    };
-  }, [audience, page, key]);
-
-  const data = state.key === key ? state.data : null;
+  // If answers can't load, show none rather than an error.
+  const published = useQuery({
+    queryKey: ['questions', 'published', audience, page],
+    queryFn: () => getPublished(audience, page),
+  });
+  const data = published.isError
+    ? { data: [], total: 0, page: 1, pageSize: 25, totalPages: 0 }
+    : (published.data ?? null);
   if (data && !data.total && !audience) return null;
   return (
     <section className="ask-section" aria-labelledby="ask-published-title">

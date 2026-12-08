@@ -35,6 +35,9 @@ import './MemberFeed.css';
 import { ReportButton } from '../safety/ReportButton';
 import { ImagePreview } from '../components/ImagePreview';
 import { ProfileCompletion } from '../members/ProfileCompletion';
+import { errorMessage } from '../lib/errors';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { usePagedList } from '../hooks/usePagedList';
 
 const labels: Record<FeedItem['type'], string> = {
   ANNOUNCEMENT: 'Church announcement',
@@ -49,10 +52,7 @@ function dateLabel(value: string) {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? 'Date unavailable'
-    : new Intl.DateTimeFormat(undefined, {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-      }).format(date);
+    : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
 }
 
 export function FeedTimestamp({ item }: { item: Pick<FeedItem, 'type' | 'createdAt'> }) {
@@ -79,10 +79,6 @@ function avatarStyle(name: string) {
   for (const character of name) hash = (hash * 31 + character.charCodeAt(0)) | 0;
   const hue = avatarHues[Math.abs(hash) % avatarHues.length];
   return { background: `hsl(${hue} 55% 92%)`, color: `hsl(${hue} 45% 28%)` };
-}
-
-function errorMessage(error: unknown, fallback: string) {
-  return error instanceof Error ? error.message : fallback;
 }
 
 function ReactionPicker({
@@ -194,10 +190,6 @@ export function MemberFeed() {
     announcements,
     content: { events },
   } = useContent();
-  const [items, setItems] = useState<FeedItem[]>([]);
-  const [cursor, setCursor] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
@@ -205,10 +197,23 @@ export function MemberFeed() {
   // People wished in this visit, so their "Send wishes" turns into "Wishes sent" straight away.
   const [wishedIds, setWishedIds] = useState<ReadonlySet<string>>(() => new Set());
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
   const version = useRef(0);
   const reactionPending = useRef(false);
+  const queryClient = useQueryClient();
   const hasProfile = Boolean(user?.profile);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const mine = searchParams.get('view') === 'mine';
+  const feed = usePagedList(
+    ['feed', user?.id, mine],
+    (cursor: string | null) => getFeed(cursor ?? undefined, { mine }),
+    (page) => page.nextCursor,
+    'Your feed could not be loaded.',
+    { enabled: hasProfile },
+  );
+  // New posts arrive between pages, so a later page can repeat an item.
+  const items = mergeFeedItems([], feed.items ?? []);
+  const { setItems, error } = feed;
+  const loading = hasProfile && feed.query.isPending;
   const canModerate = hasAdminScope(user, 'feed:moderate');
   const canManageFellowships = hasAdminScope(user, 'fellowships:manage');
   // Fellowship items always report isOwner: false, so compare the author's user ID.
@@ -223,38 +228,22 @@ export function MemberFeed() {
   const composer = useRef<HTMLTextAreaElement>(null);
   const [openPostId, setOpenPostId] = useState<string | null>(null);
   const [focusComposer, setFocusComposer] = useState(false);
-  const [searchParams, setSearchParams] = useSearchParams();
-  const mine = searchParams.get('view') === 'mine';
   const linkedPost = searchParams.get('post');
   const linkedTypeParam = searchParams.get('type');
   const linkedType = isFeedType(linkedTypeParam) ? linkedTypeParam : 'MEMBER_POST';
   // A linked post that is not on the loaded pages is fetched on its own.
-  const [fetchedPost, setFetchedPost] = useState<FeedItem | null>(null);
 
   // Notifications link to ?post=<id>&type=<type>, which opens that post with its comments.
   const linkedItemId = linkedPost
     ? items.find((entry) => entry.type === linkedType && entry.sourceId === linkedPost)?.id
     : undefined;
-  const linkedFetched =
-    !linkedItemId &&
-    fetchedPost &&
-    fetchedPost.type === linkedType &&
-    fetchedPost.sourceId === linkedPost
-      ? fetchedPost
-      : null;
-  const openPost =
-    items.find((entry) => entry.id === (openPostId ?? linkedItemId)) ??
-    (openPostId ? null : linkedFetched);
-
-  useEffect(() => {
-    if (loading || !linkedPost || linkedItemId || linkedFetched) return;
-    let active = true;
-    getFeedItem(linkedType, linkedPost)
-      .then((item) => {
-        if (active) setFetchedPost(item);
-      })
-      .catch(() => {
-        if (!active) return;
+  const linkedKey = ['feed', 'item', linkedType, linkedPost];
+  const { data: fetchedPost } = useQuery({
+    queryKey: linkedKey,
+    enabled: !loading && Boolean(linkedPost) && !linkedItemId,
+    retry: false,
+    queryFn: () =>
+      getFeedItem(linkedType, linkedPost ?? '').catch((failure: unknown) => {
         toast.error('That post is no longer available.');
         setSearchParams(
           (current) => {
@@ -265,11 +254,13 @@ export function MemberFeed() {
           },
           { replace: true },
         );
-      });
-    return () => {
-      active = false;
-    };
-  }, [loading, linkedPost, linkedType, linkedItemId, linkedFetched, setSearchParams]);
+        throw failure;
+      }),
+  });
+  const linkedFetched = !linkedItemId && fetchedPost ? fetchedPost : null;
+  const openPost =
+    items.find((entry) => entry.id === (openPostId ?? linkedItemId)) ??
+    (openPostId ? null : linkedFetched);
 
   /** Updates an item wherever it is shown: the feed list or a post opened from a link. */
   function patchItem(id: string, patch: (item: FeedItem) => Partial<FeedItem>) {
@@ -278,7 +269,7 @@ export function MemberFeed() {
         entry.id === id ? ({ ...entry, ...patch(entry) } as FeedItem) : entry,
       ),
     );
-    setFetchedPost((current) =>
+    queryClient.setQueryData<FeedItem>(linkedKey, (current) =>
       current?.id === id ? ({ ...current, ...patch(current) } as FeedItem) : current,
     );
   }
@@ -332,41 +323,15 @@ export function MemberFeed() {
     setDraftMentions([]);
   }, [user?.id]);
 
+  // A different person or view starts afresh: drop half-finished actions.
   useEffect(() => {
-    const current = ++version.current;
-    setItems([]);
-    setCursor(null);
-    setLoading(true);
-    setError(null);
+    version.current += 1;
     setActionError(null);
     setBusy(null);
     setConfirmDelete(null);
     setOpenPostId(null);
     reactionPending.current = false;
-    if (!hasProfile) {
-      setLoading(false);
-      return () => {
-        version.current += 1;
-      };
-    }
-    getFeed(undefined, { mine })
-      .then((page) => {
-        if (version.current === current) {
-          setItems(page.items);
-          setCursor(page.nextCursor);
-        }
-      })
-      .catch((failure: unknown) => {
-        if (version.current === current)
-          setError(errorMessage(failure, 'Your feed could not be loaded.'));
-      })
-      .finally(() => {
-        if (version.current === current) setLoading(false);
-      });
-    return () => {
-      version.current += 1;
-    };
-  }, [user?.id, hasProfile, attempt, mine]);
+  }, [user?.id, mine]);
 
   async function share(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -466,22 +431,12 @@ export function MemberFeed() {
   }
 
   async function loadMore() {
-    if (!cursor || busy) return;
-    const current = version.current;
+    if (!feed.hasMore || busy) return;
     setBusy('more');
     setActionError(null);
-    try {
-      const page = await getFeed(cursor, { mine });
-      if (version.current === current) {
-        setItems((previous) => mergeFeedItems(previous, page.items));
-        setCursor(page.nextCursor);
-      }
-    } catch (failure) {
-      if (version.current === current)
-        setActionError(errorMessage(failure, 'More updates could not be loaded.'));
-    } finally {
-      if (version.current === current) setBusy(null);
-    }
+    const failure = await feed.loadMore('More updates could not be loaded.');
+    if (failure) setActionError(failure);
+    setBusy(null);
   }
 
   const firstName = user?.profile?.firstName;
@@ -538,10 +493,7 @@ export function MemberFeed() {
                 id={item.sourceId}
                 author={
                   item.author
-                    ? {
-                        memberId: item.author.memberId,
-                        displayName: item.author.displayName,
-                      }
+                    ? { memberId: item.author.memberId, displayName: item.author.displayName }
                     : null
                 }
                 onBlocked={(memberId) =>
@@ -776,7 +728,7 @@ export function MemberFeed() {
             ) : error ? (
               <div className="member-feed-state" role="alert">
                 <p>{error}</p>
-                <button type="button" onClick={() => setAttempt((value) => value + 1)}>
+                <button type="button" onClick={feed.reload}>
                   Try again
                 </button>
               </div>
@@ -812,12 +764,14 @@ export function MemberFeed() {
                 ))}
               </div>
             )}
-            {cursor && !error && !loading && (
+            {feed.hasMore && !error && !loading && (
               <button
                 className="member-feed-more"
                 type="button"
                 disabled={Boolean(busy)}
-                onClick={loadMore}
+                onClick={() => {
+                  void loadMore();
+                }}
               >
                 {busy === 'more' ? 'Loading…' : 'Load more updates'}
               </button>
@@ -843,10 +797,7 @@ export function MemberFeed() {
               setDraft(message);
               setDraftMentions([mention]);
               composer.current?.focus();
-              composer.current?.scrollIntoView({
-                behavior: 'smooth',
-                block: 'center',
-              });
+              composer.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }}
           />
         </aside>

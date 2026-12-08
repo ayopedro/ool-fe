@@ -2,6 +2,7 @@ import { useId, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { ImagePlus, Trash2 } from 'lucide-react';
 import { useAuth } from '../auth/useAuth';
+import { errorMessage } from '../lib/errors';
 import './ImageUpload.css';
 
 const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -55,7 +56,7 @@ export function ImageUpload({
         throw new Error('The upload returned an unexpected address.');
       onChange(result.url);
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'The image could not be uploaded.');
+      toast.error(errorMessage(failure, 'The image could not be uploaded.'));
     } finally {
       setBusy(false);
       if (input.current) input.current.value = '';

@@ -377,16 +377,45 @@
   gap: 1rem;
   padding: 0 1.4rem 1.2rem;
 }
-.admin-members-panel > .admin-table-tools {
-  padding-top: 1.4rem;
-}
 .admin-members-panel > [role='alert'],
 .admin-members-panel > [role='status']:not(.admin-members-count) {
   padding: 0 1.4rem 1.2rem;
 }
 .admin-members-count {
-  padding: 0 1.4rem 1.2rem;
+  min-height: 1.5em;
+  padding: 1.4rem 1.4rem 1.2rem;
   color: #60516d;
+}
+.admin-members-panel .admin-table-detailed thead th {
+  vertical-align: top;
+}
+.admin-members-panel .admin-table-detailed[aria-busy='true'] tbody {
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+.admin-column-label {
+  display: block;
+}
+.admin-column-filter {
+  display: block;
+  width: 100%;
+  min-width: 8rem;
+  min-height: 2.25rem;
+  margin-top: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #d8cfdd;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #2b1f40;
+  font: 400 0.85rem var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.admin-sort-order {
+  color: #3c1076;
+  font-size: 0.7rem;
+  letter-spacing: 0;
+  text-transform: none;
 }
 .admin-members-panel .admin-table-detailed {
   min-width: 58rem;
@@ -401,8 +430,10 @@
   padding-top: 1.15rem;
   padding-bottom: 1.15rem;
 }
-.admin-panel > .directory-pagination {
-  padding: 1rem 1.4rem;
+.admin-panel > .pagination {
+  margin: 0;
+  padding: 1rem 1.4rem 1.2rem;
+  border-top: 1px solid #f0edf2;
 }
 .admin-table-tools label {
   width: min(100%, 20rem);
@@ -562,13 +593,6 @@
   .admin-members-panel .admin-table-detailed {
     min-width: 0;
   }
-  .admin-members-panel .admin-table-detailed thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
   .admin-members-panel .admin-table-detailed,
   .admin-members-panel .admin-table-detailed tbody,
   .admin-members-panel .admin-table-detailed tr,
@@ -591,6 +615,24 @@
     color: #60516d;
     font-size: 0.75rem;
     font-weight: 700;
+  }
+  /* On phones the header row becomes a strip of search, filter and sort controls. */
+  .admin-members-panel .admin-table-detailed thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem 1rem;
+    border-top: 0;
+  }
+  .admin-members-panel .admin-table-detailed thead th {
+    flex: 1 1 9rem;
+    padding: 0;
+  }
+  .admin-members-panel .admin-table-detailed thead th:first-child {
+    flex-basis: 100%;
+  }
+  .admin-members-panel .admin-table-detailed thead th:not(.admin-column-control) {
+    display: none;
   }
 }
 @media (max-width: 380px) {

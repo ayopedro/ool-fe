@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { Check, HandHeart, Users } from 'lucide-react';
 import { useAuth } from '../auth/useAuth';
@@ -7,6 +7,8 @@ import { GroupCover } from '../components/GroupCard';
 import { Loading } from '../components/Loading';
 import { ProfilePhoto } from './ProfilePhoto';
 import { saveEmailPreferences } from '../notifications/emails';
+import { errorMessage } from '../lib/errors';
+import { useQuery } from '@tanstack/react-query';
 import './WelcomeStep.css';
 
 type Department = {
@@ -16,11 +18,7 @@ type Department = {
   image: string | null;
   hue: string | null;
 };
-type Group = Department & {
-  access: string;
-  isPrivate?: boolean;
-  gender?: string | null;
-};
+type Group = Department & { access: string; isPrivate?: boolean; gender?: string | null };
 
 /**
  * Shown once, the first time someone opens Oasis Connect: a photo, the departments they serve
@@ -30,36 +28,23 @@ type Group = Department & {
  */
 export function WelcomeStep() {
   const { user, request, updateProfile } = useAuth();
-  const [departments, setDepartments] = useState<Department[] | null>(null);
-  const [failed, setFailed] = useState(false);
+  const departmentsQuery = useQuery({
+    queryKey: ['departments', 'public'],
+    queryFn: () => request<Department[]>('departments/public'),
+  });
+  const departments = departmentsQuery.data ?? null;
+  const failed = departmentsQuery.isError;
   const [chosen, setChosen] = useState<string[]>([]);
-  const [groups, setGroups] = useState<Group[] | null>(null);
-  const [groupsFailed, setGroupsFailed] = useState(false);
+  const groupsQuery = useQuery({
+    queryKey: ['groups', 'public'],
+    queryFn: () => request<Group[]>('groups'),
+  });
+  const groups = groupsQuery.data ?? null;
+  const groupsFailed = groupsQuery.isError;
   const [chosenGroups, setChosenGroups] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   // Asked once here: the weekly summary and event reminders by email (off unless ticked).
   const [emails, setEmails] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    request<Department[]>('departments/public')
-      .then((items) => {
-        if (active) setDepartments(items);
-      })
-      .catch(() => {
-        if (active) setFailed(true);
-      });
-    request<Group[]>('groups')
-      .then((items) => {
-        if (active) setGroups(items);
-      })
-      .catch(() => {
-        if (active) setGroupsFailed(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, [request]);
 
   if (!user?.profile) return null;
   // The account owner is already in every department, so there's nothing to ask.
@@ -108,10 +93,7 @@ export function WelcomeStep() {
         (_, index) => groupResults[index].status === 'rejected',
       );
       if (!skip && emails)
-        await saveEmailPreferences({
-          weeklySummary: true,
-          eventReminders: true,
-        }).catch(() =>
+        await saveEmailPreferences({ weeklySummary: true, eventReminders: true }).catch(() =>
           toast.error('Your email choice wasn’t saved. You can turn it on in your profile.'),
         );
       const { onboardedAt } = await request<{ onboardedAt: string }>(
@@ -150,9 +132,7 @@ export function WelcomeStep() {
         );
       } else toast.success('Welcome to Oasis Connect!');
     } catch (failure) {
-      toast.error(
-        failure instanceof Error ? failure.message : 'Something went wrong. Please try again.',
-      );
+      toast.error(errorMessage(failure, 'Something went wrong. Please try again.'));
     } finally {
       setBusy(false);
     }

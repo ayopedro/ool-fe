@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { Send } from 'lucide-react';
 import { Loading } from '../components/Loading';
@@ -10,38 +10,27 @@ import {
   WEEKDAYS,
 } from '../notifications/emails';
 import type { MemberEmailSettings as Settings } from '../notifications/emails';
+import { errorMessage } from '../lib/errors';
+import { useLoad } from '../hooks/useLoad';
 
 /**
  * When the weekly summary goes out, and pausing summaries or reminder emails. Members choose
  * whether to get them in their profile.
  */
 export function MemberEmailSettings() {
-  const [saved, setSaved] = useState<Settings | null>(null);
-  const [form, setForm] = useState<Settings | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    data: saved,
+    setData: setSaved,
+    error,
+  } = useLoad(
+    ['member-email-settings'],
+    getMemberEmailSettings,
+    'Member email settings could not be loaded.',
+  );
+  // Unsaved changes; until there are any, the form shows what's saved.
+  const [draft, setDraft] = useState<Settings | null>(null);
+  const form = draft ?? saved;
   const [busy, setBusy] = useState<'save' | 'test' | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    getMemberEmailSettings()
-      .then((value) => {
-        if (active) {
-          setSaved(value);
-          setForm(value);
-        }
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setError(
-            failure instanceof Error
-              ? failure.message
-              : 'Member email settings could not be loaded.',
-          );
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   async function save() {
     if (!form || busy) return;
@@ -49,10 +38,10 @@ export function MemberEmailSettings() {
     try {
       const value = await saveMemberEmailSettings(form);
       setSaved(value);
-      setForm(value);
+      setDraft(null);
       toast.success('Member email settings saved.');
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'The settings could not be saved.');
+      toast.error(errorMessage(failure, 'The settings could not be saved.'));
     } finally {
       setBusy(null);
     }
@@ -64,7 +53,7 @@ export function MemberEmailSettings() {
     try {
       toast.success(`This week’s summary was sent to ${(await sendTestSummary()).sentTo}.`);
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'The test email could not be sent.');
+      toast.error(errorMessage(failure, 'The test email could not be sent.'));
     } finally {
       setBusy(null);
     }
@@ -95,7 +84,7 @@ export function MemberEmailSettings() {
               type="checkbox"
               checked={form.summaryEnabled}
               disabled={Boolean(busy)}
-              onChange={(event) => setForm({ ...form, summaryEnabled: event.target.checked })}
+              onChange={(event) => setDraft({ ...form, summaryEnabled: event.target.checked })}
             />
             <span>
               <strong>Send the weekly summary</strong>
@@ -112,7 +101,9 @@ export function MemberEmailSettings() {
                 <select
                   value={form.summaryDay}
                   disabled={Boolean(busy)}
-                  onChange={(event) => setForm({ ...form, summaryDay: Number(event.target.value) })}
+                  onChange={(event) =>
+                    setDraft({ ...form, summaryDay: Number(event.target.value) })
+                  }
                 >
                   {WEEKDAYS.map((day, index) => (
                     <option key={day} value={index}>
@@ -129,10 +120,7 @@ export function MemberEmailSettings() {
                   required
                   disabled={Boolean(busy)}
                   onChange={(event) =>
-                    setForm({
-                      ...form,
-                      summaryTime: event.target.value || form.summaryTime,
-                    })
+                    setDraft({ ...form, summaryTime: event.target.value || form.summaryTime })
                   }
                 />
               </label>
@@ -143,7 +131,7 @@ export function MemberEmailSettings() {
               type="checkbox"
               checked={form.remindersEnabled}
               disabled={Boolean(busy)}
-              onChange={(event) => setForm({ ...form, remindersEnabled: event.target.checked })}
+              onChange={(event) => setDraft({ ...form, remindersEnabled: event.target.checked })}
             />
             <span>
               <strong>Send event reminder emails</strong>

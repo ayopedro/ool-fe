@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Loading } from '../components/Loading';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -16,18 +16,17 @@ import {
 } from '../help-bank/api';
 import type { OfferStatus, RequestStatus, ReviewOffer, ReviewRequest } from '../help-bank/api';
 import { OfferCover } from './HelpBank';
+import { errorMessage } from '../lib/errors';
+import { useLoad } from '../hooks/useLoad';
 import './AdminDashboard.css';
 import './HelpBank.css';
 
 type Decision = 'APPROVED' | 'CHANGES_REQUESTED' | 'DECLINED';
 const offerTabs: OfferStatus[] = ['PENDING', 'APPROVED', 'CHANGES_REQUESTED', 'DECLINED', 'CLOSED'];
 const date = (value: string) =>
-  new Intl.DateTimeFormat(undefined, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date(value));
-const message = (failure: unknown, fallback: string) =>
-  failure instanceof Error ? failure.message : fallback;
+  new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(
+    new Date(value),
+  );
 
 export function AdminHelpBank() {
   const [tab, setTab] = useState<'offers' | 'requests'>('offers');
@@ -75,32 +74,19 @@ export function AdminHelpBank() {
 
 function OfferReview() {
   const [status, setStatus] = useState<OfferStatus>('PENDING');
-  const [offers, setOffers] = useState<ReviewOffer[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
-  const [deciding, setDeciding] = useState<{
-    offer: ReviewOffer;
-    decision: Decision;
-  } | null>(null);
+  const {
+    data: offers,
+    setData: setOffers,
+    error,
+    reload,
+  } = useLoad(
+    ['help-bank', 'review-offers', status],
+    () => getReviewOffers(status),
+    'Offers could not be loaded.',
+  );
+  const [deciding, setDeciding] = useState<{ offer: ReviewOffer; decision: Decision } | null>(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    getReviewOffers(status)
-      .then((items) => {
-        if (active) {
-          setOffers(items);
-          setError(null);
-        }
-      })
-      .catch((failure: unknown) => {
-        if (active) setError(message(failure, 'Offers could not be loaded.'));
-      });
-    return () => {
-      active = false;
-    };
-  }, [status, attempt]);
 
   async function submit() {
     if (!deciding || busy) return;
@@ -111,7 +97,7 @@ function OfferReview() {
     setBusy(true);
     try {
       await decideOffer(deciding.offer.id, deciding.decision, note);
-      setOffers((current) => current?.filter((offer) => offer.id !== deciding.offer.id) ?? null);
+      setOffers((current) => current?.filter((offer) => offer.id !== deciding.offer.id));
       toast.success(
         deciding.decision === 'APPROVED'
           ? 'Offer approved and now live.'
@@ -122,7 +108,7 @@ function OfferReview() {
       setDeciding(null);
       setNote('');
     } catch (failure) {
-      toast.error(message(failure, 'The decision could not be saved.'));
+      toast.error(errorMessage(failure, 'The decision could not be saved.'));
     } finally {
       setBusy(false);
     }
@@ -138,7 +124,6 @@ function OfferReview() {
             aria-pressed={status === value}
             onClick={() => {
               if (value !== status) {
-                setOffers(null);
                 setStatus(value);
               }
             }}
@@ -150,14 +135,7 @@ function OfferReview() {
       {error ? (
         <div className="admin-empty-state" role="alert">
           <p>{error}</p>
-          <button
-            className="btn btn-small"
-            type="button"
-            onClick={() => {
-              setError(null);
-              setAttempt((n) => n + 1);
-            }}
-          >
+          <button className="btn btn-small" type="button" onClick={reload}>
             Try again
           </button>
         </div>
@@ -316,41 +294,29 @@ function OfferReview() {
 
 function RequestReview() {
   const [status, setStatus] = useState<RequestStatus | undefined>(undefined);
-  const [requests, setRequests] = useState<ReviewRequest[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  const {
+    data: requests,
+    setData: setRequests,
+    error,
+    reload,
+  } = useLoad(
+    ['help-bank', 'review-requests', status],
+    () => getReviewRequests(status),
+    'Requests could not be loaded.',
+  );
   const [busy, setBusy] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    getReviewRequests(status)
-      .then((items) => {
-        if (active) {
-          setRequests(items);
-          setError(null);
-        }
-      })
-      .catch((failure: unknown) => {
-        if (active) setError(message(failure, 'Requests could not be loaded.'));
-      });
-    return () => {
-      active = false;
-    };
-  }, [status, attempt]);
 
   async function change(request: ReviewRequest, next: RequestStatus) {
     if (busy) return;
     setBusy(request.id);
     try {
       await setRequestStatus(request.id, next);
-      setRequests(
-        (current) =>
-          current?.map((item) => (item.id === request.id ? { ...item, status: next } : item)) ??
-          null,
+      setRequests((current) =>
+        current?.map((item) => (item.id === request.id ? { ...item, status: next } : item)),
       );
       toast.success('Request updated.');
     } catch (failure) {
-      toast.error(message(failure, 'The request could not be updated.'));
+      toast.error(errorMessage(failure, 'The request could not be updated.'));
     } finally {
       setBusy(null);
     }
@@ -366,7 +332,6 @@ function RequestReview() {
           type="button"
           aria-pressed={status === undefined}
           onClick={() => {
-            setRequests(null);
             setStatus(undefined);
           }}
         >
@@ -379,7 +344,6 @@ function RequestReview() {
             aria-pressed={status === value}
             onClick={() => {
               if (value !== status) {
-                setRequests(null);
                 setStatus(value);
               }
             }}
@@ -391,14 +355,7 @@ function RequestReview() {
       {error ? (
         <div className="admin-empty-state" role="alert">
           <p>{error}</p>
-          <button
-            className="btn btn-small"
-            type="button"
-            onClick={() => {
-              setError(null);
-              setAttempt((n) => n + 1);
-            }}
-          >
+          <button className="btn btn-small" type="button" onClick={reload}>
             Try again
           </button>
         </div>

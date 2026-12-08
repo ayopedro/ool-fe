@@ -7,6 +7,7 @@ import { submitNewcomer } from '../newcomers/api';
 import type { NewcomerDetails } from '../newcomers/api';
 import { NewcomerFields } from '../newcomers/NewcomerFields';
 import { cleanNewcomer, newcomerProblem } from '../newcomers/form';
+import { errorMessage } from '../lib/errors';
 import './ChurchPages.css';
 import './NewHere.css';
 
@@ -27,9 +28,7 @@ export function NewHere() {
   const [website, setWebsite] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [sent, setSent] = useState<{
-    account?: 'invited' | 'existing' | null;
-  } | null>(null);
+  const [sent, setSent] = useState<{ account?: 'invited' | 'existing' | null } | null>(null);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -51,11 +50,7 @@ export function NewHere() {
       });
       setSent({ account: result.account });
     } catch (failure) {
-      setError(
-        failure instanceof Error
-          ? failure.message
-          : 'Your details could not be sent. Please try again.',
-      );
+      setError(errorMessage(failure, 'Your details could not be sent. Please try again.'));
     } finally {
       setBusy(false);
     }
@@ -156,7 +151,12 @@ export function NewHere() {
                 <span>
                   <strong>Keep my details so the church can follow up</strong>
                   <small>
-                    Only our welcome and pastoral teams see them. Ask us any time to remove them.
+                    Only our welcome and pastoral teams see them, as our{' '}
+                    <Link className="link" to="/privacy" target="_blank">
+                      privacy policy
+                    </Link>{' '}
+                    explains. If you give an email address, we’ll send you a thank-you on Sunday
+                    evening. Ask us any time to remove your details.
                   </small>
                 </span>
               </label>

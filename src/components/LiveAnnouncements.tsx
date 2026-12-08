@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Loading } from './Loading';
 import { toast } from 'sonner';
 import { useAuth } from '../auth/useAuth';
@@ -17,6 +17,8 @@ import './LiveAnnouncements.css';
 import { formatEventDate } from '../content/events';
 import { clockLabel } from '../content/eventTime';
 import { Check, Eye, Pencil, Send, Trash2, Undo2 } from 'lucide-react';
+import { errorMessage } from '../lib/errors';
+import { useLoad } from '../hooks/useLoad';
 
 const emptyDraft = {
   title: '',
@@ -37,11 +39,8 @@ export function LiveAnnouncements() {
     content: { events },
     eventsStatus,
   } = useContent();
-  const [drafts, setDrafts] = useState<Announcement[]>([]);
   const [editing, setEditing] = useState<Announcement | 'new' | null>(null);
   const [busy, setBusy] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saveFailure, setSaveFailure] = useState<unknown>(null);
   const canWrite = hasAdminScope(user, 'announcements:write');
@@ -56,44 +55,17 @@ export function LiveAnnouncements() {
     return items;
   }, [request]);
 
-  const loadDrafts = useCallback(async () => {
-    try {
-      const items = await getDrafts();
-      setDrafts(items);
-      setLoadError(null);
-    } catch (failure) {
-      setLoadError(
-        failure instanceof Error ? failure.message : 'Could not load announcement drafts.',
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [getDrafts]);
-
-  useEffect(() => {
-    if (!canWrite) return;
-    let active = true;
-    getDrafts()
-      .then((items) => {
-        if (active) {
-          setDrafts(items);
-          setLoadError(null);
-        }
-      })
-      .catch((failure: unknown) => {
-        if (active) {
-          setLoadError(
-            failure instanceof Error ? failure.message : 'Could not load announcement drafts.',
-          );
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [canWrite, getDrafts]);
+  const draftsQuery = useLoad(
+    ['announcements', 'drafts'],
+    getDrafts,
+    'Could not load announcement drafts.',
+    { enabled: canWrite },
+  );
+  const drafts = draftsQuery.data ?? [];
+  const setDrafts = draftsQuery.setData;
+  const loading = draftsQuery.query.isPending;
+  const loadError = draftsQuery.error;
+  const loadDrafts = () => draftsQuery.query.refetch();
 
   async function save(values: AnnouncementEdit) {
     if (!editing || busy) return;
@@ -177,7 +149,7 @@ export function LiveAnnouncements() {
       toast.success(success);
       await loadDrafts();
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : fallback);
+      toast.error(errorMessage(failure, fallback));
     } finally {
       setBusy(false);
     }
@@ -196,13 +168,11 @@ export function LiveAnnouncements() {
     try {
       await request(`announcements/${encodeURIComponent(announcement.id)}`, 'DELETE');
       if (announcement.status !== 'PUBLISHED')
-        setDrafts((previous) => previous.filter((item) => item.id !== announcement.id));
+        setDrafts((previous) => previous?.filter((item) => item.id !== announcement.id));
       else retryCommunity();
       toast.success('Announcement deleted.');
     } catch (failure) {
-      toast.error(
-        failure instanceof Error ? failure.message : 'Could not delete the announcement.',
-      );
+      toast.error(errorMessage(failure, 'Could not delete the announcement.'));
     } finally {
       setBusy(false);
     }
@@ -282,14 +252,7 @@ export function LiveAnnouncements() {
       {!editing && loadError && (
         <p role="alert">
           {loadError}{' '}
-          <button
-            className="admin-outline-button"
-            type="button"
-            onClick={() => {
-              setLoading(true);
-              void loadDrafts();
-            }}
-          >
+          <button className="admin-outline-button" type="button" onClick={draftsQuery.reload}>
             Try again
           </button>
         </p>
@@ -384,11 +347,7 @@ export function LiveAnnouncements() {
                               label={draft.title}
                               disabled={busy}
                               actions={[
-                                {
-                                  label: 'View',
-                                  icon: Eye,
-                                  onSelect: () => setViewing(draft),
-                                },
+                                { label: 'View', icon: Eye, onSelect: () => setViewing(draft) },
                                 {
                                   label: 'Edit',
                                   icon: Pencil,
@@ -504,11 +463,7 @@ export function LiveAnnouncements() {
                           label={item.title}
                           disabled={busy}
                           actions={[
-                            {
-                              label: 'View',
-                              icon: Eye,
-                              onSelect: () => setViewing(item),
-                            },
+                            { label: 'View', icon: Eye, onSelect: () => setViewing(item) },
                             {
                               label: 'Delete',
                               icon: Trash2,

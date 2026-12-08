@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from './useAuth';
 import { isAdmin } from './permissions';
+import { errorMessage } from '../lib/errors';
 
 const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim();
 export const googleSignInEnabled =
@@ -83,11 +84,7 @@ export function GoogleSignIn({ returnTo }: { returnTo?: string }) {
               })
               .catch((failure: unknown) => {
                 if (active)
-                  toast.error(
-                    failure instanceof Error
-                      ? failure.message
-                      : 'Google sign-in failed. Please try again.',
-                  );
+                  toast.error(errorMessage(failure, 'Google sign-in failed. Please try again.'));
               })
               .finally(() => {
                 if (active) setBusy(false);
@@ -102,8 +99,7 @@ export function GoogleSignIn({ returnTo }: { returnTo?: string }) {
         });
       })
       .catch((failure: unknown) => {
-        if (active)
-          setError(failure instanceof Error ? failure.message : 'Google sign-in could not load.');
+        if (active) setError(errorMessage(failure, 'Google sign-in could not load.'));
       });
     return () => {
       active = false;

@@ -15,6 +15,7 @@ import { applyServerErrors, formErrorMessage } from '../auth/formErrors';
 import { FormError } from '../components/FormError';
 import './Login.css';
 import { AuthWelcome } from '../components/AuthWelcome';
+import { errorMessage } from '../lib/errors';
 
 const schema = z.object({
   email: emailField,
@@ -123,9 +124,7 @@ export function Login() {
     try {
       await logout();
     } catch (failure) {
-      toast.error(
-        failure instanceof Error ? failure.message : 'Could not sign out. Please try again.',
-      );
+      toast.error(errorMessage(failure, 'Could not sign out. Please try again.'));
     } finally {
       setBusy(false);
     }

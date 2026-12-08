@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Loading } from '../components/Loading';
 import { eventTiming } from '../content/events';
 import { Link } from 'react-router-dom';
@@ -18,12 +18,12 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../auth/useAuth';
 import { getAdminDashboard } from '../admin/dashboard';
-import type { AdminDashboard } from '../admin/dashboard';
 import { BarList, SegmentedBar, StackedColumns } from '../components/Charts';
 import { greetingFor } from '../feed/celebrations';
 import { canSeeAdminLink } from '../auth/navigationAccess';
 import { ActivityFeed } from '../admin/ActivityFeed';
 import type { ActivityItem } from '../admin/ActivityFeed';
+import { useLoad } from '../hooks/useLoad';
 import './AdminDashboard.css';
 import './AdminOverviewDashboard.css';
 
@@ -53,11 +53,9 @@ const shortDate = (value: string) =>
   );
 const percent = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : 0);
 const dayLabel = (value: string) =>
-  new Intl.DateTimeFormat(undefined, {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  }).format(new Date(`${value}T12:00:00`));
+  new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short' }).format(
+    new Date(`${value}T12:00:00`),
+  );
 
 function StatTile({
   label,
@@ -109,9 +107,7 @@ function MiniColumns({
           <span className="mini-columns-value">{item.value}</span>
           <span className="mini-columns-bar" aria-hidden="true">
             <span
-              style={{
-                height: `${Math.max(item.value ? 6 : 2, (item.value / max) * 100)}%`,
-              }}
+              style={{ height: `${Math.max(item.value ? 6 : 2, (item.value / max) * 100)}%` }}
             />
           </span>
           <span
@@ -128,31 +124,13 @@ function MiniColumns({
 
 export function AdminOverviewDashboard() {
   const { user, loading } = useAuth();
-  const [data, setData] = useState<AdminDashboard | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  const { data, error, reload } = useLoad(
+    ['admin', 'dashboard'],
+    getAdminDashboard,
+    'The overview could not be loaded.',
+    { enabled: !loading && Boolean(user) },
+  );
   const [now] = useState(() => new Date());
-
-  useEffect(() => {
-    if (loading || !user) return;
-    let active = true;
-    getAdminDashboard()
-      .then((value) => {
-        if (active) {
-          setData(value);
-          setError(null);
-        }
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setError(
-            failure instanceof Error ? failure.message : 'The overview could not be loaded.',
-          );
-      });
-    return () => {
-      active = false;
-    };
-  }, [loading, user, attempt]);
 
   const firstName = user?.profile?.firstName;
   const attentionTotal = data?.attention.reduce((sum, item) => sum + item.count, 0) ?? 0;
@@ -217,14 +195,7 @@ export function AdminOverviewDashboard() {
         <div className="admin-empty-state" role="alert">
           <h2>The overview could not be loaded</h2>
           <p>{error}</p>
-          <button
-            className="btn btn-small"
-            type="button"
-            onClick={() => {
-              setError(null);
-              setAttempt((n) => n + 1);
-            }}
-          >
+          <button className="btn btn-small" type="button" onClick={reload}>
             Try again
           </button>
         </div>
@@ -314,13 +285,7 @@ export function AdminOverviewDashboard() {
                     weekStart: day.date,
                     active: day.active,
                   }))}
-                  series={[
-                    {
-                      key: 'active',
-                      label: 'Active members',
-                      color: '#6a4ce2',
-                    },
-                  ]}
+                  series={[{ key: 'active', label: 'Active members', color: '#6a4ce2' }]}
                   labelFor={shortDate}
                   labelEvery={5}
                   periodLabel="Day"
@@ -437,12 +402,7 @@ export function AdminOverviewDashboard() {
                 <SegmentedBar
                   label="Membership status"
                   parts={[
-                    {
-                      label: 'Active',
-                      value: data.members.active,
-                      color: '#0f8a6a',
-                      ink: 'light',
-                    },
+                    { label: 'Active', value: data.members.active, color: '#0f8a6a', ink: 'light' },
                     {
                       label: 'Inactive',
                       value: data.members.inactive,
@@ -464,14 +424,8 @@ export function AdminOverviewDashboard() {
                   items={[
                     { label: 'This week', value: data.members.lastSeen.week },
                     { label: 'This month', value: data.members.lastSeen.month },
-                    {
-                      label: '1–3 months',
-                      value: data.members.lastSeen.quarter,
-                    },
-                    {
-                      label: 'Over 3 months',
-                      value: data.members.lastSeen.older,
-                    },
+                    { label: '1–3 months', value: data.members.lastSeen.quarter },
+                    { label: 'Over 3 months', value: data.members.lastSeen.older },
                     { label: 'Never', value: data.members.lastSeen.never },
                   ]}
                 />

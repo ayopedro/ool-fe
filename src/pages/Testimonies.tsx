@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Loading } from '../components/Loading';
 import { toast } from 'sonner';
 import { useConfirmation } from '../components/Confirmation';
@@ -11,30 +11,26 @@ import { hasAdminScope } from '../auth/permissions';
 import { applyServerErrors, formErrorMessage } from '../auth/formErrors';
 import { FormError } from '../components/FormError';
 import { getPublicTestimonies, testimonySchema } from '../testimonies/api';
-import type { PendingTestimony, PublicTestimony } from '../testimonies/api';
+import type { PendingTestimony } from '../testimonies/api';
 import './Testimonies.css';
 import { AdminPageHeader } from '../components/AdminPageHeader';
+import { errorMessage } from '../lib/errors';
+import { useLoad } from '../hooks/useLoad';
 
 function message(failure: unknown) {
-  return failure instanceof Error ? failure.message : 'Something went wrong. Please try again.';
+  return errorMessage(failure, 'Something went wrong. Please try again.');
 }
 
 export function PublicTestimonies() {
-  const [items, setItems] = useState<PublicTestimony[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    getPublicTestimonies(controller.signal)
-      .then((result) => {
-        if (!controller.signal.aborted) setItems(result);
-      })
-      .catch((failure: unknown) => {
-        if (!controller.signal.aborted) setError(message(failure));
-      });
-    return () => controller.abort();
-  }, [attempt]);
+  const {
+    data: items,
+    error,
+    reload,
+  } = useLoad(
+    ['testimonies', 'public'],
+    () => getPublicTestimonies(),
+    'Something went wrong. Please try again.',
+  );
 
   return (
     <section className="section testimony-public" aria-labelledby="testimonies-heading">
@@ -43,15 +39,7 @@ export function PublicTestimonies() {
       {error ? (
         <div role="alert">
           <p>Testimonies could not be loaded. {error}</p>
-          <button
-            className="testimony-text-button"
-            type="button"
-            onClick={() => {
-              setError(null);
-              setItems(null);
-              setAttempt((value) => value + 1);
-            }}
-          >
+          <button className="testimony-text-button" type="button" onClick={reload}>
             Try again
           </button>
         </div>
@@ -214,24 +202,16 @@ export function AdminTestimonies() {
 function TestimonyReview() {
   const confirm = useConfirmation();
   const { request } = useAuth();
-  const [items, setItems] = useState<PendingTestimony[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const pending = useLoad(
+    ['testimonies', 'pending'],
+    () => request<PendingTestimony[]>('testimonies/pending', 'GET'),
+    'Something went wrong. Please try again.',
+  );
+  const { data: items, setData: setItems } = pending;
+  // A failed review is shown here too, until the queue is refreshed.
+  const [reviewError, setError] = useState<string | null>(null);
+  const error = reviewError ?? pending.error;
   const [busy, setBusy] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    let active = true;
-    request<PendingTestimony[]>('testimonies/pending', 'GET')
-      .then((result) => {
-        if (active) setItems(result);
-      })
-      .catch((failure: unknown) => {
-        if (active) setError(message(failure));
-      });
-    return () => {
-      active = false;
-    };
-  }, [request, attempt]);
 
   async function review(item: PendingTestimony, action: 'approve' | 'reject') {
     if (
@@ -249,7 +229,7 @@ function TestimonyReview() {
     setError(null);
     try {
       await request(`testimonies/${encodeURIComponent(item.id)}/${action}`, 'POST');
-      setItems((current) => current?.filter((entry) => entry.id !== item.id) ?? null);
+      setItems((current) => current?.filter((entry) => entry.id !== item.id));
       toast.success(
         action === 'approve' ? 'Testimony approved and published.' : 'Testimony rejected.',
       );
@@ -273,8 +253,7 @@ function TestimonyReview() {
             disabled={busy !== null}
             onClick={() => {
               setError(null);
-              setItems(null);
-              setAttempt((value) => value + 1);
+              pending.reload();
             }}
           >
             Refresh queue

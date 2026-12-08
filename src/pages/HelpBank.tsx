@@ -25,7 +25,10 @@ import {
   showInterest,
   withdrawInterest,
 } from '../help-bank/api';
-import type { Offer, OfferCategory, OfferType } from '../help-bank/api';
+import type { Offer, OfferType } from '../help-bank/api';
+import { errorMessage } from '../lib/errors';
+import { usePagedList } from '../hooks/usePagedList';
+import { useQuery } from '@tanstack/react-query';
 import './ChurchPages.css';
 import './HelpBank.css';
 
@@ -63,13 +66,8 @@ export function HelpBank() {
   const location = useLocation();
   // Filters come from the categories people have actually offered.
   const [category, setCategory] = useState('');
-  const [categories, setCategories] = useState<OfferCategory[]>([]);
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState('');
-  const [offers, setOffers] = useState<Offer[] | null>(null);
-  const [nextOffset, setNextOffset] = useState<number | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
   const [interestFor, setInterestFor] = useState<Offer | null>(null);
   const [note, setNote] = useState('');
@@ -79,66 +77,36 @@ export function HelpBank() {
     return () => clearTimeout(timer);
   }, [query]);
 
-  useEffect(() => {
-    if (authLoading) return;
-    let active = true;
-    listOffers({ category: category || undefined, q: search })
-      .then((page) => {
-        if (!active) return;
-        setOffers(page.items);
-        setNextOffset(page.nextOffset);
-        setError(null);
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setError(
-            failure instanceof Error ? failure.message : 'The Help Bank could not be loaded.',
-          );
-      });
-    return () => {
-      active = false;
-    };
-  }, [category, search, attempt, authLoading, user?.id]);
-
-  useEffect(() => {
-    let active = true;
-    listOfferCategories()
-      .then((value) => {
-        if (active) setCategories(value);
-      })
-      .catch(() => {
-        /* filters are optional */
-      });
-    return () => {
-      active = false;
-    };
-  }, [attempt]);
+  const list = usePagedList(
+    ['help-bank', 'offers', category, search, user?.id],
+    (offset: number | null) =>
+      listOffers({ category: category || undefined, q: search, offset: offset ?? undefined }),
+    (page) => page.nextOffset,
+    'The Help Bank could not be loaded.',
+    { enabled: !authLoading },
+  );
+  // Offers can shift between pages, so a later page can repeat one.
+  const offers =
+    list.items &&
+    list.items.filter(
+      (item, index, all) => all.findIndex((entry) => entry.id === item.id) === index,
+    );
+  const { error } = list;
+  // Filters are optional: without categories, there's just "All".
+  const categories =
+    useQuery({ queryKey: ['help-bank', 'categories'], queryFn: listOfferCategories }).data ?? [];
 
   async function loadMore() {
-    if (nextOffset === null || busy) return;
+    if (busy) return;
     setBusy('more');
-    try {
-      const page = await listOffers({
-        category: category || undefined,
-        q: search,
-        offset: nextOffset,
-      });
-      setOffers((current) => [
-        ...(current ?? []),
-        ...page.items.filter((item) => !current?.some((entry) => entry.id === item.id)),
-      ]);
-      setNextOffset(page.nextOffset);
-    } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'More offers could not be loaded.');
-    } finally {
-      setBusy(null);
-    }
+    const failed = await list.loadMore('More offers could not be loaded.');
+    if (failed) toast.error(failed);
+    setBusy(null);
   }
 
   function update(id: string, result: { interested: boolean; interestCount: number }) {
-    setOffers(
-      (current) =>
-        current?.map((offer) => (offer.id === id ? { ...offer, ...result } : offer)) ?? null,
+    list.setItems((current) =>
+      current.map((offer) => (offer.id === id ? { ...offer, ...result } : offer)),
     );
   }
 
@@ -151,7 +119,7 @@ export function HelpBank() {
       setInterestFor(null);
       setNote('');
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'Could not register your interest.');
+      toast.error(errorMessage(failure, 'Could not register your interest.'));
     } finally {
       setBusy(null);
     }
@@ -164,7 +132,7 @@ export function HelpBank() {
       update(offer.id, await withdrawInterest(offer.id));
       toast.success('Your interest was withdrawn.');
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'Could not withdraw your interest.');
+      toast.error(errorMessage(failure, 'Could not withdraw your interest.'));
     } finally {
       setBusy(null);
     }
@@ -213,10 +181,7 @@ export function HelpBank() {
         <div className="help-bank-toolbar">
           <div className="directory-filters" role="group" aria-label="Filter by category">
             {[
-              {
-                name: '',
-                count: categories.reduce((sum, item) => sum + item.count, 0),
-              },
+              { name: '', count: categories.reduce((sum, item) => sum + item.count, 0) },
               ...categories,
             ].map((item) => (
               <button
@@ -224,10 +189,7 @@ export function HelpBank() {
                 type="button"
                 aria-pressed={category === item.name}
                 onClick={() => {
-                  if (category !== item.name) {
-                    setOffers(null);
-                    setCategory(item.name);
-                  }
+                  if (category !== item.name) setCategory(item.name);
                 }}
               >
                 {item.name || 'Everything'}
@@ -251,14 +213,7 @@ export function HelpBank() {
           <div className="directory-empty" role="alert">
             <h2>The Help Bank could not be loaded</h2>
             <p>{error}</p>
-            <button
-              className="btn btn-small"
-              type="button"
-              onClick={() => {
-                setError(null);
-                setAttempt((n) => n + 1);
-              }}
-            >
+            <button className="btn btn-small" type="button" onClick={list.reload}>
               Try again
             </button>
           </div>
@@ -363,7 +318,7 @@ export function HelpBank() {
             ))}
           </div>
         )}
-        {offers && nextOffset !== null && (
+        {offers && list.hasMore && (
           <button
             className="prayer-wall-more"
             type="button"

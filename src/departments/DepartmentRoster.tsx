@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { ChevronLeft, ChevronRight, ClipboardList, Plus, Trash2, X } from 'lucide-react';
 import { useAuth } from '../auth/useAuth';
@@ -8,6 +8,8 @@ import { Modal } from '../components/Modal';
 import { addMonths, localToday, monthTitle } from '../calendar/month';
 import { deleteRoster, getRoster, saveRoster } from './roster';
 import type { Roster, RosterAssignment, RosterTeam } from './roster';
+import { errorMessage } from '../lib/errors';
+import { useLoad } from '../hooks/useLoad';
 import './DepartmentRoster.css';
 
 type Member = { id: string; firstName: string; lastName: string };
@@ -45,37 +47,20 @@ export function DepartmentRoster({
   const { user } = useAuth();
   const myMemberId = user?.profile?.id;
   const [month, setMonth] = useState(localToday().slice(0, 7));
-  const [state, setState] = useState<{
-    key: string;
-    roster: Roster | null;
-    error: string | null;
-  }>({ key: '', roster: null, error: null });
-  const [attempt, setAttempt] = useState(0);
   const { kind, id } = team;
-  const key = `${kind}:${id}:${month}:${attempt}`;
   const section = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    let active = true;
-    getRoster({ kind, id }, month)
-      .then((roster) => {
-        if (active) setState({ key, roster, error: null });
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setState({
-            key,
-            roster: null,
-            error: failure instanceof Error ? failure.message : 'The rota could not be loaded.',
-          });
-      });
-    return () => {
-      active = false;
-    };
-  }, [kind, id, month, key]);
-
-  const roster = state.key === key ? state.roster : null;
-  const loading = state.key !== key;
+  const {
+    data: roster,
+    setData: setRoster,
+    error,
+    reload,
+    query,
+  } = useLoad(
+    ['roster', kind, id, month],
+    () => getRoster({ kind, id }, month),
+    'The rota could not be loaded.',
+  );
+  const loading = query.isPending;
   if (!canManage && !loading && roster && !roster.exists && !editing) return null;
 
   return (
@@ -105,14 +90,10 @@ export function DepartmentRoster({
           </button>
         </div>
       </div>
-      {state.error && !loading ? (
+      {error ? (
         <p className="dept-roster-empty" role="alert">
-          {state.error}{' '}
-          <button
-            type="button"
-            className="dept-roster-link"
-            onClick={() => setAttempt((n) => n + 1)}
-          >
+          {error}{' '}
+          <button type="button" className="dept-roster-link" onClick={reload}>
             Try again
           </button>
         </p>
@@ -150,12 +131,12 @@ export function DepartmentRoster({
             canDelete={canDelete}
             onClose={() => onEditingChange(false)}
             onSaved={(saved) => {
-              setState({ key, roster: saved, error: null });
+              setRoster(saved);
               onEditingChange(false);
             }}
             onDeleted={() => {
               onEditingChange(false);
-              setAttempt((n) => n + 1);
+              reload();
             }}
           />
         </Modal>
@@ -292,7 +273,7 @@ function RosterEditor({
       );
       onSaved(saved);
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'The rota could not be saved.');
+      toast.error(errorMessage(failure, 'The rota could not be saved.'));
     } finally {
       setBusy(false);
     }
@@ -313,7 +294,7 @@ function RosterEditor({
       toast.success('Rota deleted.');
       onDeleted();
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'The rota could not be deleted.');
+      toast.error(errorMessage(failure, 'The rota could not be deleted.'));
     } finally {
       setBusy(false);
     }

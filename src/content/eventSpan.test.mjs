@@ -26,10 +26,10 @@ test('events without times are all day, or over several days', () => {
 test('times work out the length, even past midnight and over several days', () => {
   const service = resolveWhen(when('2026-12-14', '19:00', '', '21:00'), false);
   assert.equal(service.durationMinutes, 120);
-  assert.equal(whenLabel(service), '7pm - 9pm');
+  assert.equal(whenLabel(service), '7pm – 9pm');
   const vigil = resolveWhen(when('2026-12-11', '22:00', '2026-12-12', '02:00'), false);
   assert.equal(vigil.durationMinutes, 240);
-  assert.equal(whenLabel(vigil), 'Fri 10pm - Sat 2am');
+  assert.equal(whenLabel(vigil), 'Fri 10pm – Sat 2am');
   // A weekly vigil can't have a last day, so an earlier end time means after midnight.
   const weekly = resolveWhen(when('2026-12-11', '22:00', '2026-12-14', '02:00'), true);
   assert.deepEqual(weekly, {
@@ -49,9 +49,9 @@ test('refuses ends before the start and events longer than a month', () => {
 
 test('dates read naturally, and an event is on now while it runs', () => {
   assert.equal(spanLabel('2026-12-14'), '14 December 2026');
-  assert.equal(spanLabel('2026-12-14', '2026-12-16'), '14-16 December 2026');
-  assert.equal(spanLabel('2026-11-28', '2026-12-02'), '28 November - 2 December 2026');
-  assert.equal(spanLabel('2026-12-30', '2027-01-01'), '30 December 2026 - 1 January 2027');
+  assert.equal(spanLabel('2026-12-14', '2026-12-16'), '14–16 December 2026');
+  assert.equal(spanLabel('2026-11-28', '2026-12-02'), '28 November – 2 December 2026');
+  assert.equal(spanLabel('2026-12-30', '2027-01-01'), '30 December 2026 – 1 January 2027');
   assert.equal(isOnNow('2026-12-14', '2026-12-16', '2026-12-15'), true);
   assert.equal(isOnNow('2026-12-14', '2026-12-16', '2026-12-17'), false);
   assert.equal(isOnNow('2026-12-14', null, '2026-12-14'), false);

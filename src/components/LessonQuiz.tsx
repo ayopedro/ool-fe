@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Loading } from './Loading';
 import type { FormEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -6,7 +6,9 @@ import { toast } from 'sonner';
 import { CheckCircle2, CircleHelp, RotateCcw, Trophy, XCircle } from 'lucide-react';
 import { useAuth } from '../auth/useAuth';
 import { getQuiz, submitQuiz } from '../sunday-school/quizApi';
-import type { GradedQuiz, MemberQuiz, QuizSummary } from '../sunday-school/quizApi';
+import type { GradedQuiz, QuizSummary } from '../sunday-school/quizApi';
+import { errorMessage } from '../lib/errors';
+import { useLoad } from '../hooks/useLoad';
 import './LessonQuiz.css';
 
 function ScoreRing({ score, total }: { score: number; total: number }) {
@@ -45,31 +47,18 @@ export function LessonQuiz({ lessonId, summary }: { lessonId: string; summary: Q
   const { user, loading } = useAuth();
   const location = useLocation();
   const [open, setOpen] = useState(false);
-  const [quiz, setQuiz] = useState<MemberQuiz | null>(null);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [result, setResult] = useState<GradedQuiz | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const top = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    if (!open || !user) return;
-    let active = true;
-    getQuiz(lessonId)
-      .then((value) => {
-        if (active) {
-          setQuiz(value);
-          setError(null);
-        }
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setError(failure instanceof Error ? failure.message : 'The quiz could not be loaded.');
-      });
-    return () => {
-      active = false;
-    };
-  }, [open, user, lessonId]);
+  const {
+    data: quiz,
+    setData: setQuiz,
+    error,
+  } = useLoad(['lesson-quiz', lessonId], () => getQuiz(lessonId), 'The quiz could not be loaded.', {
+    enabled: open && Boolean(user),
+  });
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -111,9 +100,7 @@ export function LessonQuiz({ lessonId, summary }: { lessonId: string; summary: Q
       );
       top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (failure) {
-      toast.error(
-        failure instanceof Error ? failure.message : 'Your answers could not be checked.',
-      );
+      toast.error(errorMessage(failure, 'Your answers could not be checked.'));
     } finally {
       setBusy(false);
     }
@@ -230,10 +217,7 @@ export function LessonQuiz({ lessonId, summary }: { lessonId: string; summary: Q
                             name={question.id}
                             checked={answers[question.id] === optionIndex}
                             onChange={() =>
-                              setAnswers((current) => ({
-                                ...current,
-                                [question.id]: optionIndex,
-                              }))
+                              setAnswers((current) => ({ ...current, [question.id]: optionIndex }))
                             }
                           />
                           <span className="lesson-quiz-letter" aria-hidden="true">

@@ -1,31 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { Loading } from '../components/Loading';
 import { getEmailPreferences, saveEmailPreferences, scheduleLabel } from './emails';
-import type { EmailPreferences as Preferences } from './emails';
+import { errorMessage } from '../lib/errors';
+import { useLoad } from '../hooks/useLoad';
 
 /** The weekly summary and event reminder emails: both off until the member turns them on. */
 export function EmailPreferences() {
-  const [preferences, setPreferences] = useState<Preferences | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    data: preferences,
+    setData: setPreferences,
+    error,
+  } = useLoad(['email-preferences'], getEmailPreferences, 'Email settings could not be loaded.');
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    getEmailPreferences()
-      .then((result) => {
-        if (active) setPreferences(result);
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setError(
-            failure instanceof Error ? failure.message : 'Email settings could not be loaded.',
-          );
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   async function change(changes: Parameters<typeof saveEmailPreferences>[0]) {
     if (busy) return;
@@ -34,9 +21,7 @@ export function EmailPreferences() {
       setPreferences(await saveEmailPreferences(changes));
       toast.success('Email settings saved.');
     } catch (failure) {
-      toast.error(
-        failure instanceof Error ? failure.message : 'Your email settings could not be saved.',
-      );
+      toast.error(errorMessage(failure, 'Your email settings could not be saved.'));
     } finally {
       setBusy(false);
     }

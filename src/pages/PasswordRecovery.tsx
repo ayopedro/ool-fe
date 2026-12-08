@@ -20,6 +20,7 @@ import './Login.css';
 import './SignUp.css';
 import { AuthWelcome } from '../components/AuthWelcome';
 import { CodeInput } from '../components/CodeInput';
+import { errorMessage } from '../lib/errors';
 
 export function PasswordRecovery() {
   const { user, clearSession } = useAuth();
@@ -76,10 +77,7 @@ export function PasswordRecovery() {
         if (user?.email.toLowerCase() === email.trim().toLowerCase()) clearSession();
         setToken('');
         setValue('password', '');
-        navigate('/login', {
-          replace: true,
-          state: { notice: PASSWORD_CHANGED_NOTICE },
-        });
+        navigate('/login', { replace: true, state: { notice: PASSWORD_CHANGED_NOTICE } });
       }
     } catch (failure) {
       const fields: (keyof Values)[] =
@@ -98,9 +96,7 @@ export function PasswordRecovery() {
       await authRequest('password/forgot', { email: email.trim() });
       toast.success('If this email is eligible, a recovery code will be sent.');
     } catch (failure) {
-      toast.error(
-        failure instanceof Error ? failure.message : 'Could not request a code. Please try again.',
-      );
+      toast.error(errorMessage(failure, 'Could not request a code. Please try again.'));
     } finally {
       setBusy(false);
     }

@@ -8,6 +8,7 @@ import { getLivestream, saveLivestream, validLivestream } from '../content/lives
 import type { Livestream } from '../content/schema';
 import './AdminLivestream.css';
 import { AdminPageHeader } from '../components/AdminPageHeader';
+import { errorMessage } from '../lib/errors';
 
 export function AdminLivestream() {
   const { user, loading, error } = useAuth();
@@ -53,9 +54,7 @@ function LivestreamForm() {
       })
       .catch((failure: unknown) => {
         if (!controller.signal.aborted)
-          setError(
-            failure instanceof Error ? failure.message : 'Could not load livestream settings.',
-          );
+          setError(errorMessage(failure, 'Could not load livestream settings.'));
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
@@ -81,9 +80,7 @@ function LivestreamForm() {
       retryLivestream();
       toast.success('Livestream settings saved.');
     } catch (failure) {
-      toast.error(
-        failure instanceof Error ? failure.message : 'Could not save livestream settings.',
-      );
+      toast.error(errorMessage(failure, 'Could not save livestream settings.'));
     } finally {
       setBusy(false);
     }

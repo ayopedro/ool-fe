@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Loading } from '../components/Loading';
 import { ChurchPhoneLink } from '../settings/ChurchPhone';
 import { toast } from 'sonner';
@@ -26,6 +26,9 @@ import {
 import { getGroupAccess, joinMode } from '../content/groupAccess';
 import type { DirectoryKind } from '../content/directory';
 import type { Entry } from '../content/schema';
+import { errorMessage } from '../lib/errors';
+import { useLoad } from '../hooks/useLoad';
+import { queryClient } from '../lib/queryClient';
 import './ChurchPages.css';
 import './Groups.css';
 
@@ -389,6 +392,73 @@ function DirectoryDetail({ kind, group: g }: { kind: DirectoryKind; group: Entry
   );
 }
 
+type MembershipStatus = 'member' | 'pending' | 'none';
+
+/**
+ * The signed-in member's place in a group or department: a member, waiting
+ * for approval, or neither. `update` runs a join or leave request with the
+ * busy flag and an error toast.
+ */
+function useMembership(kind: 'groups' | 'departments', id: string) {
+  const { user, loading, request } = useAuth();
+  const owner = kind === 'groups' ? 'group' : 'department';
+  const membership = useLoad(
+    ['memberships', kind, user?.id],
+    () =>
+      Promise.all([
+        request<{ id: string }[]>(`${kind}/mine`),
+        request<Record<typeof owner, { id: string }>[]>(`${kind}/my-requests`),
+      ]),
+    'Could not load membership.',
+    { enabled: Boolean(user) && !loading },
+  );
+  const [mine, requests] = membership.data ?? [null, null];
+  const loaded: MembershipStatus | null =
+    !mine || !requests
+      ? null
+      : mine.some((item) => item.id === id)
+        ? 'member'
+        : requests.some((item) => item[owner].id === id)
+          ? 'pending'
+          : 'none';
+  // A join or leave answers with the new status; it stands in until the next load.
+  const [changed, setChanged] = useState<MembershipStatus | null>(null);
+  const status = changed ?? loaded;
+  const { error } = membership;
+  const [busy, setBusy] = useState(false);
+  const setStatus = (next: MembershipStatus) => {
+    setChanged(next);
+    void queryClient.invalidateQueries({ queryKey: ['memberships', kind] });
+  };
+  const path = `${kind}/${encodeURIComponent(id)}/join`;
+  async function update(action: () => Promise<void>, fallback: string) {
+    setBusy(true);
+    try {
+      await action();
+    } catch (failure) {
+      toast.error(errorMessage(failure, fallback));
+    } finally {
+      setBusy(false);
+    }
+  }
+  const progress = (
+    <>
+      {error && (
+        <p role="alert">
+          {error}{' '}
+          {!status && (
+            <button type="button" onClick={membership.reload}>
+              Try again
+            </button>
+          )}
+        </p>
+      )}
+      {!status && !error && <Loading>Checking membership…</Loading>}
+    </>
+  );
+  return { user, loading, request, status, setStatus, busy, path, update, progress };
+}
+
 export function GroupMembership({
   id,
   access,
@@ -398,39 +468,11 @@ export function GroupMembership({
   access: string;
   returnTo: string;
 }) {
-  const { user, loading, request } = useAuth();
+  const { user, loading, request, status, setStatus, busy, path, update, progress } = useMembership(
+    'groups',
+    id,
+  );
   const confirm = useConfirmation();
-  const [status, setStatus] = useState<'member' | 'pending' | 'none' | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    if (!user || loading) return;
-    let active = true;
-    Promise.all([
-      request<{ id: string }[]>('groups/mine'),
-      request<{ group: { id: string } }[]>('groups/my-requests'),
-    ])
-      .then(([groups, requests]) => {
-        if (active) {
-          setStatus(
-            groups.some((group) => group.id === id)
-              ? 'member'
-              : requests.some((item) => item.group.id === id)
-                ? 'pending'
-                : 'none',
-          );
-          setError(null);
-        }
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setError(failure instanceof Error ? failure.message : 'Could not load membership.');
-      });
-    return () => {
-      active = false;
-    };
-  }, [user, loading, request, id, attempt]);
   async function change() {
     if (!status || busy) return;
     if (
@@ -441,14 +483,9 @@ export function GroupMembership({
       }))
     )
       return;
-    setBusy(true);
-    setError(null);
-    try {
+    await update(async () => {
       if (status === 'none') {
-        const result = await request<{ status: 'member' | 'pending' }>(
-          `groups/${encodeURIComponent(id)}/join`,
-          'POST',
-        );
+        const result = await request<{ status: 'member' | 'pending' }>(path, 'POST');
         setStatus(result.status);
         toast.success(
           result.status === 'member'
@@ -457,16 +494,12 @@ export function GroupMembership({
         );
         if (result.status === 'member') window.dispatchEvent(new Event('group-membership-changed'));
       } else {
-        await request(`groups/${encodeURIComponent(id)}/join`, 'DELETE');
+        await request(path, 'DELETE');
         toast.success(status === 'member' ? 'You left the group.' : 'Your request was cancelled.');
         if (status === 'member') window.dispatchEvent(new Event('group-membership-changed'));
         setStatus('none');
       }
-    } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'Could not update membership.');
-    } finally {
-      setBusy(false);
-    }
+    }, 'Could not update membership.');
   }
   if (loading) return <Loading>Checking membership…</Loading>;
   if (!user)
@@ -477,23 +510,7 @@ export function GroupMembership({
     );
   return (
     <div>
-      {error && (
-        <p role="alert">
-          {error}{' '}
-          {!status && (
-            <button
-              type="button"
-              onClick={() => {
-                setError(null);
-                setAttempt((n) => n + 1);
-              }}
-            >
-              Try again
-            </button>
-          )}
-        </p>
-      )}
-      {!status && !error && <Loading>Checking membership…</Loading>}
+      {progress}
       {status && (
         <>
           <p>
@@ -533,66 +550,29 @@ export function GroupMembership({
 
 /** Ask to join a department (the leader approves), see a pending request, or cancel it. */
 export function DepartmentMembership({ id, returnTo }: { id: string; returnTo: string }) {
-  const { user, loading, request } = useAuth();
+  const { user, loading, request, status, setStatus, busy, path, update, progress } = useMembership(
+    'departments',
+    id,
+  );
   const confirm = useConfirmation();
-  const [status, setStatus] = useState<'member' | 'pending' | 'none' | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    if (!user || loading) return;
-    let active = true;
-    Promise.all([
-      request<{ id: string }[]>('departments/mine'),
-      request<{ department: { id: string } }[]>('departments/my-requests'),
-    ])
-      .then(([departments, requests]) => {
-        if (active) {
-          setStatus(
-            departments.some((item) => item.id === id)
-              ? 'member'
-              : requests.some((item) => item.department.id === id)
-                ? 'pending'
-                : 'none',
-          );
-          setError(null);
-        }
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setError(failure instanceof Error ? failure.message : 'Could not load membership.');
-      });
-    return () => {
-      active = false;
-    };
-  }, [user, loading, request, id, attempt]);
   async function change() {
     if (!status || status === 'member' || busy) return;
     if (
       status === 'pending' &&
-      !(await confirm({
-        message: 'Cancel your request to join?',
-        confirmLabel: 'Cancel request',
-      }))
+      !(await confirm({ message: 'Cancel your request to join?', confirmLabel: 'Cancel request' }))
     )
       return;
-    setBusy(true);
-    setError(null);
-    try {
+    await update(async () => {
       if (status === 'none') {
-        await request(`departments/${encodeURIComponent(id)}/join`, 'POST');
+        await request(path, 'POST');
         setStatus('pending');
         toast.success('Your request was sent to the department leader.');
       } else {
-        await request(`departments/${encodeURIComponent(id)}/join`, 'DELETE');
+        await request(path, 'DELETE');
         setStatus('none');
         toast.success('Your request was cancelled.');
       }
-    } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'Could not update your request.');
-    } finally {
-      setBusy(false);
-    }
+    }, 'Could not update your request.');
   }
   if (loading) return <Loading>Checking membership…</Loading>;
   if (!user)
@@ -603,23 +583,7 @@ export function DepartmentMembership({ id, returnTo }: { id: string; returnTo: s
     );
   return (
     <div>
-      {error && (
-        <p role="alert">
-          {error}{' '}
-          {!status && (
-            <button
-              type="button"
-              onClick={() => {
-                setError(null);
-                setAttempt((n) => n + 1);
-              }}
-            >
-              Try again
-            </button>
-          )}
-        </p>
-      )}
-      {!status && !error && <Loading>Checking membership…</Loading>}
+      {progress}
       {user.isSuperAdmin ? (
         status && <p>The account owner is part of every department.</p>
       ) : (

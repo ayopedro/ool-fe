@@ -21,6 +21,8 @@ import { encodeMentions } from './mentions';
 import type { Mention } from './mentions';
 import './Comments.css';
 import { ReportButton } from '../safety/ReportButton';
+import { errorMessage } from '../lib/errors';
+import { useLoad } from '../hooks/useLoad';
 
 function relative(value: string) {
   const seconds = Math.round((Date.now() - new Date(value).getTime()) / 1000);
@@ -28,10 +30,9 @@ function relative(value: string) {
   if (seconds < 3600) return `${Math.floor(seconds / 60)}m`;
   if (seconds < 86400) return `${Math.floor(seconds / 3600)}h`;
   if (seconds < 604800) return `${Math.floor(seconds / 86400)}d`;
-  return new Intl.DateTimeFormat(undefined, {
-    day: 'numeric',
-    month: 'short',
-  }).format(new Date(value));
+  return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' }).format(
+    new Date(value),
+  );
 }
 
 const emptyCounts = (): Record<FeedReaction, number> => ({
@@ -72,7 +73,7 @@ function CommentReactions({
       await setCommentReaction(comment.id, next);
     } catch (failure) {
       onChange(previous);
-      toast.error(failure instanceof Error ? failure.message : 'Your reaction could not be saved.');
+      toast.error(errorMessage(failure, 'Your reaction could not be saved.'));
     } finally {
       setBusy(false);
     }
@@ -160,49 +161,42 @@ export function CommentThread({
 }) {
   const { user } = useAuth();
   const confirm = useConfirmation();
-  const [comments, setComments] = useState<FeedComment[] | null>(null);
-  const [hasEarlier, setHasEarlier] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
   const [draft, setDraft] = useState('');
   const [mentions, setMentions] = useState<Mention[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
 
   const { type, sourceId } = item;
+  const thread = useLoad(
+    ['comments', type, sourceId],
+    () => getComments({ type, sourceId }, { limit: COMMENT_PAGE_SIZE }),
+    'Comments could not be loaded.',
+  );
+  const { error, reload } = thread;
+  const comments = thread.data?.items ?? null;
+  const hasEarlier = thread.data?.hasEarlier ?? false;
+  const setComments = (update: (items: FeedComment[]) => FeedComment[]) =>
+    thread.setData((page) => page && { ...page, items: update(page.items) });
+  const ready = comments !== null;
   useEffect(() => {
-    let active = true;
-    getComments({ type, sourceId }, { limit: COMMENT_PAGE_SIZE })
-      .then((page) => {
-        if (!active) return;
-        setComments(page.items);
-        setHasEarlier(page.hasEarlier);
-        setError(null);
-        if (autoFocus) input.current?.focus();
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setError(failure instanceof Error ? failure.message : 'Comments could not be loaded.');
-      });
-    return () => {
-      active = false;
-    };
-  }, [type, sourceId, attempt, autoFocus]);
+    if (ready && autoFocus) input.current?.focus();
+  }, [ready, autoFocus]);
 
   async function loadEarlier() {
     if (!comments?.length || busy) return;
     setBusy('earlier');
     try {
-      const page = await getComments(item, {
-        before: comments[0].id,
-        limit: COMMENT_PAGE_SIZE,
-      });
-      setComments((current) => [...page.items, ...(current ?? [])]);
-      setHasEarlier(page.hasEarlier);
-    } catch (failure) {
-      toast.error(
-        failure instanceof Error ? failure.message : 'Earlier comments could not be loaded.',
+      const page = await getComments(item, { before: comments[0].id, limit: COMMENT_PAGE_SIZE });
+      thread.setData(
+        (current) =>
+          current && {
+            ...current,
+            items: [...page.items, ...current.items],
+            hasEarlier: page.hasEarlier,
+          },
       );
+    } catch (failure) {
+      toast.error(errorMessage(failure, 'Earlier comments could not be loaded.'));
     } finally {
       setBusy(null);
     }
@@ -215,12 +209,12 @@ export function CommentThread({
     setBusy('send');
     try {
       const comment = await addComment(item, encodeMentions(body, mentions));
-      setComments((current) => [...(current ?? []), comment]);
+      setComments((current) => [...current, comment]);
       setDraft('');
       setMentions([]);
       onCountChange(1);
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'Your comment could not be posted.');
+      toast.error(errorMessage(failure, 'Your comment could not be posted.'));
     } finally {
       setBusy(null);
     }
@@ -240,10 +234,10 @@ export function CommentThread({
     setBusy(comment.id);
     try {
       await deleteComment(comment.id);
-      setComments((current) => current?.filter((entry) => entry.id !== comment.id) ?? null);
+      setComments((current) => current.filter((entry) => entry.id !== comment.id));
       onCountChange(-1);
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'The comment could not be deleted.');
+      toast.error(errorMessage(failure, 'The comment could not be deleted.'));
     } finally {
       setBusy(null);
     }
@@ -258,13 +252,7 @@ export function CommentThread({
       {error ? (
         <p className="comment-thread-state" role="alert">
           {error}{' '}
-          <button
-            type="button"
-            onClick={() => {
-              setError(null);
-              setAttempt((n) => n + 1);
-            }}
-          >
+          <button type="button" onClick={reload}>
             Try again
           </button>
         </p>
@@ -309,11 +297,10 @@ export function CommentThread({
                     <CommentReactions
                       comment={comment}
                       onChange={(patch) =>
-                        setComments(
-                          (current) =>
-                            current?.map((entry) =>
-                              entry.id === comment.id ? { ...entry, ...patch } : entry,
-                            ) ?? null,
+                        setComments((current) =>
+                          current.map((entry) =>
+                            entry.id === comment.id ? { ...entry, ...patch } : entry,
+                          ),
                         )
                       }
                     />
@@ -327,9 +314,8 @@ export function CommentThread({
                         displayName: comment.author.displayName,
                       }}
                       onBlocked={(memberId) =>
-                        setComments(
-                          (current) =>
-                            current?.filter((entry) => entry.author.id !== memberId) ?? null,
+                        setComments((current) =>
+                          current.filter((entry) => entry.author.id !== memberId),
                         )
                       }
                     />

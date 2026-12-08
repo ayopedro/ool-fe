@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Loading } from '../components/Loading';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -11,60 +11,35 @@ import { Modal } from '../components/Modal';
 import { CreateFellowshipForm } from '../fellowships/CreateFellowshipForm';
 import { getMeetingLocation, listFellowships } from '../fellowships/api';
 import type { Fellowship } from '../fellowships/api';
+import { useLoad } from '../hooks/useLoad';
+import { usePagedList } from '../hooks/usePagedList';
 import './Fellowships.css';
 
 const days = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'];
-const modes = {
-  ONLINE: 'Online',
-  IN_PERSON: 'In person',
-  HYBRID: 'Online and in person',
-} as const;
+const modes = { ONLINE: 'Online', IN_PERSON: 'In person', HYBRID: 'Online and in person' } as const;
 
 export function AdminFellowships() {
   const { user, loading } = useAuth();
   const canCreate = hasAdminScope(user, 'fellowships:create');
   const canManage = hasAdminScope(user, 'fellowships:manage');
-  const [items, setItems] = useState<Fellowship[] | null>(null);
-  const [cursor, setCursor] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  const list = usePagedList(
+    ['fellowships', 'admin'],
+    (cursor: string | null) => listFellowships('', cursor ?? undefined),
+    (page) => page.nextCursor,
+    'Fellowships could not be loaded.',
+  );
+  const { items, error, reload } = list;
+  const cursor = list.hasMore;
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<Fellowship | null>(null);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    let active = true;
-    listFellowships('')
-      .then((page) => {
-        if (active) {
-          setItems(page.items);
-          setCursor(page.nextCursor);
-          setError(null);
-        }
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setError(failure instanceof Error ? failure.message : 'Fellowships could not be loaded.');
-      });
-    return () => {
-      active = false;
-    };
-  }, [attempt]);
-
   async function loadMore() {
-    if (!cursor || busy) return;
+    if (busy) return;
     setBusy(true);
-    try {
-      const page = await listFellowships('', cursor);
-      setItems((current) => [...(current ?? []), ...page.items]);
-      setCursor(page.nextCursor);
-    } catch (failure) {
-      toast.error(
-        failure instanceof Error ? failure.message : 'More fellowships could not be loaded.',
-      );
-    } finally {
-      setBusy(false);
-    }
+    const failed = await list.loadMore('More fellowships could not be loaded.');
+    if (failed) toast.error(failed);
+    setBusy(false);
   }
 
   return (
@@ -97,13 +72,7 @@ export function AdminFellowships() {
           {error && (
             <p role="alert">
               {error}{' '}
-              <button
-                type="button"
-                onClick={() => {
-                  setError(null);
-                  setAttempt((n) => n + 1);
-                }}
-              >
+              <button type="button" onClick={reload}>
                 Try again
               </button>
             </p>
@@ -190,9 +159,9 @@ export function AdminFellowships() {
             onCancel={() => setCreating(false)}
             onCreated={(fellowship) => {
               setCreating(false);
-              setItems((current) =>
-                [...(current ?? []).filter((item) => item.id !== fellowship.id), fellowship].sort(
-                  (a, b) => a.name.localeCompare(b.name),
+              list.setItems((current) =>
+                [...current.filter((item) => item.id !== fellowship.id), fellowship].sort((a, b) =>
+                  a.name.localeCompare(b.name),
                 ),
               );
             }}
@@ -212,7 +181,7 @@ export function AdminFellowships() {
             onCancel={() => setEditing(null)}
             onSaved={() => {
               setEditing(null);
-              setAttempt((n) => n + 1);
+              reload();
             }}
           />
         </Modal>
@@ -230,36 +199,20 @@ function EditFellowship({
   onCancel: () => void;
   onSaved: (fellowship: Fellowship) => void;
 }) {
-  const [location, setLocation] = useState<{ address: string | null } | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    let active = true;
-    getMeetingLocation(fellowship.id)
-      .then((value) => {
-        if (active) setLocation(value);
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setError(
-            failure instanceof Error ? failure.message : 'Meeting location could not be loaded.',
-          );
-      });
-    return () => {
-      active = false;
-    };
-  }, [fellowship.id, attempt]);
+  const {
+    data: location,
+    error,
+    reload,
+  } = useLoad(
+    ['fellowships', fellowship.id, 'location'],
+    () => getMeetingLocation(fellowship.id),
+    'Meeting location could not be loaded.',
+  );
   if (error)
     return (
       <div role="alert">
         <p>{error}</p>
-        <button
-          type="button"
-          onClick={() => {
-            setError(null);
-            setAttempt((n) => n + 1);
-          }}
-        >
+        <button type="button" onClick={reload}>
           Try again
         </button>
       </div>

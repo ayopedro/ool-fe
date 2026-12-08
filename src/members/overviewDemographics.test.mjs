@@ -1,17 +1,14 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToStaticMarkup } from '../test/render.mjs';
 import { createServer } from 'vite';
 
 let server;
 let OverviewDemographics;
 
 before(async () => {
-  server = await createServer({
-    server: { middlewareMode: true, hmr: false },
-    appType: 'custom',
-  });
+  server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
   ({ OverviewDemographics } = await server.ssrLoadModule('/src/members/LiveAdminMembers.tsx'));
 });
 

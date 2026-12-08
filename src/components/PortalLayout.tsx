@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { RouteMeta } from '../seo/RouteMeta';
 import { SiteBanner } from './SiteBanner';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -34,11 +34,12 @@ import { adminLandingPath } from './adminNavigation';
 import { useUnreadNotifications } from '../notifications/useUnreadNotifications';
 import { getPrayerAccess } from '../prayer/api';
 import { getQuestionAccess } from '../questions/api';
-import type { PrayerAccess } from '../prayer/api';
 import { WelcomeStep } from '../members/WelcomeStep';
 import { TermsStep } from '../members/TermsStep';
 import './MemberLayout.css';
 import { usePageVisits } from '../auth/usePageVisits';
+import { errorMessage } from '../lib/errors';
+import { useQuery } from '@tanstack/react-query';
 
 export function PortalLayout() {
   usePageVisits();
@@ -48,33 +49,20 @@ export function PortalLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [signingOut, setSigningOut] = useState(false);
-  const [prayerAccess, setPrayerAccess] = useState<{
-    userId: string;
-    access: PrayerAccess;
-  } | null>(null);
-  const [answersQuestions, setAnswersQuestions] = useState<string | null>(null);
   const userId = loading ? undefined : user?.id;
-  useEffect(() => {
-    if (!userId) return;
-    let active = true;
-    getPrayerAccess()
-      .then((access) => {
-        if (active) setPrayerAccess({ userId, access });
-      })
-      .catch(() => {
-        /* hide the link when access cannot be checked */
-      });
-    getQuestionAccess()
-      .then((access) => {
-        if (active && access.audiences.length) setAnswersQuestions(userId);
-      })
-      .catch(() => {
-        /* hide the link when access cannot be checked */
-      });
-    return () => {
-      active = false;
-    };
-  }, [userId]);
+  // Each link stays hidden when access can't be checked.
+  const prayerAccess = useQuery({
+    queryKey: ['prayer', 'access', userId],
+    queryFn: getPrayerAccess,
+    enabled: Boolean(userId),
+  }).data;
+  const answersQuestions = Boolean(
+    useQuery({
+      queryKey: ['question-bank', 'access', userId],
+      queryFn: getQuestionAccess,
+      enabled: Boolean(userId),
+    }).data?.audiences.length,
+  );
   const adminLanding = loading ? undefined : adminLandingPath(user);
 
   async function signOut() {
@@ -85,9 +73,7 @@ export function PortalLayout() {
       toast.success('Signed out successfully.');
       navigate('/login');
     } catch (failure) {
-      toast.error(
-        failure instanceof Error ? failure.message : 'Could not sign out. Please try again.',
-      );
+      toast.error(errorMessage(failure, 'Could not sign out. Please try again.'));
     } finally {
       setSigningOut(false);
     }
@@ -171,7 +157,7 @@ export function PortalLayout() {
                 <Award size={19} aria-hidden="true" />
                 Recognition &amp; feedback
               </NavLink>
-              {prayerAccess?.userId === user?.id && prayerAccess?.access.canView && (
+              {prayerAccess?.canView && (
                 <NavLink to="/portal/prayer-wall" onClick={() => setMenuOpen(false)}>
                   <HandHeart size={19} aria-hidden="true" />
                   Prayer wall
@@ -207,8 +193,8 @@ export function PortalLayout() {
           {!loading &&
             (hasAdminScope(user, 'counselling:read') ||
               hasAdminScope(user, 'feedback:read') ||
-              answersQuestions === user?.id) && <p>Staff</p>}
-          {!loading && answersQuestions === user?.id && (
+              answersQuestions) && <p>Staff</p>}
+          {!loading && answersQuestions && (
             <NavLink to="/portal/question-bank" onClick={() => setMenuOpen(false)}>
               Question bank
             </NavLink>

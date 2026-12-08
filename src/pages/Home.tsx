@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Loading } from '../components/Loading';
 import { Link } from 'react-router-dom';
 import {
@@ -19,6 +19,7 @@ import { useReveal } from '../hooks/useReveal';
 import { HomeContent } from '../components/HomeContent';
 import { DailyLife } from '../components/DailyLife';
 import { EditorialHighlights } from '../components/EditorialHighlights';
+import { useQuery } from '@tanstack/react-query';
 
 const defaultHero = {
   src: communityPhoto,
@@ -29,31 +30,28 @@ const HERO_SETTINGS_TIMEOUT_MS = 2500;
 
 /** The admin-chosen hero photo, or the bundled one. Null until known, so the default never flashes before a custom photo. */
 function useHeroImage() {
-  const [image, setImage] = useState<{ src: string; alt: string } | null>(null);
-  useEffect(() => {
-    let active = true;
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), HERO_SETTINGS_TIMEOUT_MS);
-    getHomepageSettings(controller.signal)
-      .then((settings) => {
-        if (active)
-          setImage(
-            settings.heroImageUrl && settings.heroImageAlt
-              ? { src: settings.heroImageUrl, alt: settings.heroImageAlt }
-              : defaultHero,
-          );
-      })
-      .catch(() => {
-        if (active) setImage(defaultHero);
-      })
-      .finally(() => clearTimeout(timeout));
-    return () => {
-      active = false;
-      clearTimeout(timeout);
-      controller.abort();
-    };
-  }, []);
-  return { image, fallBack: () => setImage(defaultHero) };
+  const hero = useQuery({
+    queryKey: ['homepage', 'hero'],
+    retry: false,
+    staleTime: Infinity,
+    queryFn: async ({ signal }) => {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), HERO_SETTINGS_TIMEOUT_MS);
+      signal.addEventListener('abort', () => controller.abort());
+      try {
+        const settings = await getHomepageSettings(controller.signal);
+        return settings.heroImageUrl && settings.heroImageAlt
+          ? { src: settings.heroImageUrl, alt: settings.heroImageAlt }
+          : defaultHero;
+      } finally {
+        clearTimeout(timeout);
+      }
+    },
+  });
+  // The chosen photo failed to load in the browser.
+  const [broken, setBroken] = useState(false);
+  const image = broken || hero.isError ? defaultHero : (hero.data ?? null);
+  return { image, fallBack: () => setBroken(true) };
 }
 
 export function Home() {
@@ -70,11 +68,7 @@ export function Home() {
   useLayoutEffect(() => {
     if (!heroSrc) return;
     const ctx = gsap.context(() => {
-      gsap.from('.hero-image', {
-        scale: 1.08,
-        duration: 2.4,
-        ease: 'power2.out',
-      });
+      gsap.from('.hero-image', { scale: 1.08, duration: 2.4, ease: 'power2.out' });
     }, hero);
     return () => ctx.revert();
   }, [heroSrc]);

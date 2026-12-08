@@ -13,13 +13,22 @@ import {
   saveTokens,
   subscribeSession,
 } from './session';
+import { errorMessage } from '../lib/errors';
+import { clearSessionQueries } from '../lib/queryClient';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => subscribeSession(setUser), []);
+  useEffect(
+    () =>
+      subscribeSession((next) => {
+        if (!next) clearSessionQueries();
+        setUser(next);
+      }),
+    [],
+  );
 
   useEffect(() => {
     let active = true;
@@ -28,8 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (active) setUser(restored);
       })
       .catch((failure: unknown) => {
-        if (active)
-          setError(failure instanceof Error ? failure.message : 'Could not restore your session.');
+        if (active) setError(errorMessage(failure, 'Could not restore your session.'));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -40,19 +48,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   async function login(email: string, password: string) {
-    const session = await authRequest<AuthSession>('login', {
-      email,
-      password,
-    });
+    const session = await authRequest<AuthSession>('login', { email, password });
     return acceptSession(session);
   }
 
   function acceptSession(session: AuthSession) {
     changeSession();
-    saveTokens({
-      accessToken: session.accessToken,
-      refreshToken: session.refreshToken,
-    });
+    // Nothing cached for the last account may show for this one.
+    clearSessionQueries();
+    saveTokens({ accessToken: session.accessToken, refreshToken: session.refreshToken });
     setUser(session.user);
     setError(null);
     return session.user;
@@ -88,6 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   function clearSession() {
     changeSession();
+    clearSessionQueries();
     removeTokens();
     setUser(null);
     setError(null);

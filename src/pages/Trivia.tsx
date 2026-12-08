@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
-import { BookOpenCheck, Check, X } from 'lucide-react';
+import { BookOpenCheck, Check, Share2, X } from 'lucide-react';
 import { Loading } from '../components/Loading';
 import { Pagination } from '../components/Pagination';
 import {
@@ -11,39 +11,25 @@ import {
   LETTERS,
   triviaDate,
 } from '../trivia/api';
-import type { Page, TriviaAnswer, TriviaToday } from '../trivia/api';
+import type { TriviaToday } from '../trivia/api';
 import { TriviaStatTiles } from '../trivia/TriviaWidgets';
+import { shareTrivia } from '../trivia/share';
+import { errorMessage } from '../lib/errors';
+import { useLoad } from '../hooks/useLoad';
+import { queryClient } from '../lib/queryClient';
 import '../trivia/Trivia.css';
-
-function message(failure: unknown, fallback: string) {
-  return failure instanceof Error ? failure.message : fallback;
-}
 
 /** Daily Bible trivia: the same question for the whole church, one go each. */
 export function Trivia() {
-  const [today, setToday] = useState<TriviaToday | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
   const [choice, setChoice] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
-  const [historyVersion, setHistoryVersion] = useState(0);
 
-  useEffect(() => {
-    let active = true;
-    getTriviaToday()
-      .then((value) => {
-        if (active) {
-          setToday(value);
-          setError(null);
-        }
-      })
-      .catch((failure: unknown) => {
-        if (active) setError(message(failure, 'Today’s question could not be loaded.'));
-      });
-    return () => {
-      active = false;
-    };
-  }, [attempt]);
+  const {
+    data: today,
+    setData: setToday,
+    error,
+    reload,
+  } = useLoad(['trivia', 'today'], () => getTriviaToday(), 'Today’s question could not be loaded.');
 
   async function submit() {
     if (!today || choice === null || busy) return;
@@ -51,7 +37,8 @@ export function Trivia() {
     try {
       const result = await answerTrivia(today.question.id, choice);
       setToday(result);
-      setHistoryVersion((n) => n + 1);
+      void queryClient.invalidateQueries({ queryKey: ['trivia', 'stats'] });
+      void queryClient.invalidateQueries({ queryKey: ['trivia', 'history'] });
       if (result.result?.correct)
         toast.success(
           result.stats.streak > 1
@@ -59,10 +46,10 @@ export function Trivia() {
             : 'Correct!',
         );
     } catch (failure) {
-      toast.error(message(failure, 'Your answer could not be saved.'));
+      toast.error(errorMessage(failure, 'Your answer could not be saved.'));
       // A new day, or already answered elsewhere: show the latest.
       setChoice(null);
-      setAttempt((n) => n + 1);
+      reload();
     } finally {
       setBusy(false);
     }
@@ -82,14 +69,7 @@ export function Trivia() {
       {error ? (
         <p className="trivia-error" role="alert">
           {error}{' '}
-          <button
-            type="button"
-            className="btn btn-small btn-ghost"
-            onClick={() => {
-              setError(null);
-              setAttempt((n) => n + 1);
-            }}
-          >
+          <button type="button" className="btn btn-small btn-ghost" onClick={reload}>
             Try again
           </button>
         </p>
@@ -110,9 +90,18 @@ export function Trivia() {
         </>
       )}
 
-      <TriviaHistory key={historyVersion} />
+      <TriviaHistory />
     </div>
   );
+}
+
+async function share(correct: boolean, streak: number) {
+  try {
+    if ((await shareTrivia(correct, streak)) === 'copied')
+      toast.success('Copied. Paste it into a message to challenge a friend.');
+  } catch {
+    toast.error('Sharing didn’t work on this device.');
+  }
 }
 
 function QuestionCard({
@@ -217,6 +206,22 @@ function QuestionCard({
             </p>
           )}
           <p className="trivia-next">Come back tomorrow for the next question.</p>
+          <div className="trivia-share">
+            <p>
+              {result.correct ? 'Think others can get it too?' : 'See how others get on.'} Challenge
+              a friend to today’s question.
+            </p>
+            <button
+              type="button"
+              className="btn btn-small"
+              onClick={() => {
+                void share(result.correct, today.stats.streak);
+              }}
+            >
+              <Share2 size={16} aria-hidden="true" />
+              Share today’s trivia
+            </button>
+          </div>
         </div>
       ) : (
         <div className="trivia-actions">
@@ -241,39 +246,18 @@ function QuestionCard({
 
 function TriviaHistory() {
   const [page, setPage] = useState(1);
-  const [state, setState] = useState<{
-    page: number;
-    data: Page<TriviaAnswer> | null;
-    error: string | null;
-  }>({ page: 0, data: null, error: null });
-
-  useEffect(() => {
-    let active = true;
-    getTriviaHistory(page)
-      .then((data) => {
-        if (active) setState({ page, data, error: null });
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setState({
-            page,
-            data: null,
-            error: message(failure, 'Your answers could not be loaded.'),
-          });
-      });
-    return () => {
-      active = false;
-    };
-  }, [page]);
-
-  const data = state.page === page ? state.data : null;
-  if (state.page === page && !state.error && data && data.total === 0) return null;
+  const { data, error } = useLoad(
+    ['trivia', 'history', page],
+    () => getTriviaHistory(page),
+    'Your answers could not be loaded.',
+  );
+  if (!error && data && data.total === 0) return null;
   return (
     <section className="trivia-history" aria-labelledby="trivia-history-title">
       <h2 id="trivia-history-title">Your answers</h2>
-      {state.error ? (
+      {error ? (
         <p className="trivia-error" role="alert">
-          {state.error}
+          {error}
         </p>
       ) : !data ? (
         <Loading>Loading your answers…</Loading>

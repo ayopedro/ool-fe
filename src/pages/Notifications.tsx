@@ -15,20 +15,14 @@ import {
   useUnreadNotifications,
 } from '../notifications/useUnreadNotifications';
 import { feedPostLink } from '../feed/api';
+import { errorMessage } from '../lib/errors';
 import './Notifications.css';
-
-function message(error: unknown, fallback: string) {
-  return error instanceof Error ? error.message : fallback;
-}
 
 function dateLabel(value: string) {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? 'Date unavailable'
-    : new Intl.DateTimeFormat(undefined, {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-      }).format(date);
+    : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
 }
 
 export function NotificationTarget({
@@ -164,7 +158,7 @@ export function Notifications() {
       })
       .catch((failure: unknown) => {
         if (version.current === current)
-          setListError(message(failure, 'Notifications could not be loaded.'));
+          setListError(errorMessage(failure, 'Notifications could not be loaded.'));
       })
       .finally(() => {
         if (version.current === current) setLoading(false);
@@ -187,7 +181,7 @@ export function Notifications() {
       }
     } catch (failure) {
       if (version.current === current)
-        setMoreError(message(failure, 'More notifications could not be loaded.'));
+        setMoreError(errorMessage(failure, 'More notifications could not be loaded.'));
     } finally {
       if (version.current === current) setBusy(null);
     }
@@ -211,7 +205,7 @@ export function Notifications() {
       }
     } catch (failure) {
       if (version.current === current && !quiet)
-        toast.error(message(failure, 'Notification could not be marked as read.'));
+        toast.error(errorMessage(failure, 'Notification could not be marked as read.'));
     } finally {
       if (version.current === current && !quiet) setBusy(null);
     }
@@ -241,7 +235,7 @@ export function Notifications() {
         );
     } catch (failure) {
       if (version.current === current) {
-        const detail = message(
+        const detail = errorMessage(
           failure,
           'Notifications could not be marked as read. Please try again.',
         );

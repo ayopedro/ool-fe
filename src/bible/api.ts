@@ -1,5 +1,6 @@
 import { ApiError, apiRequest } from '../auth/api';
 import { authenticatedRequest } from '../auth/session';
+import { errorMessage } from '../lib/errors';
 
 /** The licence requires showing `copyright` as plain text next to any Bible text. */
 export type BibleVersion = {
@@ -8,12 +9,7 @@ export type BibleVersion = {
   title: string;
   copyright: string;
 };
-export type PassageSegment = {
-  text: string;
-  verse?: string;
-  wj?: true;
-  em?: true;
-};
+export type PassageSegment = { text: string; verse?: string; wj?: true; em?: true };
 export type PassageBlock =
   | { kind: 'heading'; text: string }
   | { kind: 'paragraph'; style: string; segments: PassageSegment[] };
@@ -28,17 +24,8 @@ export type VersionOption = { id: number; abbreviation: string; title: string };
 export type VersionList = { defaultId: number; versions: VersionOption[] };
 export type VerseOfTheDay = Passage & { date: string };
 export type Canon = 'old_testament' | 'new_testament' | 'deuterocanon';
-export type BibleChapter = {
-  number: string;
-  passageId: string;
-  verseCount: number;
-};
-export type BibleBook = {
-  id: string;
-  title: string;
-  canon: Canon;
-  chapters: BibleChapter[];
-};
+export type BibleChapter = { number: string; passageId: string; verseCount: number };
+export type BibleBook = { id: string; title: string; canon: Canon; chapters: BibleChapter[] };
 
 export const canonLabels: Record<Canon, string> = {
   old_testament: 'Old Testament',
@@ -73,18 +60,8 @@ function parsePassage(value: unknown): Passage {
     : text
         .split('\n')
         .filter(Boolean)
-        .map((line) => ({
-          kind: 'paragraph',
-          style: 'p',
-          segments: [{ text: line }],
-        }));
-  return {
-    passageId,
-    reference,
-    text,
-    blocks: parsedBlocks,
-    version: parseVersion(version),
-  };
+        .map((line) => ({ kind: 'paragraph', style: 'p', segments: [{ text: line }] }));
+  return { passageId, reference, text, blocks: parsedBlocks, version: parseVersion(version) };
 }
 
 export async function getVerseOfTheDay(signal?: AbortSignal): Promise<VerseOfTheDay> {
@@ -167,11 +144,7 @@ export function groupByCanon(books: BibleBook[]) {
   for (const book of books) groups.set(book.canon, [...(groups.get(book.canon) ?? []), book]);
   return (['old_testament', 'new_testament', 'deuterocanon'] as const)
     .filter((canon) => groups.has(canon))
-    .map((canon) => ({
-      canon,
-      label: canonLabels[canon],
-      books: groups.get(canon) ?? [],
-    }));
+    .map((canon) => ({ canon, label: canonLabels[canon], books: groups.get(canon) ?? [] }));
 }
 
 /** 503: not set up, not licensed or rate limited. 502: YouVersion couldn't be reached. */
@@ -185,5 +158,5 @@ export function bibleErrorMessage(failure: unknown, fallback: string) {
   if (failure instanceof ApiError && failure.status === 404)
     return 'That passage couldn’t be found.';
   if (failure instanceof ApiError && failure.status === 400) return 'That isn’t a valid passage.';
-  return failure instanceof Error ? failure.message : fallback;
+  return errorMessage(failure, fallback);
 }

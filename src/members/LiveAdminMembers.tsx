@@ -1,10 +1,28 @@
-import { useEffect, useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { keepPreviousData } from '@tanstack/react-query';
+import {
+  createColumnHelper,
+  flexRender,
+  getCoreRowModel,
+  useReactTable,
+  type Table,
+} from '@tanstack/react-table';
 import { Pagination } from '../components/Pagination';
 import { PAGE_SIZE } from '../components/pageSize';
 import { Loading } from '../components/Loading';
 import { formatDateTime } from '../lib/dates';
 import { toast } from 'sonner';
-import { Ban, CalendarDays, Eye, Pencil, RotateCcw, Trash2 } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  Ban,
+  CalendarDays,
+  Eye,
+  Pencil,
+  RotateCcw,
+  Trash2,
+} from 'lucide-react';
 import { RowActions } from '../components/RowActions';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
@@ -13,6 +31,10 @@ import { firstNameField, lastNameField, optionalPhoneField } from '../auth/formS
 import { useConfirmation } from '../components/Confirmation';
 import { Modal } from '../components/Modal';
 import type { Member, MemberPage } from './types';
+import { errorMessage } from '../lib/errors';
+import { useLoad } from '../hooks/useLoad';
+import { useDebouncedValue } from '../hooks/useDebouncedValue';
+import { queryClient } from '../lib/queryClient';
 import '../pages/AdminGroups.css';
 import '../pages/AdminContent.css';
 
@@ -32,60 +54,53 @@ type Overview = {
   ageBands: { ageBand: string; _count: { _all: number } }[];
 };
 
-function useMemberData<T>(path: string) {
-  const { user, loading, request } = useAuth();
-  const userId = user?.id;
-  const [data, setData] = useState<T | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(true);
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    if (loading || !userId) return;
-    let active = true;
-    // Hide the previous query while loading a different page or filter.
-    // oxlint-disable-next-line react/set-state-in-effect
-    setPending(true);
-    setData(null);
-    setError(null);
-    request<T>(path, 'GET')
-      .then((value) => {
-        if (active) setData(value);
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setError(failure instanceof Error ? failure.message : 'Could not load members.');
-      })
-      .finally(() => {
-        if (active) setPending(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [loading, userId, request, path, attempt]);
-  return {
-    data,
-    error,
-    pending,
-    loading,
-    user,
-    retry: () => setAttempt((value) => value + 1),
-  };
-}
+type MemberFilters = { query: string; status: string; sort: string };
+type SortOrder = { value: string; label: string; direction: 'ascending' | 'descending' };
+const nameOrders: SortOrder[] = [
+  { value: 'last-name', label: 'Last name A–Z', direction: 'ascending' },
+  { value: 'name-desc', label: 'Last name Z–A', direction: 'descending' },
+  { value: 'first-name', label: 'First name A–Z', direction: 'ascending' },
+];
+const loginOrders: SortOrder[] = [
+  { value: 'recent-login', label: 'Most recent first', direction: 'descending' },
+  { value: 'least-recent-login', label: 'Longest ago first', direction: 'ascending' },
+];
+const DEFAULT_SORT = 'last-name';
+const sortDirection = (orders: SortOrder[], sort: string) =>
+  orders.find((order) => order.value === sort)?.direction;
 
-function LoadState({ state }: { state: ReturnType<typeof useMemberData<unknown>> }) {
-  if (state.loading) return <Loading>Checking your session…</Loading>;
-  if (!state.user) return null;
-  if (state.pending) return <Loading>Loading member data…</Loading>;
-  if (state.error)
-    return (
-      <p role="alert">
-        {state.error}{' '}
-        <button className="admin-outline-button" type="button" onClick={state.retry}>
-          Try again
-        </button>
-      </p>
-    );
-  return null;
+/** A column title that steps through its sort orders; after the last one the table goes back to the default order. */
+function SortButton({
+  title,
+  orders,
+  sort,
+  onSort,
+}: {
+  title: string;
+  orders: SortOrder[];
+  sort: string;
+  onSort: (next: string) => void;
+}) {
+  const index = orders.findIndex((order) => order.value === sort);
+  const current = orders[index];
+  const next =
+    index === -1
+      ? orders[0].value
+      : (orders[index + 1]?.value ??
+        (orders.some((order) => order.value === DEFAULT_SORT) ? orders[0].value : DEFAULT_SORT));
+  const Icon = !current ? ArrowUpDown : current.direction === 'ascending' ? ArrowUp : ArrowDown;
+  return (
+    <button
+      className="admin-sort"
+      type="button"
+      onClick={() => onSort(next)}
+      aria-label={`${title}, ${current ? `sorted ${current.label}` : 'not sorted'}. Change the order.`}
+    >
+      {title}
+      <Icon size={14} aria-hidden="true" />
+      {current && <small className="admin-sort-order">{current.label}</small>}
+    </button>
+  );
 }
 
 const statusLabels: Record<AdminMember['status'], string> = {
@@ -104,21 +119,130 @@ function StatusBadge({ status }: { status: AdminMember['status'] }) {
 }
 
 /** Everyone with access can view a member; editing and suspending need their own permissions. */
-function MemberRows({
-  members,
-  canEdit,
-  canEditDates,
-  canSuspend,
-  canDelete,
-  onChanged,
-}: {
+type MemberTableProps = {
   members: AdminMember[];
+  filters: MemberFilters;
+  onFilters: (next: Partial<MemberFilters>) => void;
+  fetching: boolean;
+  /** Shown under the headers instead of "no matches" while loading or after an error. */
+  notice: ReactNode;
   canEdit: boolean;
   canEditDates: boolean;
   canSuspend: boolean;
   canDelete: boolean;
   onChanged: () => void;
-}) {
+};
+
+const cellLabels: Record<string, string> = {
+  email: 'Email',
+  phone: 'Phone',
+  status: 'Status',
+  lastLogin: 'Last login',
+};
+
+// Columns live outside the component so their headers and cells keep the same
+// identity between renders: the search box keeps focus while someone types.
+// What changes (the filters and row actions) reaches them through the table's meta.
+type MemberTableMeta = {
+  filters: MemberFilters;
+  onFilters: (next: Partial<MemberFilters>) => void;
+  actions: (member: AdminMember) => ReactNode;
+};
+type Context = { table: Table<AdminMember> };
+const metaOf = (table: Table<AdminMember>) => table.options.meta as MemberTableMeta;
+
+function MemberHeader({ table }: Context) {
+  const { filters, onFilters } = metaOf(table);
+  return (
+    <>
+      <SortButton
+        title="Member"
+        orders={nameOrders}
+        sort={filters.sort}
+        onSort={(sort) => onFilters({ sort })}
+      />
+      <input
+        className="admin-column-filter"
+        type="search"
+        value={filters.query}
+        onChange={(event) => onFilters({ query: event.target.value })}
+        maxLength={100}
+        placeholder="Name or email"
+        aria-label="Search members by name or email"
+      />
+    </>
+  );
+}
+
+function StatusHeader({ table }: Context) {
+  const { filters, onFilters } = metaOf(table);
+  return (
+    <label className="admin-column-label">
+      Status
+      <select
+        className="admin-column-filter"
+        value={filters.status}
+        onChange={(event) => onFilters({ status: event.target.value })}
+      >
+        <option value="">All</option>
+        {Object.entries(statusLabels).map(([value, label]) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function LoginHeader({ table }: Context) {
+  const { filters, onFilters } = metaOf(table);
+  return (
+    <SortButton
+      title="Last login"
+      orders={loginOrders}
+      sort={filters.sort}
+      onSort={(sort) => onFilters({ sort })}
+    />
+  );
+}
+
+const column = createColumnHelper<AdminMember>();
+const columns = [
+  column.accessor('name', { header: MemberHeader }),
+  column.accessor('email', { header: 'Email' }),
+  column.accessor('phone', { header: 'Phone', cell: (info) => info.getValue() ?? 'Not provided' }),
+  column.accessor('status', {
+    header: StatusHeader,
+    cell: (info) => <StatusBadge status={info.getValue()} />,
+  }),
+  column.accessor('lastLogin', {
+    header: LoginHeader,
+    cell: (info) => {
+      const value = info.getValue();
+      return value ? formatDateTime(value) : 'Not available';
+    },
+  }),
+  column.display({
+    id: 'actions',
+    header: () => <span className="sr-only">Actions</span>,
+    cell: ({ row, table }) => metaOf(table).actions(row.original),
+  }),
+];
+
+/** The member directory. Searching, filtering and sorting happen on the server; their controls sit in the column headers. */
+function MemberTable({
+  members,
+  filters,
+  onFilters,
+  fetching,
+  notice,
+  canEdit,
+  canEditDates,
+  canSuspend,
+  canDelete,
+  onChanged,
+}: MemberTableProps) {
   const [viewing, setViewing] = useState<AdminMember | null>(null);
   const { request } = useAuth();
   const confirm = useConfirmation();
@@ -130,10 +254,7 @@ function MemberRows({
   const [gender, setGender] = useState<Member['gender']>('UNSPECIFIED');
   const [dateOfBirth, setDateOfBirth] = useState('');
   const [weddingDate, setWeddingDate] = useState('');
-  const [originalDates, setOriginalDates] = useState({
-    dateOfBirth: '',
-    weddingDate: '',
-  });
+  const [originalDates, setOriginalDates] = useState({ dateOfBirth: '', weddingDate: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   function edit(member: AdminMember) {
@@ -150,10 +271,10 @@ function MemberRows({
     setBusy(true);
     setError(null);
     try {
-      const dates = await request<{
-        dateOfBirth: string | null;
-        weddingDate: string | null;
-      }>(`members/admin/${encodeURIComponent(member.id)}/dates`, 'GET');
+      const dates = await request<{ dateOfBirth: string | null; weddingDate: string | null }>(
+        `members/admin/${encodeURIComponent(member.id)}/dates`,
+        'GET',
+      );
       setViewing(null);
       setEditingDates(member);
       setDateOfBirth(dates.dateOfBirth ?? '');
@@ -163,7 +284,7 @@ function MemberRows({
         weddingDate: dates.weddingDate ?? '',
       });
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'Could not load member dates.');
+      toast.error(errorMessage(failure, 'Could not load member dates.'));
     } finally {
       setBusy(false);
     }
@@ -193,7 +314,7 @@ function MemberRows({
       toast.success('Member saved.');
       onChanged();
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'Could not save this member.');
+      toast.error(errorMessage(failure, 'Could not save this member.'));
     } finally {
       setBusy(false);
     }
@@ -211,7 +332,7 @@ function MemberRows({
       toast.success('Profile dates saved.');
       onChanged();
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'Could not save profile dates.');
+      toast.error(errorMessage(failure, 'Could not save profile dates.'));
     } finally {
       setBusy(false);
     }
@@ -232,7 +353,7 @@ function MemberRows({
       setViewing(null);
       onChanged();
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'Could not delete this member.');
+      toast.error(errorMessage(failure, 'Could not delete this member.'));
     } finally {
       setBusy(false);
     }
@@ -256,11 +377,61 @@ function MemberRows({
       toast.success(isSuspended ? 'Account suspended.' : 'Account restored.');
       onChanged();
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'Could not change suspension.');
+      toast.error(errorMessage(failure, 'Could not change suspension.'));
     } finally {
       setBusy(false);
     }
   }
+  const actions = (member: AdminMember) => (
+    <RowActions
+      label={member.name}
+      disabled={busy}
+      actions={[
+        { label: 'View', icon: Eye, onSelect: () => setViewing(member) },
+        { label: 'Edit', icon: Pencil, hidden: !canEdit, onSelect: () => edit(member) },
+        {
+          label: 'Correct profile dates',
+          icon: CalendarDays,
+          hidden: !canEditDates,
+          onSelect: () => {
+            void editDates(member);
+          },
+        },
+        {
+          label: member.status === 'SUSPENDED' ? 'Restore account' : 'Suspend account',
+          icon: member.status === 'SUSPENDED' ? RotateCcw : Ban,
+          hidden: !canSuspend,
+          onSelect: () => {
+            void suspend(member);
+          },
+        },
+        {
+          label: 'Delete',
+          icon: Trash2,
+          danger: true,
+          hidden: !canDelete,
+          onSelect: () => {
+            void remove(member);
+          },
+        },
+      ]}
+    />
+  );
+  // The server pages, filters and sorts, so the table only lays out the rows it is given.
+  // TanStack Table v8 is not compatible with React Compiler, which is not enabled here.
+  const meta: MemberTableMeta = { filters, onFilters, actions };
+  // oxlint-disable-next-line react/incompatible-library
+  const table = useReactTable({
+    data: members,
+    columns,
+    meta,
+    getRowId: (member) => member.id,
+    getCoreRowModel: getCoreRowModel(),
+    manualPagination: true,
+    manualFiltering: true,
+    manualSorting: true,
+  });
+
   return (
     <>
       {error && !editing && (
@@ -498,81 +669,59 @@ function MemberRows({
         </Modal>
       )}
       <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Member directory">
-        <table className="admin-table admin-table-detailed">
+        <table className="admin-table admin-table-detailed" aria-busy={fetching}>
           <thead>
-            <tr>
-              <th>Member</th>
-              <th>Email</th>
-              <th>Phone</th>
-              <th>Status</th>
-              <th>Last login</th>
-              <th className="row-actions-cell">
-                <span className="sr-only">Actions</span>
-              </th>
-            </tr>
+            {table.getHeaderGroups().map((group) => (
+              <tr key={group.id}>
+                {group.headers.map((header) => (
+                  <th
+                    key={header.id}
+                    scope="col"
+                    className={
+                      header.column.id === 'actions'
+                        ? 'row-actions-cell'
+                        : ['name', 'status', 'lastLogin'].includes(header.column.id)
+                          ? 'admin-column-control'
+                          : undefined
+                    }
+                    aria-sort={
+                      header.column.id === 'name'
+                        ? sortDirection(nameOrders, filters.sort)
+                        : header.column.id === 'lastLogin'
+                          ? sortDirection(loginOrders, filters.sort)
+                          : undefined
+                    }
+                  >
+                    {flexRender(header.column.columnDef.header, header.getContext())}
+                  </th>
+                ))}
+              </tr>
+            ))}
           </thead>
           <tbody>
-            {members.map((member) => (
-              <tr key={member.id}>
-                <th scope="row">{member.name}</th>
-                <td data-label="Email">{member.email}</td>
-                <td data-label="Phone">{member.phone ?? 'Not provided'}</td>
-                <td data-label="Status">
-                  <StatusBadge status={member.status} />
-                </td>
-                <td data-label="Last login">
-                  {member.lastLogin ? formatDateTime(member.lastLogin) : 'Not available'}
-                </td>
-                <td className="row-actions-cell">
-                  <RowActions
-                    label={member.name}
-                    disabled={busy}
-                    actions={[
-                      {
-                        label: 'View',
-                        icon: Eye,
-                        onSelect: () => setViewing(member),
-                      },
-                      {
-                        label: 'Edit',
-                        icon: Pencil,
-                        hidden: !canEdit,
-                        onSelect: () => edit(member),
-                      },
-                      {
-                        label: 'Correct profile dates',
-                        icon: CalendarDays,
-                        hidden: !canEditDates,
-                        onSelect: () => {
-                          void editDates(member);
-                        },
-                      },
-                      {
-                        label:
-                          member.status === 'SUSPENDED' ? 'Restore account' : 'Suspend account',
-                        icon: member.status === 'SUSPENDED' ? RotateCcw : Ban,
-                        hidden: !canSuspend,
-                        onSelect: () => {
-                          void suspend(member);
-                        },
-                      },
-                      {
-                        label: 'Delete',
-                        icon: Trash2,
-                        danger: true,
-                        hidden: !canDelete,
-                        onSelect: () => {
-                          void remove(member);
-                        },
-                      },
-                    ]}
-                  />
-                </td>
+            {table.getRowModel().rows.map((row) => (
+              <tr key={row.id}>
+                {row.getVisibleCells().map((cell) =>
+                  cell.column.id === 'name' ? (
+                    <th key={cell.id} scope="row">
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </th>
+                  ) : (
+                    <td
+                      key={cell.id}
+                      className={cell.column.id === 'actions' ? 'row-actions-cell' : undefined}
+                      data-label={cellLabels[cell.column.id]}
+                    >
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </td>
+                  ),
+                )}
               </tr>
             ))}
           </tbody>
         </table>
-        {!members.length && <p className="admin-empty">No members match these filters.</p>}
+        {notice ??
+          (!members.length && <p className="admin-empty">No members match these filters.</p>)}
       </div>
     </>
   );
@@ -627,19 +776,43 @@ export function OverviewDemographics({ gender, ageBands }: Pick<Overview, 'gende
 }
 
 export function LiveAdminDirectory() {
-  const [query, setQuery] = useState('');
-  const [search, setSearch] = useState('');
-  const [status, setStatus] = useState('');
-  const [sort, setSort] = useState('last-name');
-  const [page, setPage] = useState(1);
-  const params = new URLSearchParams({
-    page: String(page),
-    pageSize: String(PAGE_SIZE),
+  const { user, loading, request } = useAuth();
+  const [filters, setFilters] = useState<MemberFilters>({
+    query: '',
+    status: '',
+    sort: DEFAULT_SORT,
   });
+  const [page, setPage] = useState(1);
+  const search = useDebouncedValue(filters.query.trim(), 300);
+  const params = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) });
   if (search) params.set('search', search);
-  if (status) params.set('status', status);
-  if (sort !== 'last-name') params.set('sort', sort);
-  const state = useMemberData<AdminPage>(`members/admin?${params}`);
+  if (filters.status) params.set('status', filters.status);
+  if (filters.sort !== DEFAULT_SORT) params.set('sort', filters.sort);
+  // The last page stays on screen while the next loads, so the header controls keep focus.
+  const members = useLoad(
+    ['members', 'admin', params.toString()],
+    () => request<AdminPage>(`members/admin?${params}`, 'GET'),
+    'Could not load members.',
+    { enabled: Boolean(user) && !loading, placeholderData: keepPreviousData },
+  );
+  const data = members.data;
+  const changeFilters = (next: Partial<MemberFilters>) => {
+    setPage(1);
+    setFilters((current) => ({ ...current, ...next }));
+  };
+  const reload = () => {
+    void queryClient.invalidateQueries({ queryKey: ['members', 'admin'] });
+  };
+  const notice = members.error ? (
+    <p className="admin-empty" role="alert">
+      {members.error}{' '}
+      <button className="admin-outline-button" type="button" onClick={members.reload}>
+        Try again
+      </button>
+    </p>
+  ) : !data ? (
+    <Loading className="admin-empty">Loading member data…</Loading>
+  ) : null;
   return (
     <div className="admin-page">
       <div className="admin-page-heading">
@@ -650,87 +823,39 @@ export function LiveAdminDirectory() {
         </div>
       </div>
       <section className="admin-panel admin-members-panel">
-        <form
-          className="admin-table-tools"
-          onSubmit={(event) => {
-            event.preventDefault();
-            setPage(1);
-            setSearch(query.trim());
-          }}
-        >
-          <label>
-            Search members
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              maxLength={100}
-              placeholder="Name or email"
-            />
-          </label>
-          <label>
-            Status
-            <select
-              value={status}
-              onChange={(event) => {
-                setPage(1);
-                setStatus(event.target.value);
-              }}
-            >
-              <option value="">All statuses</option>
-              <option value="ACTIVE">Active</option>
-              <option value="INACTIVE">Inactive</option>
-              <option value="SUSPENDED">Suspended</option>
-            </select>
-          </label>
-          <label>
-            Sort by
-            <select
-              value={sort}
-              onChange={(event) => {
-                setPage(1);
-                setSort(event.target.value);
-              }}
-            >
-              <option value="last-name">Last name (A–Z)</option>
-              <option value="first-name">First name (A–Z)</option>
-              <option value="name-desc">Last name (Z–A)</option>
-              <option value="recent-login">Signed in most recently</option>
-              <option value="least-recent-login">Not signed in for longest</option>
-            </select>
-          </label>
-          <button className="admin-outline-button" type="submit">
-            Search
-          </button>
-        </form>
-        <LoadState state={state} />
-        {state.data && (
-          <>
-            <p className="admin-members-count" role="status">
-              {state.data.total} {state.data.total === 1 ? 'member' : 'members'} found
-            </p>
-            <MemberRows
-              members={state.data.data}
-              canEdit={
-                hasAdminScope(state.user, 'member:edit') ||
-                hasAdminScope(state.user, 'member:manage')
-              }
-              canEditDates={hasAdminScope(state.user, 'member:dates:edit')}
-              canSuspend={
-                hasAdminScope(state.user, 'member:suspend') ||
-                hasAdminScope(state.user, 'member:manage')
-              }
-              canDelete={hasAdminScope(state.user, 'member:delete')}
-              onChanged={state.retry}
-            />
-            <Pagination
-              page={state.data.page}
-              totalPages={state.data.totalPages}
-              total={state.data.total}
-              label="Member pages"
-              onPage={setPage}
-            />
-          </>
+        {loading ? (
+          <Loading className="admin-empty">Checking your session…</Loading>
+        ) : (
+          user && (
+            <>
+              <p className="admin-members-count" role="status">
+                {data ? `${data.total} ${data.total === 1 ? 'member' : 'members'} found` : ''}
+              </p>
+              <MemberTable
+                members={data?.data ?? []}
+                filters={filters}
+                onFilters={changeFilters}
+                fetching={members.query.isFetching}
+                notice={notice}
+                canEdit={hasAdminScope(user, 'member:edit') || hasAdminScope(user, 'member:manage')}
+                canEditDates={hasAdminScope(user, 'member:dates:edit')}
+                canSuspend={
+                  hasAdminScope(user, 'member:suspend') || hasAdminScope(user, 'member:manage')
+                }
+                canDelete={hasAdminScope(user, 'member:delete')}
+                onChanged={reload}
+              />
+              {data && (
+                <Pagination
+                  page={data.page}
+                  totalPages={data.totalPages}
+                  total={data.total}
+                  label="Member pages"
+                  onPage={setPage}
+                />
+              )}
+            </>
+          )
         )}
       </section>
     </div>

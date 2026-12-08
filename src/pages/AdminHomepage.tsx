@@ -17,6 +17,7 @@ import {
   uploadHeroImage,
 } from '../content/homepageApi';
 import type { HomepageSettings } from '../content/homepageApi';
+import { errorMessage } from '../lib/errors';
 import './AdminHomepage.css';
 
 export function AdminHomepage() {
@@ -72,9 +73,7 @@ function HeroPhotoForm() {
       })
       .catch((failure: unknown) => {
         if (!controller.signal.aborted)
-          setLoadError(
-            failure instanceof Error ? failure.message : 'Could not load the homepage settings.',
-          );
+          setLoadError(errorMessage(failure, 'Could not load the homepage settings.'));
       });
     return () => controller.abort();
   }, [attempt]);
@@ -183,19 +182,14 @@ function HeroPhotoForm() {
       return;
     setBusy('restore');
     try {
-      const saved = await saveHomepageSettings({
-        heroImageUrl: null,
-        heroImageAlt: null,
-      });
+      const saved = await saveHomepageSettings({ heroImageUrl: null, heroImageAlt: null });
       setSettings(saved);
       setAlt('');
       setFile(null);
       setInputKey((n) => n + 1);
       toast.success('Default homepage photo restored.');
     } catch (failure) {
-      toast.error(
-        failure instanceof Error ? failure.message : 'Could not restore the default photo.',
-      );
+      toast.error(errorMessage(failure, 'Could not restore the default photo.'));
     } finally {
       setBusy(null);
     }

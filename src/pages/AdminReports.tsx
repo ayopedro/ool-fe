@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { Gavel } from 'lucide-react';
 import { useAuth } from '../auth/useAuth';
@@ -8,17 +8,16 @@ import { Loading } from '../components/Loading';
 import { Modal } from '../components/Modal';
 import { Pagination } from '../components/Pagination';
 import { getReports, OUTCOME_LABELS, reasonLabel, resolveReport } from '../safety/api';
-import type { AdminReport, ReportPage } from '../safety/api';
+import type { AdminReport } from '../safety/api';
+import { errorMessage } from '../lib/errors';
+import { useLoad } from '../hooks/useLoad';
 import './AdminDashboard.css';
 import '../safety/safety.css';
 
 const date = (value: string) =>
-  new Intl.DateTimeFormat(undefined, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date(value));
-const message = (failure: unknown, fallback: string) =>
-  failure instanceof Error ? failure.message : fallback;
+  new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(
+    new Date(value),
+  );
 
 /**
  * What members have reported. The app stores expect reports to be looked at
@@ -29,31 +28,20 @@ export function AdminReports() {
   const canSuspend = hasAdminScope(user, 'member:suspend');
   const [status, setStatus] = useState<'OPEN' | 'RESOLVED'>('OPEN');
   const [page, setPage] = useState(1);
-  const [result, setResult] = useState<ReportPage | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
   const [reviewing, setReviewing] = useState<AdminReport | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    getReports(status, page)
-      .then((data) => {
-        if (active) {
-          setResult(data);
-          setError(null);
-        }
-      })
-      .catch((failure: unknown) => {
-        if (active) setError(message(failure, 'Reports could not be loaded.'));
-      });
-    return () => {
-      active = false;
-    };
-  }, [status, page, attempt]);
+  const {
+    data: result,
+    error,
+    reload,
+  } = useLoad(
+    ['reports', status, page],
+    () => getReports(status, page),
+    'Reports could not be loaded.',
+  );
 
   function show(next: 'OPEN' | 'RESOLVED') {
     if (next === status) return;
-    setResult(null);
     setPage(1);
     setStatus(next);
   }
@@ -76,14 +64,7 @@ export function AdminReports() {
       {error ? (
         <div className="admin-empty-state" role="alert">
           <p>{error}</p>
-          <button
-            className="btn btn-small"
-            type="button"
-            onClick={() => {
-              setError(null);
-              setAttempt((n) => n + 1);
-            }}
-          >
+          <button className="btn btn-small" type="button" onClick={reload}>
             Try again
           </button>
         </div>
@@ -166,7 +147,7 @@ export function AdminReports() {
           onClose={() => setReviewing(null)}
           onDone={() => {
             setReviewing(null);
-            setAttempt((n) => n + 1);
+            reload();
           }}
         />
       )}
@@ -206,17 +187,13 @@ function ResolveDialog({
     if (busy) return;
     setBusy(true);
     try {
-      const result = await resolveReport(report.id, {
-        removeContent: remove,
-        suspend,
-        note,
-      });
+      const result = await resolveReport(report.id, { removeContent: remove, suspend, note });
       toast.success(
         `${OUTCOME_LABELS[result.outcome]}.${result.resolved > 1 ? ` ${result.resolved} reports closed.` : ''}`,
       );
       onDone();
     } catch (failure) {
-      toast.error(message(failure, 'The report could not be updated.'));
+      toast.error(errorMessage(failure, 'The report could not be updated.'));
     } finally {
       setBusy(false);
     }

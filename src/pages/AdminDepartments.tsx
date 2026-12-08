@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ImageUpload } from '../components/ImageUpload';
 import { PAGE_SIZE } from '../components/pageSize';
 import { Loading } from '../components/Loading';
@@ -35,6 +35,8 @@ import {
   RosterSection,
 } from '../components/MemberRoster';
 import { DepartmentCreateModal } from '../components/DepartmentCreateModal';
+import { errorMessage } from '../lib/errors';
+import { useLoad } from '../hooks/useLoad';
 
 export function AdminDepartments() {
   const { user, loading } = useAuth();
@@ -106,31 +108,21 @@ function DepartmentManager({
   const { request } = useAuth();
   const { retryDirectory } = useContent();
   const confirm = useConfirmation();
-  const [departments, setDepartments] = useState<Department[] | null>(null);
   const [archived, setArchived] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-  const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<Department | null>(null);
   const [selected, setSelected] = useState<Department | null>(null);
-  useEffect(() => {
-    let active = true;
-    request<Department[]>(archived ? 'departments?archived=true' : 'departments')
-      .then((items) => {
-        if (active) {
-          setDepartments(items);
-          setError(null);
-        }
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setError(failure instanceof Error ? failure.message : 'Could not load departments.');
-      });
-    return () => {
-      active = false;
-    };
-  }, [request, archived, attempt]);
+  const {
+    data: departments,
+    error,
+    reload,
+  } = useLoad(
+    ['departments', 'admin', { archived }],
+    () => request<Department[]>(archived ? 'departments?archived=true' : 'departments'),
+    'Could not load departments.',
+  );
+
   async function toggleArchive(item: Department) {
     if (
       busy ||
@@ -141,18 +133,17 @@ function DepartmentManager({
     )
       return;
     setBusy(true);
-    setError(null);
     try {
       await request(
         `departments/${encodeURIComponent(item.id)}/${item.archived ? 'restore' : 'archive'}`,
         'PUT',
       );
       toast.success(item.archived ? 'Department restored.' : 'Department archived.');
-      setAttempt((n) => n + 1);
+      reload();
       setSelected(null);
       retryDirectory('departments');
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'Could not update the department.');
+      toast.error(errorMessage(failure, 'Could not update the department.'));
     } finally {
       setBusy(false);
     }
@@ -167,16 +158,15 @@ function DepartmentManager({
     )
       return;
     setBusy(true);
-    setError(null);
     try {
       await request(`departments/${encodeURIComponent(item.id)}`, 'DELETE');
       toast.success('Department deleted.');
-      setAttempt((n) => n + 1);
+      reload();
       setSelected(null);
       setEditing(null);
       retryDirectory('departments');
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'Could not delete the department.');
+      toast.error(errorMessage(failure, 'Could not delete the department.'));
     } finally {
       setBusy(false);
     }
@@ -191,7 +181,6 @@ function DepartmentManager({
               checked={archived}
               onChange={(event) => {
                 setArchived(event.target.checked);
-                setDepartments(null);
                 setSelected(null);
                 setEditing(null);
               }}
@@ -216,20 +205,14 @@ function DepartmentManager({
           onClose={() => setCreating(false)}
           onCreated={() => {
             setCreating(false);
-            setAttempt((n) => n + 1);
+            reload();
           }}
         />
       )}
       {error && (
         <p role="alert">
           {error}{' '}
-          <button
-            type="button"
-            onClick={() => {
-              setError(null);
-              setAttempt((n) => n + 1);
-            }}
-          >
+          <button type="button" onClick={reload}>
             Try again
           </button>
         </p>
@@ -305,7 +288,7 @@ function DepartmentManager({
             onClose={() => setEditing(null)}
             onSaved={() => {
               setEditing(null);
-              setAttempt((n) => n + 1);
+              reload();
               retryDirectory('departments');
             }}
           />
@@ -319,7 +302,7 @@ function DepartmentManager({
           description="Approve join requests, add active members, or remove existing ones."
           onClose={() => {
             setSelected(null);
-            setAttempt((n) => n + 1);
+            reload();
           }}
         >
           <DepartmentMembers key={selected.id} department={selected} />
@@ -350,24 +333,17 @@ function DepartmentEditor({
     isPublic: department.isPublic,
   });
   // Only members can lead: the choice is from the department's own members.
-  const [members, setMembers] = useState<DepartmentMember[] | null>(null);
-  const [membersFailed, setMembersFailed] = useState(false);
+  const detail = useLoad(
+    ['departments', department.id, 'detail'],
+    () =>
+      request<{ members: DepartmentMember[] }>(`departments/${encodeURIComponent(department.id)}`),
+    'Could not load members.',
+  );
+  const members = detail.data?.members ?? null;
+  const membersFailed = Boolean(detail.error);
   const [leaderId, setLeaderId] = useState(department.leaderMemberId ?? '');
   // Only send the leader when it changed, so other edits never clear a name-only leader.
   const leaderChanged = leaderId !== (department.leaderMemberId ?? '');
-  useEffect(() => {
-    let active = true;
-    request<{ members: DepartmentMember[] }>(`departments/${encodeURIComponent(department.id)}`)
-      .then((data) => {
-        if (active) setMembers(data.members);
-      })
-      .catch(() => {
-        if (active) setMembersFailed(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, [request, department.id]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   async function save(event: React.FormEvent) {
@@ -394,7 +370,7 @@ function DepartmentEditor({
       toast.success('Department saved.');
       onSaved();
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'Could not save the department.');
+      toast.error(errorMessage(failure, 'Could not save the department.'));
     } finally {
       setBusy(false);
     }
@@ -495,55 +471,30 @@ function DepartmentEditor({
 function DepartmentMembers({ department }: { department: Department }) {
   const { request } = useAuth();
   const confirm = useConfirmation();
-  const [members, setMembers] = useState<DepartmentMember[] | null>(null);
+  const detail = useLoad(
+    ['departments', department.id, 'detail'],
+    () =>
+      request<{ members: DepartmentMember[] }>(`departments/${encodeURIComponent(department.id)}`),
+    'Could not load members.',
+  );
+  const members = detail.data?.members ?? null;
+  const { error } = detail;
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<{ id: string; name: string }[] | null>(null);
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(0);
   const [search, setSearch] = useState<string | null>(null);
-  const [searchAttempt, setSearchAttempt] = useState(0);
-  const [error, setError] = useState<string | null>(null);
-  const [searchError, setSearchError] = useState<string | null>(null);
+  const found = useLoad(
+    ['members', 'search', search, page],
+    () =>
+      request<{ data: { id: string; name: string }[]; totalPages: number }>(
+        `members?${new URLSearchParams({ search: search ?? '', page: String(page), pageSize: String(PAGE_SIZE) })}`,
+      ),
+    'Could not search members.',
+    { enabled: search !== null },
+  );
+  const results = found.data?.data ?? null;
+  const totalPages = found.data?.totalPages ?? 0;
+  const searchError = found.error;
   const [busy, setBusy] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    let active = true;
-    request<{ members: DepartmentMember[] }>(`departments/${encodeURIComponent(department.id)}`)
-      .then((data) => {
-        if (active) {
-          setMembers(data.members);
-          setError(null);
-        }
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setError(failure instanceof Error ? failure.message : 'Could not load members.');
-      });
-    return () => {
-      active = false;
-    };
-  }, [request, department.id, attempt]);
-  useEffect(() => {
-    if (search === null) return;
-    let active = true;
-    request<{ data: { id: string; name: string }[]; totalPages: number }>(
-      `members?${new URLSearchParams({ search, page: String(page), pageSize: String(PAGE_SIZE) })}`,
-    )
-      .then((data) => {
-        if (active) {
-          setResults(data.data);
-          setTotalPages(data.totalPages);
-          setSearchError(null);
-        }
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setSearchError(failure instanceof Error ? failure.message : 'Could not search members.');
-      });
-    return () => {
-      active = false;
-    };
-  }, [request, search, page, searchAttempt]);
   async function change(memberId: string, adding: boolean, name: string) {
     if (
       busy ||
@@ -555,16 +506,15 @@ function DepartmentMembers({ department }: { department: Department }) {
     )
       return;
     setBusy(true);
-    setError(null);
     try {
       await request(
         `departments/${encodeURIComponent(department.id)}/members/${encodeURIComponent(memberId)}`,
         adding ? 'PUT' : 'DELETE',
       );
       toast.success(adding ? 'Member added.' : 'Member removed.');
-      setAttempt((n) => n + 1);
+      detail.reload();
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'Could not update membership.');
+      toast.error(errorMessage(failure, 'Could not update membership.'));
     } finally {
       setBusy(false);
     }
@@ -574,21 +524,12 @@ function DepartmentMembers({ department }: { department: Department }) {
       {error && (
         <p className="roster-status" role="alert">
           {error}
-          <button
-            type="button"
-            onClick={() => {
-              setError(null);
-              setAttempt((n) => n + 1);
-            }}
-          >
+          <button type="button" onClick={detail.reload}>
             Reload members
           </button>
         </p>
       )}
-      <DepartmentRequests
-        departmentId={department.id}
-        onResolved={() => setAttempt((n) => n + 1)}
-      />
+      <DepartmentRequests departmentId={department.id} onResolved={detail.reload} />
       <RosterSection title="Members" count={members?.length}>
         {!members && !error ? (
           <Loading className="roster-status">Loading members…</Loading>
@@ -623,23 +564,14 @@ function DepartmentMembers({ department }: { department: Department }) {
           value={query}
           onChange={setQuery}
           onSubmit={() => {
-            setResults(null);
-            setSearchError(null);
             setPage(1);
             setSearch(query.trim());
-            setSearchAttempt((n) => n + 1);
           }}
         />
         {searchError && (
           <p className="roster-status" role="alert">
             {searchError}
-            <button
-              type="button"
-              onClick={() => {
-                setSearchError(null);
-                setSearchAttempt((n) => n + 1);
-              }}
-            >
+            <button type="button" onClick={found.reload}>
               Try again
             </button>
           </p>
@@ -675,14 +607,7 @@ function DepartmentMembers({ department }: { department: Department }) {
                 );
               }}
             />
-            <RosterPager
-              page={page}
-              totalPages={totalPages}
-              onPage={(next) => {
-                setResults(null);
-                setPage(next);
-              }}
-            />
+            <RosterPager page={page} totalPages={totalPages} onPage={setPage} />
           </>
         )}
       </RosterSection>

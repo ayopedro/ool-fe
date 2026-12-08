@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { BookOpenCheck, Check, Flame, Trophy } from 'lucide-react';
 import { getTriviaStats } from './api';
@@ -49,22 +49,9 @@ export function TriviaStatTiles({ stats }: { stats: TriviaStats }) {
   );
 }
 
+/** Trivia is optional: if the stats can't load, the widgets are left out. */
 function useTriviaStats() {
-  const [stats, setStats] = useState<TriviaStats | null>(null);
-  useEffect(() => {
-    let active = true;
-    getTriviaStats()
-      .then((value) => {
-        if (active) setStats(value);
-      })
-      .catch(() => {
-        /* Trivia is optional: leave it out. */
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-  return stats;
+  return useQuery({ queryKey: ['trivia', 'stats'], queryFn: getTriviaStats }).data ?? null;
 }
 
 /** The member's own trivia score on their profile. Only they see it. */

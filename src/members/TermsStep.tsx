@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Check } from 'lucide-react';
 import { useAuth } from '../auth/useAuth';
+import { errorMessage } from '../lib/errors';
 import './WelcomeStep.css';
 
 const RULES = [
@@ -34,9 +35,7 @@ export function TermsStep() {
       await request('auth/terms', 'POST');
       markTermsAccepted();
     } catch (failure) {
-      toast.error(
-        failure instanceof Error ? failure.message : 'Something went wrong. Please try again.',
-      );
+      toast.error(errorMessage(failure, 'Something went wrong. Please try again.'));
     } finally {
       setBusy(false);
     }

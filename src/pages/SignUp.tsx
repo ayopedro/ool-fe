@@ -22,6 +22,7 @@ import './Login.css';
 import './SignUp.css';
 import { AuthWelcome } from '../components/AuthWelcome';
 import { CodeInput } from '../components/CodeInput';
+import { errorMessage } from '../lib/errors';
 
 export function SignUp() {
   const { user, loading } = useAuth();
@@ -52,7 +53,7 @@ export function SignUp() {
     defaultValues: {
       firstName: '',
       lastName: '',
-      email: '',
+      email: params.get('email')?.trim().slice(0, 320) ?? '',
       code: '',
       password: '',
       acceptTerms: false,
@@ -133,9 +134,7 @@ export function SignUp() {
       await authRequest('email-verification/request', { email: email.trim() });
       toast.success('If this email is eligible, a verification code will be sent.');
     } catch (failure) {
-      toast.error(
-        failure instanceof Error ? failure.message : 'Could not request a code. Please try again.',
-      );
+      toast.error(errorMessage(failure, 'Could not request a code. Please try again.'));
     } finally {
       setBusy(false);
     }

@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Loading } from './Loading';
 import { toast } from 'sonner';
 import { editorProblems, getAdminQuiz, getQuizResults, saveQuiz } from '../sunday-school/quizApi';
-import type { EditableQuestion, QuizResult } from '../sunday-school/quizApi';
+import type { EditableQuestion } from '../sunday-school/quizApi';
 import { Modal } from './Modal';
 import { useConfirmation } from './Confirmation';
 import { QuestionsEditor } from './QuestionsEditor';
 import { blankQuestion } from '../sunday-school/quizApi';
+import { errorMessage } from '../lib/errors';
+import { useLoad } from '../hooks/useLoad';
 import './QuizEditorModal.css';
 
 const MAX_QUESTIONS = 30;
@@ -23,53 +25,34 @@ export function QuizEditorModal({
   onSaved?: (count: number) => void;
 }) {
   const [tab, setTab] = useState<'questions' | 'results'>('questions');
-  const [questions, setQuestions] = useState<EditableQuestion[] | null>(null);
-  const [results, setResults] = useState<QuizResult[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const quiz = useLoad(
+    ['lesson-quiz', lessonId, 'admin'],
+    () => getAdminQuiz(lessonId),
+    'The quiz could not be loaded.',
+  );
+  const savedQuestions =
+    quiz.data &&
+    (quiz.data.questions.length
+      ? quiz.data.questions.map(({ prompt, options, correctIndex, explanation }) => ({
+          prompt,
+          options,
+          correctIndex,
+          explanation: explanation ?? '',
+        }))
+      : [blankQuestion()]);
+  // Changes being made; until there are any, the editor shows the saved quiz.
+  const [edited, setQuestions] = useState<EditableQuestion[] | null>(null);
+  const questions = edited ?? savedQuestions;
+  const error = quiz.error;
+  const results = useLoad(
+    ['lesson-quiz', lessonId, 'results'],
+    () => getQuizResults(lessonId),
+    'Results could not be loaded.',
+    { enabled: tab === 'results' },
+  );
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
   const confirm = useConfirmation();
-
-  useEffect(() => {
-    let active = true;
-    getAdminQuiz(lessonId)
-      .then((quiz) => {
-        if (active)
-          setQuestions(
-            quiz.questions.length
-              ? quiz.questions.map(({ prompt, options, correctIndex, explanation }) => ({
-                  prompt,
-                  options,
-                  correctIndex,
-                  explanation: explanation ?? '',
-                }))
-              : [blankQuestion()],
-          );
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setError(failure instanceof Error ? failure.message : 'The quiz could not be loaded.');
-      });
-    return () => {
-      active = false;
-    };
-  }, [lessonId]);
-
-  useEffect(() => {
-    if (tab !== 'results' || results) return;
-    let active = true;
-    getQuizResults(lessonId)
-      .then((value) => {
-        if (active) setResults(value);
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          toast.error(failure instanceof Error ? failure.message : 'Results could not be loaded.');
-      });
-    return () => {
-      active = false;
-    };
-  }, [tab, results, lessonId]);
 
   async function save() {
     if (!questions || busy) return;
@@ -99,7 +82,7 @@ export function QuizEditorModal({
       onSaved?.(saved.questions.length);
       onClose();
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'The quiz could not be saved.');
+      toast.error(errorMessage(failure, 'The quiz could not be saved.'));
     } finally {
       setBusy(false);
     }
@@ -108,10 +91,7 @@ export function QuizEditorModal({
   async function close() {
     if (
       dirty &&
-      !(await confirm({
-        message: 'Discard your unsaved quiz changes?',
-        confirmLabel: 'Discard',
-      }))
+      !(await confirm({ message: 'Discard your unsaved quiz changes?', confirmLabel: 'Discard' }))
     )
       return;
     onClose();
@@ -190,9 +170,11 @@ export function QuizEditorModal({
           {error}
         </p>
       ) : tab === 'results' ? (
-        !results ? (
+        results.error ? (
+          <p role="alert">{results.error}</p>
+        ) : !results.data ? (
           <Loading>Loading results…</Loading>
-        ) : results.length === 0 ? (
+        ) : results.data.length === 0 ? (
           <p className="quiz-editor-empty">No one has taken this quiz yet.</p>
         ) : (
           <div className="quiz-results-wrap">
@@ -206,15 +188,13 @@ export function QuizEditorModal({
                 </tr>
               </thead>
               <tbody>
-                {results.map((row) => (
+                {results.data.map((row) => (
                   <tr key={row.name + row.lastAttemptAt}>
                     <th scope="row">{row.name}</th>
                     <td>
                       <span className="quiz-results-score">
                         <span
-                          style={{
-                            width: `${(row.best.score / row.best.total) * 100}%`,
-                          }}
+                          style={{ width: `${(row.best.score / row.best.total) * 100}%` }}
                           aria-hidden="true"
                         />
                       </span>
@@ -222,9 +202,9 @@ export function QuizEditorModal({
                     </td>
                     <td>{row.attempts}</td>
                     <td>
-                      {new Intl.DateTimeFormat(undefined, {
-                        dateStyle: 'medium',
-                      }).format(new Date(row.lastAttemptAt))}
+                      {new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(
+                        new Date(row.lastAttemptAt),
+                      )}
                     </td>
                   </tr>
                 ))}

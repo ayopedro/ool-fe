@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { toast } from 'sonner';
 import { BellRing, Clock, Globe, MapPin, Repeat as RepeatIcon, Trash2 } from 'lucide-react';
@@ -12,6 +12,8 @@ import { EventWhenFields } from '../calendar/EventWhenFields';
 import { eventStart } from '../content/eventStart';
 import { RepeatFields } from '../calendar/RepeatFields';
 import { noRepeat, repeatBody, repeatLabel, type RepeatSettings } from '../calendar/repeat';
+import { errorMessage } from '../lib/errors';
+import { useLoad } from '../hooks/useLoad';
 import './DepartmentEvents.css';
 
 const TIMEZONE = 'Europe/London';
@@ -47,7 +49,6 @@ export function DepartmentEvents({
   const confirm = useConfirmation();
   const base = `${kind}/${encodeURIComponent(id)}/events`;
   const noun = kind === 'groups' ? 'group' : 'department';
-  const [events, setEvents] = useState<CommunityEvent[] | null>(null);
   const setAdding = onAddingChange;
   const section = useRef<HTMLElement>(null);
   const [busy, setBusy] = useState(false);
@@ -55,19 +56,14 @@ export function DepartmentEvents({
   const [repeat, setRepeat] = useState<RepeatSettings>(noRepeat);
   const [when, setWhen] = useState<When>(emptyWhen);
 
-  useEffect(() => {
-    let active = true;
-    request<CommunityEvent[]>(base)
-      .then((value) => {
-        if (active) setEvents(value);
-      })
-      .catch(() => {
-        if (active) setEvents([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [request, base]);
+  // If events can't load, treat it as none.
+  const loaded = useLoad(
+    ['team-events', base],
+    () => request<CommunityEvent[]>(base),
+    'Could not load events.',
+  );
+  const events = loaded.error ? [] : loaded.data;
+  const setEvents = loaded.setData;
 
   async function add(event: FormEvent) {
     event.preventDefault();
@@ -118,7 +114,7 @@ export function DepartmentEvents({
               : 'Event added.',
       );
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'The event could not be added.');
+      toast.error(errorMessage(failure, 'The event could not be added.'));
     } finally {
       setBusy(false);
     }
@@ -138,10 +134,10 @@ export function DepartmentEvents({
     setBusy(true);
     try {
       await request(`${base}/${encodeURIComponent(item.id)}`, 'DELETE');
-      setEvents((current) => current?.filter((entry) => entry.id !== item.id) ?? null);
+      setEvents((current) => current?.filter((entry) => entry.id !== item.id));
       toast.success('Event deleted.');
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'The event could not be deleted.');
+      toast.error(errorMessage(failure, 'The event could not be deleted.'));
     } finally {
       setBusy(false);
     }
@@ -169,9 +165,9 @@ export function DepartmentEvents({
                   <li key={item.id}>
                     <span className="dept-events-date" aria-hidden="true">
                       <strong>{new Date(`${next}T12:00:00`).getDate()}</strong>
-                      {new Intl.DateTimeFormat('en-GB', {
-                        month: 'short',
-                      }).format(new Date(`${next}T12:00:00`))}
+                      {new Intl.DateTimeFormat('en-GB', { month: 'short' }).format(
+                        new Date(`${next}T12:00:00`),
+                      )}
                     </span>
                     <div>
                       <strong>{item.title}</strong>

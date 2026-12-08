@@ -46,6 +46,8 @@ export type NewcomerDetails = {
   message?: string | null;
   wantsVisit?: boolean;
   createAccount?: boolean;
+  /** They agreed to the church keeping their details, as the privacy policy explains. */
+  consent?: boolean;
 };
 
 export type Newcomer = {
@@ -82,10 +84,11 @@ export type NewcomerPage = {
 };
 
 export function submitNewcomer(details: NewcomerDetails & { consent: boolean; website?: string }) {
-  return optionalAuthRequest<{
-    status: 'received';
-    account?: 'invited' | 'existing' | null;
-  }>('newcomers', 'POST', details);
+  return optionalAuthRequest<{ status: 'received'; account?: 'invited' | 'existing' | null }>(
+    'newcomers',
+    'POST',
+    details,
+  );
 }
 
 export function listNewcomers(params: {

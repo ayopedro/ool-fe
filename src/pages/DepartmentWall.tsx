@@ -28,13 +28,7 @@ import {
   getWallReplies,
   replyToWallPost,
 } from '../departments/wall';
-import type {
-  DepartmentDetail,
-  WallAccess,
-  WallPost,
-  WallTarget,
-  WallThread,
-} from '../departments/wall';
+import type { WallAccess, WallPost, WallTarget, WallThread } from '../departments/wall';
 import { PrayerWall } from './PrayerWall';
 import { DepartmentRequests } from '../departments/DepartmentRequests';
 import { DepartmentEvents } from '../departments/DepartmentEvents';
@@ -42,14 +36,13 @@ import { DepartmentRoster } from '../departments/DepartmentRoster';
 import { TeamActions, type TeamAction } from '../departments/TeamActions';
 import { ChurchCalendar } from '../calendar/ChurchCalendar';
 import { hasAdminScope, isWorker } from '../auth/permissions';
-import { addGroupMember, getGroup, listGroupMembers, type Group } from '../groups/api';
+import { addGroupMember, getGroup, listGroupMembers } from '../groups/api';
 import { MemberSelect, type MemberOption } from '../components/MemberSelect';
 import './DepartmentWall.css';
 import { ReportButton } from '../safety/ReportButton';
-
-function message(failure: unknown, fallback: string) {
-  return failure instanceof Error ? failure.message : fallback;
-}
+import { errorMessage } from '../lib/errors';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { usePagedList } from '../hooks/usePagedList';
 
 function when(value: string) {
   const seconds = Math.round((Date.now() - new Date(value).getTime()) / 1000);
@@ -75,32 +68,17 @@ const initials = (name: string) =>
 export function DepartmentPage() {
   const { slug = '' } = useParams();
   const { user } = useAuth();
-  const [access, setAccess] = useState<{
-    key: string;
-    value: WallAccess | null;
-    failed: boolean;
-  }>({ key: '', value: null, failed: false });
-  const key = `${slug}:${user?.id ?? ''}`;
+  const access = useQuery({
+    queryKey: ['wall-access', 'departments', slug, user?.id],
+    enabled: Boolean(user),
+    // No access (or no answer) shows the public description instead.
+    queryFn: () => getWallAccess({ kind: 'departments', ref: slug }).catch(() => null),
+  });
 
-  useEffect(() => {
-    if (!user) return;
-    let active = true;
-    getWallAccess({ kind: 'departments', ref: slug })
-      .then((value) => {
-        if (active) setAccess({ key, value, failed: false });
-      })
-      .catch(() => {
-        if (active) setAccess({ key, value: null, failed: true });
-      });
-    return () => {
-      active = false;
-    };
-  }, [slug, user, key]);
-
-  if (access.key !== key) return <Loading>Loading the department…</Loading>;
-  if (!access.value?.canView) return <GroupDetail kind="departments" />;
+  if (access.isPending) return <Loading>Loading the department…</Loading>;
+  if (!access.data?.canView) return <GroupDetail kind="departments" />;
   return (
-    <CommunityWall key={slug} target={{ kind: 'departments', ref: slug }} access={access.value} />
+    <CommunityWall key={slug} target={{ kind: 'departments', ref: slug }} access={access.data} />
   );
 }
 
@@ -111,38 +89,31 @@ export const groupMembershipChanged = 'group-membership-changed';
 export function GroupPage() {
   const { slug = '' } = useParams();
   const { user } = useAuth();
-  const [attempt, setAttempt] = useState(0);
-  const [state, setState] = useState<{
-    key: string;
-    group: Group | null;
-    access: WallAccess | null;
-  }>({ key: '', group: null, access: null });
-  const key = `${slug}:${user?.id ?? ''}:${attempt}`;
+  const queryClient = useQueryClient();
+  const page = useQuery({
+    queryKey: ['groups', slug, 'page', user?.id],
+    enabled: Boolean(user && slug),
+    queryFn: async () => {
+      try {
+        const group = await getGroup(slug);
+        return { group, access: await getWallAccess({ kind: 'groups', ref: group.id }) };
+      } catch {
+        return { group: null, access: null };
+      }
+    },
+  });
 
   useEffect(() => {
-    const refresh = () => setAttempt((n) => n + 1);
+    const refresh = () => {
+      void queryClient.invalidateQueries({ queryKey: ['groups', slug, 'page'] });
+    };
     window.addEventListener(groupMembershipChanged, refresh);
     return () => window.removeEventListener(groupMembershipChanged, refresh);
-  }, []);
-
-  useEffect(() => {
-    if (!user || !slug) return;
-    let active = true;
-    getGroup(slug)
-      .then(async (group) => {
-        const access = await getWallAccess({ kind: 'groups', ref: group.id });
-        if (active) setState({ key, group, access });
-      })
-      .catch(() => {
-        if (active) setState({ key, group: null, access: null });
-      });
-    return () => {
-      active = false;
-    };
-  }, [user, slug, key]);
+  }, [queryClient, slug]);
 
   if (!user) return <GroupDetail />;
-  if (state.key !== key) return <Loading>Loading the group…</Loading>;
+  const state = page.data;
+  if (!state) return <Loading>Loading the group…</Loading>;
   if (!state.group || !state.access?.canView) return <GroupDetail />;
   const group = state.group;
   return (
@@ -194,36 +165,23 @@ export function CommunityWall({
   const department = target;
   const confirm = useConfirmation();
   const { user } = useAuth();
-  const [detail, setDetail] = useState<DepartmentDetail | null>(null);
-  const [threads, setThreads] = useState<WallThread[] | null>(null);
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  const { data: detail = null } = useQuery({
+    queryKey: ['departments', target.ref, 'detail'],
+    enabled: target.kind === 'departments',
+    // The wall still works without the member list.
+    queryFn: () => getDepartmentDetail(target.ref).catch(() => null),
+  });
+  const wall = usePagedList(
+    ['wall', target.kind, target.ref],
+    (cursor: string | null) => getWallPosts(department, cursor ?? undefined),
+    (page) => page.nextCursor,
+    'The wall could not be loaded.',
+  );
+  const threads = wall.items;
+  const { error } = wall;
+  const setThreads = (update: (current: WallThread[]) => WallThread[]) => wall.setItems(update);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    Promise.all([
-      target.kind === 'departments'
-        ? getDepartmentDetail(target.ref).catch(() => null)
-        : Promise.resolve(null),
-      getWallPosts(department),
-    ])
-      .then(([details, page]) => {
-        if (!active) return;
-        setDetail(details);
-        setThreads(page.items);
-        setNextCursor(page.nextCursor);
-        setError(null);
-      })
-      .catch((failure: unknown) => {
-        if (active) setError(message(failure, 'The wall could not be loaded.'));
-      });
-    return () => {
-      active = false;
-    };
-  }, [department, target.kind, target.ref, attempt]);
 
   async function share(event: FormEvent) {
     event.preventDefault();
@@ -234,31 +192,22 @@ export function CommunityWall({
       const post = await createWallPost(department, content);
       setThreads((current) => [
         { ...post, replies: [], repliesNextCursor: null, replyCount: 0 },
-        ...(current ?? []),
+        ...current,
       ]);
       setDraft('');
     } catch (failure) {
-      toast.error(message(failure, 'Your post could not be shared.'));
+      toast.error(errorMessage(failure, 'Your post could not be shared.'));
     } finally {
       setBusy(null);
     }
   }
 
   async function loadMore() {
-    if (!nextCursor || busy) return;
+    if (!wall.hasMore || busy) return;
     setBusy('more');
-    try {
-      const page = await getWallPosts(department, nextCursor);
-      setThreads((current) => [
-        ...(current ?? []),
-        ...page.items.filter((item) => !current?.some((entry) => entry.id === item.id)),
-      ]);
-      setNextCursor(page.nextCursor);
-    } catch (failure) {
-      toast.error(message(failure, 'More posts could not be loaded.'));
-    } finally {
-      setBusy(null);
-    }
+    const failure = await wall.loadMore('More posts could not be loaded.');
+    if (failure) toast.error(failure);
+    setBusy(null);
   }
 
   async function remove(post: WallPost) {
@@ -275,7 +224,7 @@ export function CommunityWall({
       await deleteWallPost(department, post.id);
       setThreads((current) =>
         post.parentId
-          ? (current?.map((thread) =>
+          ? current.map((thread) =>
               thread.id === post.parentId
                 ? {
                     ...thread,
@@ -283,21 +232,19 @@ export function CommunityWall({
                     replyCount: Math.max(0, thread.replyCount - 1),
                   }
                 : thread,
-            ) ?? null)
-          : (current?.filter((thread) => thread.id !== post.id) ?? null),
+            )
+          : current.filter((thread) => thread.id !== post.id),
       );
       toast.success(post.parentId ? 'Reply deleted.' : 'Post deleted.');
     } catch (failure) {
-      toast.error(message(failure, 'It could not be deleted.'));
+      toast.error(errorMessage(failure, 'It could not be deleted.'));
     } finally {
       setBusy(null);
     }
   }
 
   function updateThread(id: string, change: (thread: WallThread) => WallThread) {
-    setThreads(
-      (current) => current?.map((thread) => (thread.id === id ? change(thread) : thread)) ?? null,
-    );
+    setThreads((current) => current.map((thread) => (thread.id === id ? change(thread) : thread)));
   }
 
   const isGroup = target.kind === 'groups';
@@ -330,11 +277,7 @@ export function CommunityWall({
     membersVersion,
   );
   const tabs: { key: TeamTab; label: string; icon: typeof Users }[] = [
-    {
-      key: 'wall',
-      label: isGroup ? 'Group wall' : 'Department wall',
-      icon: MessageCircle,
-    },
+    { key: 'wall', label: isGroup ? 'Group wall' : 'Department wall', icon: MessageCircle },
     ...(isIntercessors ? [{ key: 'prayer' as const, label: 'Prayer wall', icon: HandHeart }] : []),
     { key: 'calendar', label: 'Calendar', icon: CalendarDays },
     ...(rotaEnabled ? [{ key: 'rota' as const, label: 'Rota', icon: ClipboardList }] : []),
@@ -577,14 +520,7 @@ export function CommunityWall({
           {error ? (
             <div className="dept-wall-empty" role="alert">
               <p>{error}</p>
-              <button
-                className="btn btn-small"
-                type="button"
-                onClick={() => {
-                  setError(null);
-                  setAttempt((n) => n + 1);
-                }}
-              >
+              <button className="btn btn-small" type="button" onClick={wall.reload}>
                 Try again
               </button>
             </div>
@@ -612,12 +548,12 @@ export function CommunityWall({
                     void remove(post);
                   }}
                   onChange={(change) => updateThread(thread.id, change)}
-                  onBlocked={() => setAttempt((n) => n + 1)}
+                  onBlocked={wall.reload}
                 />
               ))}
             </ol>
           )}
-          {threads && nextCursor && (
+          {threads && wall.hasMore && (
             <button
               className="dept-wall-more"
               type="button"
@@ -641,12 +577,7 @@ function TeamMembers({
   leaderName,
   noun,
 }: {
-  members: {
-    id: string;
-    firstName: string;
-    lastName: string;
-    photoUrl?: string | null;
-  }[];
+  members: { id: string; firstName: string; lastName: string; photoUrl?: string | null }[];
   leaderName: string | null;
   noun: string;
 }) {
@@ -686,29 +617,15 @@ type TeamTab = 'wall' | 'prayer' | 'calendar' | 'rota' | 'members';
 
 /** A group's members, for putting them on its rota. Departments include theirs in their details. */
 function useGroupMembers(groupId: string | null, version: number) {
-  const [state, setState] = useState<{
-    id: string;
-    members: { id: string; firstName: string; lastName: string }[];
-  } | null>(null);
-  useEffect(() => {
-    if (!groupId) return;
-    let active = true;
-    listGroupMembers(groupId)
-      .then((people) => {
-        if (active)
-          setState({
-            id: groupId,
-            members: people.map((person) => person.member),
-          });
-      })
-      .catch(() => {
-        if (active) setState({ id: groupId, members: [] });
-      });
-    return () => {
-      active = false;
-    };
-  }, [groupId, version]);
-  return groupId && state?.id === groupId ? state.members : null;
+  const { data = null } = useQuery({
+    queryKey: ['groups', groupId, 'members', version],
+    enabled: Boolean(groupId),
+    queryFn: () =>
+      listGroupMembers(groupId ?? '')
+        .then((people) => people.map((person) => person.member))
+        .catch(() => []),
+  });
+  return groupId ? data : null;
 }
 
 function PrivateGroupMemberAdder({ groupId, onAdded }: { groupId: string; onAdded: () => void }) {
@@ -723,7 +640,7 @@ function PrivateGroupMemberAdder({ groupId, onAdded }: { groupId: string; onAdde
       setMember(null);
       onAdded();
     } catch (failure) {
-      toast.error(message(failure, 'Could not add the member.'));
+      toast.error(errorMessage(failure, 'Could not add the member.'));
     } finally {
       setBusy(false);
     }
@@ -840,7 +757,7 @@ function WallThreadItem({
       }));
       setDraft('');
     } catch (failure) {
-      toast.error(message(failure, 'Your reply could not be sent.'));
+      toast.error(errorMessage(failure, 'Your reply could not be sent.'));
     } finally {
       setSending(false);
     }
@@ -860,7 +777,7 @@ function WallThreadItem({
         repliesNextCursor: page.nextCursor,
       }));
     } catch (failure) {
-      toast.error(message(failure, 'Replies could not be loaded.'));
+      toast.error(errorMessage(failure, 'Replies could not be loaded.'));
     } finally {
       setLoading(false);
     }

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { keepPreviousData } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Archive, ArchiveRestore, Globe, Mail, MessageCircleQuestion, Send } from 'lucide-react';
 import { Loading } from '../components/Loading';
@@ -12,17 +13,10 @@ import {
   getQuestionBank,
   publishQuestion,
 } from '../questions/api';
-import type {
-  QuestionAudience,
-  QuestionBank as Bank,
-  QuestionStatus,
-  StaffQuestion,
-} from '../questions/api';
+import type { QuestionAudience, QuestionStatus, StaffQuestion } from '../questions/api';
+import { errorMessage } from '../lib/errors';
+import { useLoad } from '../hooks/useLoad';
 import '../questions/Questions.css';
-
-function message(failure: unknown, fallback: string) {
-  return failure instanceof Error ? failure.message : fallback;
-}
 
 const when = (value: string) =>
   new Intl.DateTimeFormat('en-GB', {
@@ -54,33 +48,22 @@ export function QuestionBank({ variant = 'admin' }: { variant?: 'admin' | 'porta
   const [audience, setAudience] = useState<QuestionAudience | ''>('');
   const [status, setStatus] = useState<QuestionStatus | ''>('NEW');
   const [page, setPage] = useState(1);
-  const [attempt, setAttempt] = useState(0);
-  const [state, setState] = useState<{ key: string; bank: Bank | null; error: string | null }>({
-    key: '',
-    bank: null,
-    error: null,
-  });
   const [open, setOpen] = useState<StaffQuestion | null>(null);
-  const key = `${audience}:${status}:${page}:${attempt}`;
-
-  useEffect(() => {
-    let active = true;
-    getQuestionBank({ page, audience, status })
-      .then((bank) => {
-        if (active) setState({ key, bank, error: null });
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setState({ key, bank: null, error: message(failure, 'Questions could not be loaded.') });
-      });
-    return () => {
-      active = false;
-    };
-  }, [audience, status, page, key]);
-
-  const bank = state.key === key ? state.bank : null;
-  const audiences = state.bank?.audiences ?? [];
-  const forbidden = /forbidden/i.test(state.error ?? '');
+  // Keep the last page while the next loads, so the tabs and counts stay put.
+  const {
+    data: latest,
+    error,
+    reload,
+    query,
+  } = useLoad(
+    ['question-bank', audience, status, page],
+    () => getQuestionBank({ page, audience, status }),
+    'Questions could not be loaded.',
+    { placeholderData: keepPreviousData },
+  );
+  const bank = query.isPlaceholderData ? null : latest;
+  const audiences = latest?.audiences ?? [];
+  const forbidden = /forbidden/i.test(error ?? '');
 
   return (
     <div className={variant === 'admin' ? 'admin-page question-bank' : 'question-bank is-portal'}>
@@ -140,21 +123,17 @@ export function QuestionBank({ variant = 'admin' }: { variant?: 'admin' | 'porta
                   }}
                 >
                   {value ? STATUS_LABELS[value] : 'All'}
-                  {value && state.bank?.counts[value] ? (
-                    <span className="question-count">{state.bank.counts[value]}</span>
+                  {value && latest?.counts[value] ? (
+                    <span className="question-count">{latest.counts[value]}</span>
                   ) : null}
                 </button>
               ))}
             </div>
           </div>
-          {state.error && state.key === key ? (
+          {error ? (
             <p role="alert">
-              {state.error}{' '}
-              <button
-                className="btn btn-small btn-ghost"
-                type="button"
-                onClick={() => setAttempt((n) => n + 1)}
-              >
+              {error}{' '}
+              <button className="btn btn-small btn-ghost" type="button" onClick={reload}>
                 Try again
               </button>
             </p>
@@ -216,7 +195,7 @@ export function QuestionBank({ variant = 'admin' }: { variant?: 'admin' | 'porta
           onClose={() => setOpen(null)}
           onChanged={(next) => {
             setOpen(next);
-            setAttempt((n) => n + 1);
+            reload();
           }}
         />
       )}
@@ -262,7 +241,7 @@ function AnswerModal({
       );
       onChanged(close ? null : next);
     } catch (failure) {
-      toast.error(message(failure, 'That didn’t work.'));
+      toast.error(errorMessage(failure, 'That didn’t work.'));
     } finally {
       setBusy(false);
     }

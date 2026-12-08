@@ -3,6 +3,7 @@ import { Pagination } from './Pagination';
 import { Loading } from './Loading';
 import { ChevronRight, Search } from 'lucide-react';
 import { initials } from '../access/initials';
+import { useLoad } from '../hooks/useLoad';
 
 export type AccessAccount = {
   id: string;
@@ -14,11 +15,7 @@ export type AccessAccount = {
 };
 const accountIsAdmin = (account: AccessAccount) =>
   account.roles ? account.roles.includes('admin') : account.role === 'admin';
-export type AccessAccountPage = {
-  accounts: AccessAccount[];
-  page: number;
-  totalPages: number;
-};
+export type AccessAccountPage = { accounts: AccessAccount[]; page: number; totalPages: number };
 
 /** Lists members straight away, then narrows the list as you type a name or email. */
 export function AccessAccountSearch({
@@ -33,15 +30,11 @@ export function AccessAccountSearch({
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
-  const [attempt, setAttempt] = useState(0);
-  const [results, setResults] = useState<AccessAccountPage | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => {
       const next = query.trim();
       if (next !== search) {
-        setResults(null);
         setPage(1);
         setSearch(next);
       }
@@ -49,23 +42,15 @@ export function AccessAccountSearch({
     return () => clearTimeout(timer);
   }, [query, search]);
 
-  useEffect(() => {
-    let active = true;
-    searchAccounts(search, page)
-      .then((value) => {
-        if (active) {
-          setResults(value);
-          setError(null);
-        }
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setError(failure instanceof Error ? failure.message : 'Could not load accounts.');
-      });
-    return () => {
-      active = false;
-    };
-  }, [search, page, attempt, searchAccounts]);
+  const {
+    data: results,
+    error,
+    reload,
+  } = useLoad(
+    ['access', 'accounts', search, page],
+    () => searchAccounts(search, page),
+    'Could not load accounts.',
+  );
 
   return (
     <div className="access-search">
@@ -74,10 +59,9 @@ export function AccessAccountSearch({
         role="search"
         onSubmit={(event) => {
           event.preventDefault();
-          setResults(null);
           setPage(1);
           setSearch(query.trim());
-          setAttempt((n) => n + 1);
+          reload();
         }}
       >
         <label className="access-search-field">
@@ -100,14 +84,7 @@ export function AccessAccountSearch({
       {error && (
         <p className="access-search-status error" role="alert">
           {error}{' '}
-          <button
-            className="access-link-button"
-            type="button"
-            onClick={() => {
-              setError(null);
-              setAttempt((n) => n + 1);
-            }}
-          >
+          <button className="access-link-button" type="button" onClick={reload}>
             Try again
           </button>
         </p>
@@ -153,10 +130,7 @@ export function AccessAccountSearch({
           totalPages={results.totalPages}
           disabled={disabled}
           label="Account pages"
-          onPage={(next) => {
-            setResults(null);
-            setPage(next);
-          }}
+          onPage={setPage}
         />
       )}
     </div>

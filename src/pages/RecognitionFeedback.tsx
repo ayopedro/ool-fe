@@ -22,17 +22,15 @@ import {
   submitRecognition,
 } from '../recognition-feedback/api';
 import type {
-  FeedbackPage,
   RecipientType,
   Recognition,
   RecognitionPage,
   RecognitionRecipient,
 } from '../recognition-feedback/api';
+import { errorMessage } from '../lib/errors';
+import { useLoad } from '../hooks/useLoad';
 import './ChurchPages.css';
 import './RecognitionFeedback.css';
-
-const message = (failure: unknown, fallback: string) =>
-  failure instanceof Error ? failure.message : fallback;
 
 const recognitionFormSchema = z.object({
   content: z
@@ -95,7 +93,7 @@ export function RecognitionFeedback() {
       })
       .catch((failure: unknown) => {
         if (!controller.signal.aborted)
-          setFeedError(message(failure, 'Recognitions could not be loaded.'));
+          setFeedError(errorMessage(failure, 'Recognitions could not be loaded.'));
       });
     return () => controller.abort();
   }, [attempt]);
@@ -229,7 +227,7 @@ function RecognitionForm({ onSubmitted }: { onSubmitted: (item: Recognition) => 
       }
     } catch (failure) {
       if (searchVersion.current === version)
-        setSearchError(message(failure, 'Search didn’t work. Please try again.'));
+        setSearchError(errorMessage(failure, 'Search didn’t work. Please try again.'));
     } finally {
       if (searchVersion.current === version) setSearching(false);
     }
@@ -576,7 +574,7 @@ function RecognitionPagination({
     try {
       onLoaded(await getRecognitions(offset));
     } catch (failure) {
-      setError(message(failure, 'More recognitions could not be loaded.'));
+      setError(errorMessage(failure, 'More recognitions could not be loaded.'));
     } finally {
       setLoading(false);
     }
@@ -617,7 +615,7 @@ export function RecognitionDetail() {
       })
       .catch((failure: unknown) => {
         if (!controller.signal.aborted)
-          setError(message(failure, 'This recognition could not be loaded.'));
+          setError(errorMessage(failure, 'This recognition could not be loaded.'));
       });
     return () => controller.abort();
   }, [id, attempt]);
@@ -682,34 +680,21 @@ export function FeedbackStaff() {
 
 function FeedbackList() {
   const { request } = useAuth();
-  const [page, setPage] = useState<FeedbackPage | null>(null);
   const [offset, setOffset] = useState(0);
   const [history, setHistory] = useState<number[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    let active = true;
-    getFeedback(request, offset)
-      .then((result) => {
-        if (active) setPage(result);
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setError(
-            failure instanceof ApiError && failure.status === 403
-              ? 'You do not have permission to view private feedback.'
-              : message(failure, 'Private feedback could not be loaded.'),
-          );
-      });
-    return () => {
-      active = false;
-    };
-  }, [request, offset, attempt]);
+  const feedback = useLoad(
+    ['feedback', offset],
+    () => getFeedback(request, offset),
+    'Private feedback could not be loaded.',
+  );
+  const page = feedback.data;
+  const forbidden = feedback.query.error instanceof ApiError && feedback.query.error.status === 403;
+  const error =
+    feedback.error && forbidden
+      ? 'You do not have permission to view private feedback.'
+      : feedback.error;
 
   function navigate(next: number, previous: number[]) {
-    setPage(null);
-    setError(null);
     setHistory(previous);
     setOffset(next);
   }
@@ -720,15 +705,7 @@ function FeedbackList() {
       {error ? (
         <div role="alert">
           <p className="recognition-error">{error}</p>
-          <button
-            className="recognition-text-button"
-            type="button"
-            onClick={() => {
-              setError(null);
-              setPage(null);
-              setAttempt((value) => value + 1);
-            }}
-          >
+          <button className="recognition-text-button" type="button" onClick={feedback.reload}>
             Try again
           </button>
         </div>

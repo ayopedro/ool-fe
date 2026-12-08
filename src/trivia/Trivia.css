@@ -225,6 +225,23 @@
   color: var(--muted);
   font-size: 0.92rem;
 }
+.trivia-share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin-top: 0.6rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid rgb(28 22 43 / 0.08);
+}
+.trivia-share p {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.trivia-share .btn {
+  gap: 0.4rem;
+}
 
 .trivia-history h2 {
   margin-bottom: 0.9rem;

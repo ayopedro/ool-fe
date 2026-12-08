@@ -12,6 +12,7 @@ import { useConfirmation } from './Confirmation';
 import './AdminLayout.css';
 import './AdminSurface.css';
 import { usePageVisits } from '../auth/usePageVisits';
+import { errorMessage } from '../lib/errors';
 
 export function AdminLayout() {
   usePageVisits();
@@ -33,10 +34,7 @@ export function AdminLayout() {
     if (signingOut) return;
     if (
       hasUnsavedChanges &&
-      !(await confirm({
-        message: 'Discard your unsaved lesson changes?',
-        confirmLabel: 'Discard',
-      }))
+      !(await confirm({ message: 'Discard your unsaved lesson changes?', confirmLabel: 'Discard' }))
     )
       return;
     setSigningOut(true);
@@ -45,9 +43,7 @@ export function AdminLayout() {
       toast.success('Signed out.');
       navigate('/login');
     } catch (failure) {
-      toast.error(
-        failure instanceof Error ? failure.message : 'Could not sign out. Please try again.',
-      );
+      toast.error(errorMessage(failure, 'Could not sign out. Please try again.'));
     } finally {
       setSigningOut(false);
     }

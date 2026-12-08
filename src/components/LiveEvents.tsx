@@ -43,6 +43,7 @@ import {
   type Repeat,
   type RepeatSettings,
 } from '../calendar/repeat';
+import { errorMessage } from '../lib/errors';
 
 type EventView = 'upcoming' | 'past' | 'all';
 const VIEWS: { value: EventView; label: string }[] = [
@@ -112,10 +113,7 @@ export function LiveEvents() {
     control,
     setError: setFieldError,
     formState: { errors },
-  } = useForm<EventForm>({
-    resolver: zodResolver(schema),
-    defaultValues: empty,
-  });
+  } = useForm<EventForm>({ resolver: zodResolver(schema), defaultValues: empty });
   const image = useWatch({ control, name: 'image' });
   const [createAnnouncement, setCreateAnnouncement] = useState(false);
   const [sendReminder, setSendReminder] = useState(true);
@@ -136,10 +134,7 @@ export function LiveEvents() {
     );
   const candidates = date && !repeat.repeat ? regulars(date) : [];
   const [startTimezone, setStartTimezone] = useState('Europe/London');
-  const [ambiguity, setAmbiguity] = useState<{
-    earlier: string;
-    later: string;
-  } | null>(null);
+  const [ambiguity, setAmbiguity] = useState<{ earlier: string; later: string } | null>(null);
   const [occurrence, setOccurrence] = useState<'' | 'earlier' | 'later'>('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -191,7 +186,7 @@ export function LiveEvents() {
       await loadPending();
       retryCommunity();
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : 'Could not update the event.');
+      toast.error(errorMessage(failure, 'Could not update the event.'));
     } finally {
       setBusy(false);
     }
@@ -283,10 +278,11 @@ export function LiveEvents() {
           }
         : { startsAt: null, startTimezone: null };
       if (editing === 'new') {
-        const result = await request<{
-          event: CommunityEvent;
-          announcement: Announcement | null;
-        }>('events', 'POST', { ...body, ...start, createAnnouncement });
+        const result = await request<{ event: CommunityEvent; announcement: Announcement | null }>(
+          'events',
+          'POST',
+          { ...body, ...start, createAnnouncement },
+        );
         toast.success(
           result.announcement
             ? 'Event created. Its announcement is ready to review in Drafts.'
@@ -297,20 +293,14 @@ export function LiveEvents() {
         void loadPending();
         setNotice(result.announcement ? 'announcement' : null);
       } else {
-        await request(`events/${encodeURIComponent(editing.id)}`, 'PATCH', {
-          ...body,
-          ...start,
-        });
+        await request(`events/${encodeURIComponent(editing.id)}`, 'PATCH', { ...body, ...start });
         toast.success('Event updated.');
       }
       setEditing(null);
       retryCommunity();
     } catch (failure) {
       if (failure instanceof AmbiguousEventStart)
-        setAmbiguity({
-          earlier: failure.earlierOffset,
-          later: failure.laterOffset,
-        });
+        setAmbiguity({ earlier: failure.earlierOffset, later: failure.laterOffset });
       applyServerErrors(
         failure,
         ['title', 'location', 'description', 'imageAlt', 'calendarUrl', 'registrationUrl'],
@@ -536,10 +526,7 @@ export function LiveEvents() {
                 disabled={busy}
                 hint="Shown on the event page, the calendar and the feed’s Coming up list."
                 onChange={(url) =>
-                  setValue('image', url, {
-                    shouldDirty: true,
-                    shouldValidate: true,
-                  })
+                  setValue('image', url, { shouldDirty: true, shouldValidate: true })
                 }
               />
               <FormError id="event-image-error" message={errors.image?.message} />

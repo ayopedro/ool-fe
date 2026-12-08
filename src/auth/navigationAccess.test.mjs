@@ -1,7 +1,7 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToStaticMarkup } from '../test/render.mjs';
 import { MemoryRouter } from 'react-router-dom';
 import { createServer } from 'vite';
 
@@ -20,10 +20,7 @@ let FellowshipDirectory;
 let ConfirmationProvider;
 
 before(async () => {
-  server = await createServer({
-    server: { middlewareMode: true, hmr: false },
-    appType: 'custom',
-  });
+  server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
   ({ canSeeAdminLink } = await server.ssrLoadModule('/src/auth/navigationAccess.ts'));
   ({ hasAdminScope } = await server.ssrLoadModule('/src/auth/permissions.ts'));
   ({ AuthContext } = await server.ssrLoadModule('/src/auth/useAuth.ts'));
@@ -54,9 +51,7 @@ function render(Component, currentUser, loading = false) {
   return renderToStaticMarkup(
     React.createElement(
       AuthContext.Provider,
-      {
-        value: { user: currentUser, loading, error: null },
-      },
+      { value: { user: currentUser, loading, error: null } },
       React.createElement(
         ConfirmationProvider,
         null,
@@ -200,9 +195,7 @@ test('email settings require the dedicated scope and an admin role', () => {
     renderToStaticMarkup(
       React.createElement(
         AuthContext.Provider,
-        {
-          value: { user: account, loading: false, error: null },
-        },
+        { value: { user: account, loading: false, error: null } },
         React.createElement(
           MemoryRouter,
           { initialEntries: [path] },
@@ -242,9 +235,7 @@ test('department creation is available only to admins with the create scope', ()
     renderToStaticMarkup(
       React.createElement(
         AuthContext.Provider,
-        {
-          value: { user: account, loading: false, error: null },
-        },
+        { value: { user: account, loading: false, error: null } },
         React.createElement(
           MemoryRouter,
           { initialEntries: [path] },
@@ -351,9 +342,7 @@ test('member navigation exposes existing destinations without staff-only links',
     const page = renderToStaticMarkup(
       React.createElement(
         AuthContext.Provider,
-        {
-          value: { user: user('member'), loading: false, error: null },
-        },
+        { value: { user: user('member'), loading: false, error: null } },
         React.createElement(
           MemoryRouter,
           { initialEntries: [path] },
@@ -453,9 +442,7 @@ test('preview-only URLs no longer resolve while live destinations remain', () =>
     renderToStaticMarkup(
       React.createElement(
         AuthContext.Provider,
-        {
-          value: { user: currentUser, loading: false, error: null },
-        },
+        { value: { user: currentUser, loading: false, error: null } },
         React.createElement(
           MemoryRouter,
           { initialEntries: [path] },
@@ -497,9 +484,7 @@ test('livestream settings require an admin with the dedicated scope', () => {
     renderToStaticMarkup(
       React.createElement(
         AuthContext.Provider,
-        {
-          value: { user: account, loading: false, error: null },
-        },
+        { value: { user: account, loading: false, error: null } },
         React.createElement(
           MemoryRouter,
           { initialEntries: [path] },
@@ -524,9 +509,7 @@ test('homepage settings require an admin with the dedicated scope', () => {
     renderToStaticMarkup(
       React.createElement(
         AuthContext.Provider,
-        {
-          value: { user: account, loading: false, error: null },
-        },
+        { value: { user: account, loading: false, error: null } },
         React.createElement(
           ConfirmationProvider,
           null,
@@ -547,9 +530,7 @@ test('the Bible reader is in the portal for signed-in members', () => {
     renderToStaticMarkup(
       React.createElement(
         AuthContext.Provider,
-        {
-          value: { user: currentUser, loading: false, error: null },
-        },
+        { value: { user: currentUser, loading: false, error: null } },
         React.createElement(
           ConfirmationProvider,
           null,
@@ -590,9 +571,7 @@ test('group management is available only to admins with group scopes', () => {
     renderToStaticMarkup(
       React.createElement(
         AuthContext.Provider,
-        {
-          value: { user: account, loading: false, error: null },
-        },
+        { value: { user: account, loading: false, error: null } },
         React.createElement(
           MemoryRouter,
           { initialEntries: [path] },
@@ -617,9 +596,7 @@ test('admin breadcrumb identifies a route independently of its menu permission',
   const html = renderToStaticMarkup(
     React.createElement(
       AuthContext.Provider,
-      {
-        value: { user: user('admin'), loading: false, error: null },
-      },
+      { value: { user: user('admin'), loading: false, error: null } },
       React.createElement(
         ConfirmationProvider,
         null,
@@ -640,9 +617,7 @@ test('sign-in preserves allowed portal and newsletter destinations without allow
     return renderToStaticMarkup(
       React.createElement(
         AuthContext.Provider,
-        {
-          value: { user: user('admin'), loading: false, error: null },
-        },
+        { value: { user: user('admin'), loading: false, error: null } },
         React.createElement(
           MemoryRouter,
           { initialEntries: [{ pathname: '/login', state: { returnTo } }] },
@@ -680,11 +655,7 @@ test('notification targets link to the corresponding public content', () => {
     /href="\/announcements\/announcement%2F1"/,
   );
   assert.match(
-    targetHtml({
-      kind: 'FELLOWSHIP_POST',
-      id: 'post',
-      fellowshipId: 'group/1',
-    }),
+    targetHtml({ kind: 'FELLOWSHIP_POST', id: 'post', fellowshipId: 'group/1' }),
     /href="\/fellowships\/group%2F1"/,
   );
   assert.equal(targetHtml({ kind: 'EVENT', id: '' }), '');
@@ -695,9 +666,7 @@ test('API-backed routes are available by default without bypassing authenticatio
     renderToStaticMarkup(
       React.createElement(
         AuthContext.Provider,
-        {
-          value: { user: currentUser, loading: false, error: null },
-        },
+        { value: { user: currentUser, loading: false, error: null } },
         React.createElement(
           MemoryRouter,
           { initialEntries: [path] },

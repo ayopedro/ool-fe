@@ -15,9 +15,9 @@ import {
   savedVersion,
   saveVersion,
 } from '../bible/api';
-import type { BibleBook, Passage, VersionList } from '../bible/api';
 import { PassageText } from '../bible/PassageText';
 import { BibleCopyright } from '../bible/BibleCopyright';
+import { useQuery } from '@tanstack/react-query';
 import '../bible/Bible.css';
 
 const DEFAULT_PASSAGE = 'JHN.1';
@@ -27,81 +27,39 @@ export function BibleReader() {
   const navigate = useNavigate();
   const { passageId = DEFAULT_PASSAGE } = useParams();
   const chapterId = chapterOf(passageId);
-  const [books, setBooks] = useState<BibleBook[] | null>(null);
-  const [booksError, setBooksError] = useState<unknown>(null);
-  const [booksAttempt, setBooksAttempt] = useState(0);
-  const [passage, setPassage] = useState<{ id: string; value: Passage } | null>(null);
-  const [passageError, setPassageError] = useState<{
-    id: string;
-    failure: unknown;
-  } | null>(null);
-  const [passageAttempt, setPassageAttempt] = useState(0);
-  const [versions, setVersions] = useState<VersionList | null>(null);
-  const [version, setVersion] = useState<number | undefined>(() => savedVersion());
-
-  useEffect(() => {
-    let active = true;
-    getVersions()
-      .then((value) => {
-        if (!active) return;
-        setVersions(value);
-        // A remembered version that is no longer licensed falls back to the church's default.
-        if (version && !value.versions.some((item) => item.id === version)) {
-          saveVersion(undefined);
-          setVersion(undefined);
-        }
-      })
-      .catch(() => {
-        /* the picker is optional; the default version still works */
-      });
-    return () => {
-      active = false;
-    };
-  }, [version]);
-
-  useEffect(() => {
-    let active = true;
-    getBooks(version)
-      .then((value) => {
-        if (active) {
-          setBooks(value);
-          setBooksError(null);
-        }
-      })
-      .catch((failure: unknown) => {
-        if (active) setBooksError(failure);
-      });
-    return () => {
-      active = false;
-    };
-  }, [booksAttempt, version]);
+  const [chosenVersion, setVersion] = useState<number | undefined>(() => savedVersion());
+  const { data: versions = null } = useQuery({
+    queryKey: ['bible', 'versions'],
+    queryFn: () =>
+      getVersions().then((value) => {
+        const saved = savedVersion();
+        if (saved && !value.versions.some((item) => item.id === saved)) saveVersion(undefined);
+        return value;
+      }),
+  });
+  // A remembered version that is no longer licensed falls back to the church's default.
+  const version =
+    chosenVersion && versions && !versions.versions.some((item) => item.id === chosenVersion)
+      ? undefined
+      : chosenVersion;
+  const booksQuery = useQuery({
+    queryKey: ['bible', 'books', version],
+    queryFn: () => getBooks(version),
+  });
+  const books = booksQuery.data ?? null;
+  const booksError = booksQuery.isError ? booksQuery.error : null;
 
   // The portal keeps scroll position between routes; a new chapter should start at the top.
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [chapterId]);
 
-  useEffect(() => {
-    let active = true;
-    const key = `${passageId}@${version ?? 'default'}`;
-    getPassage(passageId, version)
-      .then((value) => {
-        if (active) {
-          setPassage({ id: key, value });
-          setPassageError(null);
-        }
-      })
-      .catch((failure: unknown) => {
-        if (active) setPassageError({ id: key, failure });
-      });
-    return () => {
-      active = false;
-    };
-  }, [passageId, passageAttempt, version]);
-
-  const passageKey = `${passageId}@${version ?? 'default'}`;
-  const current = passage?.id === passageKey ? passage.value : null;
-  const failure = passageError?.id === passageKey ? passageError.failure : null;
+  const passageQuery = useQuery({
+    queryKey: ['bible', 'passage', passageId, version],
+    queryFn: () => getPassage(passageId, version),
+  });
+  const current = passageQuery.data ?? null;
+  const failure = passageQuery.isError ? passageQuery.error : null;
   const activeVersion = version ?? versions?.defaultId;
   const {
     current: chapter,
@@ -132,8 +90,8 @@ export function BibleReader() {
             className="btn btn-small"
             type="button"
             onClick={() => {
-              setBooksAttempt((n) => n + 1);
-              setPassageAttempt((n) => n + 1);
+              void booksQuery.refetch();
+              void passageQuery.refetch();
             }}
           >
             Try again
@@ -208,7 +166,9 @@ export function BibleReader() {
               <button
                 className="bible-link-button"
                 type="button"
-                onClick={() => setBooksAttempt((n) => n + 1)}
+                onClick={() => {
+                  void booksQuery.refetch();
+                }}
               >
                 Try again
               </button>
@@ -235,7 +195,9 @@ export function BibleReader() {
                   <button
                     className="btn btn-small"
                     type="button"
-                    onClick={() => setPassageAttempt((n) => n + 1)}
+                    onClick={() => {
+                      void passageQuery.refetch();
+                    }}
                   >
                     Try again
                   </button>

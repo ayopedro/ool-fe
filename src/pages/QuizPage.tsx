@@ -8,13 +8,11 @@ import { useConfirmation } from '../components/Confirmation';
 import { Loading } from '../components/Loading';
 import { getQuiz, saveToken, startQuiz, submitQuiz } from '../quizzes/api';
 import type { PublicQuiz, QuizEntry, QuizResultRow } from '../quizzes/api';
+import { errorMessage } from '../lib/errors';
+import { useLoad } from '../hooks/useLoad';
 import '../quizzes/Quiz.css';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
-
-function message(failure: unknown, fallback: string) {
-  return failure instanceof Error ? failure.message : fallback;
-}
 
 function minutes(value: number) {
   return `${value} ${value === 1 ? 'minute' : 'minutes'}`;
@@ -24,34 +22,21 @@ function minutes(value: number) {
 export function QuizPage() {
   const { code = '' } = useParams();
   const { user, loading: authLoading } = useAuth();
-  const [quiz, setQuiz] = useState<PublicQuiz | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    if (authLoading) return;
-    let active = true;
-    getQuiz(code)
-      .then((value) => {
-        if (active) {
-          setQuiz(value);
-          setError(null);
-        }
-      })
-      .catch((failure: unknown) => {
-        if (active) setError(message(failure, 'This quiz could not be loaded.'));
-      });
-    return () => {
-      active = false;
-    };
-  }, [code, authLoading, user?.id, attempt]);
+  const {
+    data: quiz,
+    setData: setQuiz,
+    error,
+    reload,
+  } = useLoad(['quiz', code, user?.id], () => getQuiz(code), 'This quiz could not be loaded.', {
+    enabled: !authLoading,
+  });
 
   const update = useCallback(
     (value: PublicQuiz) => {
       if (value.entry?.state === 'started' && value.entry.token) saveToken(code, value.entry.token);
       setQuiz(value);
     },
-    [code],
+    [code, setQuiz],
   );
 
   return (
@@ -64,14 +49,7 @@ export function QuizPage() {
               ? 'Check the link you were given. The quiz may not have been opened yet.'
               : error}
           </p>
-          <button
-            className="btn btn-small btn-ghost"
-            type="button"
-            onClick={() => {
-              setError(null);
-              setAttempt((n) => n + 1);
-            }}
-          >
+          <button className="btn btn-small btn-ghost" type="button" onClick={reload}>
             Try again
           </button>
         </div>
@@ -85,7 +63,7 @@ export function QuizPage() {
           quiz={quiz}
           entry={quiz.entry}
           onDone={update}
-          onExpired={() => setAttempt((n) => n + 1)}
+          onExpired={reload}
         />
       ) : (
         <QuizCover
@@ -146,7 +124,7 @@ function QuizCover({
         ),
       );
     } catch (failure) {
-      toast.error(message(failure, 'The quiz could not be started.'));
+      toast.error(errorMessage(failure, 'The quiz could not be started.'));
     } finally {
       setBusy(false);
     }
@@ -310,7 +288,7 @@ function QuizRunner({
         onDone(result);
       } catch (failure) {
         handedIn.current = false;
-        toast.error(message(failure, 'Your answers could not be handed in.'));
+        toast.error(errorMessage(failure, 'Your answers could not be handed in.'));
         if (automatic) onExpired();
       } finally {
         setBusy(false);

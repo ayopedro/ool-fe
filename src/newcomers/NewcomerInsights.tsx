@@ -1,37 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { BarList, StackedColumns } from '../components/Charts';
 import { getNewcomerInsights, interestLabel } from './api';
-import type { NewcomerInsights as Insights } from './api';
 
 const series = [
   { key: 'joined' as const, label: 'Joined', color: '#0f8a6a' },
-  {
-    key: 'following' as const,
-    label: 'Still being followed up',
-    color: '#e09a1e',
-  },
+  { key: 'following' as const, label: 'Still being followed up', color: '#e09a1e' },
 ];
 const monthLabel = (month: string) =>
   new Intl.DateTimeFormat('en-GB', { month: 'short' }).format(new Date(`${month}-01T12:00:00`));
 const percent = (value: number) => `${Math.round(value * 100)}%`;
 
 /** How the church is doing at welcoming people, for the follow-up team. */
-export function NewcomerInsights({ refreshKey }: { refreshKey: number }) {
-  const [data, setData] = useState<Insights | null>(null);
+export function NewcomerInsights() {
+  // The list still works without insights, so a failure just hides them.
+  const { data } = useQuery({ queryKey: ['newcomers', 'insights'], queryFn: getNewcomerInsights });
   const [open, setOpen] = useState(true);
-  useEffect(() => {
-    let active = true;
-    getNewcomerInsights()
-      .then((value) => {
-        if (active) setData(value);
-      })
-      .catch(() => {
-        /* the list still works without insights */
-      });
-    return () => {
-      active = false;
-    };
-  }, [refreshKey]);
   if (!data || data.total === 0) return null;
   return (
     <details
@@ -93,10 +77,9 @@ export function NewcomerInsights({ refreshKey }: { refreshKey: number }) {
           <BarList
             label="New members' interests"
             emptyText="No interests chosen yet."
-            items={data.interests.slice(0, 6).map((item) => ({
-              label: interestLabel(item.interest),
-              value: item.count,
-            }))}
+            items={data.interests
+              .slice(0, 6)
+              .map((item) => ({ label: interestLabel(item.interest), value: item.count }))}
           />
         </section>
       </div>

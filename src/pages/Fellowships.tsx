@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Loading } from '../components/Loading';
 import { formatDateTime } from '../lib/dates';
 import { toast } from 'sonner';
@@ -34,6 +34,9 @@ import './Fellowships.css';
 import { ExploreHeading, YourMemberships } from '../components/YourMemberships';
 import { useMyMemberships } from '../community/memberships';
 import { ReportButton } from '../safety/ReportButton';
+import { errorMessage } from '../lib/errors';
+import { useLoad } from '../hooks/useLoad';
+import { usePagedList } from '../hooks/usePagedList';
 
 const meetingDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -85,10 +88,7 @@ function PostComposer({
     reset,
     setError,
     formState: { errors },
-  } = useForm<PostValues>({
-    resolver: zodResolver(postSchema),
-    defaultValues: { content: draft },
-  });
+  } = useForm<PostValues>({ resolver: zodResolver(postSchema), defaultValues: { content: draft } });
   async function submit({ content }: PostValues) {
     try {
       await onShare(content);
@@ -108,9 +108,7 @@ function PostComposer({
         {reply ? 'Write a reply' : 'Share with the fellowship'}
       </label>
       <textarea
-        {...register('content', {
-          onChange: (event) => onDraftChange(event.target.value),
-        })}
+        {...register('content', { onChange: (event) => onDraftChange(event.target.value) })}
         id={id}
         aria-invalid={Boolean(errors.content)}
         aria-describedby={errors.content ? errorId : undefined}
@@ -141,60 +139,21 @@ export function FellowshipDirectory() {
   );
   const [area, setArea] = useState('');
   const [search, setSearch] = useState('');
-  const [fellowships, setFellowships] = useState<Fellowship[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [moreError, setMoreError] = useState<string | null>(null);
-  const searchVersion = useRef(0);
-
-  useEffect(() => {
-    let active = true;
-    searchVersion.current += 1;
-    setLoading(true);
-    setError(null);
-    setMoreError(null);
-    listFellowships(area)
-      .then((page) => {
-        if (active) {
-          setFellowships(page.items);
-          setNextCursor(page.nextCursor);
-        }
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setError(
-            failure instanceof Error ? failure.message : 'House fellowships could not be loaded.',
-          );
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [area, attempt]);
+  const list = usePagedList(
+    ['fellowships', 'list', area],
+    (cursor: string | null) => listFellowships(area, cursor ?? undefined),
+    (page) => page.nextCursor,
+    'House fellowships could not be loaded.',
+  );
+  const fellowships = list.items ?? [];
+  const loading = !list.items && !list.error;
+  const { error } = list;
+  const [moreError, setMoreError] = useState<{ area: string; message: string } | null>(null);
 
   async function loadMore() {
-    if (!nextCursor || loadingMore) return;
-    const version = searchVersion.current;
-    setLoadingMore(true);
     setMoreError(null);
-    try {
-      const page = await listFellowships(area, nextCursor);
-      if (searchVersion.current !== version) return;
-      setFellowships((current) => [...current, ...page.items]);
-      setNextCursor(page.nextCursor);
-    } catch (failure) {
-      if (searchVersion.current === version)
-        setMoreError(
-          failure instanceof Error ? failure.message : 'More fellowships could not be loaded.',
-        );
-    } finally {
-      setLoadingMore(false);
-    }
+    const failure = await list.loadMore('More fellowships could not be loaded.');
+    if (failure) setMoreError({ area, message: failure });
   }
 
   async function submitSearch(event: FormEvent<HTMLFormElement>) {
@@ -261,11 +220,7 @@ export function FellowshipDirectory() {
       {error && (
         <div className="fellowship-message fellowship-message-error" role="alert">
           <p>{error}</p>
-          <button
-            className="btn btn-small"
-            type="button"
-            onClick={() => setAttempt((value) => value + 1)}
-          >
+          <button className="btn btn-small" type="button" onClick={list.reload}>
             Try again
           </button>
         </div>
@@ -342,19 +297,21 @@ export function FellowshipDirectory() {
                 </div>
               </article>
             ))}
-          {moreError && (
+          {moreError?.area === area && (
             <p className="fellowship-error" role="alert">
-              {moreError}
+              {moreError.message}
             </p>
           )}
-          {nextCursor && (
+          {list.hasMore && (
             <button
               className="btn btn-ghost"
               type="button"
-              disabled={loadingMore}
-              onClick={loadMore}
+              disabled={list.loadingMore}
+              onClick={() => {
+                void loadMore();
+              }}
             >
-              {loadingMore ? 'Loading…' : 'Load more'}
+              {list.loadingMore ? 'Loading…' : 'Load more'}
             </button>
           )}
         </div>
@@ -368,18 +325,6 @@ export function FellowshipDetail() {
   const { id = '' } = useParams();
   const { user, loading: authLoading } = useAuth();
   const confirm = useConfirmation();
-  const [fellowship, setFellowship] = useState<Fellowship | null>(null);
-  const [posts, setPosts] = useState<FellowshipPost[]>([]);
-  const [location, setLocation] = useState<string | null>(null);
-  const [locationLoading, setLocationLoading] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [wallLoading, setWallLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [wallError, setWallError] = useState<string | null>(null);
-  const [locationError, setLocationError] = useState<string | null>(null);
-  const [requests, setRequests] = useState<MembershipRequest[]>([]);
-  const [requestsError, setRequestsError] = useState<string | null>(null);
-  const [requestsLoading, setRequestsLoading] = useState(false);
   const [requestBusy, setRequestBusy] = useState(false);
   const [postBusy, setPostBusy] = useState(false);
   const [deletingPostId, setDeletingPostId] = useState<string | null>(null);
@@ -388,99 +333,44 @@ export function FellowshipDetail() {
   const [replyOpen, setReplyOpen] = useState<Record<string, boolean>>({});
   const [actionError, setActionError] = useState<string | null>(null);
   const [busyMemberId, setBusyMemberId] = useState<string | null>(null);
-  const [detailAttempt, setDetailAttempt] = useState(0);
-  const [wallAttempt, setWallAttempt] = useState(0);
-  const [wallCursor, setWallCursor] = useState<string | null>(null);
-  const [loadingMorePosts, setLoadingMorePosts] = useState(false);
   const [replyPages, setReplyPages] = useState<
     Record<string, { loading: boolean; error: string | null; empty: boolean }>
   >({});
   const replyRequests = useRef(new Set<string>());
-  const wallVersion = useRef(0);
+  const detail = useLoad(
+    ['fellowships', id, user?.id],
+    () => getFellowship(id),
+    'This fellowship could not be loaded.',
+    { enabled: !authLoading },
+  );
+  const fellowship = detail.data;
+  const setFellowship = detail.setData;
+  const loading = authLoading || detail.query.isPending || (detail.query.isFetching && !fellowship);
+  const { error } = detail;
   const fellowshipId = fellowship?.id;
+  const wall = usePagedList(
+    ['fellowships', fellowshipId, 'wall'],
+    (cursor: string | null) => getFellowshipWall(fellowshipId ?? '', cursor ?? undefined),
+    (page) => page.nextCursor,
+    'The fellowship wall could not be loaded.',
+    { enabled: Boolean(fellowshipId) },
+  );
+  const posts = wall.items ?? [];
+  const setPosts = wall.setItems;
+  const wallLoading = !wall.items && !wall.error;
+  const wallError = wall.error;
   const locationFellowshipId = fellowship?.meetingMode !== 'ONLINE' ? fellowship?.id : undefined;
 
-  useEffect(() => {
-    if (authLoading) return;
-    let active = true;
-    setLoading(true);
-    setFellowship(null);
-    setError(null);
-    getFellowship(id)
-      .then((item) => {
-        if (active) setFellowship(item);
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setError(
-            failure instanceof Error ? failure.message : 'This fellowship could not be loaded.',
-          );
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [id, user?.id, authLoading, detailAttempt]);
-
-  useEffect(() => {
-    if (!fellowshipId) return;
-    let active = true;
-    wallVersion.current += 1;
-    replyRequests.current.clear();
-    setReplyPages({});
-    setWallLoading(true);
-    setWallError(null);
-    getFellowshipWall(fellowshipId)
-      .then((page) => {
-        if (active) {
-          setPosts(page.items);
-          setWallCursor(page.nextCursor);
-        }
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setWallError(
-            failure instanceof Error ? failure.message : 'The fellowship wall could not be loaded.',
-          );
-      })
-      .finally(() => {
-        if (active) setWallLoading(false);
-      });
-    return () => {
-      active = false;
-      wallVersion.current += 1;
-    };
-  }, [fellowshipId, wallAttempt]);
-
-  useEffect(() => {
-    if (!user || !locationFellowshipId) {
-      setLocation(null);
-      setLocationError(null);
-      return;
-    }
-    let active = true;
-    setLocation(null);
-    setLocationError(null);
-    setLocationLoading(true);
-    getMeetingLocation(locationFellowshipId)
-      .then(({ address }) => {
-        if (active) setLocation(address);
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setLocationError(
-            failure instanceof Error ? failure.message : 'The meeting address could not be loaded.',
-          );
-      })
-      .finally(() => {
-        if (active) setLocationLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [user, locationFellowshipId]);
+  const showLocation = Boolean(user && locationFellowshipId);
+  const meeting = useLoad(
+    ['fellowships', locationFellowshipId, 'location'],
+    () => getMeetingLocation(locationFellowshipId ?? '').then(({ address }) => address),
+    'The meeting address could not be loaded.',
+    { enabled: showLocation },
+  );
+  const location = showLocation ? meeting.data : null;
+  const locationError = showLocation ? meeting.error : null;
+  const locationLoading = showLocation && meeting.query.isFetching;
 
   const isLeader = Boolean(user && fellowship?.currentUserMembershipState === 'LEADER');
   const canPost = Boolean(
@@ -493,32 +383,18 @@ export function FellowshipDetail() {
   const canDeletePost = (post: FellowshipPost) =>
     Boolean(user && (post.author.id === user.id || isLeader || isManager));
 
-  useEffect(() => {
-    if (!canReviewRequests || !fellowshipId) {
-      setRequests([]);
-      setRequestsError(null);
-      return;
-    }
-    let active = true;
-    setRequestsLoading(true);
-    setRequestsError(null);
-    getMembershipRequests(fellowshipId)
-      .then((items) => {
-        if (active) setRequests(items);
-      })
-      .catch((failure: unknown) => {
-        if (active)
-          setRequestsError(
-            failure instanceof Error ? failure.message : 'Membership requests could not be loaded.',
-          );
-      })
-      .finally(() => {
-        if (active) setRequestsLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [fellowshipId, canReviewRequests]);
+  const reviewing = canReviewRequests && Boolean(fellowshipId);
+  const pending = useLoad(
+    ['fellowships', fellowshipId, 'requests'],
+    () => getMembershipRequests(fellowshipId ?? ''),
+    'Membership requests could not be loaded.',
+    { enabled: reviewing },
+  );
+  const requests = reviewing ? (pending.data ?? []) : [];
+  const requestsError = reviewing ? pending.error : null;
+  const requestsLoading = reviewing && pending.query.isFetching;
+  const setRequests = (update: (current: MembershipRequest[]) => MembershipRequest[]) =>
+    pending.setData((current) => update(current ?? []));
 
   async function joinFellowship() {
     if (requestBusy) return;
@@ -535,9 +411,7 @@ export function FellowshipDetail() {
           : 'You’re already a member of this fellowship.',
       );
     } catch (failure) {
-      toast.error(
-        failure instanceof Error ? failure.message : 'Your membership request could not be sent.',
-      );
+      toast.error(errorMessage(failure, 'Your membership request could not be sent.'));
     } finally {
       setRequestBusy(false);
     }
@@ -592,17 +466,14 @@ export function FellowshipDetail() {
         post.parentId
           ? current.map((item) =>
               item.id === post.parentId
-                ? {
-                    ...item,
-                    replies: (item.replies ?? []).filter((reply) => reply.id !== post.id),
-                  }
+                ? { ...item, replies: (item.replies ?? []).filter((reply) => reply.id !== post.id) }
                 : item,
             )
           : current.filter((item) => item.id !== post.id),
       );
       toast.success(post.parentId ? 'Reply deleted.' : 'Post deleted.');
     } catch (failure) {
-      toast.error(failure instanceof Error ? failure.message : `The ${kind} could not be deleted.`);
+      toast.error(errorMessage(failure, `The ${kind} could not be deleted.`));
     } finally {
       setDeletingPostId(null);
     }
@@ -621,34 +492,26 @@ export function FellowshipDetail() {
         );
       toast.success(approve ? 'Membership approved.' : 'Membership request declined.');
     } catch (failure) {
-      toast.error(
-        failure instanceof Error ? failure.message : 'The membership request could not be updated.',
-      );
+      toast.error(errorMessage(failure, 'The membership request could not be updated.'));
     } finally {
       setBusyMemberId(null);
     }
   }
 
   async function loadMorePosts() {
-    if (!wallCursor || !fellowshipId || loadingMorePosts) return;
-    setLoadingMorePosts(true);
     setActionError(null);
-    try {
-      const page = await getFellowshipWall(fellowshipId, wallCursor);
-      setPosts((current) => [...current, ...page.items]);
-      setWallCursor(page.nextCursor);
-    } catch (failure) {
-      setActionError(
-        failure instanceof Error ? failure.message : 'More posts could not be loaded.',
-      );
-    } finally {
-      setLoadingMorePosts(false);
-    }
+    const failure = await wall.loadMore('More posts could not be loaded.');
+    if (failure) setActionError(failure);
+  }
+
+  function reloadWall() {
+    replyRequests.current.clear();
+    setReplyPages({});
+    wall.reload();
   }
 
   async function loadMoreReplies(post: FellowshipPost) {
     if (!fellowshipId || !post.repliesNextCursor || replyRequests.current.has(post.id)) return;
-    const version = wallVersion.current;
     replyRequests.current.add(post.id);
     setReplyPages((current) => ({
       ...current,
@@ -656,7 +519,6 @@ export function FellowshipDetail() {
     }));
     try {
       const page = await getFellowshipReplies(fellowshipId, post.id, post.repliesNextCursor);
-      if (wallVersion.current !== version) return;
       setPosts((current) =>
         current.map((item) =>
           item.id === post.id
@@ -677,17 +539,16 @@ export function FellowshipDetail() {
         },
       }));
     } catch (failure) {
-      if (wallVersion.current !== version) return;
       setReplyPages((current) => ({
         ...current,
         [post.id]: {
           loading: false,
-          error: failure instanceof Error ? failure.message : 'More replies could not be loaded.',
+          error: errorMessage(failure, 'More replies could not be loaded.'),
           empty: false,
         },
       }));
     } finally {
-      if (wallVersion.current === version) replyRequests.current.delete(post.id);
+      replyRequests.current.delete(post.id);
     }
   }
 
@@ -708,10 +569,7 @@ export function FellowshipDetail() {
             <ReportButton
               kind="FELLOWSHIP_POST"
               id={post.id}
-              author={{
-                memberId: post.author.memberId,
-                displayName: authorName || 'this member',
-              }}
+              author={{ memberId: post.author.memberId, displayName: authorName || 'this member' }}
               onBlocked={(memberId) =>
                 setPosts((current) =>
                   current
@@ -747,10 +605,7 @@ export function FellowshipDetail() {
             type="button"
             aria-expanded={Boolean(replyOpen[post.id])}
             onClick={() =>
-              setReplyOpen((current) => ({
-                ...current,
-                [post.id]: !current[post.id],
-              }))
+              setReplyOpen((current) => ({ ...current, [post.id]: !current[post.id] }))
             }
           >
             {replyOpen[post.id] ? 'Cancel reply' : 'Reply'}
@@ -820,11 +675,7 @@ export function FellowshipDetail() {
         </Link>
         <div className="fellowship-message fellowship-message-error" role="alert">
           <p>{error ?? 'This fellowship could not be found.'}</p>
-          <button
-            className="btn btn-small"
-            type="button"
-            onClick={() => setDetailAttempt((value) => value + 1)}
-          >
+          <button className="btn btn-small" type="button" onClick={detail.reload}>
             Try again
           </button>
         </div>
@@ -931,9 +782,7 @@ export function FellowshipDetail() {
               <Link
                 className="link"
                 to="/login"
-                state={{
-                  returnTo: portalPath(`/fellowships/${encodeURIComponent(id)}`),
-                }}
+                state={{ returnTo: portalPath(`/fellowships/${encodeURIComponent(id)}`) }}
               >
                 Sign in
               </Link>{' '}
@@ -1043,11 +892,7 @@ export function FellowshipDetail() {
         {wallError && (
           <div className="fellowship-message fellowship-message-error" role="alert">
             <p>{wallError}</p>
-            <button
-              className="btn btn-small"
-              type="button"
-              onClick={() => setWallAttempt((value) => value + 1)}
-            >
+            <button className="btn btn-small" type="button" onClick={reloadWall}>
               Try again
             </button>
           </div>
@@ -1061,14 +906,16 @@ export function FellowshipDetail() {
         {!wallLoading && !wallError && posts.length > 0 && (
           <div className="fellowship-post-list">{posts.map((post) => renderPost(post))}</div>
         )}
-        {!wallError && wallCursor && (
+        {!wallError && wall.hasMore && (
           <button
             className="btn btn-ghost"
             type="button"
-            disabled={loadingMorePosts}
-            onClick={loadMorePosts}
+            disabled={wall.loadingMore}
+            onClick={() => {
+              void loadMorePosts();
+            }}
           >
-            {loadingMorePosts ? 'Loading…' : 'Load more posts'}
+            {wall.loadingMore ? 'Loading…' : 'Load more posts'}
           </button>
         )}
       </section>
