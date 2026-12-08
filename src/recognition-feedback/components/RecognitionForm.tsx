@@ -1,16 +1,10 @@
 import { z } from 'zod';
-import {
-  RECIPIENT_TYPES,
-  type Recognition,
-  type RecognitionRecipient,
-  searchRecognitionRecipients,
-  submitRecognition,
-} from '../api/recognition-feedback';
+import { RECIPIENT_TYPES, type Recognition, submitRecognition } from '../api/recognition-feedback';
+import { useRecipientSearch } from '../useRecipientSearch';
+import { RecipientSearch } from './RecipientSearch';
 import { useProfileName } from '../useProfileName';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState, useRef } from 'react';
-import { errorMessage } from '../../lib/errors';
 import { toast } from 'sonner';
 import { applyServerErrors, formErrorMessage } from '../../auth/formErrors';
 import { recipientLabels } from '../format';
@@ -54,43 +48,9 @@ export function RecognitionForm({ onSubmitted }: { onSubmitted: (item: Recogniti
   const recipientType = useWatch({ control, name: 'recipientType' });
   const anonymous = useWatch({ control, name: 'anonymous' });
   const recipientId = useWatch({ control, name: 'recipientId' });
-  const [query, setQuery] = useState('');
-  const [recipients, setRecipients] = useState<RecognitionRecipient[]>([]);
-  const [recipientOffset, setRecipientOffset] = useState<number | null>(null);
-  const [searchedQuery, setSearchedQuery] = useState('');
-  const [searching, setSearching] = useState(false);
-  const [searchError, setSearchError] = useState<string | null>(null);
-  const searchVersion = useRef(0);
-  const chosen = recipients.find((item) => item.id === recipientId);
-
-  function clearSearch() {
-    searchVersion.current += 1;
-    setSearching(false);
-    setRecipients([]);
-    setRecipientOffset(null);
-    setSearchedQuery('');
-    setSearchError(null);
-    setValue('recipientId', '', { shouldValidate: false });
-  }
-
-  async function search(offset = 0) {
-    const version = ++searchVersion.current;
-    setSearchedQuery(query.trim());
-    setSearching(true);
-    setSearchError(null);
-    try {
-      const page = await searchRecognitionRecipients(query, offset, recipientType);
-      if (searchVersion.current === version) {
-        setRecipients((current) => (offset ? [...current, ...page.items] : page.items));
-        setRecipientOffset(page.nextOffset);
-      }
-    } catch (failure) {
-      if (searchVersion.current === version)
-        setSearchError(errorMessage(failure, 'Search didn’t work. Please try again.'));
-    } finally {
-      if (searchVersion.current === version) setSearching(false);
-    }
-  }
+  const recipientSearch = useRecipientSearch(recipientType, () =>
+    setValue('recipientId', '', { shouldValidate: false }),
+  );
 
   async function submit(values: RecognitionForm) {
     if (!values.anonymous && !profileName && !values.authorName) {
@@ -122,10 +82,7 @@ export function RecognitionForm({ onSubmitted }: { onSubmitted: (item: Recogniti
         recipientType: values.recipientType,
         recipientId: '',
       });
-      setQuery('');
-      setRecipients([]);
-      setRecipientOffset(null);
-      setSearchedQuery('');
+      recipientSearch.reset();
       toast.success('Your recognition has been shared.');
     } catch (failure) {
       applyServerErrors(failure, ['content', 'authorName', 'recipientId'], setFieldError);
@@ -139,7 +96,6 @@ export function RecognitionForm({ onSubmitted }: { onSubmitted: (item: Recogniti
     }
   }
 
-  const labels = recipientLabels[recipientType];
   return (
     <form className="recognition-form recognition-panel" onSubmit={handleSubmit(submit)} noValidate>
       <div>
@@ -157,96 +113,21 @@ export function RecognitionForm({ onSubmitted }: { onSubmitted: (item: Recogniti
               value={type}
               {...register('recipientType')}
               onInput={() => {
-                setQuery('');
-                clearSearch();
+                recipientSearch.setQuery('');
+                recipientSearch.clear();
               }}
             />
             {recipientLabels[type].tab}
           </label>
         ))}
       </fieldset>
-      <div className="recognition-recipient-search">
-        <label htmlFor="recognition-recipient-search">{labels.search}</label>
-        <div className="recognition-search-row">
-          <input
-            id="recognition-recipient-search"
-            type="search"
-            value={query}
-            maxLength={100}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              clearSearch();
-            }}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') {
-                event.preventDefault();
-                if (query.trim().length >= 2) void search();
-              }
-            }}
-            placeholder="Type at least two letters"
-          />
-          <button
-            className="btn btn-small"
-            type="button"
-            disabled={searching || query.trim().length < 2}
-            onClick={() => search()}
-          >
-            {searching ? 'Searching…' : 'Search'}
-          </button>
-        </div>
-        {searchError && (
-          <p role="alert" className="recognition-error">
-            {searchError}
-          </p>
-        )}
-        {recipients.length > 0 && (
-          <fieldset
-            className="recognition-recipient-selection"
-            aria-invalid={Boolean(errors.recipientId)}
-            aria-describedby={errors.recipientId ? 'recognition-recipient-error' : undefined}
-          >
-            <legend className="sr-only">Choose who to recognise</legend>
-            <ul className="recognition-recipient-results">
-              {recipients.map((recipient) => (
-                <li key={recipient.id}>
-                  <label>
-                    <input
-                      type="radio"
-                      name="recognition-recipient"
-                      value={recipient.id}
-                      checked={recipient.id === recipientId}
-                      onChange={() =>
-                        setValue('recipientId', recipient.id, { shouldValidate: true })
-                      }
-                    />
-                    {recipient.name}
-                  </label>
-                </li>
-              ))}
-            </ul>
-          </fieldset>
-        )}
-        {recipients.length === 0 &&
-          !searching &&
-          searchedQuery === query.trim() &&
-          searchedQuery.length >= 2 &&
-          !searchError && <p>Nothing matches “{searchedQuery}”. Try another name.</p>}
-        {recipientOffset !== null && (
-          <button
-            className="recognition-text-button"
-            type="button"
-            disabled={searching}
-            onClick={() => search(recipientOffset)}
-          >
-            {searching ? 'Loading…' : 'Show more'}
-          </button>
-        )}
-        {chosen && (
-          <p className="recognition-chosen">
-            Recognising <strong>{chosen.name}</strong>
-          </p>
-        )}
-      </div>
+      <RecipientSearch
+        search={recipientSearch}
+        recipientType={recipientType}
+        recipientId={recipientId}
+        invalid={Boolean(errors.recipientId)}
+        onChoose={(id) => setValue('recipientId', id, { shouldValidate: true })}
+      />
       <FormError id="recognition-recipient-error" message={errors.recipientId?.message} />
       <label htmlFor="recognition-content">Your message</label>
       <textarea
