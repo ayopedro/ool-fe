@@ -1,6 +1,5 @@
 import { UserPlus } from 'lucide-react';
 
-/** "2 requests" beside a department or group that has people waiting to join. */
 export function RequestBadge({ count }: { count?: number }) {
   if (!count) return null;
   return (
