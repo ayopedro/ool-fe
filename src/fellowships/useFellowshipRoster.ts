@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { useConfirmation } from '../components/useConfirmation';
 import { errorMessage } from '../lib/errors';
+import { queryClient } from '../lib/queryClient';
 import {
   approveMembershipRequest,
   rejectMembershipRequest,
@@ -31,6 +32,7 @@ export function useFellowshipRoster(fellowship: Fellowship) {
       toast.success(done);
       members.reload();
       requests.reload();
+      void queryClient.invalidateQueries({ queryKey: ['fellowships', 'admin'] });
     } catch (failure) {
       toast.error(errorMessage(failure, 'The fellowship could not be updated.'));
     } finally {

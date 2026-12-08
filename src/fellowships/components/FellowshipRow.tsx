@@ -1,5 +1,6 @@
 import { ExternalLink, Pencil, Users } from 'lucide-react';
 import { TableActions } from '../../components/TableActions';
+import { RequestBadge } from '../../groups/components/RequestBadge';
 import type { Fellowship } from '../api/types';
 
 const days = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'];
@@ -20,7 +21,10 @@ export function FellowshipRow({
   return (
     <tr>
       <th scope="row">
-        {item.name}
+        <span className="table-title">
+          {item.name}
+          <RequestBadge count={item.pendingRequests} />
+        </span>
         <span className="table-subtitle">{item.area}</span>
       </th>
       <td>

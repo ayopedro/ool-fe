@@ -17,6 +17,7 @@ export type Fellowship = {
   venueName: string | null;
   leader: { id: string; memberId: string; displayName: string } | null;
   memberCount: number;
+  pendingRequests?: number;
   currentUserMembershipState: MembershipStatus | null;
 };
 
