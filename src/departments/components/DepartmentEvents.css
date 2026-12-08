@@ -1,0 +1,143 @@
+.dept-events {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid #e5dfe9;
+  border-radius: 1rem;
+  background: #fff;
+}
+.dept-events-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.portal-main .dept-events-head h2 {
+  margin: 0;
+  font: 800 1.05rem var(--sans);
+}
+.dept-events-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 0.8rem;
+  background: #f9f6fa;
+}
+.dept-events-form label {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.dept-events-form .is-wide {
+  grid-column: 1 / -1;
+}
+.dept-events-form textarea {
+  font: inherit;
+}
+.dept-events-optional {
+  color: #867a8d;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+.dept-events-form .dept-events-check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+.dept-events-check input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: #3c1076;
+}
+.dept-events-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.dept-events-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.dept-events-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+.dept-events-date {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 3.1rem;
+  padding: 0.35rem 0;
+  border-radius: 0.7rem;
+  background: #ede4f2;
+  color: #341168;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+.dept-events-date strong {
+  font-size: 1.15rem;
+}
+.dept-events-list li > div {
+  flex: 1;
+  min-width: 0;
+}
+.dept-events-list strong {
+  color: #281d3d;
+}
+.dept-events-list small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.5rem;
+  margin-top: 0.15rem;
+  color: #6e6377;
+  font-size: 0.82rem;
+}
+.dept-events-list p {
+  margin: 0.3rem 0 0;
+  color: #4c3e5d;
+  font-size: 0.9rem;
+}
+.dept-events-delete {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: #a59aab;
+  cursor: pointer;
+}
+.dept-events-delete:hover {
+  background: #fbeef0;
+  color: #a62232;
+}
+.dept-events-empty {
+  margin: 0.75rem 0 0;
+  color: #6e6377;
+  font-size: 0.9rem;
+}
+@media (max-width: 520px) {
+  .dept-events-form {
+    grid-template-columns: 1fr;
+  }
+}
+.dept-events-note {
+  margin: 0.9rem 0 0;
+  color: #867a8d;
+  font-size: 0.8rem;
+}
+.dept-events-form select {
+  font: inherit;
+}

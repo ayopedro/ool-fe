@@ -1,0 +1,92 @@
+.signup-card {
+  gap: 1.15rem;
+}
+.signup-step {
+  display: grid;
+  gap: 1rem;
+}
+.signup-step h2 {
+  margin: 0 0 0.25rem;
+  font: 700 1.15rem var(--sans);
+}
+.signup-step h2:focus {
+  outline: none;
+}
+.signup-step p,
+.signup-hint {
+  color: #60516d;
+  font-size: 0.9rem;
+}
+.signup-example-button,
+.signup-back {
+  justify-self: start;
+  padding: 0.3rem 0;
+  border: 0;
+  background: none;
+  color: #3c1076;
+  font: 700 0.9rem var(--sans);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.signup-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.signup-step > .btn + .signup-back {
+  margin-top: 0.5rem;
+}
+.signup-complete {
+  display: grid;
+  gap: 0.75rem;
+}
+.signup-complete .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.signup-password button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: transparent;
+  color: #46365b;
+  cursor: pointer;
+}
+.signup-example-button:focus-visible,
+.signup-back:focus-visible,
+.signup-password button:focus-visible {
+  outline: 2px solid #3c1076;
+  outline-offset: 3px;
+}
+.signup-terms {
+  display: grid;
+  gap: 0.35rem;
+}
+.signup-terms label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  color: #342846;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.signup-terms input {
+  flex-shrink: 0;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0.15rem 0 0;
+  accent-color: #3c1076;
+}
+.signup-terms a {
+  color: #3c1076;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

@@ -1,5 +1,5 @@
-import type { Entry } from './schema'
+import type { Entry } from './schema';
 
 export function newestFirst(entries: Entry[]): Entry[] {
-  return entries.slice().sort((a, b) => b.date.localeCompare(a.date))
+  return entries.slice().sort((a, b) => b.date.localeCompare(a.date));
 }

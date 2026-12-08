@@ -1,0 +1,128 @@
+.newsletter-page {
+  width: min(100% - 2.5rem, 54rem);
+  margin: 0 auto;
+  padding-bottom: clamp(4rem, 8vw, 7rem);
+}
+.newsletter-page h1 {
+  margin-top: 2rem;
+}
+.newsletter-intro {
+  max-width: 55ch;
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: 1.15rem;
+}
+.newsletter-form {
+  display: grid;
+  gap: 1rem;
+  max-width: 42rem;
+  margin-top: 2rem;
+}
+.newsletter-form > p,
+.newsletter-hint {
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+.newsletter-form > .error {
+  color: #a62232;
+}
+.newsletter-form > .newsletter-success {
+  color: #3c1076;
+}
+.newsletter-form select {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border: 1px solid #c8becd;
+  border-radius: 0.55rem;
+  background: #fff;
+  color: var(--ink);
+  font: 400 1rem var(--sans);
+}
+.newsletter-form .btn {
+  justify-self: start;
+}
+.newsletter-result {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.newsletter-result h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1.5rem;
+}
+.newsletter-result p {
+  max-width: 55ch;
+}
+.newsletter-text-button {
+  margin-top: 1rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #3c1076;
+  font: 700 1rem var(--sans);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.newsletter-refresh {
+  justify-self: start;
+  margin-top: 0;
+}
+.newsletter-text-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.newsletter-preview {
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+.newsletter-preview h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.5rem;
+}
+.newsletter-preview .rich-article {
+  margin-top: 1rem;
+}
+.newsletter-preview .rich-article p,
+.newsletter-preview .rich-article ul,
+.newsletter-preview .rich-article ol,
+.newsletter-preview .rich-article blockquote {
+  margin-bottom: 1rem;
+}
+.newsletter-preview .rich-article h2,
+.newsletter-preview .rich-article h3 {
+  margin: 1.5rem 0 0.6rem;
+}
+.newsletter-action,
+.newsletter-feedback {
+  margin-top: 1.5rem;
+}
+.newsletter-admin {
+  max-width: 70rem;
+}
+.newsletter-campaign {
+  max-width: 42rem;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.newsletter-campaign h2 {
+  margin-bottom: 0.75rem;
+  font-size: 1.3rem;
+}
+.newsletter-campaign p {
+  margin-bottom: 0.7rem;
+}
+.newsletter-campaign-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+.newsletter-campaign-actions .newsletter-text-button {
+  margin-top: 0;
+}

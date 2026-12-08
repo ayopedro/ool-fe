@@ -1,0 +1,54 @@
+.profile-photo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.25rem;
+  margin-top: 1.25rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid #e5dfe9;
+  border-radius: 0.8rem;
+  background: #fff;
+}
+.profile-photo h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.15rem;
+}
+.profile-photo p {
+  margin: 0;
+  color: #61516f;
+  font-size: 0.9rem;
+}
+.profile-photo > div {
+  flex: 1 1 16rem;
+}
+.profile-photo-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 50%;
+  background: #ece4f3;
+  color: #3c1076;
+  font: 700 1.6rem var(--serif);
+}
+.profile-photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.profile-photo-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+}
+.profile-photo-actions label.btn:focus-within {
+  outline: 3px solid #6d28a5;
+  outline-offset: 2px;
+}
+.profile-photo-actions .is-disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}

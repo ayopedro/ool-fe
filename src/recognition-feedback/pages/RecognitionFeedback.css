@@ -1,0 +1,342 @@
+.portal-main > .recognition-feedback {
+  max-width: 76rem;
+}
+.recognition-feedback-header h1 {
+  margin: 1.5rem 0 0.4rem;
+}
+.recognition-feedback-header p {
+  color: #60516d;
+}
+.portal-main .recognition-feedback .section,
+.portal-main .recognition-detail.section {
+  padding: 1.75rem 0 0;
+}
+.portal-main .recognition-detail.section h1 {
+  margin-top: 1rem;
+}
+.recognition-feedback-forms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  align-items: start;
+}
+.recognition-panel {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: #fff;
+}
+.recognition-panel h2 {
+  margin: 0 0 0.35rem;
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+}
+.recognition-panel > div > p {
+  color: var(--muted);
+}
+.recognition-panel label {
+  margin-top: 0.25rem;
+}
+.recognition-panel textarea,
+.recognition-panel select {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border: 1px solid #c8becd;
+  border-radius: 0.55rem;
+  background: #fff;
+  color: var(--ink);
+  font: 400 1rem var(--sans);
+}
+.recognition-panel textarea {
+  resize: vertical;
+}
+.recognition-panel .btn {
+  justify-self: start;
+  margin-top: 0.35rem;
+}
+.recognition-panel input[type='radio'] {
+  width: auto;
+  margin: 0;
+  accent-color: #3c1076;
+}
+.recognition-attribution {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  border: 0;
+}
+.recognition-attribution legend {
+  margin-bottom: 0.15rem;
+  font-weight: 700;
+}
+.recognition-attribution label:has(input[type='radio']) {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 400;
+}
+.recognition-hint {
+  color: #554665;
+  font-size: 0.9rem;
+}
+.recognition-error {
+  color: #a02222;
+  overflow-wrap: anywhere;
+}
+.recognition-success {
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: #f0e8f4;
+  color: #311063;
+}
+.recognition-search-row {
+  display: flex;
+  align-items: end;
+  gap: 0.65rem;
+}
+.recognition-search-row input {
+  min-width: 0;
+}
+.recognition-search-row .btn {
+  flex: 0 0 auto;
+}
+.recognition-recipient-results {
+  display: grid;
+  gap: 0.35rem;
+  max-height: 12rem;
+  overflow: auto;
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+.recognition-recipient-selection {
+  margin: 0.5rem 0;
+  padding: 0;
+  border: 0;
+}
+.recognition-recipient-results label {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: #fff;
+  font-weight: 400;
+  cursor: pointer;
+}
+.recognition-recipient-results label:has(input:checked) {
+  border-color: #3c1076;
+  background: #f0e8f4;
+}
+.recognition-recipient-results input {
+  width: auto;
+  margin: 0;
+  accent-color: #3c1076;
+}
+.recognition-feed {
+  padding-top: 0;
+}
+.recognition-feed h2,
+.feedback-staff h2 {
+  margin-bottom: 0.6rem;
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+}
+.recognition-feed > p {
+  color: var(--muted);
+}
+.recognition-list {
+  display: grid;
+  gap: 0;
+  max-width: 55rem;
+  margin-top: 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+.recognition-list > li {
+  padding: 1.35rem 0;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 2rem;
+}
+.recognition-recipient {
+  font-weight: 700;
+}
+.recognition-recipient span,
+.recognition-meta {
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 400;
+}
+.recognition-content {
+  margin: 0.6rem 0 0.8rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.recognition-meta,
+.feedback-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+}
+.recognition-meta time,
+.feedback-item-meta time {
+  white-space: nowrap;
+}
+.recognition-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.recognition-text-button {
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  color: #3c1076;
+  font: 700 0.9rem var(--sans);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.recognition-text-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.recognition-detail {
+  max-width: 60rem;
+}
+.recognition-detail h1 {
+  margin: 1.5rem 0;
+}
+.feedback-staff {
+  max-width: 60rem;
+}
+.feedback-staff > p {
+  max-width: 65ch;
+  color: var(--muted);
+}
+.feedback-list {
+  margin-top: 2rem;
+}
+.feedback-list > ul {
+  display: grid;
+  gap: 0;
+  padding: 0;
+  list-style: none;
+}
+.feedback-list > ul > li {
+  padding: 1.35rem 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.feedback-item-meta {
+  margin-bottom: 0.65rem;
+}
+.feedback-item-meta time {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.feedback-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+@media (max-width: 800px) {
+  .recognition-feedback-forms {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 460px) {
+  .recognition-search-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .recognition-search-row .btn {
+    align-self: flex-start;
+  }
+}
+
+/* Who are you recognising? */
+.recognition-type-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.recognition-type-picker legend {
+  width: 100%;
+  margin-bottom: 0.45rem;
+  font-weight: 700;
+}
+.recognition-type-picker label {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid #ded4e3;
+  border-radius: 999px;
+  background: #fff;
+  color: #493a5c;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.recognition-type-picker label.is-selected {
+  border-color: #3c1076;
+  background: #3c1076;
+  color: #fff;
+}
+.recognition-type-picker input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.recognition-type-picker label:has(input:focus-visible) {
+  outline: 3px solid rgb(23 111 94 / 0.3);
+  outline-offset: 2px;
+}
+.recognition-chosen {
+  margin: 0.4rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.6rem;
+  background: #f2eef5;
+  color: #341168;
+  font-size: 0.92rem;
+}
+.recognition-attribution {
+  display: grid;
+  gap: 0.45rem;
+}
+.recognition-anonymous {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  cursor: pointer;
+}
+.recognition-anonymous input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.15rem;
+  accent-color: #3c1076;
+}
+.recognition-anonymous strong,
+.recognition-anonymous small {
+  display: block;
+}
+.recognition-anonymous small {
+  color: #6e6377;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+.public-feedback {
+  display: grid;
+  max-width: 44rem;
+}

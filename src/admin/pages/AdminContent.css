@@ -1,0 +1,142 @@
+.cms {
+  max-width: 62rem;
+}
+.cms h1 {
+  margin-bottom: 1rem;
+}
+.cms-notice {
+  padding: 1rem;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+}
+.cms-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.5rem 0 2rem;
+}
+.cms-sections button,
+.cms-delete {
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  font: 500 0.9rem var(--sans);
+  cursor: pointer;
+}
+.cms-sections button[aria-current] {
+  color: var(--ink);
+  border-color: var(--gold);
+}
+.cms-sections button:hover,
+.cms-delete:hover {
+  color: var(--ink);
+}
+.cms-header,
+.cms-row,
+.cms-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.cms-header,
+.cms-row {
+  justify-content: space-between;
+}
+.cms-header {
+  margin-bottom: 1.25rem;
+}
+.cms-header h2,
+.cms-editor h2 {
+  margin: 0;
+  font: 600 1.4rem var(--sans);
+}
+.cms-status {
+  min-height: 1.6rem;
+  color: var(--muted);
+  margin: 0.5rem 0;
+}
+.cms-list {
+  border-top: 1px solid var(--line);
+}
+.cms-row {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.cms-editor {
+  display: grid;
+  gap: 1rem;
+  max-width: 45rem;
+}
+.cms-editor label {
+  color: var(--ink);
+}
+.cms-editor label span {
+  color: var(--muted);
+}
+.cms-editor .cms-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.cms-checkbox input {
+  width: auto;
+  margin: 0;
+}
+.cms-editor fieldset {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 1rem 1.25rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+}
+.cms-editor legend {
+  padding: 0 0.4rem;
+  font-weight: 700;
+}
+.admin-member-editor {
+  margin: 1rem 0 1.5rem;
+  padding: 1.4rem;
+  border: 1px solid #e5e0e8;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+.cms-event-image {
+  display: block;
+  width: min(100%, 20rem);
+  max-height: 14rem;
+  margin-top: 0.75rem;
+  border-radius: 0.6rem;
+  object-fit: contain;
+  object-position: left;
+}
+.admin-announcement-sections {
+  display: grid;
+  gap: 1rem;
+}
+.cms-editor textarea,
+.cms-editor select {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border-radius: 0.7rem;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  resize: vertical;
+}
+.cms button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+@media (max-width: 600px) {
+  .cms-row,
+  .cms-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

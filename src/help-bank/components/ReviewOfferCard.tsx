@@ -1,0 +1,72 @@
+import { Check, MessageSquareWarning, X } from 'lucide-react';
+import type { OfferStatus, ReviewOffer } from '../api/types';
+import { offerTypeLabels } from '../labels';
+import { type Decision, date } from '../reviewFormat';
+import { OfferCover } from './OfferCover';
+
+export function ReviewOfferCard({
+  offer,
+  status,
+  onDecide,
+}: {
+  offer: ReviewOffer;
+  status: OfferStatus;
+  onDecide: (decision: Decision) => void;
+}) {
+  return (
+    <li className="help-review-card">
+      <OfferCover offer={offer} />
+      <div className="help-review-body">
+        <div className="group-card-tags">
+          <span className="group-tag">{offerTypeLabels[offer.type]}</span>
+          <span className="group-tag">{offer.category}</span>
+          {offer.interestCount > 0 && (
+            <span className="group-tag">{offer.interestCount} interested</span>
+          )}
+        </div>
+        <h3>{offer.title}</h3>
+        <p>{offer.description}</p>
+        {(offer.location || offer.roomPrice) && (
+          <p className="help-activity-meta">
+            {[offer.roomPrice, offer.roomAvailability, offer.location].filter(Boolean).join(' · ')}
+          </p>
+        )}
+        <p className="help-activity-meta">
+          From {offer.ownerName ?? 'a member'} ·{' '}
+          <a href={`mailto:${offer.ownerEmail}`}>{offer.ownerEmail}</a> · {date(offer.createdAt)}
+        </p>
+        {offer.reviewNote && (
+          <p className="help-review-note">
+            <strong>Last note:</strong> {offer.reviewNote}
+          </p>
+        )}
+        <div className="help-activity-actions">
+          {status !== 'APPROVED' && (
+            <button className="btn btn-small" type="button" onClick={() => onDecide('APPROVED')}>
+              <Check size={16} aria-hidden="true" />
+              Approve
+            </button>
+          )}
+          <button
+            className="admin-outline-button"
+            type="button"
+            onClick={() => onDecide('CHANGES_REQUESTED')}
+          >
+            <MessageSquareWarning size={16} aria-hidden="true" />
+            Request changes
+          </button>
+          {status !== 'DECLINED' && (
+            <button
+              className="admin-outline-button"
+              type="button"
+              onClick={() => onDecide('DECLINED')}
+            >
+              <X size={16} aria-hidden="true" />
+              Decline
+            </button>
+          )}
+        </div>
+      </div>
+    </li>
+  );
+}

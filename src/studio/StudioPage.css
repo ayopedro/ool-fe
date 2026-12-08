@@ -1,16 +1,68 @@
-.studio-shell { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; }
-.studio-container { min-height: 0; overflow: auto; overscroll-behavior: none; }
-.studio-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .45rem 1rem; padding-top: calc(.45rem + env(safe-area-inset-top, 0px)); background: #1c1238; color: #fff; font: 600 .85rem/1.2 var(--sans); }
-.studio-bar a { display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .6rem; border-radius: .5rem; color: #fff; }
-.studio-bar a:hover { background: #ffffff1f; }
-.studio-bar a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.studio-bar-title { color: #cfc2e6; font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; }
-.studio-bar-links { display: inline-flex; gap: .25rem; }
-@media (max-width: 640px) {
-  .studio-bar-title { display: none; }
-  .studio-bar-links span { display: none; }
+.studio-shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
 }
-.studio-setup { max-width: 46rem; margin: 0 auto; padding: 4rem 1.5rem; }
-.studio-setup h1 { margin-bottom: 1rem; }
-.studio-setup p { margin-bottom: 1rem; }
-.studio-setup code { overflow-wrap: anywhere; }
+.studio-container {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: none;
+}
+.studio-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.45rem 1rem;
+  padding-top: calc(0.45rem + env(safe-area-inset-top, 0px));
+  background: #1c1238;
+  color: #fff;
+  font: 600 0.85rem/1.2 var(--sans);
+}
+.studio-bar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.5rem;
+  color: #fff;
+}
+.studio-bar a:hover {
+  background: #ffffff1f;
+}
+.studio-bar a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.studio-bar-title {
+  color: #cfc2e6;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.studio-bar-links {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+@media (max-width: 640px) {
+  .studio-bar-title {
+    display: none;
+  }
+  .studio-bar-links span {
+    display: none;
+  }
+}
+.studio-setup {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 4rem 1.5rem;
+}
+.studio-setup h1 {
+  margin-bottom: 1rem;
+}
+.studio-setup p {
+  margin-bottom: 1rem;
+}
+.studio-setup code {
+  overflow-wrap: anywhere;
+}

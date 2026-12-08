@@ -1,0 +1,58 @@
+.counselling-layout h2 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  margin-bottom: 1rem;
+}
+.counselling-intro {
+  max-width: 46rem;
+}
+.counselling-urgent {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.counselling-urgent h3 {
+  margin-bottom: 0.6rem;
+}
+.counselling-hint {
+  color: #554665;
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+.counselling-staff > p {
+  max-width: 65ch;
+}
+.counselling-requests {
+  margin-top: 2rem;
+}
+.counselling-requests ul {
+  display: grid;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.counselling-requests li {
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+.counselling-request-heading {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+.counselling-request-heading time {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.counselling-message {
+  margin-top: 1rem;
+  white-space: pre-wrap;
+}
+.counselling-pagination {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}

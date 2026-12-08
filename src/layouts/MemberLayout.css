@@ -1,0 +1,207 @@
+.member-shell {
+  display: grid;
+  grid-template-columns: 15.5rem minmax(0, 1fr);
+  background: #f6f5f7;
+}
+.member-sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1rem;
+  border-right: 1px solid #e5dfe9;
+  background: #fff;
+}
+.member-sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0 0.4rem 1.7rem;
+}
+.member-sidebar .portal-brand {
+  font-size: 0.9rem;
+}
+.member-navigation {
+  min-height: 0;
+  overflow-y: auto;
+}
+.member-navigation > p {
+  padding: 0.5rem 0.75rem;
+  color: #71627c;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.member-navigation a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.8rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.55rem;
+  color: #544762;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+.member-navigation a:hover {
+  background: #f4f0f7;
+  color: #2a0b5d;
+}
+.member-navigation a.active {
+  background: #ece3f2;
+  color: #2d0b62;
+}
+.member-navigation .member-website-link {
+  margin-top: 1rem;
+  border-top: 1px solid #eae4ed;
+  border-radius: 0;
+  padding-top: 1rem;
+  color: #3c1076;
+}
+.member-menu-toggle {
+  display: none;
+}
+.member-workspace {
+  min-width: 0;
+}
+.member-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  min-height: 4.5rem;
+  padding: 0.75rem clamp(1.25rem, 3vw, 3rem);
+  border-bottom: 1px solid #e6e1e9;
+  background: #fff;
+  color: #5f506c;
+  font-size: 0.9rem;
+}
+.member-topbar p span {
+  padding: 0 0.4rem;
+  color: #9e91a6;
+}
+.member-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+.member-icon-link {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.55rem;
+  color: #473261;
+}
+.member-notifications-link {
+  position: relative;
+}
+.member-notifications-badge {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  width: 0.65rem;
+  height: 0.65rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #b5322a;
+}
+.member-notifications-link:hover .member-notifications-badge,
+.member-notifications-link.active .member-notifications-badge {
+  border-color: #ece3f2;
+}
+.member-sign-out {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.member-sign-out:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.member-icon-link:hover,
+.member-icon-link.active {
+  background: #ece3f2;
+  color: #2d0b62;
+}
+.member-icon-link:focus-visible,
+.member-menu-toggle:focus-visible {
+  outline: 2px solid #3c1076;
+  outline-offset: 2px;
+}
+.member-topbar .portal-sign-in {
+  margin-left: 0.4rem;
+  font-weight: 700;
+}
+.member-workspace > .portal-main {
+  max-width: 90rem;
+  padding: 1.5rem clamp(1.25rem, 3vw, 3rem) 4rem;
+}
+@media (max-width: 800px) {
+  .member-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .member-sidebar {
+    min-width: 0;
+    position: static;
+    height: auto;
+    padding: 0.85rem 1.25rem;
+    border-right: 0;
+    border-bottom: 1px solid #e5dfe9;
+  }
+  .member-sidebar-top {
+    padding: 0;
+  }
+  .member-sidebar .portal-brand {
+    min-width: 0;
+  }
+  .member-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid #c6b7cf;
+    border-radius: 0.5rem;
+    background: #fff;
+    color: #3c1076;
+    font: 700 0.9rem var(--sans);
+    cursor: pointer;
+  }
+  .member-navigation {
+    display: none;
+    max-height: min(65vh, 35rem);
+    margin-top: 1rem;
+  }
+  .member-navigation.is-open {
+    display: block;
+  }
+  .member-topbar {
+    min-height: 3.75rem;
+  }
+}
+@media (max-width: 400px) {
+  .member-topbar {
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+  .member-topbar p {
+    display: none;
+  }
+  .member-topbar .portal-sign-in {
+    padding: 0.6rem 0.7rem;
+  }
+}
+.member-topbar-photo {
+  display: block;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
