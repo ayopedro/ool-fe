@@ -1,33 +1,143 @@
-.row-actions-button { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; border: 1px solid transparent; border-radius: .6rem; background: transparent; color: #4a3d5a; cursor: pointer; }
-.row-actions-button:hover, .row-actions-button[aria-expanded='true'] { border-color: #e5dfe9; background: #f6f1fa; color: #3c1076; }
-.row-actions-button:focus-visible { outline: 3px solid #6d28a5; outline-offset: 2px; }
-.row-actions-button:disabled { opacity: .5; cursor: not-allowed; }
-.row-actions-menu { position: fixed; z-index: 1000; display: grid; min-width: 12rem; max-width: min(18rem, calc(100vw - 1rem)); max-height: 20rem; overflow-y: auto; padding: .3rem; border: 1px solid #e5dfe9; border-radius: .8rem; background: #fff; box-shadow: 0 16px 36px #1f0f3e29; }
-.row-actions-menu.is-up { transform: translateY(-100%); }
-.row-actions-item { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .55rem .7rem; border: 0; border-radius: .55rem; background: none; color: #281d3d; font: 600 .9rem var(--sans); text-align: left; text-decoration: none; cursor: pointer; }
-.row-actions-item svg { flex: none; color: #4a1a85; }
-.row-actions-item:hover, .row-actions-item:focus-visible { background: #f3ecf8; outline: none; }
-.row-actions-item.is-danger, .row-actions-item.is-danger svg { color: #a62232; }
-.row-actions-item.is-danger:hover, .row-actions-item.is-danger:focus-visible { background: #fbeef0; }
-.row-actions-item:disabled { opacity: .45; cursor: not-allowed; }
+.row-actions-button {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 0.6rem;
+  background: transparent;
+  color: #4a3d5a;
+  cursor: pointer;
+}
+.row-actions-button:hover,
+.row-actions-button[aria-expanded='true'] {
+  border-color: #e5dfe9;
+  background: #f6f1fa;
+  color: #3c1076;
+}
+.row-actions-button:focus-visible {
+  outline: 3px solid #6d28a5;
+  outline-offset: 2px;
+}
+.row-actions-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.row-actions-menu {
+  position: fixed;
+  z-index: 1000;
+  display: grid;
+  min-width: 12rem;
+  max-width: min(18rem, calc(100vw - 1rem));
+  max-height: 20rem;
+  overflow-y: auto;
+  padding: 0.3rem;
+  border: 1px solid #e5dfe9;
+  border-radius: 0.8rem;
+  background: #fff;
+  box-shadow: 0 16px 36px #1f0f3e29;
+}
+.row-actions-menu.is-up {
+  transform: translateY(-100%);
+}
+.row-actions-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 0;
+  border-radius: 0.55rem;
+  background: none;
+  color: #281d3d;
+  font: 600 0.9rem var(--sans);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.row-actions-item svg {
+  flex: none;
+  color: #4a1a85;
+}
+.row-actions-item:hover,
+.row-actions-item:focus-visible {
+  background: #f3ecf8;
+  outline: none;
+}
+.row-actions-item.is-danger,
+.row-actions-item.is-danger svg {
+  color: #a62232;
+}
+.row-actions-item.is-danger:hover,
+.row-actions-item.is-danger:focus-visible {
+  background: #fbeef0;
+}
+.row-actions-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
 /* The action column stays narrow now that it holds one button. */
-.admin-table td.row-actions-cell, .admin-table th.row-actions-cell { width: 3.5rem; text-align: right; }
+.admin-table td.row-actions-cell,
+.admin-table th.row-actions-cell {
+  width: 3.5rem;
+  text-align: right;
+}
 
 /* Tables wider than the screen scroll sideways: keep ⋯ in view at the right edge. */
-.admin-table-scroll .admin-table td.row-actions-cell, .admin-table-scroll .admin-table th.row-actions-cell { position: sticky; right: 0; z-index: 1; }
-.admin-table-scroll .admin-table td.row-actions-cell { background: #fff; }
-.admin-table-scroll .admin-table tbody tr:hover td.row-actions-cell { background: #fbfafc; }
-.admin-table-scroll .admin-table thead th.row-actions-cell { background: #f9f8fa; }
+.admin-table-scroll .admin-table td.row-actions-cell,
+.admin-table-scroll .admin-table th.row-actions-cell {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+}
+.admin-table-scroll .admin-table td.row-actions-cell {
+  background: #fff;
+}
+.admin-table-scroll .admin-table tbody tr:hover td.row-actions-cell {
+  background: #fbfafc;
+}
+.admin-table-scroll .admin-table thead th.row-actions-cell {
+  background: #f9f8fa;
+}
 
 @media (max-width: 650px) {
-  .admin-table-scroll .admin-table td.row-actions-cell, .admin-table-scroll .admin-table th.row-actions-cell { padding-right: .75rem; padding-left: .5rem; box-shadow: -8px 0 12px -10px #1f0f3e40; }
+  .admin-table-scroll .admin-table td.row-actions-cell,
+  .admin-table-scroll .admin-table th.row-actions-cell {
+    padding-right: 0.75rem;
+    padding-left: 0.5rem;
+    box-shadow: -8px 0 12px -10px #1f0f3e40;
+  }
   /* List rows stack on phones; keep ⋯ beside the title instead of on a line of its own. */
-  .cms-list .cms-row:has(> .row-actions-button) { flex-direction: row; flex-wrap: nowrap; align-items: flex-start; }
-  .cms-list .cms-row > .cms-row-main { flex: 1 1 auto; }
-  .cms-list .cms-row > .row-actions-button { flex: none; margin: -.35rem -.5rem 0 0; }
+  .cms-list .cms-row:has(> .row-actions-button) {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+  .cms-list .cms-row > .cms-row-main {
+    flex: 1 1 auto;
+  }
+  .cms-list .cms-row > .row-actions-button {
+    flex: none;
+    margin: -0.35rem -0.5rem 0 0;
+  }
   /* Member rows become cards; ⋯ goes in the top corner. */
-  .admin-members-panel .admin-table-detailed tbody tr { position: relative; }
-  .admin-members-panel .admin-table-detailed tbody th { padding-right: 2.75rem; }
-  .admin-members-panel .admin-table-detailed td.row-actions-cell { position: absolute; top: .75rem; right: .9rem; width: auto; padding: 0; box-shadow: none; background: none; }
-  .admin-members-panel .admin-table-detailed td.row-actions-cell::before { content: none; }
+  .admin-members-panel .admin-table-detailed tbody tr {
+    position: relative;
+  }
+  .admin-members-panel .admin-table-detailed tbody th {
+    padding-right: 2.75rem;
+  }
+  .admin-members-panel .admin-table-detailed td.row-actions-cell {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.9rem;
+    width: auto;
+    padding: 0;
+    box-shadow: none;
+    background: none;
+  }
+  .admin-members-panel .admin-table-detailed td.row-actions-cell::before {
+    content: none;
+  }
 }

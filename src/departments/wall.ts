@@ -1,46 +1,82 @@
-import { authenticatedRequest } from '../auth/session'
+import { authenticatedRequest } from '../auth/session';
 
-export type WallKind = 'departments' | 'groups'
+export type WallKind = 'departments' | 'groups';
 /** Which wall: a department or a group, by id or slug. */
-export type WallTarget = { kind: WallKind; ref: string }
-export type WallAccess = { departmentId?: string; groupId?: string; isMember?: boolean; isOpen?: boolean; canView: boolean; canPost: boolean; canModerate: boolean }
+export type WallTarget = { kind: WallKind; ref: string };
+export type WallAccess = {
+  departmentId?: string;
+  groupId?: string;
+  isMember?: boolean;
+  isOpen?: boolean;
+  canView: boolean;
+  canPost: boolean;
+  canModerate: boolean;
+};
 export type WallPost = {
-  id: string
-  parentId: string | null
-  content: string
-  createdAt: string
-  author: { id: string; name: string; photoUrl?: string | null }
-  isOwner: boolean
-  canDelete: boolean
-}
-export type WallThread = WallPost & { replies: WallPost[]; repliesNextCursor: string | null; replyCount: number }
-export type WallPage = { access: { canPost: boolean; canModerate: boolean }; items: WallThread[]; nextCursor: string | null }
+  id: string;
+  parentId: string | null;
+  content: string;
+  createdAt: string;
+  author: { id: string; name: string; photoUrl?: string | null };
+  isOwner: boolean;
+  canDelete: boolean;
+};
+export type WallThread = WallPost & {
+  replies: WallPost[];
+  repliesNextCursor: string | null;
+  replyCount: number;
+};
+export type WallPage = {
+  access: { canPost: boolean; canModerate: boolean };
+  items: WallThread[];
+  nextCursor: string | null;
+};
 export type DepartmentDetail = {
-  id: string
-  slug: string
-  name: string
-  tagline: string
-  description: string
-  leaderName: string
-  image: string | null
-  hue: string | null
-  members: { id: string; firstName: string; lastName: string; photoUrl?: string | null }[]
-}
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string;
+  description: string;
+  leaderName: string;
+  image: string | null;
+  hue: string | null;
+  members: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    photoUrl?: string | null;
+  }[];
+};
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const base = (target: WallTarget) => `${target.kind}/${encodeURIComponent(target.ref)}`
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const base = (target: WallTarget) => `${target.kind}/${encodeURIComponent(target.ref)}`;
 
-export const WALL_PAGE_SIZE = 10
+export const WALL_PAGE_SIZE = 10;
 
-export const getWallAccess = (target: WallTarget) => authenticatedRequest<WallAccess>(`${base(target)}/wall`)
+export const getWallAccess = (target: WallTarget) =>
+  authenticatedRequest<WallAccess>(`${base(target)}/wall`);
 /** Department details (with members) by id or slug. Only visible to people who can see the wall. */
 export const getDepartmentDetail = (department: string) =>
-  authenticatedRequest<DepartmentDetail>(UUID.test(department) ? `departments/${encodeURIComponent(department)}` : `departments/by-slug/${encodeURIComponent(department)}`)
+  authenticatedRequest<DepartmentDetail>(
+    UUID.test(department)
+      ? `departments/${encodeURIComponent(department)}`
+      : `departments/by-slug/${encodeURIComponent(department)}`,
+  );
 export const getWallPosts = (target: WallTarget, cursor?: string) =>
-  authenticatedRequest<WallPage>(`${base(target)}/posts?${new URLSearchParams({ limit: String(WALL_PAGE_SIZE), ...(cursor ? { cursor } : {}) })}`)
+  authenticatedRequest<WallPage>(
+    `${base(target)}/posts?${new URLSearchParams({ limit: String(WALL_PAGE_SIZE), ...(cursor ? { cursor } : {}) })}`,
+  );
 export const getWallReplies = (target: WallTarget, postId: string, cursor?: string) =>
-  authenticatedRequest<{ items: WallPost[]; nextCursor: string | null }>(`${base(target)}/posts/${encodeURIComponent(postId)}/replies${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`)
-export const createWallPost = (target: WallTarget, content: string) => authenticatedRequest<WallPost>(`${base(target)}/posts`, 'POST', { content })
+  authenticatedRequest<{ items: WallPost[]; nextCursor: string | null }>(
+    `${base(target)}/posts/${encodeURIComponent(postId)}/replies${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`,
+  );
+export const createWallPost = (target: WallTarget, content: string) =>
+  authenticatedRequest<WallPost>(`${base(target)}/posts`, 'POST', { content });
 export const replyToWallPost = (target: WallTarget, postId: string, content: string) =>
-  authenticatedRequest<WallPost>(`${base(target)}/posts/${encodeURIComponent(postId)}/replies`, 'POST', { content })
-export const deleteWallPost = (target: WallTarget, postId: string) => authenticatedRequest<null>(`${base(target)}/posts/${encodeURIComponent(postId)}`, 'DELETE')
+  authenticatedRequest<WallPost>(
+    `${base(target)}/posts/${encodeURIComponent(postId)}/replies`,
+    'POST',
+    { content },
+  );
+export const deleteWallPost = (target: WallTarget, postId: string) =>
+  authenticatedRequest<null>(`${base(target)}/posts/${encodeURIComponent(postId)}`, 'DELETE');

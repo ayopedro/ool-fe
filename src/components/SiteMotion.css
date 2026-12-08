@@ -1,32 +1,141 @@
 /* Restrained motion for public pages. Everything here is skipped when the visitor prefers reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
-  .page-enter { animation: site-page-enter .45s cubic-bezier(.2, .7, .2, 1) both; }
+  .page-enter {
+    animation: site-page-enter 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
 
-  .church-page-hero::before { animation: site-rise .6s .05s cubic-bezier(.2, .7, .2, 1) both; }
-  .church-page-hero > * { animation: site-rise .7s cubic-bezier(.2, .7, .2, 1) both; }
-  .church-page-hero > :nth-child(1) { animation-delay: .1s; }
-  .church-page-hero > :nth-child(2) { animation-delay: .2s; }
-  .church-page-hero > :nth-child(n + 3) { animation-delay: .3s; }
-  .church-page-hero::after { animation: site-float 14s ease-in-out infinite alternate; }
+  .church-page-hero::before {
+    animation: site-rise 0.6s 0.05s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .church-page-hero > * {
+    animation: site-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .church-page-hero > :nth-child(1) {
+    animation-delay: 0.1s;
+  }
+  .church-page-hero > :nth-child(2) {
+    animation-delay: 0.2s;
+  }
+  .church-page-hero > :nth-child(n + 3) {
+    animation-delay: 0.3s;
+  }
+  .church-page-hero::after {
+    animation: site-float 14s ease-in-out infinite alternate;
+  }
 
-  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s cubic-bezier(.2, .7, .2, 1) var(--reveal-delay, 0ms), transform .7s cubic-bezier(.2, .7, .2, 1) var(--reveal-delay, 0ms); }
-  .reveal.is-revealed { opacity: 1; transform: none; }
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms),
+      transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms);
+  }
+  .reveal.is-revealed {
+    opacity: 1;
+    transform: none;
+  }
 
   /* Hover lift for cards and tiles across the site. */
-  main :is(.card, .care-options > article, .pastor-card, .gallery-item, .group-card, .editorial-card, .service-card) { transition: transform .25s ease, box-shadow .25s ease, opacity .6s cubic-bezier(.2, .7, .2, 1) var(--reveal-delay, 0ms); }
-  main :is(.card, .care-options > article, .group-card, .editorial-card):hover { transform: translateY(-3px); box-shadow: 0 18px 36px -22px #21123f59; }
+  main
+    :is(
+      .card,
+      .care-options > article,
+      .pastor-card,
+      .gallery-item,
+      .group-card,
+      .editorial-card,
+      .service-card
+    ) {
+    transition:
+      transform 0.25s ease,
+      box-shadow 0.25s ease,
+      opacity 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms);
+  }
+  main :is(.card, .care-options > article, .group-card, .editorial-card):hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 36px -22px #21123f59;
+  }
 
-  .btn { transition: background .2s, transform .2s, box-shadow .2s; }
-  .btn:hover { box-shadow: 0 10px 22px -12px #3c1076cc; }
+  .btn {
+    transition:
+      background 0.2s,
+      transform 0.2s,
+      box-shadow 0.2s;
+  }
+  .btn:hover {
+    box-shadow: 0 10px 22px -12px #3c1076cc;
+  }
 }
 
-@keyframes site-page-enter { from { opacity: 0; } to { opacity: 1; } }
-@keyframes site-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-@keyframes site-float { from { transform: translateY(-50%) rotate(-12deg); } to { transform: translateY(-54%) rotate(-6deg); } }
+@keyframes site-page-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes site-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes site-float {
+  from {
+    transform: translateY(-50%) rotate(-12deg);
+  }
+  to {
+    transform: translateY(-54%) rotate(-6deg);
+  }
+}
 
 /* Pages with their own header (bulletins, newsletter, groups, fellowships, manuals) share the page-hero backdrop on the public site. */
-#main-content:not(.portal-main) > .page-top { position: relative; isolation: isolate; }
-#main-content:not(.portal-main) > .page-top::before { content: ''; position: absolute; top: 0; left: 50%; z-index: -1; width: 100vw; height: min(26rem, 100%); background: radial-gradient(ellipse 60% 80% at 100% 0%, #ff8ab833, transparent 60%), radial-gradient(ellipse 50% 70% at 0% 100%, #6b5bd21a, transparent 60%), linear-gradient(160deg, #f4eef7 0%, #ebe1f0 100%); transform: translateX(-50%); mask-image: linear-gradient(180deg, #000 55%, transparent); pointer-events: none; }
-#main-content:not(.portal-main) > .page-top h1 { color: #190e32; text-wrap: balance; }
-#main-content:not(.portal-main) > .page-top > .link:first-child, #main-content:not(.portal-main) .fellowship-back { display: inline-flex; align-items: center; gap: .35rem; width: fit-content; padding: .35rem .85rem; border: 1px solid #d9c9e2; border-radius: 999px; background: #ffffffb3; color: #3c1076; font-size: .85rem; font-weight: 700; text-decoration: none; transition: background .2s; }
-#main-content:not(.portal-main) > .page-top > .link:first-child:hover, #main-content:not(.portal-main) .fellowship-back:hover { background: #fff; }
+#main-content:not(.portal-main) > .page-top {
+  position: relative;
+  isolation: isolate;
+}
+#main-content:not(.portal-main) > .page-top::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: -1;
+  width: 100vw;
+  height: min(26rem, 100%);
+  background:
+    radial-gradient(ellipse 60% 80% at 100% 0%, #ff8ab833, transparent 60%),
+    radial-gradient(ellipse 50% 70% at 0% 100%, #6b5bd21a, transparent 60%),
+    linear-gradient(160deg, #f4eef7 0%, #ebe1f0 100%);
+  transform: translateX(-50%);
+  mask-image: linear-gradient(180deg, #000 55%, transparent);
+  pointer-events: none;
+}
+#main-content:not(.portal-main) > .page-top h1 {
+  color: #190e32;
+  text-wrap: balance;
+}
+#main-content:not(.portal-main) > .page-top > .link:first-child,
+#main-content:not(.portal-main) .fellowship-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: fit-content;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid #d9c9e2;
+  border-radius: 999px;
+  background: #ffffffb3;
+  color: #3c1076;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+#main-content:not(.portal-main) > .page-top > .link:first-child:hover,
+#main-content:not(.portal-main) .fellowship-back:hover {
+  background: #fff;
+}

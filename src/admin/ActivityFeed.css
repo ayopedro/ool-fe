@@ -1,24 +1,134 @@
-.activity-feed { display: grid; margin: 0; padding: 0; list-style: none; }
-.activity-feed li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: .9rem; padding: .95rem 0; }
-.activity-feed li + li { border-top: 1px solid #efeaf2; }
-.activity-icon { position: relative; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border: 1px solid #e3dbe8; border-radius: 50%; background: #faf8fb; color: #4b3a5e; }
-.activity-mark { position: absolute; right: -.3rem; bottom: -.3rem; display: grid; place-items: center; width: 1.15rem; height: 1.15rem; border: 2px solid #fff; border-radius: 50%; color: #fff; }
-.activity-mark.is-add, .activity-mark.is-approve { background: #1f8f5f; }
-.activity-mark.is-edit { background: #5a46b5; }
-.activity-mark.is-remove, .activity-mark.is-decline { background: #c4314b; }
-.activity-mark.is-in { background: #1d6fa8; }
-.activity-body { display: grid; gap: .2rem; min-width: 0; }
-.activity-meta { display: flex; align-items: center; gap: .6rem; margin: 0; color: #766980; font-size: .82rem; }
-.activity-meta strong { color: #4b3a5e; }
-.activity-avatar { display: grid; place-items: center; width: 1.55rem; height: 1.55rem; border-radius: 50%; background: #ece4f3; color: #3c1076; font-size: .62rem; font-weight: 800; }
-.activity-text { margin: 0; color: #281d3d; font-size: .95rem; line-height: 1.45; overflow-wrap: anywhere; }
-.activity-text strong { color: #190e32; }
-.activity-open { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .6rem; color: #766980; }
-.activity-open:hover { background: #f4eff7; color: #3c1076; }
-.activity-mark.is-fail { background: #b45309; }
-.activity-mark.is-view { background: #8a7f93; }
+.activity-feed {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.activity-feed li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.9rem;
+  padding: 0.95rem 0;
+}
+.activity-feed li + li {
+  border-top: 1px solid #efeaf2;
+}
+.activity-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 1px solid #e3dbe8;
+  border-radius: 50%;
+  background: #faf8fb;
+  color: #4b3a5e;
+}
+.activity-mark {
+  position: absolute;
+  right: -0.3rem;
+  bottom: -0.3rem;
+  display: grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  color: #fff;
+}
+.activity-mark.is-add,
+.activity-mark.is-approve {
+  background: #1f8f5f;
+}
+.activity-mark.is-edit {
+  background: #5a46b5;
+}
+.activity-mark.is-remove,
+.activity-mark.is-decline {
+  background: #c4314b;
+}
+.activity-mark.is-in {
+  background: #1d6fa8;
+}
+.activity-body {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+.activity-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  color: #766980;
+  font-size: 0.82rem;
+}
+.activity-meta strong {
+  color: #4b3a5e;
+}
+.activity-avatar {
+  display: grid;
+  place-items: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 50%;
+  background: #ece4f3;
+  color: #3c1076;
+  font-size: 0.62rem;
+  font-weight: 800;
+}
+.activity-text {
+  margin: 0;
+  color: #281d3d;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.activity-text strong {
+  color: #190e32;
+}
+.activity-open {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.6rem;
+  color: #766980;
+}
+.activity-open:hover {
+  background: #f4eff7;
+  color: #3c1076;
+}
+.activity-mark.is-fail {
+  background: #b45309;
+}
+.activity-mark.is-view {
+  background: #8a7f93;
+}
 /* Failed sign-ins and codes: where someone may be stuck. */
-.activity-feed li.is-problem .activity-icon { background: #fff4e5; color: #b45309; }
-.activity-person { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-decoration-color: #c9bcd6; text-underline-offset: 3px; cursor: pointer; }
-.activity-person:hover { color: #3c1076; text-decoration-color: currentColor; }
-.activity-person:focus-visible { outline: 2px solid #6d28a5; outline-offset: 2px; border-radius: 2px; }
+.activity-feed li.is-problem .activity-icon {
+  background: #fff4e5;
+  color: #b45309;
+}
+.activity-person {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: #c9bcd6;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.activity-person:hover {
+  color: #3c1076;
+  text-decoration-color: currentColor;
+}
+.activity-person:focus-visible {
+  outline: 2px solid #6d28a5;
+  outline-offset: 2px;
+  border-radius: 2px;
+}

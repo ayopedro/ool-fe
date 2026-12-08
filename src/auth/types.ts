@@ -1,1 +1,1 @@
-export type Role = 'member' | 'admin'
+export type Role = 'member' | 'admin';

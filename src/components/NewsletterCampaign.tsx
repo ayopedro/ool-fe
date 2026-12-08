@@ -1,148 +1,267 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { toast } from 'sonner'
-import { ApiError } from '../auth/api'
-import { cancelCampaign, getCampaign, retryCampaign, sendNewsletter } from '../newsletter/api'
-import type { Campaign } from '../newsletter/api'
-import type { CampaignRecord } from '../newsletter/campaigns'
-import { useConfirmation } from './Confirmation'
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
+import { ApiError } from '../auth/api';
+import { cancelCampaign, getCampaign, retryCampaign, sendNewsletter } from '../newsletter/api';
+import type { Campaign } from '../newsletter/api';
+import type { CampaignRecord } from '../newsletter/campaigns';
+import { useConfirmation } from './Confirmation';
 
 type Props = {
-  record: CampaignRecord
-  update: (record: CampaignRecord) => void
-  remove: (requestId: string) => void
-  starting: boolean
-}
+  record: CampaignRecord;
+  update: (record: CampaignRecord) => void;
+  remove: (requestId: string) => void;
+  starting: boolean;
+};
 
 function messageFor(failure: unknown) {
-  return failure instanceof Error ? failure.message : 'Something went wrong. Please try again.'
+  return failure instanceof Error ? failure.message : 'Something went wrong. Please try again.';
 }
 
 export function NewsletterCampaign({ record, update, remove, starting }: Props) {
-  const confirm = useConfirmation()
-  const [campaign, setCampaign] = useState<Campaign | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [cancelError, setCancelError] = useState<string | null>(null)
-  const [notFound, setNotFound] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const refreshVersion = useRef(0)
+  const confirm = useConfirmation();
+  const [campaign, setCampaign] = useState<Campaign | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [cancelError, setCancelError] = useState<string | null>(null);
+  const [notFound, setNotFound] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const refreshVersion = useRef(0);
 
   const refresh = useCallback(async () => {
-    const version = ++refreshVersion.current
+    const version = ++refreshVersion.current;
     try {
-      const current = await getCampaign(record.campaignId ?? record.requestId)
-      if (version !== refreshVersion.current) return
-      if (current.id !== record.requestId || current.documentId !== record.documentId || current.revision !== record.revision) {
-        throw new Error('The saved request belongs to a different newsletter. Check delivery before taking further action.')
+      const current = await getCampaign(record.campaignId ?? record.requestId);
+      if (version !== refreshVersion.current) return;
+      if (
+        current.id !== record.requestId ||
+        current.documentId !== record.documentId ||
+        current.revision !== record.revision
+      ) {
+        throw new Error(
+          'The saved request belongs to a different newsletter. Check delivery before taking further action.',
+        );
       }
-      if (!record.campaignId) update({ ...record, campaignId: current.id })
-      setCampaign(current)
-      setNotFound(false)
-      setError(null)
+      if (!record.campaignId) update({ ...record, campaignId: current.id });
+      setCampaign(current);
+      setNotFound(false);
+      setError(null);
     } catch (failure) {
-      if (version !== refreshVersion.current) return
+      if (version !== refreshVersion.current) return;
       if (!record.campaignId && failure instanceof ApiError && failure.status === 404) {
-        setNotFound(true)
-        return
+        setNotFound(true);
+        return;
       }
-      setError(messageFor(failure))
+      setError(messageFor(failure));
     }
-  }, [record, update])
+  }, [record, update]);
 
   useEffect(() => {
-    void refresh()
-    if (campaign?.status === 'completed' || campaign?.status === 'completed_with_unknown' || campaign?.status === 'cancelled') return
-    const timer = window.setInterval(() => { void refresh() }, 5000)
-    return () => window.clearInterval(timer)
-  }, [refresh, campaign?.status])
+    void refresh();
+    if (
+      campaign?.status === 'completed' ||
+      campaign?.status === 'completed_with_unknown' ||
+      campaign?.status === 'cancelled'
+    )
+      return;
+    const timer = window.setInterval(() => {
+      void refresh();
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [refresh, campaign?.status]);
 
   async function resume() {
-    if (busy) return
-    setBusy(true)
-    setError(null)
+    if (busy) return;
+    setBusy(true);
+    setError(null);
     try {
-      const result = await sendNewsletter(record.documentId, record.revision, record.requestId)
-      if (result.campaignId !== record.requestId) throw new Error('The server returned an unexpected campaign ID. Check delivery before sending again.')
-      update({ ...record, campaignId: result.campaignId })
-      setNotFound(false)
-      toast.success('Newsletter campaign started.')
+      const result = await sendNewsletter(record.documentId, record.revision, record.requestId);
+      if (result.campaignId !== record.requestId)
+        throw new Error(
+          'The server returned an unexpected campaign ID. Check delivery before sending again.',
+        );
+      update({ ...record, campaignId: result.campaignId });
+      setNotFound(false);
+      toast.success('Newsletter campaign started.');
     } catch (failure) {
-      setError(`${messageFor(failure)} Check the campaign status or resume this request; do not start a duplicate.`)
-      toast.error('The send request could not be resumed. Check the recovery guidance below.')
-      await refresh()
+      setError(
+        `${messageFor(failure)} Check the campaign status or resume this request; do not start a duplicate.`,
+      );
+      toast.error('The send request could not be resumed. Check the recovery guidance below.');
+      await refresh();
     } finally {
-      setBusy(false)
+      setBusy(false);
     }
   }
 
   async function cancel() {
-    if (busy || !record.campaignId) return
-    if (!await confirm({ message: 'Cancel remaining deliveries? This cannot be undone. Already accepted messages cannot be recalled, and unknown outcomes may already have been delivered and cannot be retried after cancellation.', confirmLabel: 'Cancel deliveries' })) return
-    setBusy(true)
-    setCancelError(null)
+    if (busy || !record.campaignId) return;
+    if (
+      !(await confirm({
+        message:
+          'Cancel remaining deliveries? This cannot be undone. Already accepted messages cannot be recalled, and unknown outcomes may already have been delivered and cannot be retried after cancellation.',
+        confirmLabel: 'Cancel deliveries',
+      }))
+    )
+      return;
+    setBusy(true);
+    setCancelError(null);
     try {
-      await cancelCampaign(record.campaignId)
-      toast.success('Cancellation requested.')
-      await refresh()
+      await cancelCampaign(record.campaignId);
+      toast.success('Cancellation requested.');
+      await refresh();
     } catch (failure) {
-      setCancelError(`${messageFor(failure)} Refresh the campaign status and try again if needed.`)
-      toast.error('Cancellation could not be confirmed. Check the guidance below.')
+      setCancelError(`${messageFor(failure)} Refresh the campaign status and try again if needed.`);
+      toast.error('Cancellation could not be confirmed. Check the guidance below.');
     } finally {
-      setBusy(false)
+      setBusy(false);
     }
   }
 
   async function retryUnknown() {
-    if (busy || !record.campaignId) return
-    if (!record.retryRequestId && !await confirm({ message: 'Some messages may already have been accepted by the provider. Retrying them may send duplicates. Continue?', confirmLabel: 'Retry' })) return
-    setBusy(true)
-    setError(null)
+    if (busy || !record.campaignId) return;
+    if (
+      !record.retryRequestId &&
+      !(await confirm({
+        message:
+          'Some messages may already have been accepted by the provider. Retrying them may send duplicates. Continue?',
+        confirmLabel: 'Retry',
+      }))
+    )
+      return;
+    setBusy(true);
+    setError(null);
     try {
-      const retryRequestId = record.retryRequestId ?? crypto.randomUUID()
-      if (!record.retryRequestId) update({ ...record, retryRequestId })
-      await retryCampaign(record.campaignId, retryRequestId)
-      toast.success('Retry requested.')
-      const { retryRequestId: _, ...next } = record
-      update(next)
-      setCampaign(null)
-      await refresh()
+      const retryRequestId = record.retryRequestId ?? crypto.randomUUID();
+      if (!record.retryRequestId) update({ ...record, retryRequestId });
+      await retryCampaign(record.campaignId, retryRequestId);
+      toast.success('Retry requested.');
+      const { retryRequestId: _, ...next } = record;
+      update(next);
+      setCampaign(null);
+      await refresh();
     } catch (failure) {
-      setError(`${messageFor(failure)} Resume this retry using the same request to avoid duplicate retries.`)
-      toast.error('The retry could not be confirmed. Check the recovery guidance below.')
+      setError(
+        `${messageFor(failure)} Resume this retry using the same request to avoid duplicate retries.`,
+      );
+      toast.error('The retry could not be confirmed. Check the recovery guidance below.');
     } finally {
-      setBusy(false)
+      setBusy(false);
     }
   }
 
   async function dismiss() {
-    const warning = campaign?.status === 'completed' && !record.retryRequestId
-      ? 'Remove this campaign from this browser?'
-      : 'Removing this campaign loses local tracking. Messages may already have been accepted and sending again could create duplicates. Continue?'
-    if (!await confirm({ message: warning, confirmLabel: 'Remove tracking' })) return
+    const warning =
+      campaign?.status === 'completed' && !record.retryRequestId
+        ? 'Remove this campaign from this browser?'
+        : 'Removing this campaign loses local tracking. Messages may already have been accepted and sending again could create duplicates. Continue?';
+    if (!(await confirm({ message: warning, confirmLabel: 'Remove tracking' }))) return;
     try {
-      remove(record.requestId)
-      toast.success('Campaign tracking removed from this browser.')
+      remove(record.requestId);
+      toast.success('Campaign tracking removed from this browser.');
     } catch (failure) {
-      setError(messageFor(failure))
-      toast.error('Campaign tracking could not be removed.')
+      setError(messageFor(failure));
+      toast.error('Campaign tracking could not be removed.');
     }
   }
 
-  return <section className="newsletter-campaign">
-    <h2>Campaign {record.requestId}</h2>
-    <p>Newsletter: {record.documentId}</p>
-    {campaign ? <>
-      <p role="status">Status: {campaign.status.replaceAll('_', ' ')}</p>
-      <p>{campaign.counts.accepted} accepted by the email provider, {campaign.counts.pending} pending, {campaign.counts.sending} sending, {campaign.counts.unknown} unknown, {campaign.counts.skipped} skipped. Acceptance does not guarantee delivery.</p>
-      {campaign.counts.unknown > 0 && <p>{campaign.status === 'cancelled' ? 'Unknown outcomes may already have been accepted and cannot be retried after cancellation.' : 'Unknown outcomes may already have been accepted. Retrying may send duplicates.'}</p>}
-      {campaign.status !== 'cancelled' && (campaign.status === 'completed_with_unknown' || record.retryRequestId) && <button className="btn btn-ghost btn-small" type="button" disabled={busy} onClick={retryUnknown}>{busy ? 'Please wait…' : record.retryRequestId ? 'Resume retry' : 'Retry unknown outcomes'}</button>}
-    </> : <p role="status">{notFound ? 'No campaign found yet. Resume the same request to check or start it safely.' : 'Checking campaign status…'}</p>}
-    {error && <p className="error" role="alert">{error}</p>}
-    {cancelError && <p className="error" role="alert">{cancelError}</p>}
-    <div className="newsletter-campaign-actions">
-      {!record.campaignId && <button className="btn btn-small" type="button" disabled={busy || starting} onClick={resume}>{busy || starting ? 'Please wait…' : 'Resume send request'}</button>}
-      {record.campaignId && campaign && (campaign.status === 'processing' || campaign.status === 'completed_with_unknown') && <button className="newsletter-text-button" type="button" disabled={busy || starting} onClick={cancel}>Cancel remaining deliveries</button>}
-      <button className="newsletter-text-button" type="button" disabled={busy || starting} onClick={() => { void refresh() }}>Refresh status</button>
-      {(campaign?.status === 'completed' || campaign?.status === 'completed_with_unknown' || campaign?.status === 'cancelled' || notFound) && <button className="newsletter-text-button" type="button" disabled={busy || starting} onClick={dismiss}>Remove tracking</button>}
-    </div>
-  </section>
+  return (
+    <section className="newsletter-campaign">
+      <h2>Campaign {record.requestId}</h2>
+      <p>Newsletter: {record.documentId}</p>
+      {campaign ? (
+        <>
+          <p role="status">Status: {campaign.status.replaceAll('_', ' ')}</p>
+          <p>
+            {campaign.counts.accepted} accepted by the email provider, {campaign.counts.pending}{' '}
+            pending, {campaign.counts.sending} sending, {campaign.counts.unknown} unknown,{' '}
+            {campaign.counts.skipped} skipped. Acceptance does not guarantee delivery.
+          </p>
+          {campaign.counts.unknown > 0 && (
+            <p>
+              {campaign.status === 'cancelled'
+                ? 'Unknown outcomes may already have been accepted and cannot be retried after cancellation.'
+                : 'Unknown outcomes may already have been accepted. Retrying may send duplicates.'}
+            </p>
+          )}
+          {campaign.status !== 'cancelled' &&
+            (campaign.status === 'completed_with_unknown' || record.retryRequestId) && (
+              <button
+                className="btn btn-ghost btn-small"
+                type="button"
+                disabled={busy}
+                onClick={retryUnknown}
+              >
+                {busy
+                  ? 'Please wait…'
+                  : record.retryRequestId
+                    ? 'Resume retry'
+                    : 'Retry unknown outcomes'}
+              </button>
+            )}
+        </>
+      ) : (
+        <p role="status">
+          {notFound
+            ? 'No campaign found yet. Resume the same request to check or start it safely.'
+            : 'Checking campaign status…'}
+        </p>
+      )}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      {cancelError && (
+        <p className="error" role="alert">
+          {cancelError}
+        </p>
+      )}
+      <div className="newsletter-campaign-actions">
+        {!record.campaignId && (
+          <button
+            className="btn btn-small"
+            type="button"
+            disabled={busy || starting}
+            onClick={resume}
+          >
+            {busy || starting ? 'Please wait…' : 'Resume send request'}
+          </button>
+        )}
+        {record.campaignId &&
+          campaign &&
+          (campaign.status === 'processing' || campaign.status === 'completed_with_unknown') && (
+            <button
+              className="newsletter-text-button"
+              type="button"
+              disabled={busy || starting}
+              onClick={cancel}
+            >
+              Cancel remaining deliveries
+            </button>
+          )}
+        <button
+          className="newsletter-text-button"
+          type="button"
+          disabled={busy || starting}
+          onClick={() => {
+            void refresh();
+          }}
+        >
+          Refresh status
+        </button>
+        {(campaign?.status === 'completed' ||
+          campaign?.status === 'completed_with_unknown' ||
+          campaign?.status === 'cancelled' ||
+          notFound) && (
+          <button
+            className="newsletter-text-button"
+            type="button"
+            disabled={busy || starting}
+            onClick={dismiss}
+          >
+            Remove tracking
+          </button>
+        )}
+      </div>
+    </section>
+  );
 }

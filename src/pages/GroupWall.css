@@ -1,12 +1,61 @@
-.portal-main > .group-wall { max-width: 70rem; }
-.group-wall-back { display: inline-block; margin-bottom: 1.25rem; }
-.group-wall-hero { position: relative; display: flex; align-items: end; min-height: 20rem; overflow: hidden; border-radius: 1.1rem; background: #200f42; color: #fff; }
-.group-wall-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.group-wall-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #200f42f5 10%, #200f42a8 75%); }
-.group-wall-hero > div { position: relative; z-index: 1; max-width: 48rem; padding: clamp(2rem, 4vw, 3rem); }
-.portal-main .group-wall-hero h1 { margin: 0 0 .8rem; font-size: clamp(2.2rem, 4vw, 3.2rem); }
-.group-wall-hero p { max-width: 60ch; color: #eae0f0; font-size: 1.1rem; }
-.group-wall-hero .group-wall-access { margin-bottom: .7rem; font-size: .9rem; font-weight: 700; }
-.group-wall-notice { margin: 1.25rem 0 2.5rem; color: var(--muted); font-size: .9rem; }
-.group-wall-feed { max-width: 52rem; }
-.group-wall-updates { margin-top: 1rem; }
+.portal-main > .group-wall {
+  max-width: 70rem;
+}
+.group-wall-back {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+}
+.group-wall-hero {
+  position: relative;
+  display: flex;
+  align-items: end;
+  min-height: 20rem;
+  overflow: hidden;
+  border-radius: 1.1rem;
+  background: #200f42;
+  color: #fff;
+}
+.group-wall-hero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.group-wall-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #200f42f5 10%, #200f42a8 75%);
+}
+.group-wall-hero > div {
+  position: relative;
+  z-index: 1;
+  max-width: 48rem;
+  padding: clamp(2rem, 4vw, 3rem);
+}
+.portal-main .group-wall-hero h1 {
+  margin: 0 0 0.8rem;
+  font-size: clamp(2.2rem, 4vw, 3.2rem);
+}
+.group-wall-hero p {
+  max-width: 60ch;
+  color: #eae0f0;
+  font-size: 1.1rem;
+}
+.group-wall-hero .group-wall-access {
+  margin-bottom: 0.7rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.group-wall-notice {
+  margin: 1.25rem 0 2.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.group-wall-feed {
+  max-width: 52rem;
+}
+.group-wall-updates {
+  margin-top: 1rem;
+}

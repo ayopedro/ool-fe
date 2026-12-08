@@ -1,6 +1,29 @@
-.calendar-page { padding-bottom: clamp(3rem, 6vw, 5rem); }
-.portal-calendar { padding-bottom: 2rem; }
-.portal-calendar-header { display: flex; align-items: center; gap: 1rem; margin: 1.25rem 0 1.5rem; }
-.portal-calendar-header > span { display: grid; place-items: center; flex-shrink: 0; width: 3.25rem; height: 3.25rem; border-radius: 1rem; background: #efe7f7; color: #4a1a85; }
-.portal-main .portal-calendar-header h1 { margin: 0 0 .25rem; }
-.portal-calendar-header p { margin: 0; color: #60516d; }
+.calendar-page {
+  padding-bottom: clamp(3rem, 6vw, 5rem);
+}
+.portal-calendar {
+  padding-bottom: 2rem;
+}
+.portal-calendar-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.25rem 0 1.5rem;
+}
+.portal-calendar-header > span {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 1rem;
+  background: #efe7f7;
+  color: #4a1a85;
+}
+.portal-main .portal-calendar-header h1 {
+  margin: 0 0 0.25rem;
+}
+.portal-calendar-header p {
+  margin: 0;
+  color: #60516d;
+}

@@ -1,29 +1,45 @@
-import { authenticatedRequest } from '../auth/session'
+import { authenticatedRequest } from '../auth/session';
 
-export type RosterAssignment = { date: string; role: string; memberId: string; name?: string }
+export type RosterAssignment = {
+  date: string;
+  role: string;
+  memberId: string;
+  name?: string;
+};
 export type Roster = {
-  month: string
-  exists: boolean
-  roles: string[]
-  dates: string[]
-  notes: string | null
-  assignments: RosterAssignment[]
-  updatedAt: string | null
-}
+  month: string;
+  exists: boolean;
+  roles: string[];
+  dates: string[];
+  notes: string | null;
+  assignments: RosterAssignment[];
+  updatedAt: string | null;
+};
 
 /** The department or group a rota belongs to. */
-export type RosterTeam = { kind: 'departments' | 'groups'; id: string }
+export type RosterTeam = { kind: 'departments' | 'groups'; id: string };
 
-const path = (team: RosterTeam, month: string) => `${team.kind}/${encodeURIComponent(team.id)}/rosters/${encodeURIComponent(month)}`
+const path = (team: RosterTeam, month: string) =>
+  `${team.kind}/${encodeURIComponent(team.id)}/rosters/${encodeURIComponent(month)}`;
 
 export function getRoster(team: RosterTeam, month: string) {
-  return authenticatedRequest<Roster>(path(team, month))
+  return authenticatedRequest<Roster>(path(team, month));
 }
 
-export function saveRoster(team: RosterTeam, month: string, body: { roles: string[]; dates: string[]; assignments: RosterAssignment[]; notes: string | null; notify: boolean }) {
-  return authenticatedRequest<Roster>(path(team, month), 'PUT', body)
+export function saveRoster(
+  team: RosterTeam,
+  month: string,
+  body: {
+    roles: string[];
+    dates: string[];
+    assignments: RosterAssignment[];
+    notes: string | null;
+    notify: boolean;
+  },
+) {
+  return authenticatedRequest<Roster>(path(team, month), 'PUT', body);
 }
 
 export function deleteRoster(team: RosterTeam, month: string) {
-  return authenticatedRequest<null>(path(team, month), 'DELETE')
+  return authenticatedRequest<null>(path(team, month), 'DELETE');
 }

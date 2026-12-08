@@ -1,4 +1,20 @@
 /* Upcoming / Past / All on the events table. */
-.admin-events-view { justify-content: flex-end; }
-.admin-events-count { display: inline-grid; place-items: center; min-width: 1.4rem; height: 1.4rem; margin-left: .45rem; padding: 0 .35rem; border-radius: 999px; background: #efe7f6; color: #3c1076; font-size: .72rem; }
-.admin-events-view button[aria-pressed='true'] .admin-events-count { background: rgba(255, 255, 255, .22); color: inherit; }
+.admin-events-view {
+  justify-content: flex-end;
+}
+.admin-events-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  margin-left: 0.45rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: #efe7f6;
+  color: #3c1076;
+  font-size: 0.72rem;
+}
+.admin-events-view button[aria-pressed='true'] .admin-events-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: inherit;
+}

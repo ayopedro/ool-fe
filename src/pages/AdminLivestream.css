@@ -1,9 +1,43 @@
-.livestream-settings { max-width: 46rem; }
-.livestream-intro { max-width: 65ch; color: var(--muted); margin-bottom: 1.5rem; }
-.livestream-settings .cms-notice { padding: 1rem; background: var(--bg-2); border: 1px solid var(--line); border-radius: .6rem; }
-.livestream-form { display: grid; gap: .75rem; margin-top: 2rem; }
-.livestream-form .btn { justify-self: start; }
-.livestream-toggle { display: flex; align-items: flex-start; gap: .75rem; padding: 1.25rem 0; cursor: pointer; }
-.livestream-toggle input { width: 1.25rem; height: 1.25rem; margin-top: .2rem; accent-color: var(--gold); }
-.livestream-toggle span span { display: block; font-weight: 400; }
-.livestream-form button:disabled { opacity: .5; cursor: not-allowed; }
+.livestream-settings {
+  max-width: 46rem;
+}
+.livestream-intro {
+  max-width: 65ch;
+  color: var(--muted);
+  margin-bottom: 1.5rem;
+}
+.livestream-settings .cms-notice {
+  padding: 1rem;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+}
+.livestream-form {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+.livestream-form .btn {
+  justify-self: start;
+}
+.livestream-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1.25rem 0;
+  cursor: pointer;
+}
+.livestream-toggle input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.2rem;
+  accent-color: var(--gold);
+}
+.livestream-toggle span span {
+  display: block;
+  font-weight: 400;
+}
+.livestream-form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

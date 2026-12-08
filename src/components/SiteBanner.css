@@ -1,14 +1,84 @@
-.site-banner { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; padding: .75rem clamp(1rem, 4vw, 2rem); background: linear-gradient(90deg, #1b1446, #4a1a85 60%, #a0227a); color: #fff; font-size: .95rem; animation: site-banner-in .3s ease-out; }
-.site-banner.is-celebration { background: linear-gradient(90deg, #a3203a, #c92f45 50%, #c83a7c); }
-.site-banner.is-urgent { background: linear-gradient(90deg, #7d1f1f, #a8322d); }
-.site-banner p { flex: 1 1 18rem; margin: 0; font-weight: 600; line-height: 1.45; }
-.site-banner-icon { display: grid; place-items: center; flex-shrink: 0; width: 2rem; height: 2rem; border-radius: 50%; background: rgb(255 255 255 / .16); }
-.site-banner-link { flex-shrink: 0; padding: .4rem .9rem; border-radius: 999px; background: #fff; color: #1f0f3e; font-size: .85rem; font-weight: 800; text-decoration: none; }
-.site-banner.is-celebration .site-banner-link { color: #8a1a36; }
-.site-banner.is-urgent .site-banner-link { color: #7d1f1f; }
-.site-banner-link:hover { box-shadow: 0 0 0 3px rgb(255 255 255 / .3); }
-.site-banner-close { display: grid; place-items: center; flex-shrink: 0; width: 2rem; height: 2rem; margin-left: auto; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; opacity: .85; }
-.site-banner-close:hover { background: rgb(255 255 255 / .16); opacity: 1; }
-.portal-main > .site-banner, .portal-content > .site-banner { border-radius: .9rem; }
-@keyframes site-banner-in { from { opacity: 0; transform: translateY(-.4rem); } }
-@media (prefers-reduced-motion: reduce) { .site-banner { animation: none; } }
+.site-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  padding: 0.75rem clamp(1rem, 4vw, 2rem);
+  background: linear-gradient(90deg, #1b1446, #4a1a85 60%, #a0227a);
+  color: #fff;
+  font-size: 0.95rem;
+  animation: site-banner-in 0.3s ease-out;
+}
+.site-banner.is-celebration {
+  background: linear-gradient(90deg, #a3203a, #c92f45 50%, #c83a7c);
+}
+.site-banner.is-urgent {
+  background: linear-gradient(90deg, #7d1f1f, #a8322d);
+}
+.site-banner p {
+  flex: 1 1 18rem;
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.site-banner-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.16);
+}
+.site-banner-link {
+  flex-shrink: 0;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #1f0f3e;
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+.site-banner.is-celebration .site-banner-link {
+  color: #8a1a36;
+}
+.site-banner.is-urgent .site-banner-link {
+  color: #7d1f1f;
+}
+.site-banner-link:hover {
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.3);
+}
+.site-banner-close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  margin-left: auto;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.85;
+}
+.site-banner-close:hover {
+  background: rgb(255 255 255 / 0.16);
+  opacity: 1;
+}
+.portal-main > .site-banner,
+.portal-content > .site-banner {
+  border-radius: 0.9rem;
+}
+@keyframes site-banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.4rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-banner {
+    animation: none;
+  }
+}

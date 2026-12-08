@@ -1,14 +1,14 @@
-import { useAuth } from '../auth/useAuth'
-import { LiveAdminDirectory } from '../members/LiveAdminMembers'
-import { AdminOverviewDashboard } from './AdminOverviewDashboard'
-import './AdminDashboard.css'
+import { useAuth } from '../auth/useAuth';
+import { LiveAdminDirectory } from '../members/LiveAdminMembers';
+import { AdminOverviewDashboard } from './AdminOverviewDashboard';
+import './AdminDashboard.css';
 
 export function AdminOverview() {
-  const { user } = useAuth()
-  return <AdminOverviewDashboard key={user?.id ?? 'anonymous'} />
+  const { user } = useAuth();
+  return <AdminOverviewDashboard key={user?.id ?? 'anonymous'} />;
 }
 
 export function AdminMembers() {
-  const { user } = useAuth()
-  return <LiveAdminDirectory key={user?.id ?? 'anonymous'} />
+  const { user } = useAuth();
+  return <LiveAdminDirectory key={user?.id ?? 'anonymous'} />;
 }

@@ -1,34 +1,226 @@
-.roster-section { display: grid; gap: .65rem; }
-.roster-section + .roster-section { margin-top: 1.4rem; padding-top: 1.25rem; border-top: 1px solid #f0edf2; }
-.app-modal .roster-section h3 { display: flex; align-items: center; gap: .5rem; margin: 0; color: #190e32; font: 800 .75rem var(--sans); letter-spacing: .08em; text-transform: uppercase; }
-.roster-section h3 { display: flex; align-items: center; gap: .5rem; }
-.roster-section h3 span { display: grid; flex: none; width: auto; place-items: center; min-width: 1.4rem; height: 1.4rem; padding: 0 .4rem; border-radius: 999px; background: #f0e8f4; color: #3c1076; font-size: .72rem; letter-spacing: 0; }
-.roster-list { display: grid; margin: 0; padding: 0; border: 1px solid #e8e3eb; border-radius: .9rem; list-style: none; overflow: hidden; }
-.roster-list li { display: flex; align-items: center; gap: .75rem; min-height: 3.5rem; padding: .5rem .6rem .5rem .75rem; background: #fff; }
-.roster-list li + li { border-top: 1px solid #f1eef3; }
-.roster-avatar { display: grid; place-items: center; flex-shrink: 0; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: #ede4f2; color: #341168; font-size: .75rem; font-weight: 800; }
-.roster-name { display: grid; flex: 1; min-width: 0; }
-.roster-name strong { overflow: hidden; color: #281d3d; font-size: .93rem; text-overflow: ellipsis; white-space: nowrap; }
-.roster-name small { color: #766980; font-size: .78rem; }
-.roster-actions { display: flex; flex-shrink: 0; gap: .35rem; }
-.roster-button { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 1px solid #dfd7e3; border-radius: 50%; background: #fff; color: #493a5c; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
-.roster-button:hover:not(:disabled) { border-color: #3c1076; background: #f3eef6; color: #3c1076; }
-.roster-button-add:not(:disabled) { border-color: #3c1076; background: #3c1076; color: #fff; }
-.roster-button-add:hover:not(:disabled) { background: #2a0b5d; color: #fff; }
-.roster-button-danger:hover:not(:disabled) { border-color: #c4314b; background: #fbeef0; color: #a62232; }
-.roster-button:disabled { opacity: .45; cursor: not-allowed; }
-.roster-button:focus-visible { outline: 3px solid #6d28a5; outline-offset: 2px; }
-.roster-empty { padding: .9rem 1rem; border: 1px dashed #dcd3e2; border-radius: .9rem; color: #766980; font-size: .9rem; }
-.roster-search { display: flex; gap: .5rem; }
-.roster-search-field { position: relative; display: flex; flex: 1; align-items: center; min-width: 0; }
-.roster-search-field svg { position: absolute; left: .85rem; color: #766980; pointer-events: none; }
-.app-modal .roster-search-field input { width: 100%; min-height: 2.75rem; padding: .55rem .9rem .55rem 2.5rem; border: 1px solid #d8cfdd; border-radius: 999px; background: #fff; font-size: .95rem; }
-.roster-search button { flex-shrink: 0; min-height: 2.75rem; padding: 0 1.1rem; border: 0; border-radius: 999px; background: #3c1076; color: #fff; font: 700 .88rem var(--sans); cursor: pointer; }
-.roster-search button:hover:not(:disabled) { background: #2a0b5d; }
-.roster-search button:disabled { opacity: .6; cursor: not-allowed; }
-.roster-pager { display: flex; align-items: center; justify-content: center; gap: .75rem; color: #60516d; font-size: .85rem; }
-.roster-pager button { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 1px solid #dfd7e3; border-radius: 50%; background: #fff; color: #493a5c; cursor: pointer; }
-.roster-pager button:disabled { opacity: .4; cursor: not-allowed; }
-.roster-status { color: #766980; font-size: .88rem; }
-.roster-status button { margin-left: .35rem; padding: 0; border: 0; background: none; color: #3c1076; font: 700 .88rem var(--sans); text-decoration: underline; cursor: pointer; }
-@media (prefers-reduced-motion: reduce) { .roster-button { transition: none; } }
+.roster-section {
+  display: grid;
+  gap: 0.65rem;
+}
+.roster-section + .roster-section {
+  margin-top: 1.4rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #f0edf2;
+}
+.app-modal .roster-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: #190e32;
+  font: 800 0.75rem var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.roster-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.roster-section h3 span {
+  display: grid;
+  flex: none;
+  width: auto;
+  place-items: center;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: #f0e8f4;
+  color: #3c1076;
+  font-size: 0.72rem;
+  letter-spacing: 0;
+}
+.roster-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #e8e3eb;
+  border-radius: 0.9rem;
+  list-style: none;
+  overflow: hidden;
+}
+.roster-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.5rem 0.6rem 0.5rem 0.75rem;
+  background: #fff;
+}
+.roster-list li + li {
+  border-top: 1px solid #f1eef3;
+}
+.roster-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: #ede4f2;
+  color: #341168;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+.roster-name {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.roster-name strong {
+  overflow: hidden;
+  color: #281d3d;
+  font-size: 0.93rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.roster-name small {
+  color: #766980;
+  font-size: 0.78rem;
+}
+.roster-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.35rem;
+}
+.roster-button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid #dfd7e3;
+  border-radius: 50%;
+  background: #fff;
+  color: #493a5c;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+.roster-button:hover:not(:disabled) {
+  border-color: #3c1076;
+  background: #f3eef6;
+  color: #3c1076;
+}
+.roster-button-add:not(:disabled) {
+  border-color: #3c1076;
+  background: #3c1076;
+  color: #fff;
+}
+.roster-button-add:hover:not(:disabled) {
+  background: #2a0b5d;
+  color: #fff;
+}
+.roster-button-danger:hover:not(:disabled) {
+  border-color: #c4314b;
+  background: #fbeef0;
+  color: #a62232;
+}
+.roster-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.roster-button:focus-visible {
+  outline: 3px solid #6d28a5;
+  outline-offset: 2px;
+}
+.roster-empty {
+  padding: 0.9rem 1rem;
+  border: 1px dashed #dcd3e2;
+  border-radius: 0.9rem;
+  color: #766980;
+  font-size: 0.9rem;
+}
+.roster-search {
+  display: flex;
+  gap: 0.5rem;
+}
+.roster-search-field {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+}
+.roster-search-field svg {
+  position: absolute;
+  left: 0.85rem;
+  color: #766980;
+  pointer-events: none;
+}
+.app-modal .roster-search-field input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.9rem 0.55rem 2.5rem;
+  border: 1px solid #d8cfdd;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.95rem;
+}
+.roster-search button {
+  flex-shrink: 0;
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: #3c1076;
+  color: #fff;
+  font: 700 0.88rem var(--sans);
+  cursor: pointer;
+}
+.roster-search button:hover:not(:disabled) {
+  background: #2a0b5d;
+}
+.roster-search button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.roster-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  color: #60516d;
+  font-size: 0.85rem;
+}
+.roster-pager button {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid #dfd7e3;
+  border-radius: 50%;
+  background: #fff;
+  color: #493a5c;
+  cursor: pointer;
+}
+.roster-pager button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.roster-status {
+  color: #766980;
+  font-size: 0.88rem;
+}
+.roster-status button {
+  margin-left: 0.35rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #3c1076;
+  font: 700 0.88rem var(--sans);
+  text-decoration: underline;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .roster-button {
+    transition: none;
+  }
+}
