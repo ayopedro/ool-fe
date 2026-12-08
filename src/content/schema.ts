@@ -1,4 +1,12 @@
-import { type Field, articleFields, ministryFields } from './schemaFields';
+import {
+  type Field,
+  articleFields,
+  csrFields,
+  eventFields,
+  groupFields,
+  ministryFields,
+  serviceFields,
+} from './schemaFields';
 export type Section =
   | 'posts'
   | 'events'
@@ -36,31 +44,7 @@ export const sections: Record<Section, { label: string; singular: string; fields
   csr: {
     label: 'CSR initiatives',
     singular: 'CSR initiative',
-    fields: [
-      { key: 'title', label: 'Name' },
-      { key: 'summary', label: 'Short summary' },
-      {
-        key: 'description',
-        label: 'About it',
-        type: 'textarea',
-        optional: true,
-      },
-      { key: 'when', label: 'When it happens', optional: true },
-      {
-        key: 'howToHelp',
-        label: 'How people can help',
-        type: 'textarea',
-        optional: true,
-      },
-      {
-        key: 'link',
-        label: 'Website',
-        type: 'url',
-        optional: true,
-        hint: 'Its own website, if it has one.',
-      },
-      { key: 'linkLabel', label: 'Website button text', optional: true },
-    ],
+    fields: csrFields,
   },
   pastorDesk: {
     label: 'Pastor’s desk',
@@ -75,43 +59,7 @@ export const sections: Record<Section, { label: string; singular: string; fields
   events: {
     label: 'Events & notices',
     singular: 'event',
-    fields: [
-      { key: 'title', label: 'Title' },
-      { key: 'date', label: 'Date', type: 'date' },
-      { key: 'times', label: 'Time' },
-      {
-        key: 'description',
-        label: 'Details',
-        type: 'textarea',
-        optional: true,
-      },
-      {
-        key: 'image',
-        label: 'Event image URL',
-        type: 'url',
-        optional: true,
-        hint: 'Use an image you have permission to share.',
-      },
-      {
-        key: 'imageAlt',
-        label: 'Image description',
-        optional: true,
-        hint: 'Describe important information in the image; leave blank if decorative.',
-      },
-      {
-        key: 'calendarUrl',
-        label: 'Calendar link',
-        type: 'url',
-        optional: true,
-        hint: 'Use a link created for this event with its correct date and time.',
-      },
-      {
-        key: 'registrationUrl',
-        label: 'Registration link',
-        type: 'url',
-        optional: true,
-      },
-    ],
+    fields: eventFields,
   },
   messages: {
     label: 'Monthly message',
@@ -125,26 +73,7 @@ export const sections: Record<Section, { label: string; singular: string; fields
   groups: {
     label: 'Groups',
     singular: 'group',
-    fields: [
-      ...ministryFields,
-      { key: 'audience', label: 'Who the group is for', optional: true },
-      {
-        key: 'access',
-        label: 'Group type',
-        type: 'select',
-        optional: true,
-        options: [
-          { value: '', label: 'Not specified' },
-          { value: 'open', label: 'Open group' },
-          { value: 'closed', label: 'Closed group (approval required)' },
-          {
-            value: 'information-only',
-            label: 'Information only (no membership)',
-          },
-        ],
-        hint: 'This controls the public description. Membership and approvals require a backend.',
-      },
-    ],
+    fields: groupFields,
   },
   departments: {
     label: 'Departments',
@@ -154,27 +83,7 @@ export const sections: Record<Section, { label: string; singular: string; fields
   services: {
     label: 'Service times',
     singular: 'service',
-    fields: [
-      { key: 'name', label: 'Name' },
-      {
-        key: 'day',
-        label: 'Day',
-        optional: true,
-        hint: 'For example: Sundays, Wednesdays or Fridays.',
-      },
-      {
-        key: 'times',
-        label: 'Times',
-        type: 'textarea',
-        hint: 'One time per line.',
-      },
-      {
-        key: 'exception',
-        label: 'Attendance exception',
-        optional: true,
-        hint: 'Only add this when the service is not both in person and online.',
-      },
-    ],
+    fields: serviceFields,
   },
   hymns: {
     label: 'Hymns',
