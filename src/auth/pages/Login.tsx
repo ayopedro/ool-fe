@@ -5,15 +5,16 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Eye, EyeOff, LockKeyhole, Mail, UsersRound } from 'lucide-react';
+import { ArrowLeft, UsersRound } from 'lucide-react';
 import { gsap } from 'gsap';
 import { useAuth } from '../useAuth';
 import { isAdmin } from '../permissions';
 import { GoogleSignIn } from '../components/GoogleSignIn';
 import { googleSignInEnabled } from '../googleConfig';
-import { emailField, PASSWORD_CHANGED_NOTICE } from '../formSchemas';
+import { emailField } from '../formSchemas';
+import { loginNotice, loginReturnTo } from '../loginState';
 import { applyServerErrors, formErrorMessage } from '../formErrors';
-import { FormError } from '../../components/FormError';
+import { LoginFields } from '../components/LoginFields';
 import './Login.css';
 import { AuthWelcome } from '../components/AuthWelcome';
 import { errorMessage } from '../../lib/errors';
@@ -29,66 +30,8 @@ export function Login() {
   const { login, user, loading, error: sessionError, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const state: unknown = location.state;
-  const returnTo =
-    state &&
-    typeof state === 'object' &&
-    'returnTo' in state &&
-    typeof state.returnTo === 'string' &&
-    (/^\/(?:fellowships|groups|quiz)\/[^/?#]+$/.test(state.returnTo) ||
-      /^\/portal\/bible(?:\/[A-Za-z0-9]+\.[0-9A-Za-z]+(?:\.[0-9-]+)?)?$/.test(state.returnTo) ||
-      [
-        '/admin',
-        '/admin/members',
-        '/admin/events',
-        '/admin/departments',
-        '/admin/email-settings',
-        '/admin/announcements',
-        '/admin/newsletter',
-        '/admin/fellowship-manual',
-        '/admin/sunday-school/manual',
-        '/admin/access',
-        '/admin/audit',
-        '/admin/homepage',
-        '/admin/groups',
-        '/portal',
-        '/portal/notifications',
-        '/portal/profile',
-        '/portal/delete-account',
-        '/portal/people',
-        '/portal/community',
-        '/portal/counselling',
-        '/portal/testimony',
-        '/admin/testimonies',
-        '/portal/groups',
-        '/portal/departments',
-        '/portal/fellowships',
-        '/portal/prayer-wall',
-        '/portal/recognition-feedback',
-        '/portal/celebrations',
-        '/portal/calendar',
-        '/portal/sunday-school',
-        '/portal/trivia',
-        '/admin/trivia',
-        '/admin/quizzes',
-        '/portal/ask',
-        '/portal/question-bank',
-        '/admin/question-bank',
-        '/help-bank',
-        '/help-bank/offer',
-        '/help-bank/request',
-        '/help-bank/activity',
-        '/admin/help-bank',
-      ].includes(state.returnTo))
-      ? state.returnTo
-      : undefined;
-  const notice =
-    state &&
-    typeof state === 'object' &&
-    'notice' in state &&
-    state.notice === PASSWORD_CHANGED_NOTICE
-      ? state.notice
-      : undefined;
+  const returnTo = loginReturnTo(location.state);
+  const notice = loginNotice(location.state);
   const {
     register,
     handleSubmit,
@@ -100,7 +43,6 @@ export function Login() {
     defaultValues: { email: '', password: '' },
   });
   const [busy, setBusy] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
 
   async function submit({ email, password }: LoginValues) {
     if (busy) return;
@@ -187,53 +129,7 @@ export function Login() {
           </>
         ) : (
           <>
-            <label>
-              Email address
-              <span className="auth-input">
-                <Mail size={18} aria-hidden="true" />
-                <input
-                  {...register('email')}
-                  type="email"
-                  aria-invalid={Boolean(errors.email)}
-                  aria-describedby={errors.email ? 'login-email-error' : undefined}
-                  required
-                  maxLength={320}
-                  autoComplete="email"
-                  placeholder="you@example.com"
-                />
-              </span>
-              <FormError id="login-email-error" message={errors.email?.message} />
-            </label>
-            <label>
-              Password
-              <span className="auth-input">
-                <LockKeyhole size={18} aria-hidden="true" />
-                <input
-                  {...register('password')}
-                  type={showPassword ? 'text' : 'password'}
-                  aria-invalid={Boolean(errors.password)}
-                  aria-describedby={errors.password ? 'login-password-error' : undefined}
-                  required
-                  maxLength={1024}
-                  autoComplete="current-password"
-                  placeholder="Your password"
-                />
-                <button
-                  className="auth-reveal"
-                  type="button"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  aria-pressed={showPassword}
-                  onClick={() => setShowPassword((value) => !value)}
-                >
-                  {showPassword ? (
-                    <EyeOff size={18} aria-hidden="true" />
-                  ) : (
-                    <Eye size={18} aria-hidden="true" />
-                  )}
-                </button>
-              </span>
-              <FormError id="login-password-error" message={errors.password?.message} />
-            </label>
+            <LoginFields register={register} errors={errors} />
             <p className="auth-preview-link auth-forgot">
               <Link to="/forgot-password">Forgot password?</Link>
             </p>
