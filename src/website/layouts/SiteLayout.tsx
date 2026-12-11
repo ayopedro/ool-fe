@@ -8,6 +8,7 @@ import { church } from '../../common/data/site';
 import { churchLogo, churchLogoAlt } from '../../common/data/homeContent';
 import { useContent } from '../../common/content/ContentContext';
 import { SiteNavigation } from './SiteNavigation';
+import { footerSections } from './siteSections';
 import { useSiteMotion } from '../hooks/useSiteMotion';
 import './SiteMotion.css';
 
@@ -60,26 +61,29 @@ export function SiteLayout() {
                 Plan your visit <ArrowRight size={18} aria-hidden="true" />
               </Link>
             </div>
-            <div className="footer-details">
-              <nav className="footer-links" aria-label="Footer navigation">
-                <h2>Explore</h2>
-                <Link to="/groups">
-                  Explore groups <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-                <Link to="/newsletter">
-                  Newsletter <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-              </nav>
-              <div className="footer-contact">
-                <h2>Find us</h2>
-                <strong>
-                  {church.name}, {church.location}
-                </strong>
-                <address>{church.address}</address>
-                <ChurchPhoneLink />
-              </div>
+            <div className="footer-contact">
+              <h2>Find us</h2>
+              <strong>
+                {church.name}, {church.location}
+              </strong>
+              <address>{church.address}</address>
+              <ChurchPhoneLink />
             </div>
           </div>
+          <nav className="footer-links" aria-label="Footer navigation">
+            {footerSections.map((section) => (
+              <div key={section.title}>
+                <h2>{section.title}</h2>
+                <ul>
+                  {section.links.map((link) => (
+                    <li key={link.to}>
+                      <Link to={link.to}>{link.label}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
           <div className="footer-affiliation">
             <img src={churchLogo} alt={churchLogoAlt} width="88" height="88" />
             <div>
@@ -100,6 +104,7 @@ export function SiteLayout() {
             </Link>
             <p>
               A parish of The Redeemed Christian Church of God · Est. {church.since} ·{' '}
+              <Link to="/login">Sign in to Oasis Connect</Link> ·{' '}
               <Link to="/privacy">Privacy policy</Link> · <Link to="/terms">Terms of use</Link>
             </p>
           </div>

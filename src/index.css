@@ -224,27 +224,31 @@ ol {
 .footer-button:hover {
   background: #fff;
 }
-.footer-details {
-  display: grid;
-  grid-template-columns: 0.8fr 1fr;
-  gap: 2.5rem;
-  align-content: end;
+.footer-contact {
+  align-self: end;
 }
-.footer-details h2 {
+.footer-links {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2rem;
+  padding: 2.5rem 0 clamp(3rem, 6vw, 4.5rem);
+  border-top: 1px solid rgb(255 255 255 / 0.14);
+}
+.footer-links ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.footer-links h2,
+.footer-contact h2 {
   margin: 0 0 1.2rem;
   color: #c9b7d3;
   font: 700 0.85rem var(--sans);
 }
-.footer-links {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
 .footer-links a {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
-  min-height: 2.5rem;
+  min-height: 2.25rem;
   color: #fff;
   font-weight: 600;
 }
@@ -434,8 +438,8 @@ form :is(input, textarea, select)[aria-invalid='true'] {
     grid-template-columns: 1fr;
     gap: 3rem;
   }
-  .footer-details {
-    gap: 2rem;
+  .footer-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (prefers-reduced-motion: reduce) {

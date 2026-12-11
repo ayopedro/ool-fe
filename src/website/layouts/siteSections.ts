@@ -120,3 +120,47 @@ export const sections = [
   { title: 'Get involved', items: getInvolved },
   { title: 'Care & support', items: support },
 ];
+
+/** The footer's links: the pages people look for most, five to a column. */
+export const footerSections = [
+  {
+    title: 'Visit us',
+    links: [
+      { to: '/new', label: "I'm new here" },
+      { to: '/visit', label: 'Plan your visit' },
+      { to: '/about', label: 'About us' },
+      { to: '/pastors', label: 'Our leaders' },
+      { to: '/gallery', label: 'Gallery' },
+    ],
+  },
+  {
+    title: 'Watch & read',
+    links: [
+      { to: '/live', label: 'Watch online' },
+      { to: '/messages', label: 'Messages & media' },
+      { to: '/bulletins', label: 'Sunday bulletins' },
+      { to: '/devotionals', label: 'Devotionals' },
+      { to: '/newsletter', label: 'Newsletter' },
+    ],
+  },
+  {
+    title: 'Get involved',
+    links: [
+      { to: '/groups', label: 'Groups' },
+      { to: '/fellowships', label: 'House fellowships' },
+      { to: '/departments', label: 'Departments' },
+      { to: '/events', label: 'Events' },
+      { to: '/give', label: 'Give' },
+    ],
+  },
+  {
+    title: 'Care & support',
+    links: [
+      { to: '/prayer', label: 'Prayer request' },
+      { to: '/counselling', label: 'Talk to someone' },
+      { to: '/ask', label: 'Ask a question' },
+      { to: '/testimony', label: 'Share a testimony' },
+      { to: '/help-bank', label: 'Help Bank' },
+    ],
+  },
+];
