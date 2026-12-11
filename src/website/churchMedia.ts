@@ -8,9 +8,17 @@ export const albums = [
   ['16th Year Anniversary', 'OOL_16th-169.jpg', '6'],
 ];
 
-export const leaders = [
-  ['Pastor Temi Oloruntuyi', 'Parish Pastor', 'WhatsApp-Image-2023-01-08-at-3.31.47-PM.jpeg'],
-  ['Pastor Mrs. Yemi Oloruntuyi', 'Pastor', 'WhatsApp-Image-2023-01-08-at-3.34.55-PM.jpeg'],
-  ['Minister Ife Abimbola', 'Minister', 'WhatsApp-Image-2023-01-08-at-3.46.35-PM.jpeg'],
-  ['Deacon Morenikeji Bello', 'Deacon', 'WhatsApp-Image-2023-01-08-at-6.54.35-PM.jpeg'],
-];
+/** The church's leaders, in the order they're shown. Only the parish pastor has a role under their name. Photos are cropped to 4:5 at 800 × 1000. */
+export const leaders: { name: string; role?: string; image: string }[] = [
+  { name: 'Pastor Temi Oloruntuyi', role: 'Parish Pastor', image: 'pst-temi.jpg' },
+  { name: 'Pastor Yemi Oloruntuyi', image: 'mummy-pastor.jpg' },
+  { name: 'Pastor Olateju Coker', image: 'pst-coker.jpg' },
+  { name: 'Pastor Sunday Ebeye', image: 'pst-ebeye.jpg' },
+  { name: 'Pastor Morenikeji Bello', image: 'pst-bello.jpg' },
+  { name: 'Deacon Ife Abimbola', image: 'dcn-ife-abimbola.jpg' },
+  { name: 'Deaconess Tosin Abimbola', image: 'dcns-tosin-abimbola.jpg' },
+  { name: 'Minister Toriola Coker', image: 'min-toriola.jpg' },
+  { name: 'Dr. Ayo Itobi', image: 'dr-ayo-itobi.jpg' },
+  { name: 'Dr. Emmanuel Ekpo', image: 'dr-ekpo.jpg' },
+  { name: 'Dr. Solomon Oladele', image: 'dr-oladele.jpg' },
+].map((leader) => ({ ...leader, image: `/assets/leaders/${leader.image}` }));

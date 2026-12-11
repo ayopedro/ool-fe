@@ -1,5 +1,5 @@
 import { NewTabIndicator } from '../../common/components/NewTabIndicator';
-import { leaders, uploads } from '../churchMedia';
+import { leaders } from '../churchMedia';
 import '../../common/site/pages/ChurchPages.css';
 
 export function Pastors() {
@@ -23,11 +23,11 @@ export function Pastors() {
           </a>
         </div>
         <div className="leader-grid">
-          {leaders.map(([name, role, image]) => (
+          {leaders.map(({ name, role, image }) => (
             <article key={name}>
-              <img src={`${uploads}/2023/01/${image}`} alt={name} loading="lazy" />
+              <img src={image} alt={name} width="800" height="1000" loading="lazy" />
               <h3>{name}</h3>
-              <p className="muted">{role}</p>
+              {role && <p className="muted">{role}</p>}
             </article>
           ))}
         </div>
