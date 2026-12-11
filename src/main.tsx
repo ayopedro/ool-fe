@@ -3,10 +3,10 @@ import { createRoot } from 'react-dom/client';
 import './index.css';
 import App from './App.tsx';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { queryClient } from './lib/queryClient';
+import { queryClient } from './common/lib/queryClient';
 
 if (import.meta.env.VITE_TELEMETRY_ENABLED === 'true') {
-  void import('./telemetry/browser')
+  void import('./common/telemetry/browser')
     .then(({ startBrowserTelemetry }) =>
       startBrowserTelemetry(
         import.meta.env.VITE_FARO_RECEIVER_URL,

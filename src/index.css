@@ -1,5 +1,5 @@
-@import './public.css';
-@import './portal.css';
+@import './website/website.css';
+@import './connect/connect.css';
 
 :root {
   --bg: #f8f7f9;
