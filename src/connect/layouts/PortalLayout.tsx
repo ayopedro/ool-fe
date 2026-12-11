@@ -1,0 +1,66 @@
+import { useState } from 'react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
+import { Menu, X } from 'lucide-react';
+import { RouteMeta } from '../../common/seo/RouteMeta';
+import { SiteBanner } from '../../common/layouts/SiteBanner';
+import { churchLogo } from '../../common/data/homeContent';
+import { useAuth } from '../../common/auth/useAuth';
+import { usePageVisits } from '../../common/auth/usePageVisits';
+import { WelcomeStep } from '../members/components/WelcomeStep';
+import { TermsStep } from '../members/components/TermsStep';
+import { PortalNavigation } from './portal/PortalNavigation';
+import { PortalTopbar } from './portal/PortalTopbar';
+import './MemberLayout.css';
+
+export function PortalLayout() {
+  usePageVisits();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { user } = useAuth();
+  const { pathname } = useLocation();
+  const closeMenu = () => setMenuOpen(false);
+
+  return (
+    <div className="portal portal-member member-shell">
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
+      <aside className="member-sidebar">
+        <div className="member-sidebar-top">
+          <Link to="/" className="brand portal-brand">
+            <img className="brand-logo" src={churchLogo} alt="" />
+            <span>
+              Oasis Connect<small>Oasis of Life community</small>
+            </span>
+          </Link>
+          <button
+            type="button"
+            className="member-menu-toggle"
+            aria-expanded={menuOpen}
+            aria-controls="member-navigation"
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            {menuOpen ? 'Close menu' : 'Menu'}{' '}
+            {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+          </button>
+        </div>
+        <PortalNavigation open={menuOpen} onNavigate={closeMenu} />
+      </aside>
+      <div className="member-workspace">
+        <PortalTopbar onNavigate={closeMenu} />
+        <RouteMeta />
+        <SiteBanner />
+        <main id="main-content" className="portal-main" tabIndex={-1}>
+          {/* Only when the server says so (false or null): older sessions without the fields skip them.
+              Deleting an account stays open, for anyone who would rather leave than agree. */}
+          {user?.termsAccepted === false && pathname !== '/portal/delete-account' ? (
+            <TermsStep />
+          ) : user?.profile?.onboardedAt === null ? (
+            <WelcomeStep />
+          ) : (
+            <Outlet />
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}

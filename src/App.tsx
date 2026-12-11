@@ -8,19 +8,19 @@ import {
   RouterProvider,
   Routes,
 } from 'react-router-dom';
-import { Login } from './auth/pages/Login';
-import { SignUp } from './auth/pages/SignUp';
-import { PasswordRecovery } from './auth/pages/PasswordRecovery';
-import { Welcome } from './auth/pages/Welcome';
-import { StudioRoute } from './studio/StudioRoute';
-import { NotFound } from './errors/pages/NotFound';
-import { ContentProvider } from './content/ContentContext';
-import { AuthProvider } from './auth/AuthContext';
-import { ConfirmationProvider } from './components/Confirmation';
-import { siteRoutes } from './routes/siteRoutes';
-import { portalRoutes } from './routes/portalRoutes';
-import { adminRoutes } from './routes/adminRoutes';
-import { PublicPortalRedirect, RecognitionRedirect } from './routes/redirects';
+import { Login } from './connect/auth/pages/Login';
+import { SignUp } from './connect/auth/pages/SignUp';
+import { PasswordRecovery } from './connect/auth/pages/PasswordRecovery';
+import { Welcome } from './connect/auth/pages/Welcome';
+import { StudioRoute } from './admin/studio/StudioRoute';
+import { NotFound } from './common/errors/pages/NotFound';
+import { ContentProvider } from './common/content/ContentContext';
+import { AuthProvider } from './common/auth/AuthContext';
+import { ConfirmationProvider } from './common/components/Confirmation';
+import { siteRoutes } from './website/routes';
+import { portalRoutes } from './connect/routes';
+import { adminRoutes } from './admin/routes';
+import { PublicPortalRedirect, RecognitionRedirect } from './redirects';
 
 export default function App() {
   const [router] = useState(() => createBrowserRouter(createRoutesFromElements(routeElements())));

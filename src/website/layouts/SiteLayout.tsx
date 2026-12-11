@@ -1,0 +1,115 @@
+import { useEffect, useRef } from 'react';
+import { ChurchPhoneLink } from '../../common/settings/components/ChurchPhone';
+import { RouteMeta } from '../../common/seo/RouteMeta';
+import { SiteBanner } from '../../common/layouts/SiteBanner';
+import { Link, Outlet, useLocation } from 'react-router-dom';
+import { ArrowRight, Play } from 'lucide-react';
+import { church } from '../../common/data/site';
+import { churchLogo, churchLogoAlt } from '../../common/data/homeContent';
+import { useContent } from '../../common/content/ContentContext';
+import { SiteNavigation } from './SiteNavigation';
+import { footerSections } from './siteSections';
+import { useSiteMotion } from '../hooks/useSiteMotion';
+import './SiteMotion.css';
+
+export function SiteLayout() {
+  const { pathname } = useLocation();
+  const main = useRef<HTMLElement>(null);
+  useSiteMotion(main, pathname);
+  const { content } = useContent();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return (
+    <>
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
+      <RouteMeta />
+      <SiteNavigation />
+      <SiteBanner />
+      {content.livestream.enabled && (
+        <div className="live-banner" role="region" aria-label="Live service">
+          <span className="live-shimmer" aria-hidden="true" />
+          <div className="live-message">
+            <span className="live-pill">
+              <span className="live-dot" aria-hidden="true" />
+              Live
+            </span>
+            <p>
+              <strong>We&rsquo;re worshipping together right now.</strong>{' '}
+              <span>Come as you are, wherever you are.</span>
+            </p>
+          </div>
+          <Link className="live-link" to="/live">
+            <Play size={15} fill="currentColor" aria-hidden="true" />
+            Join the service
+          </Link>
+        </div>
+      )}
+      <main id="main-content" tabIndex={-1} ref={main}>
+        <Outlet />
+      </main>
+      <footer className="footer">
+        <div className="footer-inner">
+          <div className="footer-main">
+            <div className="footer-invitation">
+              <strong>There&rsquo;s a place for you here.</strong>
+              <p>Come and celebrate Jesus Christ with us.</p>
+              <Link className="footer-button" to="/visit">
+                Plan your visit <ArrowRight size={18} aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="footer-contact">
+              <h2>Find us</h2>
+              <strong>
+                {church.name}, {church.location}
+              </strong>
+              <address>{church.address}</address>
+              <ChurchPhoneLink />
+            </div>
+          </div>
+          <nav className="footer-links" aria-label="Footer navigation">
+            {footerSections.map((section) => (
+              <div key={section.title}>
+                <h2>{section.title}</h2>
+                <ul>
+                  {section.links.map((link) => (
+                    <li key={link.to}>
+                      <Link to={link.to}>{link.label}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+          <div className="footer-affiliation">
+            <img src={churchLogo} alt={churchLogoAlt} width="88" height="88" />
+            <div>
+              <p className="footer-affiliation-eyebrow">Proudly a parish of</p>
+              <strong>The Redeemed Christian Church of God</strong>
+              <p>
+                Part of a worldwide family of believers, holding to the same faith, doctrine and
+                mission: to make heaven and take as many people as possible with us.
+              </p>
+            </div>
+          </div>
+          <div className="footer-bottom">
+            <Link className="footer-brand" to="/" aria-label="Oasis of Life home">
+              <img src={churchLogo} alt="" />
+              <span>
+                Oasis of Life <small>Southampton</small>
+              </span>
+            </Link>
+            <p>
+              A parish of The Redeemed Christian Church of God · Est. {church.since} ·{' '}
+              <Link to="/login">Sign in to Oasis Connect</Link> ·{' '}
+              <Link to="/privacy">Privacy policy</Link> · <Link to="/terms">Terms of use</Link>
+            </p>
+          </div>
+        </div>
+      </footer>
+    </>
+  );
+}

@@ -1,24 +1,38 @@
 # Source layout
 
-Code is grouped by feature. Everything a feature needs lives in one folder under `src/`, and only code that several features share sits outside one.
+Code is grouped by where it's used: the public website, Oasis Connect (the member portal) or the admin area. Code that more than one of them uses lives in `common/`. Inside each of those, files are grouped by feature.
 
 ```
 src/
-  <feature>/                 e.g. notifications, feed, fellowships, help-bank
-    api/
-      <name>.ts              request functions only: build the URL, call the server, parse the reply
-      types.ts               the feature's types (server shapes and enums)
-      <name>.test.mjs        tests for the request functions
-    queries.ts               cache keys (`<feature>Keys`) and the hooks that read data (useQuery, usePagedList, useLoad)
-    mutations.ts             hooks that change data (useMutation), and update or invalidate the cache
-    components/              pieces of UI used by this feature's pages
-    pages/                   route components, one per route, with their CSS
-  components/                UI shared across features (Loading, Pagination, Confirmation, layouts)
-  hooks/                     hooks shared across features (useLoad, usePagedList, useDebouncedValue)
-  lib/                       non-React helpers (errors, dates, queryClient)
+  main.tsx, App.tsx, index.css, redirects.tsx   the app's entry, its routes and global styles
+  website/                   the public site (routes.tsx, website.css)
+  connect/                   Oasis Connect, the member portal (routes.tsx, connect.css)
+  admin/                     the admin area and the content editor (routes.tsx, studio/, dashboard/)
+  common/                    anything two or more of the above use
+    components/              shared UI (Loading, Pagination, Modal, Confirmation)
+    hooks/                   shared hooks (useLoad, usePagedList)
+    lib/                     non-React helpers (errors, dates, queryClient)
+    auth/                    the session, permissions and RequireAuth
+    test/                    test helpers
 ```
 
-`src/notifications/` is the worked example.
+A feature sits in every area that uses it, with the same name and the same shape in each:
+
+```
+<area>/<feature>/            e.g. website/fellowships, admin/fellowships, common/fellowships
+  api/
+    <name>.ts                request functions only: build the URL, call the server, parse the reply
+    types.ts                 the feature's types (server shapes and enums)
+    <name>.test.mjs          tests for the request functions
+  queries.ts                 cache keys (`<feature>Keys`) and the hooks that read data (useQuery, usePagedList, useLoad)
+  mutations.ts               hooks that change data (useMutation), and update or invalidate the cache
+  components/                pieces of UI used by this feature's pages
+  pages/                     route components, one per route, with their CSS
+```
+
+A feature's `api/`, `queries.ts` and `mutations.ts` usually sit in `common/<feature>`, because pages in more than one area call them. A page that both the website and Connect route to (such as `Fellowships.tsx`) sits in `common/` too.
+
+**Where a new file goes:** put it in the one area that uses it. Once a second area needs it, move it to `common/`. Tests sit next to the module they test.
 
 ## Rules
 
@@ -29,13 +43,3 @@ src/
 - **Component files export only components** (oxlint `only-export-components`). Put constants and helpers in a `.ts` file next to them.
 - **No barrel `index.ts` files.** Import from the file that defines the thing. Barrels hide circular imports and slow down fast refresh.
 - **Tests load modules by path.** When you move a file, run `grep -rn "<old path>" src` and update the `ssrLoadModule(...)` calls.
-
-## Rollout
-
-Move one feature per commit, smallest first, and run `pnpm exec tsc -b`, `pnpm lint`, the tests and `pnpm build` after each:
-
-1. Features that already have an `api.ts`: counselling, prayer, testimonies, trivia, quizzes, questions, safety, newcomers, newsletter, bulletins, bible, help-bank, calendar, groups, fellowships, feed, access, auth.
-2. Features whose pages sit in `src/pages/` with no folder of their own yet: members, departments, admin pages, church content pages.
-3. The largest files, which need splitting rather than moving: `AdminAccess.tsx` (1,224 lines), `admin/activityActions.ts` (975), `Fellowships.tsx` (924), `DepartmentWall.tsx` (867), `LiveAdminMembers.tsx` (863), `AdminGroups.tsx` (839), `MemberFeed.tsx` (828).
-
-`src/pages/` should be empty when the rollout is done.
