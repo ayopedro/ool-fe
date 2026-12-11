@@ -75,20 +75,6 @@ export function occursOn(event: Partial<Record<string, string>>, day: string) {
   return false;
 }
 
-export const DURATIONS = [
-  { value: '', label: 'Not set' },
-  { value: '30', label: '30 minutes' },
-  { value: '45', label: '45 minutes' },
-  { value: '60', label: '1 hour' },
-  { value: '90', label: '1½ hours' },
-  { value: '105', label: '1¾ hours' },
-  { value: '120', label: '2 hours' },
-  { value: '150', label: '2½ hours' },
-  { value: '180', label: '3 hours' },
-  { value: '240', label: '4 hours' },
-  { value: '360', label: '6 hours' },
-];
-
 /** The repeat fields for an API request body. */
 export function repeatBody(settings: RepeatSettings) {
   return settings.repeat

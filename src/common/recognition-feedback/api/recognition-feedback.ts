@@ -62,9 +62,6 @@ const recipientSchema = z
   }));
 export type RecognitionRecipient = z.infer<typeof recipientSchema>;
 
-const groupSchema = z.object({ id: z.string().uuid(), name: z.string() });
-export type RecognitionGroup = z.infer<typeof groupSchema>;
-
 const recognitionSchema = z.object({
   id: z.string().uuid(),
   content: z.string(),
@@ -104,11 +101,6 @@ export async function searchRecognitionRecipients(
   if (type !== 'MEMBER') params.set('type', type);
   const result = await optionalAuthRequest<unknown>(`recognitions/recipients?${params}`);
   return pageSchema(recipientSchema).parse(result);
-}
-
-export async function getRecognitionGroups(signal?: AbortSignal): Promise<RecognitionGroup[]> {
-  const result = await apiRequest<unknown>('groups', { signal });
-  return z.array(groupSchema).parse(result);
 }
 
 export async function getRecognitions(offset = 0, signal?: AbortSignal): Promise<RecognitionPage> {

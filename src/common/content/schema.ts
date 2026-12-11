@@ -107,5 +107,3 @@ export const sections: Record<Section, { label: string; singular: string; fields
     ],
   },
 };
-
-export const sectionKeys = Object.keys(sections) as Section[];

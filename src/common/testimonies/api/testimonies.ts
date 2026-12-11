@@ -9,7 +9,6 @@ export const testimonySchema = z.object({
     .max(5000, 'Use 5,000 characters or fewer.'),
   anonymous: z.boolean(),
 });
-export type TestimonySubmission = z.infer<typeof testimonySchema>;
 
 const publicTestimonySchema = z.object({
   id: z.string(),

@@ -131,23 +131,19 @@ test('submission schemas validate content and self-declared named attribution', 
   );
 });
 
-test('public lookups parse recipient and group data and use the agreed endpoints', async () => {
+test('recipient lookups parse member data and use the agreed endpoint', async () => {
   const calls = [];
   globalThis.fetch = async (target, options) => {
     calls.push({ target: String(target), options });
-    if (String(target).includes('/recognitions/recipients?'))
-      return response({
-        items: [
-          { id: memberId, firstName: 'Alex', lastName: 'Member', email: 'private@example.com' },
-        ],
-        nextOffset: null,
-      });
-    return response([{ id: groupId, name: 'Welcome team', description: 'private extra' }]);
+    return response({
+      items: [
+        { id: memberId, firstName: 'Alex', lastName: 'Member', email: 'private@example.com' },
+      ],
+      nextOffset: null,
+    });
   };
   assert.equal((await api.searchRecognitionRecipients('  Al  ')).items[0].firstName, 'Alex');
-  assert.deepEqual(await api.getRecognitionGroups(), [{ id: groupId, name: 'Welcome team' }]);
   assert.match(calls[0].target, /recognitions\/recipients\?q=Al&offset=0&limit=20$/);
-  assert.equal(calls[1].target, 'http://localhost:3000/groups');
   await assert.rejects(api.searchRecognitionRecipients('a'), /at least two characters/);
 });
 

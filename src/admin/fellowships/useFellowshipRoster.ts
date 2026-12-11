@@ -69,5 +69,3 @@ export function useFellowshipRoster(fellowship: Fellowship) {
       }),
   };
 }
-
-export type FellowshipRoster = ReturnType<typeof useFellowshipRoster>;
