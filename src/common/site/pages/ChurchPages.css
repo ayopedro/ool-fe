@@ -281,8 +281,9 @@
   font: 500 clamp(1.3rem, 2vw, 1.8rem)/1.5 var(--serif);
   margin-bottom: 1rem;
 }
+/* Three across the full width; square, so the photos don't run too tall. */
 .leader-grid img {
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1;
   object-position: center top;
 }
 .leader-grid h3 {
@@ -362,8 +363,7 @@
   }
 }
 @media (max-width: 400px) {
-  .gallery-grid,
-  .leader-grid {
+  .gallery-grid {
     grid-template-columns: 1fr;
   }
 }
