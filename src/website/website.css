@@ -76,7 +76,7 @@
 }
 .hero-inner {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(18rem, 0.75fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: clamp(2rem, 5vw, 5rem);
   width: min(100%, 84rem);
@@ -84,6 +84,7 @@
   padding: clamp(3rem, 7vw, 6rem) clamp(0.25rem, 4vw, 3.5rem);
 }
 .hero-content {
+  max-width: 52rem;
   color: #fff;
 }
 .hero h1 {
@@ -159,85 +160,6 @@
 }
 .hero .hero-btn-ghost:hover {
   background: #ffffff26;
-}
-.hero-schedule {
-  padding: 1.6rem;
-  border: 1px solid #ffffff2e;
-  border-radius: 1.5rem;
-  background: #ffffff17;
-  color: #fff;
-  box-shadow: 0 30px 60px -30px #0009;
-  backdrop-filter: blur(16px);
-}
-.hero-schedule-eyebrow {
-  color: #ff8ab8;
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-.hero .hero-schedule h2 {
-  margin: 0.35rem 0 1.1rem;
-  color: #fff;
-  font-size: 1.6rem;
-}
-.hero-schedule ul {
-  display: grid;
-  gap: 0.6rem;
-  padding: 0;
-  list-style: none;
-}
-.hero-schedule li {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  padding: 0.75rem;
-  border-radius: 1rem;
-  background: #ffffff12;
-  transition: background 0.2s;
-}
-.hero-schedule li:hover {
-  background: #ffffff1f;
-}
-.hero-schedule-day {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 3.1rem;
-  height: 3.1rem;
-  border-radius: 0.85rem;
-  background: #fff;
-  color: #180d32;
-  font: 800 0.85rem var(--sans);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.hero-schedule li:first-child .hero-schedule-day {
-  background: #ff8ab8;
-}
-.hero-schedule li div {
-  display: grid;
-  min-width: 0;
-}
-.hero-schedule li strong {
-  font-size: 1rem;
-}
-.hero-schedule li div span {
-  color: #dccfe3;
-  font-size: 0.86rem;
-}
-.hero-schedule-footnote {
-  display: grid;
-  gap: 0.45rem;
-  margin-top: 1rem;
-  color: #dccfe3;
-  font-size: 0.85rem;
-}
-.hero-schedule-footnote p {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin: 0;
 }
 .service-grid {
   display: grid;
