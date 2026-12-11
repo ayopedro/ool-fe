@@ -217,10 +217,9 @@ test('email settings require the dedicated scope and an admin role', () => {
     render(AdminLayout, { ...user('admin'), isSuperAdmin: true }),
     /href="\/admin\/email-settings"/,
   );
-  assert.match(
-    direct(user('member', ['email-settings:manage'])),
-    /administrator account is required/,
-  );
+  const member = direct(user('member', ['email-settings:manage']));
+  assert.match(member, /No entry/, 'members who are not admins get the no-entry page');
+  assert.doesNotMatch(member, /Loading email settings/);
 });
 
 test('access and audit links require their respective read permissions', () => {

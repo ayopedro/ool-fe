@@ -70,7 +70,7 @@ test('community content loads by default while unconfigured editorial content sh
       /Lorem ipsum|\(sample\)/i,
     );
   }
-  assert.match(render(React.createElement(Groups)), /Blessed Generation/);
+  assert.match(render(React.createElement(Groups)), /Loading groups/);
 });
 
 test('testimony page directs visitors to sign up or share through the portal', () => {

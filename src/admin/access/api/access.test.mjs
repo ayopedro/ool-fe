@@ -58,7 +58,7 @@ test('account search sends the query and maps users with or without member profi
   const result = await searchAccessAccounts('alex & sam', 2);
   assert.equal(
     request.url,
-    'http://localhost:3000/access/users?search=alex+%26+sam&page=2&pageSize=20',
+    'http://localhost:3000/access/users?search=alex+%26+sam&page=2&pageSize=25',
   );
   assert.equal(request.headers.Authorization, 'Bearer access');
   assert.deepEqual(result, {
@@ -89,12 +89,12 @@ test('an empty search lists members and includes their current access', async ()
               firstName: 'Alex',
               lastName: 'Member',
               role: 'admin',
-              permissionProfile: 'Content editor',
+              permissionProfiles: ['Content editor'],
             },
           ],
           total: 1,
           page: 1,
-          pageSize: 20,
+          pageSize: 25,
           totalPages: 1,
         },
       }),
@@ -102,14 +102,14 @@ test('an empty search lists members and includes their current access', async ()
     );
   };
   const result = await searchAccessAccounts('  ', 1);
-  assert.equal(url, 'http://localhost:3000/access/users?page=1&pageSize=20');
+  assert.equal(url, 'http://localhost:3000/access/users?page=1&pageSize=25');
   assert.deepEqual(result.accounts, [
     {
       id: userId,
       email: 'alex@example.com',
       name: 'Alex Member',
       role: 'admin',
-      permissionProfile: 'Content editor',
+      permissionProfiles: ['Content editor'],
     },
   ]);
 });

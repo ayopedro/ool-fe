@@ -61,6 +61,8 @@ test('group management preserves legacy fields and uses authenticated API routes
     audience: '',
     hue: '',
     allowRota: false,
+    isPrivate: false,
+    gender: '',
   };
   assert.equal(api.groupFormSchema(group).safeParse(values).success, true);
   assert.equal(api.groupFormSchema(null).safeParse(values).success, false);

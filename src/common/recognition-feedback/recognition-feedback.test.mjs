@@ -143,7 +143,7 @@ test('recipient lookups parse member data and use the agreed endpoint', async ()
     });
   };
   assert.equal((await api.searchRecognitionRecipients('  Al  ')).items[0].firstName, 'Alex');
-  assert.match(calls[0].target, /recognitions\/recipients\?q=Al&offset=0&limit=20$/);
+  assert.match(calls[0].target, /recognitions\/recipients\?q=Al&offset=0&limit=25$/);
   await assert.rejects(api.searchRecognitionRecipients('a'), /at least two characters/);
 });
 
@@ -170,7 +170,7 @@ test('public recognition projections exclude account identity and support deep l
     createdAt: record.createdAt,
   });
   assert.deepEqual(await api.getRecognition(recognitionId), page.items[0]);
-  assert.equal(calls[0], 'http://localhost:3000/recognitions?offset=0&limit=20');
+  assert.equal(calls[0], 'http://localhost:3000/recognitions?offset=0&limit=25');
   assert.equal(calls[1], `http://localhost:3000/recognitions/${recognitionId}`);
 });
 
@@ -249,7 +249,7 @@ test('private feedback access requires the admin feedback:read scope and uses th
       nextOffset: null,
     };
   });
-  assert.equal(url, 'GET feedback?offset=0&limit=20');
+  assert.equal(url, 'GET feedback?offset=0&limit=25');
   assert.deepEqual(result.items[0], {
     id: recognitionId,
     content: 'Private note',
