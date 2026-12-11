@@ -17,10 +17,7 @@ before(async () => {
     server: { middlewareMode: true },
     appType: 'custom',
   });
-  api = {
-    ...(await server.ssrLoadModule('/src/fellowships/api/fellowships.ts')),
-    ...(await server.ssrLoadModule('/src/fellowships/api/manuals.ts')),
-  };
+  api = await server.ssrLoadModule('/src/fellowships/api/fellowships.ts');
 });
 
 after(async () => {
@@ -146,40 +143,6 @@ test('API failures remain errors rather than successful member actions', async (
     status: 403,
     message: 'Members only',
   });
-});
-
-test('shared manual reads publicly and sends scoped write requests', async () => {
-  const requests = [];
-  globalThis.fetch = async (url, options) => {
-    requests.push({ url, ...options });
-    return new Response(JSON.stringify({ message: 'Success', data: null }), {
-      status: 200,
-    });
-  };
-  token = 'admin-access';
-  const lesson = {
-    title: 'Welcome',
-    content: 'Shared lesson',
-    startYear: 2025,
-    position: 2,
-  };
-  await api.getManualLessons();
-  await api.saveManualLesson(lesson);
-  await api.saveManualLesson(lesson, 'lesson/id');
-  await api.deleteManualLesson('lesson/id');
-  assert.equal(requests[0].url, 'http://localhost:3000/fellowship-manual/lessons');
-  assert.equal(requests[0].headers.Authorization, undefined);
-  assert.equal(requests[1].method, 'POST');
-  assert.equal(requests[1].headers.Authorization, 'Bearer admin-access');
-  assert.deepEqual(JSON.parse(requests[1].body), lesson);
-  assert.equal(requests[2].url, 'http://localhost:3000/fellowship-manual/lessons/lesson%2Fid');
-  assert.equal(requests[2].method, 'PATCH');
-  assert.equal(requests[3].method, 'DELETE');
-  await api.getManualLessons('sunday-school');
-  await api.saveManualLesson(lesson, undefined, 'sunday-school');
-  assert.equal(requests[4].url, 'http://localhost:3000/sunday-school-manual/lessons');
-  assert.equal(requests[5].url, 'http://localhost:3000/sunday-school-manual/lessons');
-  assert.equal(requests[5].headers.Authorization, 'Bearer admin-access');
 });
 
 test('wall post deletion uses the authenticated endpoint', async () => {

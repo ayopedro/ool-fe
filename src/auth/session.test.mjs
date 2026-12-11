@@ -5,7 +5,7 @@ import { createServer } from 'vite';
 let server;
 let session;
 let notifications;
-let manual;
+let fellowships;
 let newsletter;
 const originalFetch = globalThis.fetch;
 const originalStorage = globalThis.sessionStorage;
@@ -31,7 +31,7 @@ before(async () => {
   });
   session = await server.ssrLoadModule('/src/auth/session.ts');
   notifications = await server.ssrLoadModule('/src/notifications/api/notifications.ts');
-  manual = await server.ssrLoadModule('/src/fellowships/api/manuals.ts');
+  fellowships = await server.ssrLoadModule('/src/fellowships/api/fellowships.ts');
   newsletter = await server.ssrLoadModule('/src/newsletter/api/newsletter.ts');
 });
 
@@ -60,7 +60,7 @@ test('concurrent portal requests refresh once and retry with rotated credentials
   };
   await Promise.all([
     notifications.setNotificationTypeMuted('ANNOUNCEMENT', true),
-    manual.deleteManualLesson('lesson'),
+    fellowships.deleteFellowshipPost('fellowship', 'post'),
     newsletter.sendNewsletter('document', 'revision', 'request'),
   ]);
   assert.equal(calls.filter((call) => call.url.endsWith('/auth/refresh')).length, 1);

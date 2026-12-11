@@ -19,7 +19,6 @@ export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKi
   const [quizVersion, setQuizVersion] = useState(0);
   const quizzes = useQuizSummary(kind === 'sunday-school', quizVersion);
   const canManage = hasAdminScope(user, manual.scope);
-  const waiting = lessons.filter((lesson) => lesson.source === 'oasis-connect').length;
 
   return (
     <div className="manual-admin">
@@ -65,12 +64,6 @@ export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKi
               Choose “{manual.title}” as the manual, and set the ministry year and order there.
             </span>
           </p>
-          {waiting > 0 && (
-            <p className="manual-feedback manual-waiting" role="status">
-              {waiting} {waiting === 1 ? 'lesson is' : 'lessons are'} still in Oasis Connect and not
-              yet in the content editor. They keep showing until they&apos;re copied across.
-            </p>
-          )}
           {loading && <Loading className="manual-feedback">Loading lessons…</Loading>}
           {error && <ManualLoadError error={error} retry={retry} />}
           {!loading && !error && lessons.length === 0 && (
@@ -90,12 +83,7 @@ export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKi
                     <article className="manual-lesson-row" key={lesson.id}>
                       <div>
                         <h3>{lesson.title}</h3>
-                        <p>
-                          Order {lesson.position}
-                          {lesson.source === 'oasis-connect'
-                            ? ' · not in the content editor yet'
-                            : ''}
-                        </p>
+                        <p>Order {lesson.position}</p>
                       </div>
                       <div className="manual-admin-actions">
                         <Link
@@ -115,14 +103,12 @@ export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKi
                               : 'Add quiz'}
                           </button>
                         )}
-                        {lesson.source === 'editor' && (
-                          <a
-                            className="btn btn-ghost btn-small"
-                            href={`/studio/intent/edit/id=${encodeURIComponent(lesson.id)};type=manualLesson`}
-                          >
-                            Edit
-                          </a>
-                        )}
+                        <a
+                          className="btn btn-ghost btn-small"
+                          href={`/studio/intent/edit/id=${encodeURIComponent(lesson.id)};type=manualLesson`}
+                        >
+                          Edit
+                        </a>
                       </div>
                     </article>
                   ))}

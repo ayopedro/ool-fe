@@ -1,5 +1,4 @@
 import { services } from '../data/site';
-import { publishedEvent } from '../data/homeContent';
 import type { Content } from './schema';
 
 export const initialContent: Content = {
@@ -15,9 +14,9 @@ export const initialContent: Content = {
   events: [
     {
       id: 'easter-2026',
-      title: publishedEvent.title,
-      date: publishedEvent.dateTime,
-      times: publishedEvent.times,
+      title: 'Easter Sunday Service',
+      date: '2026-04-05',
+      times: '9:00am - 10:45am & 11:00am - 1:00pm',
       description: '',
     },
   ],

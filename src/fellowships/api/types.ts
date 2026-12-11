@@ -60,16 +60,4 @@ export type CreateFellowshipInput = {
   leaderMemberId: string | null;
 };
 
-export type ManualLesson = {
-  id: string;
-  title: string;
-  content: string;
-  startYear: number;
-  position: number;
-  createdAt: string;
-  updatedAt: string;
-};
-
-export type ManualLessonInput = Pick<ManualLesson, 'title' | 'content' | 'startYear' | 'position'>;
-
 export type ManualKind = 'fellowship' | 'sunday-school';

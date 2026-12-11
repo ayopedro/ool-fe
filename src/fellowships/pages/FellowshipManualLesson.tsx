@@ -33,11 +33,7 @@ export function FellowshipManualLesson({ kind = 'fellowship' }: { kind?: ManualK
             {ministryYear(lesson.startYear)} · September {lesson.startYear} - August{' '}
             {lesson.startYear + 1}
           </p>
-          {lesson.body ? (
-            <RichArticle value={lesson.body} />
-          ) : (
-            <div className="manual-content">{lesson.content}</div>
-          )}
+          {lesson.body && <RichArticle value={lesson.body} />}
           {quiz && <LessonQuiz lessonId={lesson.id} summary={quiz} />}
           {next && (
             <div className="manual-next">
