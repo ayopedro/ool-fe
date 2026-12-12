@@ -80,7 +80,7 @@ export function TermsStep() {
           }}
         />
         <span>
-          <strong>I agree to the terms of use</strong>
+          <strong>I&rsquo;m 15 or older and I agree to the terms of use</strong>
           <small>
             Including the community guidelines. I have read the{' '}
             <Link className="link" to="/privacy" target="_blank">

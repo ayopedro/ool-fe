@@ -1,4 +1,5 @@
 import {
+  Baby,
   Flag,
   BookOpen,
   BookOpenCheck,
@@ -41,6 +42,7 @@ export const workspaceLinks = [
     icon: UserPlus,
     section: 'workspace',
   },
+  { to: '/admin/children', label: 'Children', icon: Baby, section: 'workspace' },
   { to: '/admin/reports', label: 'Reports', icon: Flag, section: 'workspace' },
   {
     to: '/admin/groups',

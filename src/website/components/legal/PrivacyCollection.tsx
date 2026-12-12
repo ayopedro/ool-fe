@@ -38,6 +38,11 @@ export function PrivacyCollection() {
           date. We use your date of birth for birthday celebrations (only if you turn them on) and
           for anonymous age-group figures. We never show your age to other members.
         </p>
+        <h3>Your children</h3>
+        <p>
+          If you add your children, their names and dates of birth. We use them to show you their
+          birthdays. See &ldquo;Children and young people&rdquo; below for who can see them.
+        </p>
         <h3>Taking part in church life</h3>
         <ul>
           <li>

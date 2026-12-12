@@ -41,6 +41,8 @@ export function canSeeAdminLink(path: string, user: AuthUser | null): boolean {
       return hasAdminScope(user, 'fellowships:create') || hasAdminScope(user, 'fellowships:manage');
     case '/admin/reports':
       return hasAdminScope(user, 'reports:manage');
+    case '/admin/children':
+      return hasAdminScope(user, 'children:read');
     case '/admin/new-members':
       return hasAdminScope(user, 'newcomers:manage');
     case '/admin/church-settings':

@@ -72,10 +72,15 @@ export function PrivacyRights() {
 
       <Section id="children" title="Children and young people">
         <p>
-          Oasis Connect is designed for adults. Children&rsquo;s and youth ministry is handled by
-          the church separately, under our safeguarding arrangements and with parents&rsquo; or
-          guardians&rsquo; involvement. If you believe a child has given us information without a
-          parent&rsquo;s or guardian&rsquo;s knowledge, please contact us and we will deal with it.
+          You need to be 15 or older to have an account. Parents and guardians can add their
+          children to their own profile with just a name and date of birth. Only the child&rsquo;s
+          parents or guardians on Oasis Connect and church admins who look after member records can
+          see them, and their birthdays are never shown to other members. A parent can remove a
+          child at any time, and when a child turns 15 a parent can give them their own account,
+          which takes their date of birth with it. Children&rsquo;s and youth ministry is otherwise
+          handled by the church separately, under our safeguarding arrangements. If you believe a
+          child has given us information without a parent&rsquo;s or guardian&rsquo;s knowledge,
+          please contact us and we will deal with it.
         </p>
       </Section>
 

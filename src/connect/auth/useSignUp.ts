@@ -28,7 +28,9 @@ function signUpSchema(step: Step, verifyOnly: boolean) {
     password: step === 3 ? newPasswordField : z.string(),
     acceptTerms:
       step === 1 && !verifyOnly
-        ? z.boolean().refine(Boolean, 'Please agree to the terms of use to continue')
+        ? z
+            .boolean()
+            .refine(Boolean, 'Please confirm you’re 15 or older and agree to the terms of use')
         : z.boolean(),
   });
 }
