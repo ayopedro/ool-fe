@@ -15,6 +15,7 @@ import { AdminLayout } from './layouts/AdminLayout';
 import { AdminLivestream } from './content/pages/AdminLivestream';
 import { AdminMembers, AdminOverview } from './dashboard/pages/AdminDashboard';
 import { AdminNewMembers } from './newcomers/pages/AdminNewMembers';
+import { AdminChildren } from './children/pages/AdminChildren';
 import { AdminNewsletter } from './newsletter/pages/AdminNewsletter';
 import { AdminQuizzes } from './quizzes/pages/AdminQuizzes';
 import { AdminReports } from './safety/pages/AdminReports';
@@ -40,6 +41,7 @@ export function adminRoutes() {
       <Route path="departments" element={<AdminDepartments />} />
       <Route path="fellowships" element={<AdminFellowships />} />
       <Route path="new-members" element={<AdminNewMembers />} />
+      <Route path="children" element={<AdminChildren />} />
       <Route path="reports" element={<AdminReports />} />
       <Route path="church-settings" element={<AdminChurchSettings />} />
       <Route path="groups" element={<AdminGroups />} />

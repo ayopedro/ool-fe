@@ -25,8 +25,8 @@ export function TermsCommunity() {
       <Section id="your-account" title="Your account">
         <ul>
           <li>
-            Accounts are for adults. Children&rsquo;s and youth ministry is handled separately by
-            the church, with parents and guardians involved.
+            You need to be 15 or older to have an account. Parents can add younger children to their
+            own profile instead, and give them their own account once they turn 15.
           </li>
           <li>
             Use your real name, and keep your account to yourself. Don&rsquo;t share your password

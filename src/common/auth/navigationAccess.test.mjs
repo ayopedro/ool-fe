@@ -126,6 +126,12 @@ test('only an explicitly identified super admin receives all scopes', () => {
   assert.equal(hasAdminScope(user('admin', ['events:write']), 'events:write'), true);
 });
 
+test('the children page needs View children, which member permissions do not give', () => {
+  assert.equal(canSeeAdminLink('/admin/children', user('admin', ['children:read'])), true);
+  assert.equal(canSeeAdminLink('/admin/children', user('admin', ['member:manage'])), false);
+  assert.equal(canSeeAdminLink('/admin/children', user('member', ['children:read'])), false);
+});
+
 test('admin navigation hides restricted and preview-only destinations', () => {
   for (const [currentUser, loading] of [
     [null, false],

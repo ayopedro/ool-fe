@@ -73,7 +73,7 @@ export function SignUpDetails({ signUp }: { signUp: SignUpState }) {
               aria-describedby={errors.acceptTerms ? 'signup-terms-error' : undefined}
             />{' '}
             <span>
-              I agree to the{' '}
+              I&rsquo;m 15 or older and I agree to the{' '}
               <Link to="/terms" target="_blank">
                 terms of use
               </Link>

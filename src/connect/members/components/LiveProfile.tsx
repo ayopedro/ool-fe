@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Cake, UserRound } from 'lucide-react';
+import { Baby, Cake, UserRound } from 'lucide-react';
 import { useAuth } from '../../../common/auth/useAuth';
 import { Loading } from '../../../common/components/Loading';
 import { TriviaProfileSummary } from '../../trivia/components/TriviaWidgets';
@@ -11,6 +11,7 @@ import { ProfileSection } from './ProfileSection';
 import { PersonalDetailsFields } from './PersonalDetailsFields';
 import { SpecialDaysFields } from './SpecialDaysFields';
 import { AccountSettings } from './AccountSettings';
+import { ChildrenSection } from '../../children/components/ChildrenSection';
 
 export function LiveProfile() {
   const { user, loading } = useAuth();
@@ -70,6 +71,17 @@ export function LiveProfile() {
                 <SpecialDaysFields profile={profile} />
               </ProfileSection>
             </form>
+          )}
+          {savedMember && (
+            <div className="profile-sections">
+              <ProfileSection
+                icon={Baby}
+                title="Children"
+                summary="Your children's details and birthdays"
+              >
+                <ChildrenSection myMemberId={savedMember.id} lastName={savedMember.lastName} />
+              </ProfileSection>
+            </div>
           )}
           <AccountSettings isSuperAdmin={Boolean(user.isSuperAdmin)} />
         </>

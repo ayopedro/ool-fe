@@ -1,0 +1,91 @@
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { toast } from 'sonner';
+import { applyServerErrors, formErrorMessage } from '../../../common/auth/formErrors';
+import { FormError } from '../../../common/components/FormError';
+import type { Child } from '../../../common/children/types';
+import { type ChildForm, childSchema, childToForm } from '../childForm';
+
+const fields: (keyof ChildForm)[] = ['firstName', 'lastName', 'dateOfBirth'];
+const today = () => new Date().toLocaleDateString('en-CA');
+
+/** Adds a child, or changes one's name and date of birth. */
+export function ChildEditor({
+  child,
+  lastName,
+  onSave,
+  onCancel,
+}: {
+  child: Child | null;
+  /** Suggested surname for a new child. */
+  lastName?: string;
+  onSave: (values: ChildForm) => Promise<void>;
+  onCancel: () => void;
+}) {
+  const form = useForm<ChildForm>({
+    resolver: zodResolver(childSchema),
+    defaultValues: childToForm(child, lastName),
+  });
+  const { register, formState } = form;
+  const { errors, isSubmitting } = formState;
+  const id = child?.id ?? 'new';
+
+  const submit = form.handleSubmit(async (values) => {
+    try {
+      await onSave({
+        firstName: values.firstName.trim(),
+        lastName: values.lastName.trim(),
+        dateOfBirth: values.dateOfBirth,
+      });
+    } catch (failure) {
+      applyServerErrors(failure, fields, form.setError);
+      toast.error(formErrorMessage(failure, 'Could not save these details.', fields));
+    }
+  });
+
+  return (
+    <form className="child-editor" onSubmit={submit} noValidate>
+      <div className="profile-fields">
+        <label>
+          First name
+          <input
+            {...register('firstName')}
+            autoComplete="off"
+            aria-invalid={Boolean(errors.firstName)}
+            aria-describedby={errors.firstName ? `child-${id}-first-error` : undefined}
+          />
+          <FormError id={`child-${id}-first-error`} message={errors.firstName?.message} />
+        </label>
+        <label>
+          Last name
+          <input
+            {...register('lastName')}
+            autoComplete="off"
+            aria-invalid={Boolean(errors.lastName)}
+            aria-describedby={errors.lastName ? `child-${id}-last-error` : undefined}
+          />
+          <FormError id={`child-${id}-last-error`} message={errors.lastName?.message} />
+        </label>
+        <label>
+          Date of birth
+          <input
+            {...register('dateOfBirth')}
+            type="date"
+            max={today()}
+            aria-invalid={Boolean(errors.dateOfBirth)}
+            aria-describedby={errors.dateOfBirth ? `child-${id}-birth-error` : undefined}
+          />
+          <FormError id={`child-${id}-birth-error`} message={errors.dateOfBirth?.message} />
+        </label>
+      </div>
+      <div className="child-actions">
+        <button className="btn btn-small" type="submit" disabled={isSubmitting}>
+          {isSubmitting ? 'Saving…' : child ? 'Save' : 'Add child'}
+        </button>
+        <button className="btn btn-small btn-ghost" type="button" onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}

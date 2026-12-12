@@ -1,13 +1,20 @@
 import { z } from 'zod';
 import { firstNameField, lastNameField, optionalPhoneField } from '../../common/auth/formSchemas';
 import type { OwnMember } from '../../common/members/types';
+import { ageFrom } from '../../common/children/birthday';
+import { MIN_ACCOUNT_AGE } from '../../common/children/types';
 
 export const schema = z.object({
   firstName: firstNameField,
   lastName: lastNameField,
   phone: optionalPhoneField,
   gender: z.enum(['UNSPECIFIED', 'FEMALE', 'MALE']),
-  dateOfBirth: z.string(),
+  dateOfBirth: z
+    .string()
+    .refine(
+      (value) => (ageFrom(value) ?? MIN_ACCOUNT_AGE) >= MIN_ACCOUNT_AGE,
+      `You need to be ${MIN_ACCOUNT_AGE} or older to have an account.`,
+    ),
   weddingDate: z.string(),
   celebrationsVisible: z.boolean(),
   emailVisible: z.boolean(),

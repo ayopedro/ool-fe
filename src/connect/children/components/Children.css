@@ -1,0 +1,66 @@
+.children-section {
+  display: grid;
+  gap: 1rem;
+}
+.child-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.child-card {
+  display: grid;
+  gap: 0.85rem;
+  padding: 1rem;
+  border: 1px solid #e5dfe9;
+  border-radius: 0.7rem;
+  background: #fbf9fc;
+}
+.child-summary {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+.child-summary small,
+.child-panel small {
+  display: block;
+  margin-top: 0.15rem;
+  color: #61516f;
+  font-size: 0.85rem;
+}
+.child-cake {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: #eee7f2;
+  color: #3c1076;
+}
+.child-account-note {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.5rem;
+  background: #eef3fb;
+  color: #24406b !important;
+}
+.child-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.child-panel,
+.child-editor {
+  display: grid;
+  gap: 0.75rem;
+}
+.child-panel p {
+  margin: 0;
+}
+.child-panel label {
+  display: grid;
+  gap: 0.35rem;
+}
