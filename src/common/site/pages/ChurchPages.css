@@ -283,6 +283,8 @@
 }
 /* Three across the full width; square, so the photos don't run too tall. */
 .leader-grid img {
+  /* The height attribute would win over the aspect ratio. */
+  height: auto;
   aspect-ratio: 1;
   object-position: center top;
 }
@@ -344,9 +346,12 @@
   .resource-grid {
     grid-template-columns: 1fr;
   }
-  .gallery-grid,
-  .leader-grid {
+  .gallery-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* One leader per row on phones, so each photo is big enough to see. */
+  .leader-grid {
+    grid-template-columns: 1fr;
   }
   .event-row,
   .event-row:has(.event-row-image) {
