@@ -77,7 +77,7 @@
   align-items: center;
   gap: 0.75rem;
   width: 100%;
-  min-height: 2.45rem;
+  min-height: 2.75rem;
   padding: 0.5rem 0.75rem;
   border: 0;
   border-radius: 0.5rem;
@@ -112,7 +112,7 @@
   border-top: 1px solid #ffffff24;
 }
 .admin-website-link {
-  min-height: 2.25rem;
+  min-height: 2.75rem;
   color: #c7b7d1;
   font-size: 0.86rem;
 }
