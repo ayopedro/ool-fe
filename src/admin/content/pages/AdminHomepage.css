@@ -20,7 +20,7 @@
 .homepage-status {
   padding: 0.15rem 0.6rem;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 0.4rem;
   background: var(--bg-2);
   color: var(--muted);
   font-size: 0.78rem;
@@ -67,11 +67,11 @@
 }
 .homepage-frame.wide::before {
   aspect-ratio: 19 / 10;
-  background: linear-gradient(100deg, #120928f2 0%, #180d32d9 38%, #180d32a6 62%, #1b2550b3 100%);
+  background: #140a2bcc;
 }
 .homepage-frame.tall::before {
   aspect-ratio: 9 / 17;
-  background: linear-gradient(180deg, #120928d9 0%, #180d32b8 60%, #120928e6 100%);
+  background: #140a2bd9;
 }
 .homepage-frame figcaption {
   color: var(--muted);

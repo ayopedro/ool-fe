@@ -51,10 +51,9 @@
   border-bottom: 1px solid #ddd5e2;
   overflow-wrap: anywhere;
 }
-/* Unread notifications stand out with a soft green wash and an accent edge. */
+/* Unread notifications sit on a soft lilac wash. */
 .notification-item.is-unread {
-  border-left: 3px solid #531792;
-  background: linear-gradient(100deg, #eee3f4 0%, #f6f1f9 45%, #fff 100%);
+  background: #f4eef8;
 }
 .notification-item-top {
   display: flex;
@@ -161,16 +160,17 @@
   margin: 0.25rem 0 1rem;
   padding: 0.2rem;
   border: 1px solid #ddd5e2;
-  border-radius: 999px;
+  border-radius: 0.65rem;
   background: #fff;
 }
 .notifications-tabs button {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  min-height: 2.75rem;
   padding: 0.4rem 0.9rem;
   border: 0;
-  border-radius: 999px;
+  border-radius: 0.65rem;
   background: transparent;
   color: #60516d;
   font: 700 0.85rem var(--sans);
@@ -191,6 +191,6 @@
   background: #e0563f;
 }
 .notifications-mark-all:disabled {
-  color: #948a9a;
+  color: #6e6377;
   background: transparent;
 }

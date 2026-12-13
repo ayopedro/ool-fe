@@ -11,7 +11,7 @@ export function AdminNewsletter() {
   return (
     <div className="admin-page admin-page-narrow newsletter-admin">
       <AdminPageHeader
-        eyebrow="COMMUNICATIONS"
+        eyebrow="Communications"
         title="Newsletter"
         description="Write and publish a newsletter in the content editor, then review and send it to confirmed subscribers here. Publishing does not send an email."
       />

@@ -14,6 +14,7 @@ import { PasswordRecovery } from './connect/auth/pages/PasswordRecovery';
 import { Welcome } from './connect/auth/pages/Welcome';
 import { StudioRoute } from './admin/studio/StudioRoute';
 import { NotFound } from './common/errors/pages/NotFound';
+import { AppError } from './common/errors/pages/AppError';
 import { ContentProvider } from './common/content/ContentContext';
 import { AuthProvider } from './common/auth/AuthContext';
 import { ConfirmationProvider } from './common/components/Confirmation';
@@ -23,7 +24,11 @@ import { adminRoutes } from './admin/routes';
 import { PublicPortalRedirect, RecognitionRedirect } from './redirects';
 
 export default function App() {
-  const [router] = useState(() => createBrowserRouter(createRoutesFromElements(routeElements())));
+  const [router] = useState(() =>
+    createBrowserRouter(
+      createRoutesFromElements(<Route errorElement={<AppError />}>{routeElements()}</Route>),
+    ),
+  );
   return (
     <AuthProvider>
       <ContentProvider>

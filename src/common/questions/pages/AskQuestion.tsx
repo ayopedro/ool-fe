@@ -17,7 +17,7 @@ export function AskQuestion({ variant = 'public' }: { variant?: 'public' | 'port
   return (
     <div className={variant === 'portal' ? 'ask-page is-portal' : 'ask-page'}>
       {variant === 'public' ? (
-        <div className="church-page-hero" data-eyebrow="Question bank">
+        <div className="church-page-hero">
           <h1>Ask a question.</h1>
           <p>
             About the Bible, faith or life. Ask the pastor, or the Sunday school teachers, and

@@ -16,7 +16,7 @@ export function Csr() {
   const csrEvents = upcomingEvents(events).filter((event) => event.isCsr === 'yes');
   return (
     <>
-      <div className="church-page-hero" data-eyebrow="Christian social responsibility">
+      <div className="church-page-hero">
         <h1>Faith in action.</h1>
         <p>
           Loving our neighbours across Southampton in practical ways, because Jesus first loved us.

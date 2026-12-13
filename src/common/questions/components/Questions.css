@@ -20,10 +20,8 @@
   align-items: center;
   gap: 0.4rem;
   color: var(--gold) !important;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .ask-body {
   display: grid;
@@ -323,7 +321,7 @@
 }
 .question-status {
   padding: 0.1rem 0.5rem;
-  border-radius: 999px;
+  border-radius: 0.4rem;
   font-size: 0.72rem;
   font-weight: 800;
 }
@@ -346,8 +344,7 @@
 .answer-question {
   margin: 0;
   padding: 0.9rem 1.1rem;
-  border-left: 4px solid var(--gold);
-  border-radius: 0 0.6rem 0.6rem 0;
+  border-radius: 0.6rem;
   background: #f8f5fb;
   font-size: 1.02rem;
   white-space: pre-line;

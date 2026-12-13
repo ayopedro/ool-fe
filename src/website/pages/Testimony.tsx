@@ -5,7 +5,7 @@ import '../../common/site/pages/ChurchPages.css';
 export function Testimony() {
   return (
     <>
-      <div className="church-page-hero" data-eyebrow="Testimonies">
+      <div className="church-page-hero">
         <h1>Share your testimony.</h1>
         <p>Share what God has done in your life with the church.</p>
       </div>

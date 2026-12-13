@@ -58,7 +58,7 @@ export function NewHere() {
 
   return (
     <>
-      <div className="church-page-hero" data-eyebrow="New here?">
+      <div className="church-page-hero">
         <h1>We&rsquo;re so glad you came.</h1>
         <p>Tell us a little about yourself and our welcome team will help you settle in.</p>
       </div>

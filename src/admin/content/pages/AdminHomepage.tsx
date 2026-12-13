@@ -11,7 +11,7 @@ export function AdminHomepage() {
   return (
     <div className="admin-page admin-page-narrow homepage-settings">
       <AdminPageHeader
-        eyebrow="CONTENT"
+        eyebrow="Content"
         title="Homepage"
         description="Choose the photo at the top of the public homepage."
       />

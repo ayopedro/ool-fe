@@ -12,7 +12,7 @@
   border-radius: 999px;
   background: #efe7f6;
   color: #3c1076;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 .admin-events-view button[aria-pressed='true'] .admin-events-count {
   background: rgba(255, 255, 255, 0.22);

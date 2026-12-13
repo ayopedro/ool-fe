@@ -18,9 +18,8 @@
 .admin-page-heading .admin-overline {
   margin-bottom: 0.65rem;
   color: #543575;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 .admin-outline-button {
   display: inline-flex;
@@ -208,16 +207,20 @@
   border-top: 1px solid #eeebf0;
   vertical-align: middle;
 }
-.admin-table thead th {
+/* One header style for every column: plain titles, sort buttons and filter labels alike. */
+.admin-table thead th,
+.admin-table thead .admin-column-label {
   background: #f9f8fa;
-  color: #72647c;
-  font-size: 0.75rem;
-  font-weight: 700;
+  color: #5f5468;
+  font: 700 0.85rem/1.3 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
 }
 .admin-sort {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
+  min-height: 2.75rem;
   border: 0;
   padding: 0;
   background: transparent;
@@ -400,7 +403,7 @@
   display: block;
   width: 100%;
   min-width: 8rem;
-  min-height: 2.25rem;
+  min-height: 2.75rem;
   margin-top: 0.5rem;
   padding: 0.4rem 0.6rem;
   border: 1px solid #d8cfdd;
@@ -413,7 +416,7 @@
 }
 .admin-sort-order {
   color: #3c1076;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   letter-spacing: 0;
   text-transform: none;
 }

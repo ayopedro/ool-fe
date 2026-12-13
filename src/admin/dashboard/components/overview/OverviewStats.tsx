@@ -21,6 +21,14 @@ export function OverviewStats({ data, attention }: { data: AdminDashboard; atten
   const delta = weekTotal - shared(data.activity.at(-2));
   return (
     <section className="overview-stats" aria-label="At a glance">
+      {/* First, because it is the one number that asks someone to act. */}
+      <StatTile
+        label="Needs attention"
+        value={attention}
+        note={attention ? 'Across your areas' : 'All clear'}
+        icon={attention ? AlertCircle : CheckCircle2}
+        alert={attention > 0}
+      />
       {data.members && (
         <StatTile
           hero
@@ -71,12 +79,6 @@ export function OverviewStats({ data, attention }: { data: AdminDashboard; atten
           icon={Sparkles}
         />
       )}
-      <StatTile
-        label="Needs attention"
-        value={attention}
-        note={attention ? 'Across your areas' : 'All clear'}
-        icon={attention ? AlertCircle : CheckCircle2}
-      />
     </section>
   );
 }

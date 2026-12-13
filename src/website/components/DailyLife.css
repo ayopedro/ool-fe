@@ -23,11 +23,6 @@
   background: #fff;
   color: #3c1076;
 }
-.daily-verse > p {
-  font-weight: 700;
-  color: #3c1076;
-  margin-bottom: 1rem;
-}
 .daily-verse h2,
 .daily-actions h2 {
   font-size: clamp(1.8rem, 3vw, 2.8rem);
@@ -78,7 +73,12 @@
   flex-shrink: 0;
   border-radius: 0.8rem;
   background: #ffffff1a;
-  color: #ff8ab8;
+  color: #cdbfe0;
+}
+.daily-verse > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 .daily-verse a:hover {
   text-decoration: underline;

@@ -230,7 +230,7 @@
 .app-modal :is(input, textarea, select):focus-visible {
   border-color: #3c1076;
   outline: none;
-  box-shadow: 0 0 0 3px rgb(23 111 94 / 0.18);
+  box-shadow: 0 0 0 3px rgb(60 16 118 / 0.4);
 }
 .admin-main .cms-editor label,
 .app-modal .cms-editor label {
@@ -261,9 +261,7 @@
 .app-modal .admin-group-members h3 {
   margin: 0 0 0.5rem;
   color: var(--admin-ink, #281d3d);
-  font: 800 0.75rem var(--sans);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font: 800 0.85rem var(--sans);
 }
 .app-modal .admin-group-table {
   border: 1px solid #e5e0e8;
@@ -307,8 +305,6 @@
 }
 .admin-main .admin-table thead th {
   border-top: 0;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 .admin-main .admin-table tbody tr:hover {
   background: #fbfafc;
@@ -338,7 +334,7 @@
   align-items: center;
   gap: 0.35rem;
   padding: 0.2rem 0.6rem 0.2rem 0.5rem;
-  border-radius: 999px;
+  border-radius: 0.4rem;
   background: #f1eff2;
   color: #5d5268;
   font-size: 0.75rem;
@@ -384,10 +380,8 @@
 }
 .admin-member-view dt {
   color: #6e6377;
-  font-size: 0.75rem;
+  font-size: 0.85rem;
   font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 .admin-member-view dd {
   margin: 0.2rem 0 0;
@@ -399,4 +393,33 @@
 .admin-main .admin-status-requests {
   background: #fdf0e3;
   color: #9a4a06;
+}
+
+/* Load errors: a clear notice with its retry button, not loose body text. */
+.admin-main div[role='alert']:not(.admin-empty-state) {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  margin: 0.5rem 0 1rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid #ecc6cc;
+  border-radius: 0.75rem;
+  background: #fdf3f4;
+  color: #5c1a24;
+}
+.admin-main div[role='alert']:not(.admin-empty-state) p {
+  margin: 0;
+  color: inherit;
+}
+.admin-main div[role='alert']:not(.admin-empty-state) button:not(.btn) {
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid #d6cddb;
+  border-radius: 0.65rem;
+  background: #fff;
+  color: #3c1076;
+  font: 700 0.9rem var(--sans);
+  text-decoration: none;
+  cursor: pointer;
 }

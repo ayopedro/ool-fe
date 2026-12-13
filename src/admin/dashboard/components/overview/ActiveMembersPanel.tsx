@@ -20,7 +20,7 @@ export function ActiveMembersPanel({ engagement }: { engagement: Engagement }) {
       <StackedColumns
         title="Active members per day"
         data={engagement.daily.map((day) => ({ weekStart: day.date, active: day.active }))}
-        series={[{ key: 'active', label: 'Active members', color: '#6a4ce2' }]}
+        series={[{ key: 'active', label: 'Active members', color: '#3c1076' }]}
         labelFor={shortDate}
         labelEvery={5}
         periodLabel="Day"

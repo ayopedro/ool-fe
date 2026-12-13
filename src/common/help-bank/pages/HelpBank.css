@@ -16,6 +16,10 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
+  min-height: 2.75rem;
+  text-decoration: underline;
+  text-decoration-color: #c9b7d3;
+  text-underline-offset: 0.2em;
   color: #3c1076;
   font-weight: 700;
 }
@@ -87,10 +91,7 @@
   display: grid;
   place-items: center;
   aspect-ratio: 4 / 3;
-  background:
-    radial-gradient(circle at 80% 20%, #ffffff40 0 18%, transparent 19%),
-    radial-gradient(#ffffff26 1px, transparent 1.5px) 0 0 / 14px 14px,
-    linear-gradient(135deg, var(--from), var(--to));
+  background: var(--from);
   color: #fff;
 }
 .help-offer-cover span {
@@ -190,7 +191,7 @@
   min-height: 2.4rem;
   padding: 0.35rem 0.9rem;
   border: 1px solid #d8cfdd;
-  border-radius: 999px;
+  border-radius: 0.65rem;
   background: #fff;
   color: #3c1076;
   font: 700 0.85rem var(--sans);
@@ -219,8 +220,8 @@
   gap: 1rem 1.5rem;
   margin-top: 3rem;
   padding: clamp(1.5rem, 3vw, 2rem);
-  border-radius: 1.5rem;
-  background: linear-gradient(135deg, #160f38, #4a1a85 70%, #8f2079);
+  border-radius: 0.9rem;
+  background: #21123f;
   color: #fff;
 }
 .help-bank-care > span {
@@ -229,9 +230,9 @@
   flex-shrink: 0;
   width: 3.5rem;
   height: 3.5rem;
-  border-radius: 1rem;
-  background: #ff8ab8;
-  color: #1c142c;
+  border-radius: 0.65rem;
+  background: #cdbfe0;
+  color: #21123f;
 }
 .help-bank-care > div {
   flex: 1 1 18rem;
@@ -245,9 +246,13 @@
   color: #e0d3e8;
 }
 .help-bank-care .btn {
-  border-color: #ff8ab8;
-  background: #ff8ab8;
-  color: #1c142c;
+  border-color: #fff;
+  background: #fff;
+  color: #3c1076;
+}
+.help-bank-care .btn:hover {
+  border-color: #efe8f4;
+  background: #efe8f4;
 }
 .help-modal-field {
   display: grid;
@@ -302,7 +307,7 @@
   border-color: #3c1076;
   outline: none;
   background: #fff;
-  box-shadow: 0 0 0 4px rgb(23 111 94 / 0.14);
+  box-shadow: 0 0 0 3px rgb(60 16 118 / 0.4);
 }
 .help-form-grid {
   display: grid;
@@ -543,7 +548,7 @@
 .help-status {
   display: inline-flex;
   padding: 0.2rem 0.6rem;
-  border-radius: 999px;
+  border-radius: 0.4rem;
   background: #f4f1f6;
   color: #493a5c;
   font-size: 0.75rem;
@@ -570,7 +575,7 @@
 }
 .help-review-note {
   padding: 0.7rem 0.85rem;
-  border-left: 3px solid #ff8ab8;
+  border: 1px solid #ecdcb4;
   border-radius: 0.4rem;
   background: #fffaf0;
   color: #5b4a1c;

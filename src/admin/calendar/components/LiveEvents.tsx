@@ -36,7 +36,7 @@ export function LiveEvents() {
     <div className="admin-page">
       <div className="admin-page-heading">
         <div>
-          <p className="admin-overline">CONTENT</p>
+          <p className="admin-overline">Content</p>
           <h1>Events</h1>
           <p>Gatherings for the church community.</p>
         </div>

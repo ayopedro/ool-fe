@@ -5,7 +5,7 @@ import '../../common/site/pages/ChurchPages.css';
 export function Gallery() {
   return (
     <>
-      <div className="church-page-hero" data-eyebrow="Gallery">
+      <div className="church-page-hero">
         <h1>Life together.</h1>
         <p>A glimpse of worship, celebration and community at Oasis of Life.</p>
       </div>

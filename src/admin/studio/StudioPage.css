@@ -36,9 +36,7 @@
 }
 .studio-bar-title {
   color: #cfc2e6;
-  font-size: 0.8rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 0.85rem;
 }
 .studio-bar-links {
   display: inline-flex;

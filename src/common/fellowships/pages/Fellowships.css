@@ -546,7 +546,7 @@
   align-items: center;
   width: fit-content;
   padding: 0.2rem 0.6rem;
-  border-radius: 999px;
+  border-radius: 0.4rem;
   background: #ece8fd;
   color: #4a3a9c;
   font-size: 0.75rem;

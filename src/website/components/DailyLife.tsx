@@ -38,7 +38,6 @@ export function DailyLife() {
         <span className="daily-illustration" aria-hidden="true">
           <BookOpen size={28} />
         </span>
-        <p>Something for today</p>
         <h2>Take a moment in the Word.</h2>
         <blockquote>
           “{verse}”<cite>{reference} · KJV</cite>

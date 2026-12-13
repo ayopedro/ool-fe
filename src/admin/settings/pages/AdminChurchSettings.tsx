@@ -20,7 +20,7 @@ export function AdminChurchSettings() {
   return (
     <div className="admin-page admin-page-narrow church-settings">
       <AdminPageHeader
-        eyebrow="ADMINISTRATION"
+        eyebrow="Administration"
         title="Church settings"
         description="Show a message across the website and portal, and manage offering types, bank details and phone numbers."
       />

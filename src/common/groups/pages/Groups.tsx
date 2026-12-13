@@ -53,10 +53,7 @@ export function Groups({ kind = 'groups' }: { kind?: DirectoryKind }) {
     items.every((item) => mineIds.has(item.backendId ?? item.id) || mineIds.has(item.id));
   return (
     <div ref={ref} className="directory-page">
-      <header
-        className="church-page-hero directory-hero"
-        data-eyebrow={departments ? 'Serve' : 'Belong'}
-      >
+      <header className="church-page-hero directory-hero">
         <h1>{departments ? 'Departments' : 'Our groups'}</h1>
         <p>
           {departments

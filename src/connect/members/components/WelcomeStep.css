@@ -15,9 +15,7 @@
 .welcome-step-eyebrow {
   margin: 0;
   color: #6d28a5;
-  font: 700 0.78rem var(--sans);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: 700 0.85rem var(--sans);
 }
 .welcome-serve {
   display: grid;

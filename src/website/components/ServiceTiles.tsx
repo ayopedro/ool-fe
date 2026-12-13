@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { CalendarDays, Church, Clock, MapPin, MonitorPlay } from 'lucide-react';
+import { CalendarDays, Clock, MapPin, MonitorPlay } from 'lucide-react';
 import { useContent } from '../../common/content/ContentContext';
 
 /** Each regular service: when, where and how to join online. */
@@ -24,7 +24,6 @@ export function ServiceTiles() {
             <div className="service-tile-top">
               {s.day ? (
                 <span className="service-tile-day">
-                  <small aria-hidden="true">Every</small>
                   <span aria-hidden="true">{s.day.slice(0, 3)}</span>
                   <span className="sr-only">{s.day}</span>
                 </span>
@@ -33,12 +32,9 @@ export function ServiceTiles() {
                   <CalendarDays size={26} />
                 </span>
               )}
-              <span className="service-tile-badge">
-                <Church size={14} aria-hidden="true" />
-                {s.exception || 'In person & online'}
-              </span>
             </div>
             <h3>{s.name}</h3>
+            {s.exception && <p className="service-tile-note">{s.exception}</p>}
             <ul className="service-tile-times">
               {s.times
                 .split('\n')

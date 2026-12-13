@@ -28,7 +28,6 @@ const sections: LegalSection[] = [
 export function Privacy() {
   return (
     <LegalPage
-      eyebrow="Privacy"
       title="Your privacy"
       summary={
         <>

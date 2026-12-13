@@ -1,5 +1,5 @@
 export const activitySeries = [
-  { key: 'posts' as const, label: 'Member posts', color: '#0f8a6a' },
+  { key: 'posts' as const, label: 'Member posts', color: '#0d7f62' },
   { key: 'recognitions' as const, label: 'Recognitions', color: '#e09a1e' },
   { key: 'testimonies' as const, label: 'Testimonies', color: '#6a4ce2' },
 ];

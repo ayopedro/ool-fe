@@ -1,15 +1,22 @@
 .report-button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 4px 6px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 0.65rem;
   background: transparent;
   color: var(--muted, #6b6475);
   cursor: pointer;
   font: inherit;
   font-size: 0.85rem;
+}
+.report-button:focus-visible {
+  outline: 2px solid #3c1076;
+  outline-offset: 1px;
 }
 .report-button:hover,
 .report-button:focus-visible {
@@ -109,8 +116,8 @@
 .report-quote {
   margin: 0;
   padding: 10px 14px;
-  border-left: 3px solid #a62232;
-  border-radius: 4px;
+  border: 1px solid #e8c4c9;
+  border-radius: 0.5rem;
   background: rgba(166, 34, 50, 0.05);
   white-space: pre-wrap;
   overflow-wrap: anywhere;

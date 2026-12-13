@@ -7,7 +7,7 @@ import { HandHeart, Handshake, MessageCircleHeart } from 'lucide-react';
 export function Care() {
   return (
     <>
-      <div className="church-page-hero" data-eyebrow="Care">
+      <div className="church-page-hero">
         <h1>We&apos;re here for each other.</h1>
         <p>Find a way to ask for support or offer your time.</p>
       </div>

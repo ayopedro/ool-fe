@@ -31,7 +31,7 @@ export function Events() {
       : all.filter((event) => Boolean(levelLabel(event.level)) === (scope === 'wider'));
   return (
     <>
-      <div className="church-page-hero" data-eyebrow="Events">
+      <div className="church-page-hero">
         <h1>What&apos;s coming up.</h1>
         <p>Gather, worship and grow together at Oasis of Life.</p>
       </div>

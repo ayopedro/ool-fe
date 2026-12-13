@@ -1,3 +1,4 @@
+import { moduleLinks, workspaceLinks } from '../layouts/adminNavigation';
 export type RouteMetaInfo = { title: string; description: string; private?: boolean };
 
 const SITE = 'Oasis of Life';
@@ -85,14 +86,55 @@ const pages: Record<string, [string, string]> = {
   '/newsletter': ['Newsletter', 'Sign up for church news, events and encouragement by email.'],
   '/login': ['Sign in', 'Sign in to the Oasis of Life Oasis Connect.'],
   '/signup': ['Join the community', 'Create your Oasis of Life account to join Oasis Connect.'],
+  '/forgot-password': ['Reset your password', 'Reset the password for your Oasis Connect account.'],
 };
+
+/** Tab titles for the portal's sections, so members can tell their tabs apart. */
+const portalPages: Record<string, string> = {
+  '/portal': 'My feed',
+  '/portal/calendar': 'Calendar',
+  '/portal/people': 'People',
+  '/portal/community': 'Community',
+  '/portal/groups': 'Groups',
+  '/portal/departments': 'Departments',
+  '/portal/fellowships': 'House fellowships',
+  '/portal/celebrations': 'Celebrations',
+  '/portal/bible': 'Bible',
+  '/portal/trivia': 'Bible trivia',
+  '/portal/testimony': 'Share a testimony',
+  '/portal/recognition-feedback': 'Recognition & feedback',
+  '/portal/recognitions': 'Recognition',
+  '/portal/prayer-wall': 'Prayer wall',
+  '/portal/ask': 'Ask a question',
+  '/portal/give': 'Give offering',
+  '/portal/help-bank': 'Help Bank',
+  '/portal/notifications': 'Notifications',
+  '/portal/profile': 'Profile & settings',
+  '/portal/delete-account': 'Delete account',
+  '/portal/question-bank': 'Question bank',
+  '/portal/counselling': 'Counselling requests',
+  '/portal/feedback': 'Private feedback',
+};
+
+/** The admin page's sidebar label, so staff can tell their tabs apart. */
+function adminLabel(path: string) {
+  if (path === '/admin') return 'Overview';
+  return (
+    [...workspaceLinks, ...moduleLinks].find((link) => link.to === path)?.label ??
+    'Church workspace'
+  );
+}
 
 /** Title and description for a path. The portal and admin are private and kept out of search results. */
 export function metaFor(pathname: string): RouteMetaInfo {
   const path = pathname.replace(/\/+$/, '') || '/';
   if (path.startsWith('/portal') || path.startsWith('/admin') || path.startsWith('/studio')) {
     return {
-      title: `${path.startsWith('/admin') ? 'Admin' : 'Oasis Connect'} · ${SITE}`,
+      title: path.startsWith('/portal')
+        ? `${portalPages[path] ?? portalPages[path.split('/').slice(0, 3).join('/')] ?? 'Oasis Connect'} · Oasis Connect`
+        : path.startsWith('/admin')
+          ? `${adminLabel(path)} · Admin`
+          : `Oasis Connect · ${SITE}`,
       description: DEFAULT_DESCRIPTION,
       private: true,
     };
@@ -105,6 +147,6 @@ export function metaFor(pathname: string): RouteMetaInfo {
   return {
     title: path === '/' ? title : `${title} · ${SITE}`,
     description,
-    private: path === '/login' || path === '/signup',
+    private: path === '/login' || path === '/signup' || path === '/forgot-password',
   };
 }

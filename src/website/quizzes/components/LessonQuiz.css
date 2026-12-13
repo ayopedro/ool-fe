@@ -3,7 +3,7 @@
   padding: clamp(1.25rem, 3vw, 2rem);
   border: 1px solid #e6dfea;
   border-radius: 1.5rem;
-  background: linear-gradient(180deg, #f8f4fa, #fff 8rem);
+  background: #fff;
   scroll-margin-top: 1.5rem;
 }
 .lesson-quiz-head {
@@ -111,7 +111,7 @@
   stroke: #ffffff26;
 }
 .quiz-ring-fill {
-  stroke: #ff8ab8;
+  stroke: #cdbfe0;
   stroke-linecap: round;
   transition: stroke-dasharray 0.8s ease;
 }

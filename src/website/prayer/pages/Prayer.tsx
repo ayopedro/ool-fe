@@ -17,7 +17,7 @@ export function PrayerRequest() {
 
   return (
     <>
-      <div className="church-page-hero" data-eyebrow="Prayer">
+      <div className="church-page-hero">
         <h1>How can we pray with you?</h1>
         <p>We would love to stand with you in prayer.</p>
       </div>

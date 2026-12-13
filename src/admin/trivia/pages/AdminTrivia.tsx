@@ -36,7 +36,7 @@ export function AdminTrivia() {
   return (
     <div className="admin-page">
       <AdminPageHeader
-        eyebrow="CONTENT"
+        eyebrow="Content"
         title="Bible trivia"
         description="Everyone in Oasis Connect gets the same question each day, picked at random from the questions in use. Each question is asked once before any repeats."
         actions={

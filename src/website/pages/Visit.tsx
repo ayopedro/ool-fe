@@ -14,7 +14,7 @@ export function Visit() {
   } = useContent();
   return (
     <>
-      <div className="church-page-hero" data-eyebrow="Plan your visit">
+      <div className="church-page-hero">
         <h1>Come as you are.</h1>
         <p>
           We&apos;d love to welcome you to Oasis of Life, whether you&apos;re joining us in

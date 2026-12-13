@@ -40,7 +40,7 @@ export function AdminFellowships() {
   return (
     <div className="admin-page">
       <AdminPageHeader
-        eyebrow="COMMUNITY"
+        eyebrow="Community"
         title="House fellowships"
         description="Start and manage house fellowships. Leaders and fellowship administrators approve members."
       />

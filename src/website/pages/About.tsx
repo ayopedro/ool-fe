@@ -5,7 +5,7 @@ import '../../common/site/pages/ChurchPages.css';
 export function About() {
   return (
     <>
-      <div className="church-page-hero" data-eyebrow="About us">
+      <div className="church-page-hero">
         <h1>A place to belong.</h1>
         <p>Get to know the heart of Oasis of Life Southampton.</p>
       </div>

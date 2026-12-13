@@ -5,7 +5,7 @@ import '../../common/site/pages/ChurchPages.css';
 export function Pastors() {
   return (
     <>
-      <div className="church-page-hero" data-eyebrow="Our leaders">
+      <div className="church-page-hero">
         <h1>Meet our church leaders.</h1>
         <p>Get to know the people serving the Oasis of Life family.</p>
       </div>

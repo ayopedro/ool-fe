@@ -31,10 +31,8 @@
 .member-navigation > p {
   padding: 0.5rem 0.75rem;
   color: #71627c;
-  font-size: 0.72rem;
+  font-size: 0.85rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 .member-navigation a {
   display: flex;
@@ -166,9 +164,10 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
+    min-height: 2.75rem;
     padding: 0.6rem 0.7rem;
     border: 1px solid #c6b7cf;
-    border-radius: 0.5rem;
+    border-radius: 0.65rem;
     background: #fff;
     color: #3c1076;
     font: 700 0.9rem var(--sans);

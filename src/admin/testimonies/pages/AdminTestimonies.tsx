@@ -10,7 +10,7 @@ export function AdminTestimonies() {
   return (
     <div className="admin-page testimony-workspace">
       <AdminPageHeader
-        eyebrow="COMMUNICATIONS"
+        eyebrow="Communications"
         title="Testimonies"
         description="Review member stories before they are published. Rejected stories are not published."
       />

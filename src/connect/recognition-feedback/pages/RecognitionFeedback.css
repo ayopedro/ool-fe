@@ -282,7 +282,7 @@
   align-items: center;
   padding: 0.45rem 0.9rem;
   border: 1px solid #ded4e3;
-  border-radius: 999px;
+  border-radius: 0.65rem;
   background: #fff;
   color: #493a5c;
   font-size: 0.9rem;
@@ -300,7 +300,7 @@
   pointer-events: none;
 }
 .recognition-type-picker label:has(input:focus-visible) {
-  outline: 3px solid rgb(23 111 94 / 0.3);
+  outline: 2px solid #3c1076;
   outline-offset: 2px;
 }
 .recognition-chosen {

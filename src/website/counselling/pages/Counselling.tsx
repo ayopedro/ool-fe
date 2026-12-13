@@ -54,7 +54,7 @@ export function Counselling() {
 
   return (
     <>
-      <div className="church-page-hero" data-eyebrow="Counselling">
+      <div className="church-page-hero">
         <h1>Talk to someone</h1>
         <p>
           You can ask the church for counselling support, whether or not you are part of the church.

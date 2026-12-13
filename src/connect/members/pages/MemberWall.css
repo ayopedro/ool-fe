@@ -21,7 +21,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #200f42 20%, #200f42ed 40%, #200f4238 100%);
+  background: #200f42d9;
 }
 .wall-welcome-copy {
   position: relative;
@@ -416,7 +416,7 @@
     width: 100%;
   }
   .wall-welcome::after {
-    background: linear-gradient(90deg, #200f42f5, #200f42ad);
+    background: #200f42e6;
   }
   .wall-profile-prompt {
     align-items: flex-start;

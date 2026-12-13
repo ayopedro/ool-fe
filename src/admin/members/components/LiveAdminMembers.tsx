@@ -50,7 +50,7 @@ export function LiveAdminDirectory() {
     <div className="admin-page">
       <div className="admin-page-heading">
         <div>
-          <p className="admin-overline">COMMUNITY</p>
+          <p className="admin-overline">Community</p>
           <h1>Members</h1>
           <p>Find your church community.</p>
         </div>

@@ -6,7 +6,6 @@ export type LegalSection = { id: string; title: string };
 
 /** A long policy page (privacy, terms): a hero, the date, a contents list and the sections. */
 export function LegalPage({
-  eyebrow,
   title,
   summary,
   updated,
@@ -14,7 +13,6 @@ export function LegalPage({
   sections,
   children,
 }: {
-  eyebrow: string;
   title: string;
   summary: ReactNode;
   updated: string;
@@ -24,7 +22,7 @@ export function LegalPage({
 }) {
   return (
     <>
-      <div className="church-page-hero" data-eyebrow={eyebrow}>
+      <div className="church-page-hero">
         <h1>{title}</h1>
         <p>{summary}</p>
       </div>

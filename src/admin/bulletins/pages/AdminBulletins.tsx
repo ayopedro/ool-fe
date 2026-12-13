@@ -10,7 +10,7 @@ export function AdminBulletins() {
   return (
     <div className="admin-page admin-page-narrow bulletins-admin">
       <AdminPageHeader
-        eyebrow="CONTENT"
+        eyebrow="Content"
         title="Sunday bulletins"
         description="Upload, replace or delete Sunday bulletins. Each service can have its own. Bulletins are visible to everyone on the website."
       />

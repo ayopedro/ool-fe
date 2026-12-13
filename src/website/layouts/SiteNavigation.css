@@ -39,43 +39,41 @@
   margin: auto;
   padding: 0.8rem clamp(1.25rem, 5vw, 5rem);
 }
+
 .site-brand {
   flex-shrink: 0;
   gap: 0.75rem;
-  font-size: 1rem;
-  letter-spacing: -0.025em;
 }
 .site-brand .brand-logo {
   width: 3.25rem;
   height: 3.25rem;
-}
-.site-brand small {
-  letter-spacing: 0.09em;
 }
 .site-nav-primary {
   display: flex;
   align-items: center;
   gap: 0.25rem;
   margin-left: auto;
-  padding: 0.3rem;
-  background: #f8f7f9;
-  border: 1px solid var(--line);
-  border-radius: 2rem;
 }
 .site-nav-primary a {
-  padding: 0.55rem 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.9rem;
   color: #4e415d;
   font-weight: 700;
   font-size: 0.95rem;
-  border-radius: 2rem;
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 0.55em;
   transition:
-    background 0.2s,
-    color 0.2s;
+    color 0.2s,
+    text-decoration-color 0.2s;
 }
-.site-nav-primary a:hover,
+.site-nav-primary a:hover {
+  color: var(--gold);
+}
 .site-nav-primary a.active {
-  background: #ede4f2;
-  color: #341168;
+  color: var(--gold);
+  text-decoration-color: currentColor;
 }
 .site-nav-actions {
   display: flex;
@@ -84,6 +82,7 @@
 }
 .site-nav-toggle {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   gap: 0.7rem;
   padding: 0.65rem 0;
@@ -234,9 +233,8 @@
   }
   .site-nav-portal {
     order: -1;
+    min-height: 44px;
     padding: 0.65rem 0.95rem;
-    border-radius: 2rem;
-    box-shadow: 0 6px 16px rgb(31 15 62 / 0.25);
     font-size: 0.9rem;
   }
   .site-nav-portal-full {
@@ -246,9 +244,10 @@
     display: inline;
   }
   .site-nav-toggle {
+    min-height: 44px;
     padding: 0.7rem 1rem;
     border: 1px solid var(--line);
-    border-radius: 2rem;
+    border-radius: 0.65rem;
   }
   .site-explore {
     max-height: calc(100dvh - 4.75rem);
@@ -292,9 +291,6 @@
   }
 }
 @media (max-width: 520px) {
-  .site-brand {
-    font-size: 0.9rem;
-  }
   .site-brand .brand-logo {
     width: 2.75rem;
     height: 2.75rem;
@@ -321,7 +317,8 @@
   }
   .site-nav,
   .site-nav-bar,
-  .site-brand .brand-logo {
+  .site-brand .brand-logo,
+  .site-brand-oasis {
     transition: none;
   }
 }
@@ -335,21 +332,12 @@
   }
 }
 @media (max-width: 560px) {
-  /* A smaller gap, so the name and buttons fit without pushing the page sideways. */
+  /* A smaller gap, so the logos and buttons fit without pushing the page sideways. */
   .site-nav-bar {
     gap: 0.75rem;
   }
   .site-brand {
     min-width: 0;
-  }
-  .site-brand > span {
-    white-space: nowrap;
-  }
-  .site-brand > span {
-    min-width: 0;
-  }
-  .site-brand small {
-    display: none;
   }
   .site-nav-actions {
     flex-shrink: 0;
@@ -392,5 +380,25 @@
   .site-nav.is-scrolled .site-brand .brand-logo {
     width: 2.35rem;
     height: 2.35rem;
+  }
+}
+/* The RCCG badge stays first; a thin rule separates it from the Oasis of Life logo. */
+.site-brand-rule {
+  flex-shrink: 0;
+  width: 1px;
+  height: 2.25rem;
+  background: #e2dbe7;
+}
+.site-brand-oasis {
+  width: auto;
+  height: 3rem;
+  transition: height 0.2s ease;
+}
+.site-nav.is-scrolled .site-brand-oasis {
+  height: 2.5rem;
+}
+@media (max-width: 480px) {
+  .site-brand-oasis {
+    height: 2.5rem;
   }
 }

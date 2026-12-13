@@ -46,7 +46,7 @@ export function Editorial({ kind }: { kind: EditorialKind }) {
   const entries = newestFirst(content[kind]);
   return (
     <>
-      <div className="church-page-hero" data-eyebrow="Oasis of Life">
+      <div className="church-page-hero">
         <h1>{title}</h1>
         <p>{description}</p>
       </div>

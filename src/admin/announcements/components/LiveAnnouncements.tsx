@@ -13,7 +13,7 @@ export function LiveAnnouncements() {
     <div className="admin-page">
       <div className="admin-page-heading">
         <div>
-          <p className="admin-overline">COMMUNICATIONS</p>
+          <p className="admin-overline">Communications</p>
           <h1>Announcements</h1>
           <p>Review drafts and share updates with your community.</p>
         </div>

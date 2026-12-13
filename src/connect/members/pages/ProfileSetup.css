@@ -174,7 +174,7 @@
   background: #fbfafc;
 }
 .profile-accordion > summary:focus-visible {
-  outline: 3px solid rgb(23 111 94 / 0.3);
+  outline: 2px solid #3c1076;
   outline-offset: -3px;
 }
 .profile-accordion-icon {

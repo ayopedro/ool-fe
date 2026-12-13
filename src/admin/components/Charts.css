@@ -1,4 +1,4 @@
-/* Categorical: #0f8a6a, #e09a1e, #6a4ce2, validated for light surface (CVD ΔE ≥ 14.7). Gold is < 3:1, so legend, tooltip and table view always accompany it. */
+/* Categorical: #0d7f62 (white text 4.97:1), #e09a1e, #6a4ce2, validated for light surface (CVD ΔE ≥ 14.7). Gold is < 3:1, so legend, tooltip and table view always accompany it. */
 .chart {
   position: relative;
   margin: 0;
@@ -18,7 +18,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  color: #3c5a4c;
+  color: #4f4360;
   font-size: 0.82rem;
 }
 .chart-legend li {
@@ -27,7 +27,7 @@
   gap: 0.4rem;
 }
 .chart-legend strong {
-  color: #1f3b30;
+  color: #281d3d;
 }
 .chart-swatch {
   width: 0.7rem;
@@ -35,38 +35,55 @@
   border-radius: 3px;
 }
 .chart-toggle {
-  min-height: 2rem;
-  padding: 0.25rem 0.7rem;
-  border: 1px solid #d3e2d9;
-  border-radius: 999px;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.8rem;
+  border: 1px solid #dcd3e2;
+  border-radius: 0.65rem;
   background: #fff;
-  color: #3c5a4c;
+  color: #4f4360;
   font: 700 0.78rem var(--sans);
   cursor: pointer;
 }
 .chart-toggle:hover {
-  border-color: #9dbdad;
+  border-color: #b9a9c6;
+}
+/* Keep labels readable: the chart never draws narrower than its 640-unit
+   design width (12px text stays 12px), and scrolls sideways on phones instead. */
+.chart-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
 }
 .chart-plot {
   position: relative;
+  display: flex;
+  align-items: flex-start;
+  min-width: 40rem;
+}
+.chart-plot svg.chart-yaxis {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  flex: none;
+  background: #fff;
 }
 .chart-plot svg {
   display: block;
   width: 100%;
   height: auto;
+  flex: none;
   overflow: visible;
 }
 .chart-grid {
-  stroke: #eaf0ec;
+  stroke: #efebf2;
   stroke-width: 1;
 }
 .chart-axis {
-  fill: #6a7e73;
-  font: 500 11px var(--sans);
+  fill: #6e6377;
+  font: 500 12px var(--sans);
   font-variant-numeric: tabular-nums;
 }
 .chart-value {
-  fill: #1f3b30;
+  fill: #281d3d;
   font: 700 12px var(--sans);
 }
 .chart-hit {
@@ -74,8 +91,9 @@
   cursor: default;
   outline: none;
 }
+/* SVG shapes take no outline in every browser, so focus is a solid purple stroke. */
 .chart-hit:focus-visible {
-  stroke: #176f5e;
+  stroke: #3c1076;
   stroke-width: 2;
 }
 .chart-plot g.is-active path {
@@ -87,10 +105,10 @@
   z-index: 2;
   min-width: 9rem;
   padding: 0.55rem 0.7rem;
-  border: 1px solid #e0e8e2;
+  border: 1px solid #e6e0ea;
   border-radius: 0.6rem;
   background: #fff;
-  box-shadow: 0 10px 24px -12px #153c3540;
+  box-shadow: 0 10px 24px -12px #21123f40;
   transform: translateX(-50%);
   pointer-events: none;
 }
@@ -99,17 +117,17 @@
   align-items: center;
   gap: 0.4rem;
   margin: 0;
-  color: #536b5f;
+  color: #5f5468;
   font-size: 0.78rem;
   white-space: nowrap;
 }
 .chart-tooltip p strong {
-  color: #10302a;
+  color: #190e32;
   font-size: 0.9rem;
 }
 .chart-tooltip .chart-tooltip-title {
   margin-bottom: 0.25rem;
-  color: #10302a;
+  color: #190e32;
   font-weight: 700;
 }
 .chart-line-key {
@@ -130,7 +148,7 @@
 .chart-table th,
 .chart-table td {
   padding: 0.45rem 0.6rem;
-  border-top: 1px solid #eef2ef;
+  border-top: 1px solid #f0edf3;
   text-align: right;
 }
 .chart-table th:first-child {
@@ -138,11 +156,11 @@
 }
 .chart-table thead th {
   border-top: 0;
-  color: #6a7e73;
+  color: #6e6377;
   font-size: 0.75rem;
 }
 .chart-empty {
-  color: #6a7e73;
+  color: #6e6377;
   font-size: 0.88rem;
 }
 
@@ -162,25 +180,25 @@
 }
 .bar-list-label {
   overflow: hidden;
-  color: #3c5a4c;
+  color: #4f4360;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .bar-list-track {
   height: 0.55rem;
-  border-radius: 999px;
-  background: #e3f0e9;
+  border-radius: 0.2rem;
+  background: #efe9f3;
   overflow: hidden;
 }
 .bar-list-track span {
   display: block;
   height: 100%;
   min-width: 2px;
-  border-radius: 999px;
-  background: #0f8a6a;
+  border-radius: 0.2rem;
+  background: #3c1076;
 }
 .bar-list-value {
-  color: #1f3b30;
+  color: #281d3d;
   font-weight: 700;
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -208,7 +226,7 @@
   color: #fff;
 }
 .segmented-part.ink-dark {
-  color: #10302a;
+  color: #190e32;
 }
 @media (max-width: 520px) {
   .bar-list li {
@@ -217,6 +235,6 @@
 }
 .chart-tooltip .chart-tooltip-note {
   margin-top: 0.15rem;
-  color: #6a7e73;
+  color: #6e6377;
   font-size: 0.75rem;
 }

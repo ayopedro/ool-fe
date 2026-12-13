@@ -20,7 +20,7 @@ export function AdminLivestream() {
   return (
     <div className="admin-page admin-page-narrow livestream-settings">
       <AdminPageHeader
-        eyebrow="CONTENT"
+        eyebrow="Content"
         title="Livestream"
         description="Choose the stream link and whether it appears on the public website."
       />

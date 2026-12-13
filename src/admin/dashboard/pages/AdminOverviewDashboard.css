@@ -6,10 +6,8 @@
   gap: 1rem;
   margin-bottom: 1.5rem;
   padding: clamp(1.4rem, 3vw, 2rem);
-  border-radius: 1.25rem;
-  background:
-    radial-gradient(circle at 92% 10%, #ff8ab840, transparent 45%),
-    linear-gradient(135deg, #160f38, #4a1a85 70%, #8f2079);
+  border-radius: 0.9rem;
+  background: #21123f;
   color: #fff;
 }
 .overview-date {
@@ -29,10 +27,11 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
+  min-height: 2.75rem;
   padding: 0.55rem 0.95rem;
   border: 1px solid #ffffff40;
-  border-radius: 999px;
-  background: #ffffff1a;
+  border-radius: 0.65rem;
+  background: #ffffff14;
   color: #fff;
   font-size: 0.88rem;
   font-weight: 700;
@@ -51,7 +50,7 @@
   gap: 0.25rem;
   padding: 1.15rem 1.25rem;
   border: 1px solid #e5e0e8;
-  border-radius: 1rem;
+  border-radius: 0.9rem;
   background: #fff;
 }
 .overview-stat-icon {
@@ -76,8 +75,16 @@
 .overview-stat.is-hero strong {
   font-size: 2.6rem;
 }
+.overview-stat.is-alert {
+  border-color: #ecd3a0;
+  background: #fff8ea;
+}
+.overview-stat.is-alert .overview-stat-icon {
+  background: #fdebc4;
+  color: #7a5208;
+}
 .overview-stat small {
-  color: #766980;
+  color: #6e6377;
   font-size: 0.8rem;
 }
 .overview-grid {
@@ -105,11 +112,20 @@
 }
 .overview-panel-head p {
   margin-top: 0.2rem;
-  color: #766980;
+  color: #6e6377;
   font-size: 0.82rem;
 }
 .overview-panel-head a {
+  display: inline-flex;
   flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin-block: -0.6rem;
+  text-decoration: underline;
+  text-decoration-color: #c9b7d3;
+  text-underline-offset: 0.2em;
   color: #3c1076;
   font-size: 0.85rem;
   font-weight: 700;
@@ -117,10 +133,8 @@
 .admin-main .overview-subhead {
   margin: 1.25rem 0 0.6rem;
   color: #60516d;
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font-size: 0.9rem;
+  font-weight: 700;
 }
 .overview-attention {
   display: grid;
@@ -155,7 +169,7 @@
   padding: 0 0.4rem;
   border-radius: 0.65rem;
   background: #f1eef3;
-  color: #766980;
+  color: #6e6377;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -191,7 +205,7 @@
   white-space: nowrap;
 }
 .overview-feed span:not(.overview-feed-icon) {
-  color: #766980;
+  color: #6e6377;
   font-size: 0.8rem;
 }
 .overview-feed-icon {
@@ -254,19 +268,19 @@
   height: 0.35rem;
   margin: 0.35rem 0 0.1rem;
   overflow: hidden;
-  border-radius: 999px;
+  border-radius: 0.2rem;
   background: #efe9f3;
 }
 .overview-meter span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: #6a4ce2;
+  background: #3c1076;
 }
 .overview-badge {
   flex-shrink: 0;
   padding: 0.25rem 0.6rem;
-  border-radius: 999px;
+  border-radius: 0.4rem;
   background: #efeafd;
   color: #4a35a8;
   font-size: 0.78rem;
@@ -290,7 +304,7 @@
   font-variant-numeric: tabular-nums;
 }
 .overview-pair span:not(.overview-pair-value) {
-  color: #766980;
+  color: #6e6377;
   font-size: 0.8rem;
 }
 .admin-main .overview-subhead {
@@ -333,11 +347,11 @@
   display: block;
   width: 100%;
   border-radius: 4px 4px 0 0;
-  background: #0f8a6a;
+  background: #3c1076;
 }
 .mini-columns-label {
-  color: #766980;
-  font-size: 0.68rem;
+  color: #6e6377;
+  font-size: 0.75rem;
   white-space: nowrap;
 }
 .mini-columns-label.is-quiet {

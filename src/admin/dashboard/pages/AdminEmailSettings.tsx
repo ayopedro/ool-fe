@@ -19,7 +19,7 @@ export function AdminEmailSettings() {
   return (
     <div className="admin-page admin-page-narrow">
       <AdminPageHeader
-        eyebrow="ADMINISTRATION"
+        eyebrow="Administration"
         title="Email settings"
         description="What members can get by email, and how authentication emails and newsletters are delivered."
       />

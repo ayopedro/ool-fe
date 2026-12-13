@@ -77,7 +77,7 @@
   gap: 0.4rem;
   padding: 0.45rem 0.8rem;
   border: 1px solid #ded4e3;
-  border-radius: 999px;
+  border-radius: 0.65rem;
   color: #493a5c;
   cursor: pointer;
 }
@@ -97,7 +97,7 @@
   pointer-events: none;
 }
 .church-settings-tones label:has(input:focus-visible) {
-  outline: 3px solid rgb(23 111 94 / 0.3);
+  outline: 2px solid #3c1076;
   outline-offset: 2px;
 }
 .church-settings-preview {
@@ -184,7 +184,7 @@
   gap: 0.3rem;
   padding: 0.35rem 0.75rem;
   border: 1px dashed #c9b9d3;
-  border-radius: 999px;
+  border-radius: 0.65rem;
   background: #fbfafc;
   color: #341168;
   font: 700 0.82rem var(--sans);

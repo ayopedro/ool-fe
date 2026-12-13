@@ -62,7 +62,7 @@
   gap: 1rem;
 }
 .newcomer-optional {
-  color: #867a8d;
+  color: var(--muted);
   font-size: 0.8rem;
   font-weight: 500;
 }
@@ -118,7 +118,7 @@
   pointer-events: none;
 }
 .newcomer-interests label:has(input:focus-visible) {
-  outline: 3px solid rgb(23 111 94 / 0.3);
+  outline: 3px solid #6d28a5;
   outline-offset: 2px;
 }
 .newcomer-form .newcomer-check,
@@ -206,6 +206,6 @@
 .newcomer-team-form textarea:focus-visible,
 .new-member-notes textarea:focus-visible {
   border-color: #3c1076;
-  outline: none;
-  box-shadow: 0 0 0 3px rgb(23 111 94 / 0.18);
+  outline: 3px solid #6d28a5;
+  outline-offset: 2px;
 }

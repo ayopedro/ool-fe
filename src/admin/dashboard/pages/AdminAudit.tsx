@@ -42,7 +42,7 @@ export function AdminAudit() {
   return (
     <div className="admin-page">
       <AdminPageHeader
-        eyebrow="ADMINISTRATION"
+        eyebrow="Administration"
         title="Audit log"
         description="Everything people do in Oasis Connect, newest first. Choose a name to follow one person, including the pages they opened, to see where they got stuck."
       />

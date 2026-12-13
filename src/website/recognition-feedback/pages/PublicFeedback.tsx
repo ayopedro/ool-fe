@@ -4,7 +4,7 @@ import { FeedbackForm } from '../../../common/recognition-feedback/components/Fe
 export function PublicFeedback() {
   return (
     <>
-      <div className="church-page-hero" data-eyebrow="Feedback">
+      <div className="church-page-hero">
         <h1>We&rsquo;d love to hear from you.</h1>
         <p>Tell us what&rsquo;s working and what we could do better.</p>
       </div>

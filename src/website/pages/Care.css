@@ -24,8 +24,8 @@
   box-shadow: 0 8px 20px -12px #21123f40;
 }
 .care-options article:nth-child(2) > span {
-  background: #ff8ab8;
-  color: #1c142c;
+  background: #21123f;
+  color: #fff;
 }
 .care-options h2 {
   margin-bottom: 0.8rem;

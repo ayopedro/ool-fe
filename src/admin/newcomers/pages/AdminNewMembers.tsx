@@ -48,7 +48,7 @@ export function AdminNewMembers() {
   return (
     <div className="admin-page new-members">
       <AdminPageHeader
-        eyebrow="PASTORAL CARE"
+        eyebrow="Pastoral care"
         title="New members"
         description="First-time visitors and new members to welcome and follow up. Keep notes, mark progress and invite them to Oasis Connect."
       />
