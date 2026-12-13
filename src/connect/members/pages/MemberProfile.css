@@ -20,8 +20,8 @@
   gap: 1.25rem;
   margin-top: 1rem;
   padding: clamp(1.25rem, 3vw, 2rem);
-  border-radius: 1.25rem;
-  background: linear-gradient(135deg, #1b1446 0%, #4a1a85 55%, #b0237e 100%);
+  border-radius: 0.9rem;
+  background: #21123f;
   color: #fff;
 }
 .member-profile-hero > div {
@@ -51,12 +51,10 @@
 }
 .member-profile-you {
   padding: 0.15rem 0.55rem;
-  border-radius: 999px;
+  border-radius: 0.4rem;
   background: rgb(255 255 255 / 0.18);
-  font-size: 0.75rem;
+  font-size: 0.85rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 .member-profile-contact,
 .member-profile-days {
@@ -118,9 +116,7 @@
   gap: 0.4rem;
   margin: 0 0 0.45rem;
   color: #6e6377;
-  font: 800 0.72rem var(--sans);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font: 800 0.85rem var(--sans);
 }
 .member-profile-belongs ul {
   display: flex;
@@ -133,7 +129,7 @@
 .member-profile-belongs a {
   display: inline-block;
   padding: 0.35rem 0.75rem;
-  border-radius: 999px;
+  border-radius: 0.65rem;
   background: #f2eef5;
   color: #341168;
   font-size: 0.88rem;

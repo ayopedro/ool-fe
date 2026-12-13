@@ -43,8 +43,8 @@
 .calendar-icon-button {
   display: inline-grid;
   place-items: center;
-  width: 2.4rem;
-  height: 2.4rem;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 0;
   border: 1px solid #e5dfe9;
   border-radius: 0.7rem;
@@ -58,7 +58,7 @@
 .calendar-today {
   padding: 0.5rem 0.9rem;
   border: 1px solid #e5dfe9;
-  border-radius: 999px;
+  border-radius: 0.4rem;
   background: #fff;
   color: #3c1076;
   font: 700 0.88rem var(--sans);
@@ -75,9 +75,10 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
+  min-height: 2.75rem;
   padding: 0.4rem 0.75rem 0.4rem 0.45rem;
   border: 1px solid #e5dfe9;
-  border-radius: 999px;
+  border-radius: 0.65rem;
   background: #fff;
   color: #3a2f4a;
   font: 700 0.85rem var(--sans);
@@ -202,7 +203,7 @@
   background: #faf9fb;
 }
 .calendar-day.is-outside .calendar-date {
-  color: #b1a8b8;
+  color: #6e6377;
 }
 .calendar-day.is-selected {
   background: #f6f0fb;
@@ -400,7 +401,7 @@ a.calendar-item-title:hover {
 }
 .calendar-private {
   padding: 0 0.45rem;
-  border-radius: 999px;
+  border-radius: 0.4rem;
   background: #efe7f7;
   color: #4a1a85;
   font-weight: 700;
@@ -526,10 +527,6 @@ a.calendar-item-title:hover {
     font-size: 1.15rem;
     white-space: nowrap;
   }
-  .calendar-icon-button {
-    width: 2.15rem;
-    height: 2.15rem;
-  }
   .calendar-today {
     padding: 0.45rem 0.65rem;
     font-size: 0.8rem;
@@ -570,7 +567,7 @@ a.calendar-item-title:hover {
 }
 .calendar-special {
   padding: 0 0.45rem;
-  border-radius: 999px;
+  border-radius: 0.4rem;
   background: #fbe8ea;
   color: #8a1f30;
   font-weight: 700;

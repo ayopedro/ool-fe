@@ -51,7 +51,7 @@
 .quiz-editor-question input:not([type='radio']):focus-visible {
   border-color: #3c1076;
   outline: none;
-  box-shadow: 0 0 0 3px rgb(23 111 94 / 0.18);
+  box-shadow: 0 0 0 3px rgb(60 16 118 / 0.4);
 }
 .quiz-editor-tools {
   position: absolute;

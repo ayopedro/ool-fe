@@ -6,32 +6,9 @@
   gap: 2rem;
   min-height: 100vh;
   padding: 2rem 1.25rem 3rem;
-  background: radial-gradient(circle at 50% 0%, #ece3f2 0, transparent 55%), #f9f7fa;
+  background: #f9f7fa;
   overflow: hidden;
   isolation: isolate;
-}
-.not-found-orb {
-  position: absolute;
-  z-index: -1;
-  border-radius: 50%;
-  filter: blur(70px);
-  pointer-events: none;
-}
-.not-found-orb-one {
-  top: 10%;
-  left: -8rem;
-  width: 24rem;
-  height: 24rem;
-  background: #d2b9e0;
-  opacity: 0.6;
-}
-.not-found-orb-two {
-  right: -8rem;
-  bottom: 5%;
-  width: 22rem;
-  height: 22rem;
-  background: #d6cff7;
-  opacity: 0.7;
 }
 .not-found-brand {
   display: inline-flex;
@@ -71,10 +48,7 @@
   letter-spacing: -0.06em;
 }
 .not-found-code > span:not(.not-found-logo) {
-  background: linear-gradient(160deg, #3c1076, #2a1c6e);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #3c1076;
 }
 .not-found-logo {
   display: grid;
@@ -84,10 +58,7 @@
   margin: 0 0.4rem;
   border-radius: 50%;
   background: #fff;
-  box-shadow:
-    0 0 0 6px #eee6f3,
-    0 18px 36px -14px #21123f59;
-  animation: not-found-float 5s ease-in-out infinite;
+  box-shadow: 0 0 0 6px #eee6f3;
 }
 .not-found-logo img {
   width: 100%;
@@ -95,22 +66,11 @@
   border-radius: 50%;
   object-fit: contain;
 }
-@keyframes not-found-float {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-4deg);
-  }
-  50% {
-    transform: translateY(-6px) rotate(4deg);
-  }
-}
 .not-found-eyebrow {
   margin-top: 1.5rem;
   color: #8a5a00;
-  font-size: 0.78rem;
+  font-size: 0.85rem;
   font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
 }
 .not-found h1 {
   margin: 0.6rem auto 1rem;
@@ -131,7 +91,7 @@
   max-width: 30rem;
   margin: 1.5rem auto 0;
   padding: 1rem 1.25rem;
-  border-left: 3px solid #ff8ab8;
+  border: 1px solid #ecdcb4;
   border-radius: 0.5rem;
   background: #fffaf0;
   text-align: left;
@@ -178,11 +138,6 @@
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 0.2em;
-}
-@media (prefers-reduced-motion: reduce) {
-  .not-found-logo {
-    animation: none;
-  }
 }
 @media (max-width: 480px) {
   .not-found-actions .btn {

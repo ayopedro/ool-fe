@@ -26,10 +26,8 @@
   align-items: center;
   gap: 0.4rem;
   color: var(--gold);
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .quiz-description {
   margin-top: 0.6rem;
@@ -49,7 +47,7 @@
   align-items: center;
   gap: 0.4rem;
   padding: 0.4rem 0.75rem;
-  border-radius: 999px;
+  border-radius: 0.4rem;
   background: #f4f0f7;
   color: #4b3a5e;
   font-size: 0.88rem;
@@ -128,7 +126,7 @@
   gap: 0.35rem;
   margin: 0;
   padding: 0.35rem 0.7rem;
-  border-radius: 999px;
+  border-radius: 0.4rem;
   background: #f4f0f7;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -243,7 +241,7 @@
   gap: 1rem 1.5rem;
   padding: 1.25rem 1.4rem;
   border-radius: 1rem;
-  background: linear-gradient(130deg, #f4eefa, #fff);
+  background: #f4eefa;
 }
 .quiz-score-number {
   margin: 0;
@@ -353,7 +351,7 @@
 }
 .quiz-status {
   padding: 0.15rem 0.55rem;
-  border-radius: 999px;
+  border-radius: 0.4rem;
   font-size: 0.75rem;
   font-weight: 800;
 }
@@ -454,7 +452,7 @@
 .quiz-guest-badge {
   margin-left: 0.4rem;
   padding: 0.05rem 0.45rem;
-  border-radius: 999px;
+  border-radius: 0.4rem;
   background: #fff3df;
   color: #8a4b05;
   font-size: 0.72rem;

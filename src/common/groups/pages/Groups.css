@@ -10,7 +10,7 @@
   margin-top: 1.75rem;
   padding: 0.35rem;
   border: 1px solid #dfd3e6;
-  border-radius: 999px;
+  border-radius: 0.65rem;
   background: #ffffffb3;
   backdrop-filter: blur(6px);
 }
@@ -22,9 +22,9 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   padding: 0.45rem 1rem;
-  border-radius: 999px;
+  border-radius: 0.65rem;
   color: #493a5c;
   font-size: 0.92rem;
   font-weight: 700;
@@ -67,13 +67,13 @@
 .directory-search input {
   padding: 0.75rem 1rem 0.75rem 2.75rem;
   border-color: #dcd3e2;
-  border-radius: 999px;
+  border-radius: 0.65rem;
   background: #fff;
 }
 .directory-search input:focus-visible {
   border-color: #3c1076;
   outline: none;
-  box-shadow: 0 0 0 4px rgb(23 111 94 / 0.14);
+  box-shadow: 0 0 0 3px rgb(60 16 118 / 0.4);
 }
 .directory-filters {
   display: flex;
@@ -81,10 +81,10 @@
   gap: 0.4rem;
 }
 .directory-filters button {
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   padding: 0.4rem 0.95rem;
   border: 1px solid #dcd3e2;
-  border-radius: 999px;
+  border-radius: 0.65rem;
   background: #fff;
   color: #493a5c;
   font: 700 0.85rem var(--sans);
@@ -229,15 +229,10 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: linear-gradient(135deg, var(--cover-from), var(--cover-to));
+  background: var(--cover-from);
 }
 .group-cover-pattern {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 85% 15%, #ffffff2e 0 18%, transparent 19%),
-    radial-gradient(circle at 10% 110%, #ffffff1f 0 30%, transparent 31%),
-    radial-gradient(#ffffff1a 1px, transparent 1.5px) 0 0 / 14px 14px;
+  display: none;
 }
 .group-cover-icon {
   position: relative;
@@ -276,7 +271,7 @@
 }
 .group-tag {
   padding: 0.2rem 0.6rem;
-  border-radius: 999px;
+  border-radius: 0.4rem;
   background: #f4f1f6;
   color: #493a5c;
   font-size: 0.75rem;
@@ -349,9 +344,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   min-height: 25rem;
-  background:
-    radial-gradient(ellipse 60% 80% at 0% 100%, #6b5bd214, transparent 60%),
-    linear-gradient(160deg, #f4eef7, #ebe1f0);
+  background: var(--hero-wash);
 }
 .directory-back {
   display: inline-flex;
@@ -360,7 +353,7 @@
   width: fit-content;
   padding: 0.35rem 0.85rem;
   border: 1px solid #d9c9e2;
-  border-radius: 999px;
+  border-radius: 0.65rem;
   background: #ffffffb3;
   color: #3c1076;
   font-size: 0.85rem;
@@ -435,10 +428,8 @@
 }
 .group-leader small {
   color: #6e6377;
-  font-size: 0.75rem;
+  font-size: 0.85rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 .group-join-card .btn {
   justify-self: start;

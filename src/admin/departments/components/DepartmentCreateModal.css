@@ -111,7 +111,7 @@
 .dept-form :is(input, textarea, select):focus-visible {
   border-color: #3c1076;
   outline: none;
-  box-shadow: 0 0 0 3px rgb(23 111 94 / 0.18);
+  box-shadow: 0 0 0 3px rgb(60 16 118 / 0.4);
 }
 .dept-hint {
   color: #766980;
@@ -133,7 +133,7 @@
 }
 .dept-slug:focus-within {
   border-color: #3c1076;
-  box-shadow: 0 0 0 3px rgb(23 111 94 / 0.18);
+  box-shadow: 0 0 0 3px rgb(60 16 118 / 0.4);
 }
 .dept-slug > span {
   padding-left: 0.9rem;

@@ -38,14 +38,12 @@
 }
 .celebrations-days > li.is-today {
   border-color: #f0d59b;
-  background: linear-gradient(135deg, #fff8e8, #fff 70%);
+  background: #fff8e8;
 }
 .portal-main .celebrations-days h2 {
   margin: 0 0 0.75rem;
   color: #60516d;
-  font: 800 0.78rem var(--sans);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 700 0.95rem var(--sans);
 }
 .celebrations-days > li.is-today h2 {
   color: #8a5a00;
@@ -103,7 +101,11 @@
   color: #6e6377;
   font-size: 0.88rem;
 }
+/* Taller hit area without moving the line below. */
 .celebrations-days strong a {
+  display: inline-block;
+  margin-block: -0.65rem;
+  padding-block: 0.65rem;
   color: inherit;
   text-decoration: none;
 }

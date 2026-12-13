@@ -111,28 +111,28 @@ export const REACTIONS: {
     emoji: '❤️',
     label: 'Love',
     done: 'Loved',
-    colour: '#e11d48',
+    colour: '#be123c',
   },
   {
     type: 'PRAY',
     emoji: '🙏',
     label: 'Pray',
     done: 'Praying',
-    colour: '#b45309',
+    colour: '#92400e',
   },
   {
     type: 'CELEBRATE',
     emoji: '🎉',
     label: 'Celebrate',
     done: 'Celebrated',
-    colour: '#c026d3',
+    colour: '#a21caf',
   },
   {
     type: 'LAUGH',
     emoji: '😂',
     label: 'Haha',
     done: 'Haha',
-    colour: '#a16207',
+    colour: '#854d0e',
   },
 ];
 

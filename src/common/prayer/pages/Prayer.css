@@ -75,7 +75,7 @@
   border-color: #3c1076;
   outline: none;
   background: #fff;
-  box-shadow: 0 0 0 4px rgb(23 111 94 / 0.14);
+  box-shadow: 0 0 0 3px rgb(60 16 118 / 0.4);
 }
 .prayer-form input {
   border-color: #d8cfdd;
@@ -200,14 +200,14 @@
   display: flex;
   gap: 0.3rem;
   padding: 0.3rem;
-  border-radius: 999px;
+  border-radius: 0.65rem;
   background: #efe9f2;
 }
 .prayer-wall-tabs button {
-  min-height: 2.4rem;
+  min-height: 2.75rem;
   padding: 0.35rem 1rem;
   border: 0;
-  border-radius: 999px;
+  border-radius: 0.65rem;
   background: transparent;
   color: #493a5c;
   font: 700 0.88rem var(--sans);
@@ -245,7 +245,7 @@
 }
 .prayer-wall-item.is-prayed {
   border-color: #d9c9e2;
-  background: linear-gradient(180deg, #f7f3fa, #fff 5rem);
+  background: #f7f3fa;
 }
 .prayer-wall-meta {
   display: flex;
@@ -294,10 +294,10 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  min-height: 2.4rem;
+  min-height: 2.75rem;
   padding: 0.35rem 0.85rem;
   border: 1px solid #d8cfdd;
-  border-radius: 999px;
+  border-radius: 0.65rem;
   background: #fff;
   color: #3c1076;
   font: 700 0.85rem var(--sans);
@@ -357,7 +357,7 @@
   min-height: 2.6rem;
   padding: 0.5rem 1.1rem;
   border: 1px solid #d6cddb;
-  border-radius: 999px;
+  border-radius: 0.65rem;
   background: #fff;
   color: #3c1076;
   font: 700 0.88rem var(--sans);
@@ -420,7 +420,7 @@
   transform: translateX(1.2rem);
 }
 .prayer-switch input:focus-visible + .prayer-switch-track {
-  outline: 3px solid rgb(23 111 94 / 0.35);
+  outline: 2px solid #3c1076;
   outline-offset: 2px;
 }
 .prayer-switch strong,

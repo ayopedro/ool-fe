@@ -77,7 +77,6 @@ export function ProfileCompletion({
             you.
           </p>
         </div>
-        <strong aria-hidden="true">{percent}%</strong>
         {!onProfilePage && (
           <button
             type="button"

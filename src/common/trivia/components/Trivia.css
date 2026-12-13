@@ -15,10 +15,8 @@
   align-items: center;
   gap: 0.4rem;
   color: var(--gold) !important;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .trivia-error {
   padding: 1rem;
@@ -63,7 +61,7 @@
 }
 .trivia-stats .is-hot {
   border-color: #f3c58a;
-  background: linear-gradient(160deg, #fff8ec, #fff);
+  background: #fff8ec;
 }
 .trivia-stats .is-hot dt {
   color: #a34f05;
@@ -95,7 +93,7 @@
 }
 .trivia-level {
   padding: 0.15rem 0.6rem;
-  border-radius: 999px;
+  border-radius: 0.4rem;
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.03em;
@@ -332,7 +330,7 @@
   padding: 1rem 1.15rem;
   border: 1px solid #e3d6ef;
   border-radius: 0.9rem;
-  background: linear-gradient(120deg, #f6f0fb, #fff);
+  background: #f6f0fb;
 }
 .trivia-nudge-icon {
   display: grid;

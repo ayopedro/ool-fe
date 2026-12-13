@@ -1,21 +1,17 @@
 import { Link } from 'react-router-dom';
-import { churchLogo, communityPhoto } from '../../../common/data/homeContent';
+import { RouteMeta } from '../../../common/seo/RouteMeta';
+import { communityPhoto, oasisLogoWhite } from '../../../common/data/homeContent';
 
 export function AuthWelcome({ title, body }: { title: string; body: string }) {
   return (
     <div className="auth-welcome">
+      <RouteMeta />
       <img className="auth-welcome-image" src={communityPhoto} alt="" />
-      <span className="auth-glow auth-glow-one" aria-hidden="true" />
-      <span className="auth-glow auth-glow-two" aria-hidden="true" />
       <Link to="/" className="auth-brand">
-        <img src={churchLogo} alt="" width="56" height="56" />
-        <span>
-          Oasis of Life
-          <small>A parish of The Redeemed Christian Church of God</small>
-        </span>
+        <img src={oasisLogoWhite} alt="Oasis of Life" width="120" height="60" />
+        <small>A parish of The Redeemed Christian Church of God</small>
       </Link>
       <div className="auth-welcome-copy">
-        <p>OASIS OF LIFE · SOUTHAMPTON</p>
         <h2>{title}</h2>
         <p>{body}</p>
       </div>
