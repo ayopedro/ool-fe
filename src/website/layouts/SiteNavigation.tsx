@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { LayoutGrid, LogIn } from 'lucide-react';
 import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../../common/auth/useAuth';
-import { churchLogo } from '../../common/data/homeContent';
+import { oasisLogo, churchLogo } from '../../common/data/homeContent';
 import './SiteNavigation.css';
 import { sections } from './siteSections';
 
@@ -52,9 +52,8 @@ export function SiteNavigation() {
       <div className="site-nav-bar">
         <Link to="/" className="brand site-brand" onClick={close}>
           <img className="brand-logo" src={churchLogo} alt="" />
-          <span>
-            Oasis of Life<small>Southampton · A parish of RCCG</small>
-          </span>
+          <span className="site-brand-rule" aria-hidden="true" />
+          <img className="site-brand-oasis" src={oasisLogo} alt="Oasis of Life, Southampton" />
         </Link>
         <nav className="site-nav-primary" aria-label="Main navigation">
           <NavLink to="/" end onClick={close}>

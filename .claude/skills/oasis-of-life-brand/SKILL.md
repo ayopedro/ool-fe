@@ -27,7 +27,7 @@ These notes override the general design skills for anything made for RCCG Oasis 
 ## Logo and real assets
 
 - Always use the real logo files: `public/assets/oasis-of-life-logo.png` (full logo, 708×353 RGBA) and `public/assets/oasis-of-life-o.png` (the "O" mark). **Never redraw or regenerate the logo.** Canva's design generator garbles it ("QSS LIFE"), so upload the file and place it with `add_image`.
-- `public/assets/oasis-of-life-logo-white.png` (354×177) is the white logo; the website footer uses it at 120 px wide. The header and the "Proudly a parish of" panel use the RCCG emblem (`rccg-logo.png`).
+- `public/assets/oasis-of-life-logo-white.png` (354×177) is the white logo; the website footer uses it at 120 px wide. The website header shows the RCCG emblem (`rccg-logo.png`) first, then a thin `#e2dbe7` rule, then the full colour Oasis of Life logo (48 px tall, 40 px on phones and once scrolled) in place of a typed name. Keep the RCCG emblem at the top. The "Proudly a parish of" panel uses the RCCG emblem.
 - On dark backgrounds, use the logo in white (keep the alpha, set RGB to white) with no white box behind it. Keep it small and quiet: about 136 px wide at 60% opacity on a 1080 px poster.
 - App and website screens are real screenshots, never redrawn.
 

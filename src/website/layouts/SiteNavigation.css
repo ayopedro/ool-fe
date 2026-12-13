@@ -39,18 +39,14 @@
   margin: auto;
   padding: 0.8rem clamp(1.25rem, 5vw, 5rem);
 }
+
 .site-brand {
   flex-shrink: 0;
   gap: 0.75rem;
-  font-size: 1rem;
-  letter-spacing: -0.025em;
 }
 .site-brand .brand-logo {
   width: 3.25rem;
   height: 3.25rem;
-}
-.site-brand small {
-  letter-spacing: 0.09em;
 }
 .site-nav-primary {
   display: flex;
@@ -295,9 +291,6 @@
   }
 }
 @media (max-width: 520px) {
-  .site-brand {
-    font-size: 0.9rem;
-  }
   .site-brand .brand-logo {
     width: 2.75rem;
     height: 2.75rem;
@@ -324,7 +317,8 @@
   }
   .site-nav,
   .site-nav-bar,
-  .site-brand .brand-logo {
+  .site-brand .brand-logo,
+  .site-brand-oasis {
     transition: none;
   }
 }
@@ -338,21 +332,12 @@
   }
 }
 @media (max-width: 560px) {
-  /* A smaller gap, so the name and buttons fit without pushing the page sideways. */
+  /* A smaller gap, so the logos and buttons fit without pushing the page sideways. */
   .site-nav-bar {
     gap: 0.75rem;
   }
   .site-brand {
     min-width: 0;
-  }
-  .site-brand > span {
-    white-space: nowrap;
-  }
-  .site-brand > span {
-    min-width: 0;
-  }
-  .site-brand small {
-    display: none;
   }
   .site-nav-actions {
     flex-shrink: 0;
@@ -395,5 +380,25 @@
   .site-nav.is-scrolled .site-brand .brand-logo {
     width: 2.35rem;
     height: 2.35rem;
+  }
+}
+/* The RCCG badge stays first; a thin rule separates it from the Oasis of Life logo. */
+.site-brand-rule {
+  flex-shrink: 0;
+  width: 1px;
+  height: 2.25rem;
+  background: #e2dbe7;
+}
+.site-brand-oasis {
+  width: auto;
+  height: 3rem;
+  transition: height 0.2s ease;
+}
+.site-nav.is-scrolled .site-brand-oasis {
+  height: 2.5rem;
+}
+@media (max-width: 480px) {
+  .site-brand-oasis {
+    height: 2.5rem;
   }
 }
