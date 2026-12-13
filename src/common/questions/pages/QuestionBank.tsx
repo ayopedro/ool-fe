@@ -30,7 +30,7 @@ export function QuestionBank({ variant = 'admin' }: { variant?: 'admin' | 'porta
       <header className={variant === 'admin' ? 'admin-page-heading' : 'ask-head'}>
         <div>
           {variant === 'admin' ? (
-            <p className="admin-overline">PASTORAL CARE</p>
+            <p className="admin-overline">Pastoral care</p>
           ) : (
             <p className="ask-eyebrow">
               <MessageCircleQuestion size={16} aria-hidden="true" />

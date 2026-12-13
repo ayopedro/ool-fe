@@ -43,18 +43,16 @@
 }
 .admin-nav-section > p {
   padding: 0.5rem 0.75rem;
-  color: #b8a6c3;
-  font-size: 0.72rem;
+  color: #c7b7d1;
+  font-size: 0.85rem;
   font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
 }
 .admin-nav-section a,
 .admin-website-link {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  min-height: 2.45rem;
+  min-height: 2.75rem;
   padding: 0.5rem 0.75rem;
   border-radius: 0.5rem;
   color: #dfd3e6;
@@ -105,16 +103,6 @@
   transition:
     background 0.12s,
     color 0.12s;
-}
-.admin-nav-section a.active::before {
-  content: '';
-  position: absolute;
-  left: -0.5rem;
-  top: 0.55rem;
-  bottom: 0.55rem;
-  width: 3px;
-  border-radius: 3px;
-  background: #ff8ab8;
 }
 .admin-nav-footer {
   display: grid;
@@ -225,9 +213,10 @@
     display: inline-flex;
     align-items: center;
     gap: 0.65rem;
+    min-height: 2.75rem;
     padding: 0.55rem 0.7rem;
     border: 1px solid #ffffff4d;
-    border-radius: 0.45rem;
+    border-radius: 0.65rem;
     background: transparent;
     color: #fff;
     font: 700 0.9rem var(--sans);

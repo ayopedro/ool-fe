@@ -11,9 +11,17 @@ export function niceMax(value: number) {
   return 10 * magnitude;
 }
 
+/** Gridlines at round steps (1, 2 or 5 × a power of ten), at most six of them. */
 export function ticksFor(max: number) {
-  const step = max / 4;
-  return [0, 1, 2, 3, 4].map((index) => Math.round(step * index));
+  if (max <= 0) return [0];
+  const magnitude = 10 ** Math.floor(Math.log10(max));
+  const step =
+    [0.1, 0.2, 0.5, 1, 2, 5, 10]
+      .map((factor) => factor * magnitude)
+      .find(
+        (candidate) => candidate >= 1 && Number.isInteger(max / candidate) && max / candidate <= 5,
+      ) ?? max;
+  return Array.from({ length: Math.round(max / step) + 1 }, (_, index) => index * step);
 }
 
 const GAP = 2;

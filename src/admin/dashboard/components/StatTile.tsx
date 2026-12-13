@@ -7,6 +7,7 @@ export function StatTile({
   icon: Icon,
   hero = false,
   meter,
+  alert = false,
 }: {
   label: string;
   value: number | string;
@@ -14,9 +15,10 @@ export function StatTile({
   icon: typeof Users;
   hero?: boolean;
   meter?: number;
+  alert?: boolean;
 }) {
   return (
-    <article className={`overview-stat${hero ? ' is-hero' : ''}`}>
+    <article className={`overview-stat${hero ? ' is-hero' : ''}${alert ? ' is-alert' : ''}`}>
       <span className="overview-stat-top">
         <span className="overview-stat-icon" aria-hidden="true">
           <Icon size={18} />

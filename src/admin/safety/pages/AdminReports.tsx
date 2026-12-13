@@ -35,7 +35,7 @@ export function AdminReports() {
   return (
     <div className="admin-page">
       <AdminPageHeader
-        eyebrow="COMMUNITY"
+        eyebrow="Community"
         title="Reports"
         description="Posts, comments and people that members have reported. Please look at each one within a day."
       />

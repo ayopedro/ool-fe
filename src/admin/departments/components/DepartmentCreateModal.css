@@ -48,10 +48,8 @@
 }
 .dept-preview .dept-preview-label {
   color: #958a9b;
-  font-size: 0.68rem;
+  font-size: 0.85rem;
   font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 .dept-preview .dept-preview-meta {
   display: inline-flex;
@@ -78,10 +76,8 @@
   margin-bottom: 1rem;
   padding: 0;
   color: #190e32;
-  font-size: 0.78rem;
+  font-size: 0.85rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .dept-form label {
   display: grid;

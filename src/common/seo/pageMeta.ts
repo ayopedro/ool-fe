@@ -1,3 +1,4 @@
+import { moduleLinks, workspaceLinks } from '../layouts/adminNavigation';
 export type RouteMetaInfo = { title: string; description: string; private?: boolean };
 
 const SITE = 'Oasis of Life';
@@ -115,6 +116,15 @@ const portalPages: Record<string, string> = {
   '/portal/feedback': 'Private feedback',
 };
 
+/** The admin page's sidebar label, so staff can tell their tabs apart. */
+function adminLabel(path: string) {
+  if (path === '/admin') return 'Overview';
+  return (
+    [...workspaceLinks, ...moduleLinks].find((link) => link.to === path)?.label ??
+    'Church workspace'
+  );
+}
+
 /** Title and description for a path. The portal and admin are private and kept out of search results. */
 export function metaFor(pathname: string): RouteMetaInfo {
   const path = pathname.replace(/\/+$/, '') || '/';
@@ -122,7 +132,9 @@ export function metaFor(pathname: string): RouteMetaInfo {
     return {
       title: path.startsWith('/portal')
         ? `${portalPages[path] ?? portalPages[path.split('/').slice(0, 3).join('/')] ?? 'Oasis Connect'} · Oasis Connect`
-        : `${path.startsWith('/admin') ? 'Admin' : 'Oasis Connect'} · ${SITE}`,
+        : path.startsWith('/admin')
+          ? `${adminLabel(path)} · Admin`
+          : `Oasis Connect · ${SITE}`,
       description: DEFAULT_DESCRIPTION,
       private: true,
     };

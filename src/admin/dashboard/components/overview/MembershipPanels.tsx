@@ -12,7 +12,7 @@ export function MembershipPanel({ members }: { members: Members }) {
       <SegmentedBar
         label="Membership status"
         parts={[
-          { label: 'Active', value: members.active, color: '#0f8a6a', ink: 'light' },
+          { label: 'Active', value: members.active, color: '#0d7f62', ink: 'light' },
           { label: 'Inactive', value: members.inactive, color: '#cbc3d0', ink: 'dark' },
           { label: 'Suspended', value: members.suspended, color: '#c4314b', ink: 'light' },
         ]}

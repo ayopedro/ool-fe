@@ -20,7 +20,7 @@ export function AdminDepartments() {
   return (
     <div className="admin-page">
       <AdminPageHeader
-        eyebrow="COMMUNITY"
+        eyebrow="Community"
         title="Departments"
         description="Manage departments, their leaders and their members."
       />

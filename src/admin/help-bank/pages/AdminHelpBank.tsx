@@ -12,7 +12,7 @@ export function AdminHelpBank() {
   return (
     <div className="admin-page">
       <AdminPageHeader
-        eyebrow="COMMUNITY"
+        eyebrow="Community"
         title="Help Bank"
         description="Review offers before they appear publicly, and follow up private requests for help."
         actions={

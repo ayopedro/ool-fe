@@ -29,10 +29,8 @@
 .quiz-editor-question legend {
   padding: 0 0.35rem;
   color: #3c1076;
-  font-size: 0.75rem;
+  font-size: 0.85rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .quiz-editor-question label {
   display: grid;
@@ -180,9 +178,7 @@
 .quiz-results thead th {
   border-top: 0;
   color: #6e6377;
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 0.85rem;
 }
 .quiz-results td {
   font-variant-numeric: tabular-nums;
@@ -192,7 +188,7 @@
   width: 4rem;
   height: 0.45rem;
   margin-right: 0.6rem;
-  border-radius: 999px;
+  border-radius: 0.4rem;
   background: #ebe3f0;
   vertical-align: middle;
   overflow: hidden;
@@ -201,5 +197,5 @@
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: #0f8a6a;
+  background: #0d7f62;
 }

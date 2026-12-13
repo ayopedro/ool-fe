@@ -39,7 +39,7 @@ export function AdminQuizzes() {
   return (
     <div className="admin-page">
       <AdminPageHeader
-        eyebrow="CONTENT"
+        eyebrow="Content"
         title="Quizzes"
         description="Make a multiple-choice quiz and share its link. Members start straight away; anyone else gives their name and email. Everyone gets one go and sees their score and the answers when they hand in."
         actions={

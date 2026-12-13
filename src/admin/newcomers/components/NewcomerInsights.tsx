@@ -5,7 +5,7 @@ import { interestLabel } from '../../../common/newcomers/api/newcomers';
 import { useNewcomerInsights } from '../queries';
 
 const series = [
-  { key: 'joined' as const, label: 'Joined', color: '#0f8a6a' },
+  { key: 'joined' as const, label: 'Joined', color: '#0d7f62' },
   { key: 'following' as const, label: 'Still being followed up', color: '#e09a1e' },
 ];
 const monthLabel = (month: string) =>

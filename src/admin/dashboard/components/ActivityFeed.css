@@ -70,12 +70,12 @@
 .activity-avatar {
   display: grid;
   place-items: center;
-  width: 1.55rem;
-  height: 1.55rem;
+  width: 1.9rem;
+  height: 1.9rem;
   border-radius: 50%;
   background: #ece4f3;
   color: #3c1076;
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   font-weight: 800;
 }
 .activity-text {
@@ -91,10 +91,14 @@
 .activity-open {
   display: grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 0.6rem;
-  color: #766980;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.65rem;
+  color: #6e6377;
+}
+.activity-open:focus-visible {
+  outline: 2px solid #3c1076;
+  outline-offset: 1px;
 }
 .activity-open:hover {
   background: #f4eff7;

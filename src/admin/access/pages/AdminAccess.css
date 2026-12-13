@@ -105,6 +105,7 @@
 }
 
 .access-link-button {
+  min-height: 2.75rem;
   padding: 0;
   border: 0;
   background: none;
@@ -116,7 +117,7 @@
   text-decoration: underline;
 }
 .access-muted {
-  color: #766980;
+  color: #6e6377;
   font-size: 0.85rem;
   font-weight: 400;
 }
@@ -280,7 +281,7 @@
   align-items: center;
   gap: 0.2rem;
   padding: 0.05rem 0.4rem;
-  border-radius: 999px;
+  border-radius: 0.4rem;
   background: #fff3df;
   color: #8a5a00;
   font-size: 0.68rem;
@@ -305,7 +306,7 @@
 .access-search-field svg {
   position: absolute;
   left: 0.85rem;
-  color: #766980;
+  color: #6e6377;
   pointer-events: none;
 }
 .access-search-field input {
@@ -428,7 +429,7 @@
 .access-badge {
   padding: 0.15rem 0.55rem;
   border: 1px solid #ddd4e2;
-  border-radius: 999px;
+  border-radius: 0.4rem;
   background: #fff;
   color: #493a5c;
   font-size: 0.75rem;
@@ -538,11 +539,9 @@
 }
 .access-search-caption {
   margin: 0.25rem 0 -0.25rem;
-  color: #766980;
-  font-size: 0.75rem;
+  color: #6e6377;
+  font-size: 0.85rem;
   font-weight: 800;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
 }
 .access-account-list {
   max-height: min(22rem, 50vh);
@@ -594,10 +593,7 @@
   justify-content: space-between;
   height: 4.5rem;
   padding: 0.85rem 1rem;
-  background:
-    radial-gradient(circle at 85% 0%, #ffffff33 0 22%, transparent 23%),
-    radial-gradient(#ffffff1f 1px, transparent 1.5px) 0 0 / 12px 12px,
-    linear-gradient(135deg, var(--role-from), var(--role-to));
+  background: var(--role-from);
 }
 .access-role-banner .access-role-icon {
   position: absolute;
@@ -651,7 +647,7 @@
   align-items: center;
   gap: 0.25rem;
   padding: 0.15rem 0.5rem;
-  border-radius: 999px;
+  border-radius: 0.4rem;
   background: #fbeef0;
   color: #a62232;
   font-size: 0.72rem;
@@ -669,18 +665,18 @@
 }
 .access-role-meter-track {
   height: 0.45rem;
-  border-radius: 999px;
+  border-radius: 0.2rem;
   background: #eee9f1;
   overflow: hidden;
 }
 .access-role-meter-track span {
   display: block;
   height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--role-to), var(--role-from));
+  border-radius: inherit;
+  background: var(--role-from);
 }
 .access-role-meta {
-  color: #766980;
+  color: #6e6377;
   font-size: 0.8rem;
 }
 .access-role-meta strong {
@@ -701,7 +697,7 @@
   gap: 0.35rem;
   padding: 0.25rem 0.35rem 0.25rem 0.65rem;
   border: 1px solid #e5e0e8;
-  border-radius: 999px;
+  border-radius: 0.4rem;
   background: #faf8fb;
   color: #382b4c;
   font-size: 0.78rem;
@@ -713,7 +709,7 @@
   min-width: 1.3rem;
   height: 1.3rem;
   padding: 0 0.3rem;
-  border-radius: 999px;
+  border-radius: 0.4rem;
   background: #fff;
   color: #60516d;
   font-size: 0.7rem;
@@ -722,7 +718,7 @@
   margin-top: auto;
   padding-top: 0.85rem;
   border-top: 1px solid #f1eef2;
-  color: #766980;
+  color: #6e6377;
   font-size: 0.85rem;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -743,9 +739,7 @@
 .app-modal .access-role-view h3 {
   margin: 0 0 0.45rem;
   color: #6e6377;
-  font: 800 0.72rem var(--sans);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font: 800 0.85rem var(--sans);
 }
 .access-role-view ul {
   display: grid;
@@ -893,7 +887,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  color: #766980;
+  color: #6e6377;
   font-size: 0.85rem;
 }
 @media (prefers-reduced-motion: reduce) {

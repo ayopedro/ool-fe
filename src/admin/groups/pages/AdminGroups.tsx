@@ -18,7 +18,7 @@ export function AdminGroups() {
   return (
     <div className="admin-page">
       <AdminPageHeader
-        eyebrow="COMMUNITY"
+        eyebrow="Community"
         title="Groups"
         description="Manage the groups in the church directory and their members."
       />

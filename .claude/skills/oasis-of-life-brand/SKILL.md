@@ -20,6 +20,8 @@ These notes override the general design skills for anything made for RCCG Oasis 
 - Orange (`--accent`) is the one rare accent: the homepage hero's "Plan your visit" button and the poster date. Pink `#ff8ab8` is no longer used; on dark panels use the lilac `#cdbfe0` for icons and small text.
 - Inner pages have no badge label above the heading, and quotes are set as large Sora type with a hanging opening quote mark, not in a box or with a side border.
 - The Oasis "O" replacing a letter is the site's one creative highlight (unvibe rule 3).
+- The Connect portal and the admin follow the same rules: flat panels (`#21123f` for greetings and banners), corners of 0.65rem on controls and 0.4rem on badges (only switches, progress tracks and count bubbles stay round), sentence-case labels at 13px or more, 44px tap targets and one purple focus ring. The sign-in pages reuse the website hero (photo under a flat `#140a2bcc` scrim, white Oasis logo).
+- Two deliberate exceptions: calendar chips keep a thin left edge in their category colour, and admin charts that compare categories keep the colour-blind-safe set green `#0d7f62`, amber `#e09a1e`, purple `#6a4ce2`. Single-series charts and bars use brand purple `#3c1076`, and chart axes count in round steps.
 - Posters and social graphics follow the social-carousel skill, not the website rules, so eyebrow labels and the middot date line on the launch posters are fine there.
 
 ## Logo and real assets

@@ -28,7 +28,7 @@ export function AdminChildren() {
   return (
     <div className="admin-page">
       <AdminPageHeader
-        eyebrow="MEMBERS"
+        eyebrow="Members"
         title="Children"
         description="Children parents have added to their profiles. Only parents and admins with this permission can see them."
       />
