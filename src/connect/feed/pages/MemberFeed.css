@@ -16,20 +16,8 @@
   margin-top: 0.5rem;
   padding: clamp(1.5rem, 3vw, 2.25rem);
   border-radius: 1.25rem;
-  background: linear-gradient(135deg, #1b1446 0%, #4a1a85 55%, #b0237e 100%);
+  background: #21123f;
   color: #fff;
-  overflow: hidden;
-  isolation: isolate;
-}
-.feed-greeting::after {
-  content: '';
-  position: absolute;
-  inset: auto -4rem -6rem auto;
-  z-index: -1;
-  width: 18rem;
-  height: 18rem;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgb(255 206 117 / 0.35), transparent 70%);
 }
 .feed-greeting-date {
   display: inline-flex;
@@ -59,22 +47,21 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  min-height: 2.5rem;
+  min-height: 44px;
   padding: 0.45rem 0.85rem;
   border: 1px solid rgb(255 255 255 / 0.22);
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.1);
+  border-radius: 0.65rem;
+  background: rgb(255 255 255 / 0.08);
   color: #fff;
-  font-size: 0.88rem;
+  font-size: 0.95rem;
   font-weight: 700;
-  backdrop-filter: blur(4px);
   transition: background 0.15s;
 }
 .feed-quick-links a:hover {
   background: rgb(255 255 255 / 0.2);
 }
 .feed-quick-links a:focus-visible {
-  outline: 2px solid #ff8ab8;
+  outline: 2px solid #fff;
   outline-offset: 2px;
 }
 
