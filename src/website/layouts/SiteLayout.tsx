@@ -5,7 +5,7 @@ import { SiteBanner } from '../../common/layouts/SiteBanner';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { ArrowRight, Play } from 'lucide-react';
 import { church } from '../../common/data/site';
-import { churchLogo, churchLogoAlt } from '../../common/data/homeContent';
+import { churchLogo, churchLogoAlt, oasisLogoWhite } from '../../common/data/homeContent';
 import { useContent } from '../../common/content/ContentContext';
 import { SiteNavigation } from './SiteNavigation';
 import { footerSections } from './siteSections';
@@ -31,7 +31,6 @@ export function SiteLayout() {
       <SiteBanner />
       {content.livestream.enabled && (
         <div className="live-banner" role="region" aria-label="Live service">
-          <span className="live-shimmer" aria-hidden="true" />
           <div className="live-message">
             <span className="live-pill">
               <span className="live-dot" aria-hidden="true" />
@@ -97,10 +96,7 @@ export function SiteLayout() {
           </div>
           <div className="footer-bottom">
             <Link className="footer-brand" to="/" aria-label="Oasis of Life home">
-              <img src={churchLogo} alt="" />
-              <span>
-                Oasis of Life <small>Southampton</small>
-              </span>
+              <img src={oasisLogoWhite} alt="" width="120" height="60" />
             </Link>
             <p>
               A parish of The Redeemed Christian Church of God · Est. {church.since} ·{' '}

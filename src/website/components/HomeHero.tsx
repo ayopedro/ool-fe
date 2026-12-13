@@ -51,7 +51,6 @@ export function HomeHero() {
           onError={heroImage.src === communityPhoto ? undefined : fallBack}
         />
       )}
-      <span className="hero-glow" aria-hidden="true" />
       <div className="hero-inner">
         <div className="hero-content">
           <h1>

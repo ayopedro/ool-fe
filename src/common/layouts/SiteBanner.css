@@ -4,16 +4,16 @@
   align-items: center;
   gap: 0.6rem 1rem;
   padding: 0.75rem clamp(1rem, 4vw, 2rem);
-  background: linear-gradient(90deg, #1b1446, #4a1a85 60%, #a0227a);
+  background: #21123f;
   color: #fff;
   font-size: 0.95rem;
   animation: site-banner-in 0.3s ease-out;
 }
 .site-banner.is-celebration {
-  background: linear-gradient(90deg, #a3203a, #c92f45 50%, #c83a7c);
+  background: #a3203a;
 }
 .site-banner.is-urgent {
-  background: linear-gradient(90deg, #7d1f1f, #a8322d);
+  background: #7d1f1f;
 }
 .site-banner p {
   flex: 1 1 18rem;

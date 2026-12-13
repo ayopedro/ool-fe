@@ -16,7 +16,7 @@ export function Resources() {
   );
   return (
     <>
-      <div className="church-page-hero" data-eyebrow="Resources">
+      <div className="church-page-hero">
         <h1>Faith for every day.</h1>
         <p>Make space for worship and reflection wherever you are.</p>
       </div>

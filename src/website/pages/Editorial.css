@@ -87,6 +87,10 @@
 .rich-article blockquote {
   margin: 0 0 1.25rem;
 }
+.rich-article blockquote {
+  text-indent: 0;
+  font-size: 1.3rem;
+}
 .rich-article h2,
 .rich-article h3,
 .rich-article h4 {

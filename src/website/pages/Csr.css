@@ -35,7 +35,7 @@
   width: 3.5rem;
   height: 3.5rem;
   border-radius: 1rem;
-  background: linear-gradient(135deg, var(--brand-soft, #ede4f2), #fff3df);
+  background: var(--brand-soft, #ede4f2);
   color: var(--brand, #3c1076);
 }
 .csr-card h3 {
@@ -123,7 +123,7 @@
   gap: 0.4rem;
   padding: 1.25rem;
   border-radius: 1rem;
-  background: linear-gradient(135deg, #1b1446, #4a1a85 65%, #a0227a);
+  background: #21123f;
   color: #fff;
   text-decoration: none;
   transition: transform 0.15s;
@@ -148,6 +148,7 @@
 .csr-link {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 0.35rem;
   margin-top: 0.75rem;
 }

@@ -7,7 +7,7 @@ import './Calendar.css';
 export function Calendar() {
   return (
     <>
-      <div className="church-page-hero" data-eyebrow="Church calendar">
+      <div className="church-page-hero">
         <h1>What&apos;s on at Oasis.</h1>
         <p>
           Services, events and outreach across the church family. Add it to your own calendar to

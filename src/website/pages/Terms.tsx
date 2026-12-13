@@ -27,7 +27,6 @@ const sections: LegalSection[] = [
 export function Terms() {
   return (
     <LegalPage
-      eyebrow="Terms"
       title="Terms of use"
       summary="The ground rules for using this website and the Oasis Connect app, so that everyone can share safely."
       updated={UPDATED}

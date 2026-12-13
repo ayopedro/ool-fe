@@ -16,13 +16,16 @@ These notes override the general design skills for anything made for RCCG Oasis 
 
 ## Allowed exceptions to the unvibe rules
 
-- The logo's magenta-to-orange gradient and the gradient wordmark in the homepage hero ("& become.", with the Oasis "O" standing in for the "o") are **brand assets**, so they are not defects. Don't spread gradients or the orange to new places on the website; treat the orange as the one rare accent.
+- The logo's magenta-to-orange gradient and the gradient wordmark in the homepage hero ("& become.", orange `#f7941d` to magenta `#e0218a`, with the Oasis "O" standing in for the "o") are **brand assets**, so they are not defects. They are the only gradients on the website: panels, cards, banners and page heroes are flat colour (`--hero-wash #efe8f4` for inner-page heroes, `#21123f` for dark panels).
+- Orange (`--accent`) is the one rare accent: the homepage hero's "Plan your visit" button and the poster date. Pink `#ff8ab8` is no longer used; on dark panels use the lilac `#cdbfe0` for icons and small text.
+- Inner pages have no badge label above the heading, and quotes are set as large Sora type with a hanging opening quote mark, not in a box or with a side border.
 - The Oasis "O" replacing a letter is the site's one creative highlight (unvibe rule 3).
 - Posters and social graphics follow the social-carousel skill, not the website rules, so eyebrow labels and the middot date line on the launch posters are fine there.
 
 ## Logo and real assets
 
 - Always use the real logo files: `public/assets/oasis-of-life-logo.png` (full logo, 708×353 RGBA) and `public/assets/oasis-of-life-o.png` (the "O" mark). **Never redraw or regenerate the logo.** Canva's design generator garbles it ("QSS LIFE"), so upload the file and place it with `add_image`.
+- `public/assets/oasis-of-life-logo-white.png` (354×177) is the white logo; the website footer uses it at 120 px wide. The header and the "Proudly a parish of" panel use the RCCG emblem (`rccg-logo.png`).
 - On dark backgrounds, use the logo in white (keep the alpha, set RGB to white) with no white box behind it. Keep it small and quiet: about 136 px wide at 60% opacity on a 1080 px poster.
 - App and website screens are real screenshots, never redrawn.
 

@@ -9,7 +9,7 @@ export function HelpBankHero() {
   const { user } = useAuth();
   const location = useLocation();
   return (
-    <header className="church-page-hero help-bank-hero" data-eyebrow="Help Bank">
+    <header className="church-page-hero help-bank-hero">
       <h1>Little things, shared with love.</h1>
       <p>
         Pass on items, offer a skill or a place to stay, or find a helping hand from the church

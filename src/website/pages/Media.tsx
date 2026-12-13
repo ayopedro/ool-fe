@@ -28,7 +28,7 @@ export function Media() {
   const filtered = Boolean(filters.format || filters.category || filters.speaker || filters.series);
   return (
     <>
-      <div className="church-page-hero" data-eyebrow="Messages">
+      <div className="church-page-hero">
         <h1>Messages for the journey.</h1>
         <p>Explore messages from Oasis of Life, wherever you are.</p>
       </div>

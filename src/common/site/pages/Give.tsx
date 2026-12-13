@@ -46,12 +46,12 @@ export function Give({ variant = 'public' }: { variant?: 'public' | 'portal' }) 
   return (
     <>
       {portal ? (
-        <div className="church-page-hero" data-eyebrow="Offering">
+        <div className="church-page-hero">
           <h1>Give your offering.</h1>
           <p>Bring your offering, tithe or thanksgiving from wherever you are this week.</p>
         </div>
       ) : (
-        <div className="church-page-hero" data-eyebrow="Donate">
+        <div className="church-page-hero">
           <h1>Support our work.</h1>
           <p>Your donation helps Oasis of Life serve Southampton.</p>
         </div>
