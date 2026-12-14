@@ -47,11 +47,70 @@ These notes override the general design skills for anything made for RCCG Oasis 
 
 ## Website launch poster series (Canva)
 
-- Launch date: **3 January 2027**. The site stays on the existing domain, rccgsouthampton.org, and the URL is left off the posters for now.
-- Canva folder: **"Oasis of Life – Website Launch Posters"** (`FAHdoamcjTM`). File all launch work there.
-- Designs (1080×1440):
-  - Teaser: "Something is springing up.", with Isaiah 43:19 and the homepage on a laptop (`DAHdoaIXH-4`).
-  - No. 01 Connect: "Your church, in your pocket." (`DAHdobEOTco`).
-  - No. 02 Prayer: "You don't have to carry it alone." (`DAHdoSv02II`).
-- Style: editorial and immersive. Blurred-light purple backgrounds, big Sora headlines, a short orange rule before a spaced-capitals label, thin hairlines, phones bleeding off the bottom-right edge, and **no pill or capsule shapes**.
-- Signature date line: "SPRINGS UP · 03.01.27", with the date in orange `#f7941d`. Keep new pieces in this family.
+- Launch date: **Sunday 3 January 2027**, on the existing domain, rccgsouthampton.org. Never print the URL as text on a poster; the launch-day poster carries it only as a QR code.
+- Canva folder: **"Oasis of Life – Website Launch Posters"** (`FAHdoamcjTM`). File all poster work there and keep the PNGs in `posters/` in this repo.
+- The current style is **3D purple** (titles end "(3D purple)"). The earlier editorial designs (teaser `DAHdoaIXH-4`, blurred light and laptops) are kept for reference only; don't make new pieces in that style.
+
+### The 3D purple style
+
+- 1080×1440. Flat deep-purple `#3c1076` studio backdrop with a soft gradient floor. Glossy, animated-film 3D characters stand on a round orange plinth, with a few small floating glossy icons that fit the topic.
+- Fixed text layout, the same in every design:
+  - The white Oasis logo at the top left (left 80, top 70, 136×68).
+  - A label at the top right: 24 px bold white, right-aligned, top 88, as "Topic · Detail".
+  - The headline: Sora bold 92 px white, two lines, left 76, top 190.
+  - The quote: 32 px `#e6dcf5`, left 80, top 392. It is either a short quote from a character with the name in bold ("— Jack"), or a plain fact line with its key part in bold.
+  - The date line: "SPRINGS UP · 03.01.27", 24 px bold, spaced capitals, at the bottom left (top 1356), with the date in orange `#f7941d`.
+- Feature posters show a real phone screenshot (see "Taking screenshots") in a tilted phone on one side, with the character on the other, facing it. Countdown, Christmas and launch posters have no phone.
+- Every poster must pass these checks: text at least 24 px, contrast at least 4.5:1 for every text box against the background (darken the floor behind the date line if needed), and 60 px safe margins. Measure contrast on the final background; don't guess.
+
+### The characters
+
+All four are made up. Keep their looks exactly:
+
+- **Kemi**: Nigerian-British woman in her mid-30s, orange headwrap, small magenta earrings, deep purple cardigan over a lilac top, dark trousers.
+- **Emeka**: Nigerian-British man in his late 30s, short black hair, neat short beard, lilac shirt with the sleeves rolled up, charcoal trousers, navy trainers.
+- **Jack**: white British teenager of about 16, curly brown hair, purple hoodie, lilac headphones round his neck, light-blue jeans, white trainers.
+- **Elder John**: Caribbean-British man in his 70s, short grey hair and beard, glasses, purple cardigan, lilac shirt, magenta tie, grey trousers, wooden walking stick.
+
+Generate scenes with Canva's `generate-image` (`PORTRAIT_3_4`), passing both references `MAHdsZ4orCY` and `MAHdsY497WY`. In the prompt:
+
+- Name each character and describe them again.
+- Say which side of the frame they stand on, and leave the other side and the top 35% as empty plain purple.
+- Ask for no text, no logos and no phone. The phone and all text are added afterwards.
+
+### Making a poster
+
+1. Copy the closest existing design with `copy-design`. The text element IDs stay the same in every copy, so you only replace the text.
+2. Get the scene at 2160×2880: put the generated image on a temporary page as its background, then export that page at width 2160.
+3. Build the background locally at 2160×2880:
+   - Composite the phone screenshot in.
+   - Darken the lower left under the date line if the contrast check needs it.
+   - Check the contrast.
+4. Upload the background with `create-upload-url`, then `set_background` on the poster page.
+5. Remove the temporary page, set the label, headline, quote and title, and check there are no layout warnings.
+6. Commit the design, export it as a PNG at width 1080, file it in the folder and save it to `posters/`.
+
+### Designs so far
+
+- **Features:**
+  - No. 01 Connect `DAHdsYFlsYs`
+  - No. 02 Prayer `DAHdsRJZX2o`
+  - No. 03 Testimonies `DAHdst8QMbY`
+  - No. 04 Fellowships `DAHdsV5IRRY`
+  - No. 05 Departments `DAHdt1j37S4`
+  - No. 06 Children `DAHdt9FCKhU`
+  - No. 07 Help Bank `DAHdt01O6Rw`
+  - No. 08 Bible & trivia `DAHdt-HjfOA`
+  - No. 09 Calendar & reminders `DAHdtyo0Plo`
+  - No. 10 Privacy `DAHdukAwjG8`
+- **Extras:**
+  - Rotas, for the workers group `DAHduiR4FDM`
+  - Sunday school quizzes `DAHdvEjsMZM` (the shared-link quizzes, not the manuals)
+  - Counselling `DAHdvMprZmo`
+- **Countdown:**
+  - 3 days, Elder John `DAHduteNWDk`
+  - 2 days, Kemi `DAHdupac17w`
+  - 1 day, Jack `DAHdurhGIeA`
+- **Launch day:** all four characters and a QR code to rccgsouthampton.org `DAHdvPE6DSc`. A QR code goes on a white rounded card with "Scan to join" above it. Check that it decodes from the exported PNG.
+- **Seasonal:** Christmas `DAHduhsaqO8`.
+- Every poster goes out with a short caption for WhatsApp and Instagram.
