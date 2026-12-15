@@ -59,6 +59,11 @@ export function ChildCard({ child, myMemberId }: { child: Child; myMemberId?: st
           <small>
             {birthdayDate(child.nextBirthday.date)} · {birthdayCountdown(child)}
           </small>
+          <small>
+            {child.birthdayShared
+              ? 'Birthday shared with the church'
+              : 'Birthday private to you and other parents'}
+          </small>
           {others.length > 0 && (
             <small>Also looked after by {others.map((g) => g.name).join(' and ')}</small>
           )}

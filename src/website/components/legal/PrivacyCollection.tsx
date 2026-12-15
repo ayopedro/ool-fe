@@ -41,7 +41,8 @@ export function PrivacyCollection() {
         <h3>Your children</h3>
         <p>
           If you add your children, their names and dates of birth. We use them to show you their
-          birthdays. See &ldquo;Children and young people&rdquo; below for who can see them.
+          birthdays, and to show their birthday to the church if you choose to share it. See
+          &ldquo;Children and young people&rdquo; below for who can see them.
         </p>
         <h3>Taking part in church life</h3>
         <ul>

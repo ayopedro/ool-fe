@@ -1,4 +1,7 @@
-/** A child a parent has added to their profile. Only guardians and admins see these. */
+/**
+ * A child a parent has added to their profile. Only guardians and admins see these, apart from
+ * the birthday (day and month) when a guardian shares it with the church.
+ */
 export type Child = {
   id: string;
   firstName: string;
@@ -8,6 +11,8 @@ export type Child = {
   age: number;
   /** Old enough (15) for their own account: a guardian can invite them. */
   canHaveAccount: boolean;
+  /** Members can see their birthday (day and month only) and celebrate it. */
+  birthdayShared: boolean;
   nextBirthday: {
     month: number;
     day: number;
