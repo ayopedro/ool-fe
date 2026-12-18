@@ -27,7 +27,8 @@ export function WelcomeAboutYou({
       <h2 id="welcome-about-title">About you</h2>
       <p>
         Your date of birth stays private. The church uses it, with your gender, for groups and
-        anonymous statistics, never to show your age.
+        anonymous statistics, never to show your age. Please check both: once saved, only an admin
+        can change them.
       </p>
       <fieldset
         className="welcome-gender"
