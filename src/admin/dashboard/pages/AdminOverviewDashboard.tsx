@@ -11,10 +11,16 @@ import { EngagementPanel } from '../components/overview/EngagementPanel';
 import { MembershipPanel, WhoWeArePanel } from '../components/overview/MembershipPanels';
 import { ComingUpPanel } from '../components/overview/ComingUpPanel';
 import { LatestUpdatesPanel } from '../components/overview/LatestUpdatesPanel';
+import { TriviaPanel } from '../components/overview/TriviaPanel';
+import { hasAnyPanel } from '../overviewPanels';
 import './AdminDashboard.css';
 import './AdminOverviewDashboard.css';
 import { useAdminDashboard } from '../queries';
 
+/**
+ * Every admin's home page. It shows only the panels their permissions cover: the API leaves out
+ * the rest (see overviewPanels.ts).
+ */
 export function AdminOverviewDashboard() {
   const { user, loading } = useAuth();
   const { data, error, reload } = useAdminDashboard(!loading && Boolean(user));
@@ -36,28 +42,46 @@ export function AdminOverviewDashboard() {
       ) : (
         <>
           <OverviewStats data={data} attention={attention} />
-          <div className="overview-grid">
-            {data.engagement && <ActiveMembersPanel engagement={data.engagement} />}
-            <AttentionPanel items={data.attention} />
-            <OverviewPanel
-              id="activity-title"
-              span={2}
-              title="Community activity"
-              subtitle="Posts, recognitions and testimonies shared each week"
-            >
-              <StackedColumns
-                title="Community activity by week"
-                data={data.activity}
-                series={activitySeries}
-                labelFor={shortDate}
-              />
-            </OverviewPanel>
-            <EngagementPanel data={data} />
-            {data.members && <MembershipPanel members={data.members} />}
-            {data.members && <WhoWeArePanel members={data.members} />}
-            <ComingUpPanel upcomingEvents={data.upcomingEvents} celebrations={data.celebrations} />
-            <LatestUpdatesPanel data={data} />
-          </div>
+          {!hasAnyPanel(data) ? (
+            <div className="admin-empty-state">
+              <h2>Nothing on your overview yet</h2>
+              <p>
+                Panels appear here for the areas you look after. Ask a super admin if you need
+                access to more.
+              </p>
+            </div>
+          ) : (
+            <div className="overview-grid">
+              {data.engagement && <ActiveMembersPanel engagement={data.engagement} />}
+              {data.attention.length > 0 && <AttentionPanel items={data.attention} />}
+              {data.activity && (
+                <OverviewPanel
+                  id="activity-title"
+                  span={2}
+                  title="Community activity"
+                  subtitle="Posts, recognitions and testimonies shared each week"
+                >
+                  <StackedColumns
+                    title="Community activity by week"
+                    data={data.activity}
+                    series={activitySeries}
+                    labelFor={shortDate}
+                  />
+                </OverviewPanel>
+              )}
+              {data.trivia && <TriviaPanel trivia={data.trivia} />}
+              {data.engagement && <EngagementPanel engagement={data.engagement} />}
+              {data.members && <MembershipPanel members={data.members} />}
+              {data.members && <WhoWeArePanel members={data.members} />}
+              {(data.upcomingEvents || data.celebrations) && (
+                <ComingUpPanel
+                  upcomingEvents={data.upcomingEvents}
+                  celebrations={data.celebrations}
+                />
+              )}
+              {(data.recentActivity || data.announcements) && <LatestUpdatesPanel data={data} />}
+            </div>
+          )}
         </>
       )}
     </div>

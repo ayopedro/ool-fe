@@ -357,3 +357,28 @@
 .mini-columns-label.is-quiet {
   visibility: hidden;
 }
+.overview-trivia-question {
+  margin: 0 0 0.9rem;
+  padding: 0.75rem 0.85rem;
+  border-left: 3px solid #3c1076;
+  border-radius: 0.5rem;
+  background: #f8f6fa;
+  color: #2b1f40;
+  font-size: 0.9rem;
+}
+.overview-trivia-question span {
+  color: #3c1076;
+  font-weight: 700;
+}
+.overview-trivia-question small {
+  color: #6e6377;
+}
+.overview-trivia-bank {
+  margin: 0.9rem 0 0;
+  color: #6e6377;
+  font-size: 0.85rem;
+}
+.overview-trivia-bank.is-low {
+  color: #24406b;
+  font-weight: 600;
+}
