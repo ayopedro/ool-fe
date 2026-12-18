@@ -26,7 +26,7 @@ export function AdminChildren() {
   const all = useAdminChildren(params);
 
   return (
-    <div className="admin-page">
+    <div className="admin-page admin-card-list">
       <AdminPageHeader
         eyebrow="Members"
         title="Children"
