@@ -690,3 +690,8 @@
 .admin-audit-feed {
   padding: 0.5rem 1.2rem;
 }
+/* Pages that list cards (children, reports): room between the filters, the search and the list. */
+.admin-card-list > .directory-filters,
+.admin-card-list .access-search-bar {
+  margin-bottom: 1.25rem;
+}

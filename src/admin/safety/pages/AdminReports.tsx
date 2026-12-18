@@ -33,7 +33,7 @@ export function AdminReports() {
   }
 
   return (
-    <div className="admin-page">
+    <div className="admin-page admin-card-list">
       <AdminPageHeader
         eyebrow="Community"
         title="Reports"
