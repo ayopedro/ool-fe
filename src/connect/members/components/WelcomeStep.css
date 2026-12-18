@@ -210,3 +210,72 @@
   color: #b42318;
   font-size: 0.9rem;
 }
+.welcome-about {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 1.25rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid #e5dfe9;
+  border-radius: 0.8rem;
+  background: #fff;
+}
+.welcome-about h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.welcome-about > p {
+  margin: -0.5rem 0 0;
+  color: #61516f;
+  font-size: 0.9rem;
+}
+.welcome-gender {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.welcome-gender legend,
+.welcome-birthday {
+  color: #2b1f40;
+  font-weight: 700;
+}
+.welcome-gender legend {
+  margin-bottom: 0.4rem;
+  padding: 0;
+}
+.welcome-gender label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+.welcome-gender input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: #3c1076;
+}
+.welcome-gender .form-error {
+  flex-basis: 100%;
+}
+.welcome-birthday {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 18rem;
+}
+.welcome-birthday small {
+  color: #61516f;
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+.welcome-birthday-fixed {
+  margin: 0;
+}
+.welcome-about .welcome-emails {
+  margin-top: 0;
+  padding: 0.85rem 1rem;
+  background: #fbf9fc;
+}

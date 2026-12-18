@@ -5,6 +5,9 @@ import { useAuth } from '../../common/auth/useAuth';
 import { isWorker } from '../../common/auth/permissions';
 import { saveEmailPreferences } from '../../common/notifications/api/emails';
 import { errorMessage } from '../../common/lib/errors';
+import { queryClient } from '../../common/lib/queryClient';
+import { useOwnProfile } from '../../common/members/queries';
+import { type AboutForm, aboutChanges } from './welcomeAbout';
 
 export type WelcomeDepartment = {
   id: string;
@@ -22,9 +25,14 @@ export type WelcomeGroup = WelcomeDepartment & {
 const toggled = (list: string[], id: string) =>
   list.includes(id) ? list.filter((item) => item !== id) : [...list, id];
 
-/** What someone picks the first time they open Oasis Connect, and sending it. */
+/**
+ * What someone picks the first time they open Oasis Connect, and sending it. Gender and date of
+ * birth are required; departments, groups and emails can be skipped.
+ */
 export function useWelcome() {
   const { user, request, updateProfile } = useAuth();
+  // What's already on their profile: gender, and a date of birth they can no longer change.
+  const me = useOwnProfile(user?.id, Boolean(user));
   const departments = useQuery({
     queryKey: ['departments', 'public'],
     queryFn: () => request<WelcomeDepartment[]>('departments/public'),
@@ -66,10 +74,13 @@ export function useWelcome() {
     ]);
   }
 
-  async function finish(skip: boolean) {
+  /** Saves their gender, date of birth and sharing choice, then the rest unless they skip it. */
+  async function finish(skip: boolean, about: AboutForm) {
     if (busy) return;
     setBusy(true);
     try {
+      await request('members/me', 'PATCH', aboutChanges(about, me.data));
+      void queryClient.invalidateQueries({ queryKey: ['members', 'me'] });
       const picked = skip ? [] : chosen;
       const pickedGroups = skip ? [] : chosenGroups;
       const [results, groupResults] = await join(picked, pickedGroups);
@@ -121,6 +132,9 @@ export function useWelcome() {
 
   return {
     user,
+    /** Their profile, once loaded (null if they have none yet). */
+    me: me.data,
+    meLoading: me.isPending,
     departments: departments.data ?? null,
     departmentsFailed: departments.isError,
     joinable,
