@@ -6,6 +6,7 @@ import { SiteBanner } from '../../common/layouts/SiteBanner';
 import { churchLogo } from '../../common/data/homeContent';
 import { useAuth } from '../../common/auth/useAuth';
 import { usePageVisits } from '../../common/auth/usePageVisits';
+import { Loading } from '../../common/components/Loading';
 import { WelcomeStep } from '../members/components/WelcomeStep';
 import { TermsStep } from '../members/components/TermsStep';
 import { AboutYouStep } from '../members/components/AboutYouStep';
@@ -21,10 +22,12 @@ export function PortalLayout() {
   const { user } = useAuth();
   const { pathname } = useLocation();
   const closeMenu = () => setMenuOpen(false);
-  // Members set up before gender and date of birth were required are asked for them once.
+  // Members set up before gender and date of birth were required must add them before carrying
+  // on. Nothing shows until their profile has loaded, so the step can't be skipped past.
   const onboarded = Boolean(user?.profile?.onboardedAt);
   const me = useOwnProfile(user?.id, onboarded);
   const askAbout = onboarded && me.data && needsAbout(me.data) ? me.data : null;
+  const checking = onboarded && me.isPending && pathname !== '/portal/delete-account';
 
   return (
     <div className="portal portal-member member-shell">
@@ -63,6 +66,8 @@ export function PortalLayout() {
             <TermsStep />
           ) : user?.profile?.onboardedAt === null ? (
             <WelcomeStep />
+          ) : checking ? (
+            <Loading>Loading your profile…</Loading>
           ) : askAbout && pathname !== '/portal/delete-account' ? (
             <AboutYouStep member={askAbout} />
           ) : (

@@ -8,7 +8,10 @@ export const schema = z.object({
   firstName: firstNameField,
   lastName: lastNameField,
   phone: optionalPhoneField,
-  gender: z.enum(['UNSPECIFIED', 'FEMALE', 'MALE']),
+  // Everyone gives their gender when they sign up, and can't clear it afterwards.
+  gender: z
+    .enum(['UNSPECIFIED', 'FEMALE', 'MALE'])
+    .refine((value): boolean => value !== 'UNSPECIFIED', 'Choose your gender.'),
   dateOfBirth: z
     .string()
     .refine(
