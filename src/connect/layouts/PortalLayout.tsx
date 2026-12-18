@@ -8,6 +8,9 @@ import { useAuth } from '../../common/auth/useAuth';
 import { usePageVisits } from '../../common/auth/usePageVisits';
 import { WelcomeStep } from '../members/components/WelcomeStep';
 import { TermsStep } from '../members/components/TermsStep';
+import { AboutYouStep } from '../members/components/AboutYouStep';
+import { useOwnProfile } from '../../common/members/queries';
+import { needsAbout } from '../members/welcomeAbout';
 import { PortalNavigation } from './portal/PortalNavigation';
 import { PortalTopbar } from './portal/PortalTopbar';
 import './MemberLayout.css';
@@ -18,6 +21,10 @@ export function PortalLayout() {
   const { user } = useAuth();
   const { pathname } = useLocation();
   const closeMenu = () => setMenuOpen(false);
+  // Members set up before gender and date of birth were required are asked for them once.
+  const onboarded = Boolean(user?.profile?.onboardedAt);
+  const me = useOwnProfile(user?.id, onboarded);
+  const askAbout = onboarded && me.data && needsAbout(me.data) ? me.data : null;
 
   return (
     <div className="portal portal-member member-shell">
@@ -56,6 +63,8 @@ export function PortalLayout() {
             <TermsStep />
           ) : user?.profile?.onboardedAt === null ? (
             <WelcomeStep />
+          ) : askAbout && pathname !== '/portal/delete-account' ? (
+            <AboutYouStep member={askAbout} />
           ) : (
             <Outlet />
           )}

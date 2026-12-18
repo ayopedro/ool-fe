@@ -49,3 +49,9 @@ export function latestBirthDate(today = new Date()) {
   date.setFullYear(date.getFullYear() - MIN_ACCOUNT_AGE);
   return date.toLocaleDateString('en-CA');
 }
+
+/** True when a member who's already set up still has no gender or date of birth on file. */
+export function needsAbout(member: OwnMember | null | undefined) {
+  if (!member) return false;
+  return member.gender === 'UNSPECIFIED' || !member.gender || !member.dateOfBirth;
+}

@@ -48,3 +48,11 @@ test('a date of birth already saved is not sent again', () => {
     dateOfBirth: '1990-04-02',
   });
 });
+
+test('members already set up are asked when gender or date of birth is missing', () => {
+  const { needsAbout } = about;
+  assert.equal(needsAbout(null), false);
+  assert.equal(needsAbout({ gender: 'UNSPECIFIED', dateOfBirth: '1990-04-02' }), true);
+  assert.equal(needsAbout({ gender: 'MALE', dateOfBirth: null }), true);
+  assert.equal(needsAbout({ gender: 'MALE', dateOfBirth: '1990-04-02' }), false);
+});
