@@ -8,7 +8,7 @@ import { OverviewPanel } from './OverviewPanel';
 function latestUpdates(data: AdminDashboard): ActivityItem[] {
   return [
     ...(data.recentActivity ?? []).map((item) => ({ ...item })),
-    ...data.announcements
+    ...(data.announcements ?? [])
       .filter((item) => item.publishedAt)
       .map((item) => ({
         id: `announcement-${item.id}`,
@@ -33,7 +33,7 @@ export function LatestUpdatesPanel({ data }: { data: AdminDashboard }) {
       subtitle={
         data.recentActivity
           ? 'What people have been doing across the church workspace'
-          : 'Recent announcements'
+          : 'Recently published announcements'
       }
       aside={data.recentActivity && <Link to="/admin/audit">Full audit log</Link>}
     >

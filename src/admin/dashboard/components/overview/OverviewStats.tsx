@@ -11,24 +11,28 @@ import type { AdminDashboard } from '../../dashboard';
 import { percent } from '../../dashboardFormat';
 import { StatTile } from '../StatTile';
 
-type Week = AdminDashboard['activity'][number] | undefined;
+type Week = NonNullable<AdminDashboard['activity']>[number] | undefined;
 const shared = (week: Week) => (week ? week.posts + week.recognitions + week.testimonies : 0);
 
 /** The row of headline numbers. */
 export function OverviewStats({ data, attention }: { data: AdminDashboard; attention: number }) {
   const engagement = data.engagement;
-  const weekTotal = shared(data.activity.at(-1));
-  const delta = weekTotal - shared(data.activity.at(-2));
+  const weekTotal = shared(data.activity?.at(-1));
+  const delta = weekTotal - shared(data.activity?.at(-2));
+  const hasAttention = data.attention.length > 0;
+  if (!hasAttention && !data.members && !engagement && !data.activity) return null;
   return (
     <section className="overview-stats" aria-label="At a glance">
       {/* First, because it is the one number that asks someone to act. */}
-      <StatTile
-        label="Needs attention"
-        value={attention}
-        note={attention ? 'Across your areas' : 'All clear'}
-        icon={attention ? AlertCircle : CheckCircle2}
-        alert={attention > 0}
-      />
+      {hasAttention && (
+        <StatTile
+          label="Needs attention"
+          value={attention}
+          note={attention ? 'Across your areas' : 'All clear'}
+          icon={attention ? AlertCircle : CheckCircle2}
+          alert={attention > 0}
+        />
+      )}
       {data.members && (
         <StatTile
           hero
@@ -67,7 +71,7 @@ export function OverviewStats({ data, attention }: { data: AdminDashboard; atten
           />
         </>
       )}
-      {!engagement && (
+      {!engagement && data.activity && (
         <StatTile
           label="Shared this week"
           value={weekTotal}

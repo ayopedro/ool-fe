@@ -1,6 +1,29 @@
 import { authenticatedRequest } from '../../common/auth/session';
 
+/** The overview's panels. Each needs one of its permissions (see the API's dashboard-panels.ts). */
+export type OverviewPanelKey =
+  'members' | 'activity' | 'events' | 'celebrations' | 'announcements' | 'trivia' | 'audit';
+
+export type TriviaOverview = {
+  /** Null until someone opens today's trivia. */
+  question?: { text: string; reference: string | null } | null;
+  answeredToday: number;
+  correctToday: number;
+  playersThisWeek: number;
+  playersLastWeek?: number;
+  /** Answers each UK day over the last fortnight. */
+  daily?: { date: string; answered: number; correct: number }[];
+  /** Active questions not asked yet. */
+  questionsLeft?: number;
+  activeQuestions?: number;
+};
+
+/**
+ * What the overview shows this admin. Data for a panel they don't have permission for is null.
+ * (Older APIs sent every section and no `panels`.)
+ */
 export type AdminDashboard = {
+  panels?: OverviewPanelKey[];
   members: {
     total: number;
     active: number;
@@ -16,27 +39,33 @@ export type AdminDashboard = {
       never: number;
     };
   } | null;
-  activity: {
-    weekStart: string;
-    posts: number;
-    recognitions: number;
-    testimonies: number;
-  }[];
+  activity:
+    | {
+        weekStart: string;
+        posts: number;
+        recognitions: number;
+        testimonies: number;
+      }[]
+    | null;
   attention: { key: string; label: string; count: number; href: string }[];
-  upcomingEvents: {
-    id: string;
-    title: string;
-    date: string;
-    startsAt: string | null;
-    location: string | null;
-  }[];
-  celebrations: {
-    memberId: string;
-    name: string;
-    type: 'BIRTHDAY' | 'WEDDING_ANNIVERSARY';
-    date: string;
-    daysAway: number;
-  }[];
+  upcomingEvents:
+    | {
+        id: string;
+        title: string;
+        date: string;
+        startsAt: string | null;
+        location: string | null;
+      }[]
+    | null;
+  celebrations:
+    | {
+        memberId: string;
+        name: string;
+        type: 'BIRTHDAY' | 'WEDDING_ANNIVERSARY';
+        date: string;
+        daysAway: number;
+      }[]
+    | null;
   recentActivity:
     | {
         id: string;
@@ -46,7 +75,7 @@ export type AdminDashboard = {
         createdAt: string;
       }[]
     | null;
-  announcements: { id: string; title: string; publishedAt: string | null }[];
+  announcements: { id: string; title: string; publishedAt: string | null }[] | null;
   /** Members using Oasis Connect, by UK day. Null without member:read. */
   engagement: {
     members: number;
@@ -59,11 +88,8 @@ export type AdminDashboard = {
     joinedThisMonth: number;
     joinedLastMonth: number;
   } | null;
-  trivia: {
-    answeredToday: number;
-    correctToday: number;
-    playersThisWeek: number;
-  };
+  /** Null without permission to manage Bible trivia. */
+  trivia: TriviaOverview | null;
 };
 
 export const getAdminDashboard = () => authenticatedRequest<AdminDashboard>('dashboard/admin');
