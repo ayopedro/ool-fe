@@ -17,17 +17,17 @@ export function TeamWallFeed({ team, posts }: { team: Team; posts: WallPosts }) 
       role="tabpanel"
       aria-labelledby="team-tab-wall"
     >
-      {!isGroup && access.canModerate && detail && (
+      {!isGroup && team.canReviewRequests && detail && (
         <div className="dept-wall-requests">
           <DepartmentRequests departmentId={detail.id} />
         </div>
       )}
-      {isGroup && access.canModerate && (
+      {isGroup && team.canReviewRequests && (
         <div className="dept-wall-requests">
           <DepartmentRequests kind="groups" departmentId={target.ref} />
         </div>
       )}
-      {isGroup && info?.isPrivate && access.canModerate && (
+      {isGroup && info?.isPrivate && team.canManage && (
         <PrivateGroupMemberAdder groupId={target.ref} onAdded={team.membersChanged} />
       )}
       <h2 id="dept-wall-title" className="sr-only">

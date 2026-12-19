@@ -1,3 +1,5 @@
+import type { TeamPermission } from '../../teams/helpers';
+
 export type MeetingMode = 'ONLINE' | 'IN_PERSON' | 'HYBRID';
 
 export type MembershipStatus = 'NONE' | 'PENDING' | 'MEMBER' | 'LEADER';
@@ -19,6 +21,8 @@ export type Fellowship = {
   memberCount: number;
   pendingRequests?: number;
   currentUserMembershipState: MembershipStatus | null;
+  /** What the leader has handed the viewer; only on a single fellowship. */
+  myPermissions?: TeamPermission[];
 };
 
 export type FellowshipPost = {

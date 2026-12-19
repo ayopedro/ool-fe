@@ -6,14 +6,15 @@ import { approveMembershipRequest, rejectMembershipRequest } from '../api/fellow
 import type { Fellowship } from '../api/types';
 import { useMembershipRequests } from '../queries';
 
-/** People asking to join, for the leader (or a fellowship manager) to approve or decline. */
+/** People asking to join, for the leader (or a helper or fellowship manager) to approve or decline. */
 export function MembershipRequests({
   fellowshipId,
-  isLeader,
+  note,
   onChange,
 }: {
   fellowshipId: string;
-  isLeader: boolean;
+  /** Why someone other than the leader is seeing these. */
+  note: string | null;
   onChange: (update: (current: Fellowship) => Fellowship) => void;
 }) {
   const pending = useMembershipRequests(fellowshipId, true);
@@ -45,7 +46,7 @@ export function MembershipRequests({
         Membership requests
         {requests.length > 0 && <span className="fellowship-request-count">{requests.length}</span>}
       </h2>
-      {!isLeader && <p className="muted">You can review these because you manage fellowships.</p>}
+      {note && <p className="muted">{note}</p>}
       {loading && <Loading>Loading membership requests…</Loading>}
       {pending.error && (
         <p className="fellowship-error" role="alert">

@@ -7,6 +7,7 @@ import { DeleteAccountPage } from './auth/pages/DeleteAccountPage';
 import { DepartmentPage } from './departments/pages/DepartmentWall';
 import { FeedbackStaff } from './recognition-feedback/pages/FeedbackStaff';
 import { FellowshipDetail } from '../common/fellowships/pages/FellowshipDetail';
+import { FellowshipTools } from './fellowships/components/FellowshipTools';
 import { FellowshipDirectory } from '../common/fellowships/pages/Fellowships';
 import { Give } from '../common/site/pages/Give';
 import { GroupPage } from './groups/pages/GroupPage';
@@ -66,7 +67,7 @@ export function portalRoutes() {
       <Route path="groups" element={<Groups />} />
       <Route path="groups/:slug" element={<GroupPage />} />
       <Route path="fellowships" element={<FellowshipDirectory />} />
-      <Route path="fellowships/:id" element={<FellowshipDetail />} />
+      <Route path="fellowships/:id" element={<FellowshipDetail tools={FellowshipTools} />} />
       <Route path="bible" element={<BibleReader />} />
       <Route path="bible/:passageId" element={<BibleReader />} />
       <Route path="trivia" element={<Trivia />} />

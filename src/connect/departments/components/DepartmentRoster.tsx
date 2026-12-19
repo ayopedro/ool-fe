@@ -12,7 +12,7 @@ import { RosterEditor } from './RosterEditor';
 import { useRoster } from '../../../common/departments/queries';
 
 /**
- * A department's or group's monthly duty rota: dates down the side, roles across the top, a
+ * A department's, group's or house fellowship's monthly duty rota: dates down the side, roles across the top, a
  * person in each slot. Members see it (their own duties highlighted); the leader plans it.
  */
 export function DepartmentRoster({
@@ -44,7 +44,7 @@ export function DepartmentRoster({
       <div className="dept-roster-head">
         <h2 id="dept-roster-title">
           <ClipboardList size={18} aria-hidden="true" />
-          Rota
+          {team.kind === 'fellowships' ? 'Hosting rota' : 'Rota'}
         </h2>
         <div className="dept-roster-month">
           <button
@@ -82,7 +82,9 @@ export function DepartmentRoster({
           <h3>No rota for {monthTitle(month)} yet</h3>
           <p>
             {canManage
-              ? 'Plan who serves when for this month.'
+              ? team.kind === 'fellowships'
+                ? 'Plan who hosts on each meeting day this month.'
+                : 'Plan who serves when for this month.'
               : 'The rota will appear here once it has been planned.'}
           </p>
           {canManage && (

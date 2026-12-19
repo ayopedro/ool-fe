@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { CalendarDays, ClipboardList, HandHeart, MessageCircle, Users } from 'lucide-react';
+import {
+  CalendarDays,
+  ClipboardList,
+  HandHeart,
+  MessageCircle,
+  UserCog,
+  Users,
+} from 'lucide-react';
+import { hasPermission } from '../../common/teams/helpers';
 import { useAuth } from '../../common/auth/useAuth';
 import { hasAdminScope, isWorker } from '../../common/auth/permissions';
 import type { TeamTab } from './components/TeamMembers';
@@ -30,13 +38,18 @@ export function useTeam(target: WallTarget, access: WallAccess, info?: WallInfo)
   const isIntercessors = !isGroup && (detail?.slug ?? target.ref).toLowerCase() === 'intercessors';
   const [tab, setTab] = useState<TeamTab>('wall');
   const [action, setAction] = useState<TeamAction | null>(null);
-  // Leaders and team admins plan the rota; admins who manage events can also add events here.
-  const canManageEvents = access.canModerate || hasAdminScope(user, 'events:write');
-  const canManageRota = access.canModerate || (access.isMember === true && isWorker(user));
+  // Leaders and team admins run it (older APIs only say canModerate). Members the leader handed
+  // events or the rota to help with those; admins who manage events can add events here too.
+  const canManage = access.canManage ?? access.canModerate;
+  const canManageEvents =
+    canManage || hasPermission(access, 'EVENTS') || hasAdminScope(user, 'events:write');
+  const canManageRota =
+    canManage || hasPermission(access, 'ROTA') || (access.isMember === true && isWorker(user));
+  const canReviewRequests = canManage || hasPermission(access, 'REQUESTS');
   const rotaEnabled = !isGroup || Boolean(info?.allowRota);
   const activeTab = tab === 'rota' && !rotaEnabled ? 'wall' : tab;
   // Only people in the team (and its leader or admins who run it) see who else is in it.
-  const canSeeMembers = access.isMember !== false || access.canModerate;
+  const canSeeMembers = access.isMember !== false || canManage;
   const [membersVersion, setMembersVersion] = useState(0);
   const groupMembers = useGroupMembers(
     isGroup && (activeTab === 'rota' || (activeTab === 'members' && canSeeMembers))
@@ -50,6 +63,7 @@ export function useTeam(target: WallTarget, access: WallAccess, info?: WallInfo)
     { key: 'calendar', label: 'Calendar', icon: CalendarDays },
     ...(rotaEnabled ? [{ key: 'rota' as const, label: 'Rota', icon: ClipboardList }] : []),
     ...(canSeeMembers ? [{ key: 'members' as const, label: 'Members', icon: Users }] : []),
+    ...(canManage ? [{ key: 'helpers' as const, label: 'Helpers', icon: UserCog }] : []),
   ];
 
   return {
@@ -74,8 +88,12 @@ export function useTeam(target: WallTarget, access: WallAccess, info?: WallInfo)
       ...(canManageEvents ? ['event' as const] : []),
       ...(canManageRota && rotaEnabled ? ['rota' as const] : []),
     ] as TeamAction[],
+    canManage,
     canManageEvents,
     canManageRota,
+    // Deleting a rota is for those who run it or were handed it, not every worker.
+    canDeleteRota: canManage || hasPermission(access, 'ROTA'),
+    canReviewRequests,
     canSeeMembers,
     groupMembers,
     membersChanged: () => setMembersVersion((n) => n + 1),
