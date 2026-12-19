@@ -1,5 +1,6 @@
 import {
   BaseTransport,
+  genShortID,
   initializeFaro,
   TransportItemType,
   type TransportItem,
@@ -40,6 +41,7 @@ export function startBrowserTelemetry(
   if (environment !== 'development' && environment !== 'staging' && environment !== 'production') {
     throw new Error('Invalid Faro environment');
   }
+  const sessionId = genShortID();
   let errors = 0;
   let stopped = false;
   let warned = false;
@@ -75,6 +77,7 @@ export function startBrowserTelemetry(
         const meta = {
           app: { name: 'ool-fe', environment },
           sdk: { name: 'faro-web', version: VERSION },
+          session: { id: sessionId },
         };
         let body: object;
 
@@ -106,7 +109,7 @@ export function startBrowserTelemetry(
         const timeout = setTimeout(() => controller.abort(), EXPORT_TIMEOUT_MS);
         void fetch(url, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'x-faro-session-id': sessionId },
           body: JSON.stringify(body),
           credentials: 'omit',
           referrerPolicy: 'no-referrer',
