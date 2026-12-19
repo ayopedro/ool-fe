@@ -89,7 +89,7 @@ export function MemberEditModal({ member, busy, error, onSave, onClose }: Props)
             value={details.gender}
             onChange={(event) => change({ gender: event.target.value as Member['gender'] })}
           >
-            <option value="UNSPECIFIED">Not specified</option>
+            <option value="UNSPECIFIED">Not given (or prefer not to say)</option>
             <option value="FEMALE">Female</option>
             <option value="MALE">Male</option>
           </select>

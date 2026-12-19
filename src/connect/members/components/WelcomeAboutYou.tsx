@@ -45,6 +45,10 @@ export function WelcomeAboutYou({
           <input {...register('gender')} type="radio" value="MALE" />
           Male
         </label>
+        <label>
+          <input {...register('gender')} type="radio" value="UNSPECIFIED" />
+          Prefer not to say
+        </label>
         <FormError id="welcome-gender-error" message={errors.gender?.message} />
       </fieldset>
       {fixedBirthday ? (

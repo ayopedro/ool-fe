@@ -13,14 +13,14 @@ test('an empty profile has four steps to do', () => {
   assert.equal(completionPercent(steps), 0);
 });
 
-test('gender and birthday count only together', () => {
+test('the about step is done once the birthday is in, even when gender is prefer not to say', () => {
   const unset = completionSteps({
     ...empty,
     gender: 'UNSPECIFIED',
     dateOfBirth: '1990-04-01',
     fellowship: false,
   });
-  assert.equal(unset.find((step) => step.key === 'about').done, false);
+  assert.equal(unset.find((step) => step.key === 'about').done, true);
   const half = completionSteps({ ...empty, gender: 'MALE', fellowship: false });
   assert.equal(half.find((step) => step.key === 'about').done, false);
   const both = completionSteps({

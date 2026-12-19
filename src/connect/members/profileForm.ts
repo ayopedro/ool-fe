@@ -8,10 +8,8 @@ export const schema = z.object({
   firstName: firstNameField,
   lastName: lastNameField,
   phone: optionalPhoneField,
-  // Everyone gives their gender when they sign up, and can't clear it afterwards.
-  gender: z
-    .enum(['UNSPECIFIED', 'FEMALE', 'MALE'])
-    .refine((value): boolean => value !== 'UNSPECIFIED', 'Choose your gender.'),
+  // UNSPECIFIED is "prefer not to say". Once female or male is saved, only an admin can change it.
+  gender: z.enum(['UNSPECIFIED', 'FEMALE', 'MALE']),
   dateOfBirth: z
     .string()
     .refine(
