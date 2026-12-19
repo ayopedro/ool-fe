@@ -18,10 +18,10 @@ after(async () => {
 
 const valid = { gender: 'FEMALE', dateOfBirth: '1990-04-02', celebrationsVisible: false };
 
-test('gender and date of birth are both required', () => {
+test('gender and date of birth are both required, and gender can be "prefer not to say"', () => {
   assert.equal(about.aboutSchema.safeParse(valid).success, true);
   assert.equal(about.aboutSchema.safeParse({ ...valid, gender: undefined }).success, false);
-  assert.equal(about.aboutSchema.safeParse({ ...valid, gender: 'UNSPECIFIED' }).success, false);
+  assert.equal(about.aboutSchema.safeParse({ ...valid, gender: 'UNSPECIFIED' }).success, true);
   assert.equal(about.aboutSchema.safeParse({ ...valid, dateOfBirth: '' }).success, false);
 });
 
@@ -49,10 +49,10 @@ test('a date of birth already saved is not sent again', () => {
   });
 });
 
-test('members already set up are asked when gender or date of birth is missing', () => {
+test('members already set up are asked only when their date of birth is missing', () => {
   const { needsAbout } = about;
   assert.equal(needsAbout(null), false);
-  assert.equal(needsAbout({ gender: 'UNSPECIFIED', dateOfBirth: '1990-04-02' }), true);
+  assert.equal(needsAbout({ gender: 'UNSPECIFIED', dateOfBirth: '1990-04-02' }), false);
   assert.equal(needsAbout({ gender: 'MALE', dateOfBirth: null }), true);
   assert.equal(needsAbout({ gender: 'MALE', dateOfBirth: '1990-04-02' }), false);
 });

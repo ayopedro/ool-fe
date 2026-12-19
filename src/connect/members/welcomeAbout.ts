@@ -5,10 +5,13 @@ import type { OwnMember } from '../../common/members/types';
 
 /**
  * What the welcome step asks everyone: gender and date of birth (both required), and whether to
- * share their birthday with the church (off unless they tick it).
+ * share their birthday with the church (off unless they tick it). "Prefer not to say" is saved as
+ * UNSPECIFIED, the same as no answer.
  */
 export const aboutSchema = z.object({
-  gender: z.enum(['FEMALE', 'MALE'], { message: 'Choose your gender.' }),
+  gender: z.enum(['FEMALE', 'MALE', 'UNSPECIFIED'], {
+    message: 'Choose your gender, or prefer not to say.',
+  }),
   dateOfBirth: z
     .string()
     .min(1, 'Enter your date of birth.')
@@ -50,8 +53,11 @@ export function latestBirthDate(today = new Date()) {
   return date.toLocaleDateString('en-CA');
 }
 
-/** True when a member who's already set up still has no gender or date of birth on file. */
+/**
+ * True when a member who's already set up still has no date of birth on file. Gender isn't
+ * checked: "prefer not to say" and no answer look the same.
+ */
 export function needsAbout(member: OwnMember | null | undefined) {
   if (!member) return false;
-  return member.gender === 'UNSPECIFIED' || !member.gender || !member.dateOfBirth;
+  return !member.dateOfBirth;
 }

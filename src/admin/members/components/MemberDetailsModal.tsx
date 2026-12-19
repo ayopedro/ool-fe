@@ -14,7 +14,7 @@ type Props = {
   onEditDates?: () => void;
 };
 
-const genders = { UNSPECIFIED: 'Not specified', FEMALE: 'Female', MALE: 'Male' };
+const genders = { UNSPECIFIED: 'Not given (or prefer not to say)', FEMALE: 'Female', MALE: 'Male' };
 
 /** A member's details, read-only. */
 export function MemberDetailsModal({ member, busy, onClose, onEdit, onEditDates }: Props) {

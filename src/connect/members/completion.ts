@@ -34,7 +34,8 @@ export function completionSteps(profile: {
       key: 'about',
       label: 'Add your gender and birthday',
       why: 'For men’s and women’s groups, and birthday wishes.',
-      done: Boolean(profile.gender && profile.gender !== 'UNSPECIFIED' && profile.dateOfBirth),
+      // Gender can be "prefer not to say", which is saved the same as no answer.
+      done: Boolean(profile.dateOfBirth),
     },
     {
       key: 'fellowship',

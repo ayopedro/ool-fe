@@ -25,7 +25,7 @@ export const ageLabels: Record<string, string> = {
 export const genderLabels: Record<string, string> = {
   FEMALE: 'Female',
   MALE: 'Male',
-  UNSPECIFIED: 'Not specified',
+  UNSPECIFIED: 'Not given',
 };
 
 export const shortDate = (value: string) =>

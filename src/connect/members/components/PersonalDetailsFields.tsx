@@ -78,11 +78,9 @@ export function PersonalDetailsFields({
               aria-invalid={Boolean(errors.gender)}
               aria-describedby={errors.gender ? 'profile-gender-error' : undefined}
             >
-              <option value="UNSPECIFIED" disabled>
-                Choose…
-              </option>
               <option value="FEMALE">Female</option>
               <option value="MALE">Male</option>
+              <option value="UNSPECIFIED">Prefer not to say</option>
             </select>
             <FormError id="profile-gender-error" message={errors.gender?.message} />
           </label>
