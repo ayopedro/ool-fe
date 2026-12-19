@@ -16,5 +16,7 @@ test('pages read as places, not paths', () => {
 test('every action has a readable name for the filter', () => {
   assert.equal(actionName('department_join_request'), 'Asked to join a department');
   assert.equal(actionName('login_failed'), 'Couldn’t sign in');
+  assert.equal(actionName('member_dates_view'), 'Looked up a member’s date of birth');
+  assert.equal(actionName('children_admin_view'), 'Viewed children’s details');
   assert.equal(actionName('something_new'), 'Something new');
 });
