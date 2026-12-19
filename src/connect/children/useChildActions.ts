@@ -3,7 +3,7 @@ import { useAuth } from '../../common/auth/useAuth';
 import { CHILDREN_KEY } from '../../common/children/queries';
 import type { Child } from '../../common/children/types';
 import { queryClient } from '../../common/lib/queryClient';
-import type { ChildForm } from './childForm';
+import type { ChildValues } from './childForm';
 
 const refresh = () => queryClient.invalidateQueries({ queryKey: CHILDREN_KEY });
 
@@ -11,12 +11,12 @@ const refresh = () => queryClient.invalidateQueries({ queryKey: CHILDREN_KEY });
 export function useChildActions() {
   const { request } = useAuth();
   return {
-    async add(values: ChildForm) {
+    async add(values: ChildValues) {
       const child = await request<Child>('children', 'POST', values);
       await refresh();
       toast.success(`${child.firstName} was added to your profile.`);
     },
-    async update(id: string, values: ChildForm) {
+    async update(id: string, values: ChildValues) {
       const child = await request<Child>(`children/${id}`, 'PATCH', values);
       await refresh();
       toast.success(`${child.firstName}'s details were saved.`);

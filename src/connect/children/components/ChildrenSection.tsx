@@ -3,6 +3,7 @@ import { Loading } from '../../../common/components/Loading';
 import { useMyChildren } from '../../../common/children/queries';
 import { MIN_ACCOUNT_AGE } from '../../../common/children/types';
 import { useChildActions } from '../useChildActions';
+import { useSpouse } from '../../../common/spouse/api';
 import { ChildCard } from './ChildCard';
 import { ChildEditor } from './ChildEditor';
 import './Children.css';
@@ -17,6 +18,8 @@ export function ChildrenSection({
 }) {
   const children = useMyChildren(true);
   const actions = useChildActions();
+  // Their spouse is offered as the other parent. Without it, everything else still works.
+  const spouse = useSpouse().data?.spouse ?? null;
   const [adding, setAdding] = useState(false);
   const list = children.data ?? [];
 
@@ -40,7 +43,7 @@ export function ChildrenSection({
       {list.length > 0 && (
         <ul className="child-list">
           {list.map((child) => (
-            <ChildCard key={child.id} child={child} myMemberId={myMemberId} />
+            <ChildCard key={child.id} child={child} myMemberId={myMemberId} spouse={spouse} />
           ))}
         </ul>
       )}
@@ -52,6 +55,7 @@ export function ChildrenSection({
           <ChildEditor
             child={null}
             lastName={lastName}
+            spouseName={spouse?.name}
             onSave={async (values) => {
               await actions.add(values);
               setAdding(false);

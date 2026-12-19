@@ -8,16 +8,42 @@ import { useChildActions } from '../useChildActions';
 import { ChildEditor } from './ChildEditor';
 import { ChildInviter } from './ChildInviter';
 import { GuardianAdder } from './GuardianAdder';
+import type { SpousePerson } from '../../../common/spouse/api';
 
 type Mode = 'view' | 'edit' | 'guardian' | 'invite';
 
 /** One child on the parent’s profile, with what the parent can do. */
-export function ChildCard({ child, myMemberId }: { child: Child; myMemberId?: string }) {
+export function ChildCard({
+  child,
+  myMemberId,
+  spouse,
+}: {
+  child: Child;
+  myMemberId?: string;
+  /** Their confirmed spouse, offered as this child's other parent if they aren't already. */
+  spouse?: SpousePerson | null;
+}) {
   const actions = useChildActions();
   const [mode, setMode] = useState<Mode>('view');
   const [removing, setRemoving] = useState(false);
   const others = child.guardians.filter((guardian) => guardian.memberId !== myMemberId);
   const done = () => setMode('view');
+  const offerSpouse =
+    spouse && !child.guardians.some((guardian) => guardian.memberId === spouse.memberId)
+      ? spouse
+      : null;
+  const [addingSpouse, setAddingSpouse] = useState(false);
+
+  async function addSpouse(person: SpousePerson) {
+    setAddingSpouse(true);
+    try {
+      await actions.addGuardian(child, { id: person.memberId, name: person.name });
+    } catch (failure) {
+      toast.error(errorMessage(failure, `Could not add ${person.name}.`));
+    } finally {
+      setAddingSpouse(false);
+    }
+  }
 
   async function remove() {
     const alsoDeletes = others.length === 0;
@@ -93,6 +119,16 @@ export function ChildCard({ child, myMemberId }: { child: Child; myMemberId?: st
           <button className="btn btn-small btn-ghost" type="button" onClick={() => setMode('edit')}>
             Edit
           </button>
+          {offerSpouse && (
+            <button
+              className="btn btn-small"
+              type="button"
+              disabled={addingSpouse}
+              onClick={() => void addSpouse(offerSpouse)}
+            >
+              {addingSpouse ? 'Adding…' : `Add ${offerSpouse.firstName} as a parent`}
+            </button>
+          )}
           <button
             className="btn btn-small btn-ghost"
             type="button"

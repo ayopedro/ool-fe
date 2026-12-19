@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { applyServerErrors, formErrorMessage } from '../../../common/auth/formErrors';
 import { FormError } from '../../../common/components/FormError';
 import type { Child } from '../../../common/children/types';
-import { type ChildForm, childSchema, childToForm } from '../childForm';
+import { type ChildForm, type ChildValues, childSchema, childToForm } from '../childForm';
 
 const fields: (keyof ChildForm)[] = ['firstName', 'lastName', 'dateOfBirth', 'birthdayShared'];
 const today = () => new Date().toLocaleDateString('en-CA');
@@ -16,13 +16,16 @@ export function ChildEditor({
   onSave,
   onCancel,
   canShare = true,
+  spouseName,
 }: {
   child: Child | null;
+  /** Their confirmed spouse, offered as a new child's other parent. */
+  spouseName?: string;
   /** Only guardians can share a birthday. Admins can still stop sharing one. */
   canShare?: boolean;
   /** Suggested surname for a new child. */
   lastName?: string;
-  onSave: (values: ChildForm) => Promise<void>;
+  onSave: (values: ChildValues) => Promise<void>;
   onCancel: () => void;
 }) {
   const form = useForm<ChildForm>({
@@ -40,6 +43,8 @@ export function ChildEditor({
         lastName: values.lastName.trim(),
         dateOfBirth: values.dateOfBirth,
         birthdayShared: values.birthdayShared,
+        // Only a new child can be added with their spouse, and only when they have one.
+        ...(!child && spouseName ? { withSpouse: values.withSpouse } : {}),
       });
     } catch (failure) {
       applyServerErrors(failure, fields, form.setError);
@@ -92,6 +97,15 @@ export function ChildEditor({
             </small>
           </span>
           <input {...register('birthdayShared')} type="checkbox" />
+        </label>
+      )}
+      {!child && spouseName && (
+        <label className="child-share">
+          <span>
+            <strong>Add {spouseName} as a parent too</strong>
+            <small>They’ll see and can update this child’s details, just like you.</small>
+          </span>
+          <input {...register('withSpouse')} type="checkbox" />
         </label>
       )}
       <div className="child-actions">

@@ -12,6 +12,7 @@ import { PersonalDetailsFields } from './PersonalDetailsFields';
 import { SpecialDaysFields } from './SpecialDaysFields';
 import { AccountSettings } from './AccountSettings';
 import { ChildrenSection } from '../../children/components/ChildrenSection';
+import { SpousePanel } from '../../spouse/components/SpousePanel';
 
 export function LiveProfile() {
   const { user, loading } = useAuth();
@@ -74,6 +75,7 @@ export function LiveProfile() {
           )}
           {savedMember && (
             <div className="profile-sections">
+              <SpousePanel />
               <ProfileSection
                 icon={Baby}
                 title="Children"

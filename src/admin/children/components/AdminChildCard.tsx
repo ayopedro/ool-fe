@@ -7,7 +7,7 @@ import type { Child } from '../../../common/children/types';
 import { errorMessage } from '../../../common/lib/errors';
 import { queryClient } from '../../../common/lib/queryClient';
 import { ChildEditor } from '../../../connect/children/components/ChildEditor';
-import type { ChildForm } from '../../../connect/children/childForm';
+import type { ChildValues } from '../../../connect/children/childForm';
 
 const born = (date: string) =>
   new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', {
@@ -24,7 +24,7 @@ export function AdminChildCard({ child, canEdit }: { child: Child; canEdit: bool
   const [removing, setRemoving] = useState(false);
   const refresh = () => queryClient.invalidateQueries({ queryKey: CHILDREN_KEY });
 
-  async function save(values: ChildForm) {
+  async function save(values: ChildValues) {
     await request(`children/admin/${child.id}`, 'PATCH', values);
     await refresh();
     toast.success(`${values.firstName}'s details were saved.`);

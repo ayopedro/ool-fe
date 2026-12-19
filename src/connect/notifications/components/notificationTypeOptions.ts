@@ -64,6 +64,11 @@ export const notificationTypeOptions: {
     description: 'When a department puts you on its monthly rota.',
   },
   {
+    type: 'SPOUSE',
+    label: 'Spouse requests',
+    description: 'When someone asks you to confirm you’re married, or answers your request.',
+  },
+  {
     type: 'QUESTION_ANSWERED',
     label: 'Answers to your questions',
     description: 'When the pastor or the Sunday school answers a question you asked.',

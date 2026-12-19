@@ -14,7 +14,8 @@ export type NotificationType =
   | 'ROSTER'
   | 'QUESTION_ASKED'
   | 'QUESTION_ANSWERED'
-  | 'REPORT';
+  | 'REPORT'
+  | 'SPOUSE';
 
 export type Notification = {
   id: string;
@@ -37,7 +38,8 @@ export type Notification = {
       | 'DEPARTMENT'
       | 'NEWCOMER'
       | 'QUESTION'
-      | 'REPORT';
+      | 'REPORT'
+      | 'SPOUSE';
     id: string;
     fellowshipId?: string;
   };

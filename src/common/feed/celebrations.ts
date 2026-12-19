@@ -14,6 +14,8 @@ export type Celebration = {
   daysAway: number;
   /** Today's only: you've already shared a post mentioning them. */
   wishedByMe?: boolean;
+  /** For a couple's anniversary, the other spouse. `name` then holds both names. */
+  partner?: { memberId: string; firstName: string; lastName: string };
   /**
    * Only on a child's birthday their parents shared. `memberId` is then the first parent's, so
    * links and wishes go to the family.
@@ -91,7 +93,11 @@ export function celebrationKey(item: Celebration) {
 
 /** The signed-in member's own birthday or anniversary (not their child's). */
 export function isOwnCelebration(item: Celebration, selfMemberId?: string) {
-  return !item.child && item.memberId === selfMemberId;
+  return (
+    !item.child &&
+    Boolean(selfMemberId) &&
+    (item.memberId === selfMemberId || item.partner?.memberId === selfMemberId)
+  );
 }
 
 /** "Ayo Pedro" or "Ayo Pedro & Bisi Pedro". */
@@ -125,21 +131,37 @@ export function celebrationLabel(item: Pick<Celebration, 'type' | 'child'>) {
  * A ready-made wish that mentions the person, so they are notified when it is shared. For a
  * child it mentions their first parent instead.
  */
-export function wishesFor(item: Pick<Celebration, 'name' | 'type' | 'daysAway' | 'child'>) {
+export function wishesFor(
+  item: Pick<Celebration, 'name' | 'type' | 'daysAway' | 'child' | 'partner' | 'memberId'> &
+    Partial<Pick<Celebration, 'firstName' | 'lastName'>>,
+) {
   const when = item.daysAway === 0 ? '' : ' in advance';
   if (item.child) {
     const parent = item.child.parents[0];
     return `Happy birthday${when} to ${item.child.firstName}, @${parent.name}! 🎂 Praying God blesses them richly in this new year.`;
   }
-  return item.type === 'BIRTHDAY'
-    ? `Happy birthday${when}, @${item.name}! 🎉 Praying God blesses you richly in this new year.`
-    : `Happy anniversary${when}, @${item.name}! 💍 May God keep strengthening your marriage.`;
+  if (item.type === 'BIRTHDAY')
+    return `Happy birthday${when}, @${item.name}! 🎉 Praying God blesses you richly in this new year.`;
+  const tags = wishesMentions(item)
+    .map((person) => `@${person.name}`)
+    .join(' and ');
+  return `Happy anniversary${when}, ${tags}! 💍 May God keep strengthening your marriage.`;
 }
 
-/** Who wishes mention: the person, or a child's first parent. */
-export function wishesMention(item: Pick<Celebration, 'memberId' | 'name' | 'child'>) {
+/** Who wishes mention: the person, both spouses on their anniversary, or a child's first parent. */
+export function wishesMentions(
+  item: Pick<Celebration, 'memberId' | 'name' | 'child' | 'partner'> &
+    Partial<Pick<Celebration, 'firstName' | 'lastName'>>,
+) {
   const parent = item.child?.parents[0];
-  return parent
-    ? { id: parent.memberId, name: parent.name }
-    : { id: item.memberId, name: item.name };
+  if (parent) return [{ id: parent.memberId, name: parent.name }];
+  if (item.partner && item.firstName && item.lastName)
+    return [
+      { id: item.memberId, name: `${item.firstName} ${item.lastName}` },
+      {
+        id: item.partner.memberId,
+        name: `${item.partner.firstName} ${item.partner.lastName}`,
+      },
+    ];
+  return [{ id: item.memberId, name: item.name }];
 }
