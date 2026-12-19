@@ -100,3 +100,24 @@ test('group requests propagate server errors', async () => {
     message: 'Resolve join requests before changing access',
   });
 });
+
+test('a new group needs a name, tagline, description and membership, but not a leader or activities', () => {
+  const values = {
+    name: 'Choir',
+    tagline: 'We sing',
+    description: 'Sunday worship team',
+    leader: '',
+    activities: '',
+    image: '',
+    audience: '',
+    hue: '',
+    access: 'open',
+    allowRota: false,
+    isPrivate: false,
+    gender: '',
+  };
+  const schema = api.groupFormSchema(null);
+  assert.equal(schema.safeParse(values).success, true);
+  const missing = schema.safeParse({ ...values, name: '', access: '' });
+  assert.deepEqual(missing.error.issues.map((issue) => issue.path[0]).sort(), ['access', 'name']);
+});
