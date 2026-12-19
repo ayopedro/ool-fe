@@ -1,16 +1,17 @@
-import { church } from '../../../common/data/site';
+import { fallbackProfile } from '../../../common/data/site';
+import { useChurchProfile } from '../../../common/settings/churchProfile';
 import { Section } from '../../pages/LegalPage';
-
-const EMAIL = church.email;
 
 /** Who we are, what we collect and why. */
 export function PrivacyCollection() {
+  const church = useChurchProfile();
+  const EMAIL = church.email || fallbackProfile.email;
   return (
     <>
       <Section id="who-we-are" title="Who we are">
         <p>
-          {church.name}, {church.location}, is a parish of The Redeemed Christian Church of God. We
-          meet at {church.address}.
+          {church.name}, {church.town}, is a parish of The Redeemed Christian Church of God. We meet
+          at {church.address}.
         </p>
         <p>
           We are responsible for the personal information collected through this website and the

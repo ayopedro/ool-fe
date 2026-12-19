@@ -7,6 +7,8 @@ import { apiRequest } from '../auth/api/auth';
 import { eventEntry, type Announcement, type CommunityEvent } from './community';
 import { fetchDirectory, type DirectoryKind } from './directory';
 import { getLivestream } from './livestreamApi';
+import { profileServices } from './profileServices';
+import { CHURCH_PROFILE_KEY, getChurchProfile } from '../settings/churchProfile';
 
 type Status = 'unavailable' | 'loading' | 'ready' | 'error';
 type ContentState = {
@@ -89,6 +91,11 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   const events = useContentQuery('events', list<CommunityEvent>('events'));
   const announcements = useContentQuery('announcements', list<Announcement>('announcements'));
   const livestream = useContentQuery('livestream settings', getLivestream);
+  const profile = useQuery({
+    queryKey: CHURCH_PROFILE_KEY,
+    queryFn: getChurchProfile,
+    staleTime: 5 * 60_000,
+  });
   const groups = useContentQuery('groups', (signal) => fetchDirectory('groups', signal));
   const departments = useContentQuery('departments', (signal) =>
     fetchDirectory('departments', signal),
@@ -110,6 +117,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     groups: groups.data ?? [],
     departments: departments.data ?? [],
     livestream: livestream.data ?? initialContent.livestream,
+    services: profile.data ? profileServices(profile.data) : base.services,
   };
   const state = { content: base, richBodies: editorial.data?.bodies ?? {}, editorialStatus };
   const directoryStatus = { groups: groups.status, departments: departments.status };

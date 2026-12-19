@@ -7,9 +7,10 @@ import { BannerSettings } from '../components/BannerSettings';
 import { OfferingTypes } from '../components/OfferingTypes';
 import { GivingAccounts } from '../components/GivingAccounts';
 import { PhoneSettings } from '../components/PhoneSettings';
+import { ChurchProfileSettings } from '../components/ChurchProfileSettings';
 import './AdminChurchSettings.css';
 
-/** Banner, giving accounts and the prayer line, all in one place. */
+/** Church profile, banner, giving accounts and phone numbers, all in one place. */
 export function AdminChurchSettings() {
   const { user, loading } = useAuth();
   const allowed = hasAdminScope(user, 'settings:manage');
@@ -22,7 +23,7 @@ export function AdminChurchSettings() {
       <AdminPageHeader
         eyebrow="Administration"
         title="Church settings"
-        description="Show a message across the website and portal, and manage offering types, bank details and phone numbers."
+        description="The church’s address and service times, a message across the website and portal, offering types, bank details and phone numbers."
       />
       {loading ? (
         <Loading>Checking your access…</Loading>
@@ -39,6 +40,7 @@ export function AdminChurchSettings() {
         <Loading>Loading settings…</Loading>
       ) : (
         <>
+          <ChurchProfileSettings />
           <BannerSettings form={form} set={set} />
           <OfferingTypes reasons={form.givingReasons ?? []} {...lists} />
           <GivingAccounts accounts={form.givingAccounts} {...lists} />

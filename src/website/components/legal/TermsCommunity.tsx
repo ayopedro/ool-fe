@@ -1,16 +1,17 @@
 import { Link } from 'react-router-dom';
-import { church } from '../../../common/data/site';
+import { useChurchProfile } from '../../../common/settings/churchProfile';
 import { Section } from '../../pages/LegalPage';
 
 /** Your account and how we treat one another. */
 export function TermsCommunity() {
+  const church = useChurchProfile();
   return (
     <>
       <Section id="about" title="About these terms">
         <p>
-          The website and the Oasis Connect app are run by {church.name}, {church.location}, a
-          parish of The Redeemed Christian Church of God, at {church.address}. “We” and “us” in
-          these terms means the church.
+          The website and the Oasis Connect app are run by {church.name}, {church.town}, a parish of
+          The Redeemed Christian Church of God, at {church.address}. “We” and “us” in these terms
+          means the church.
         </p>
         <p>
           These terms cover your account, the things you share and how you use the website and app.

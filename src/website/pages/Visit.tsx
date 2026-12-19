@@ -1,13 +1,14 @@
 import { useContent } from '../../common/content/ContentContext';
 import { Link } from 'react-router-dom';
 import { VisitWelcome } from '../components/VisitWelcome';
-import { church } from '../../common/data/site';
+import { useChurchProfile } from '../../common/settings/churchProfile';
 import { ChurchPhoneLink } from '../../common/settings/components/ChurchPhone';
 import { NewTabIndicator } from '../../common/components/NewTabIndicator';
 import { MapPin, MonitorPlay } from 'lucide-react';
 import '../../common/site/pages/ChurchPages.css';
 
 export function Visit() {
+  const church = useChurchProfile();
   const {
     content: { services, livestream },
     livestreamStatus,
@@ -29,23 +30,18 @@ export function Visit() {
       <VisitWelcome />
       <section className="section visit-grid" id="directions">
         <div>
-          <h2>Find us in Southampton</h2>
+          <h2>Find us in {church.town}</h2>
           <p>{church.address}</p>
           <p>
             <ChurchPhoneLink className="link" />
           </p>
-          <a
-            className="btn"
-            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(church.address)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a className="btn" href={church.mapUrl} target="_blank" rel="noopener noreferrer">
             Get directions <NewTabIndicator />
           </a>
         </div>
         <iframe
           className="visit-map"
-          title="Map of Oasis of Life Southampton"
+          title={`Map of ${church.name}, ${church.town}`}
           src={`https://maps.google.com/maps?q=${encodeURIComponent(church.address)}&output=embed`}
           loading="lazy"
           referrerPolicy="no-referrer"

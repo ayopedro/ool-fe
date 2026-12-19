@@ -1,5 +1,5 @@
 import { errorMessage } from '../lib/errors';
-import { services } from '../data/site';
+import { fallbackProfile } from '../data/site';
 
 export function messageFor(failure: unknown) {
   return errorMessage(failure, 'Something went wrong. Please try again.');
@@ -8,4 +8,5 @@ export function messageFor(failure: unknown) {
 /** Most Sundays have two services, each with its own bulletin. */
 export const SERVICE_TITLES = ['First service', 'Second service'];
 
-export const sundayTimes = services.find((service) => service.day === 'Sundays')?.times ?? [];
+export const sundayTimes =
+  fallbackProfile.services.find((service) => service.day === 'Sundays')?.times ?? [];

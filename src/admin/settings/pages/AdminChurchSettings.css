@@ -194,3 +194,29 @@
   border-style: solid;
   background: #f2eef5;
 }
+
+.church-profile-form {
+  display: grid;
+  gap: 1rem;
+}
+.admin-main .church-profile-subhead {
+  margin: 0.5rem 0 0;
+  color: #1f0f3e;
+  font: 800 1rem var(--sans);
+}
+.church-settings-card .church-settings-check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+.church-profile-add {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.church-profile-save {
+  display: flex;
+  justify-content: flex-end;
+}

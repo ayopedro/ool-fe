@@ -1,4 +1,4 @@
-import { church } from '../../common/data/site';
+import { useChurchProfile } from '../../common/settings/churchProfile';
 import { LegalPage, type LegalSection } from './LegalPage';
 import { PrivacyCollection } from '../components/legal/PrivacyCollection';
 import { PrivacySharing } from '../components/legal/PrivacySharing';
@@ -26,6 +26,7 @@ const sections: LegalSection[] = [
  * Oasis Connect app. Written for church members and visitors, in plain words.
  */
 export function Privacy() {
+  const church = useChurchProfile();
   return (
     <LegalPage
       title="Your privacy"
