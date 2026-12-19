@@ -36,6 +36,9 @@ const values = {
   secure: false,
   username: '',
   password: '',
+  region: '',
+  accessKeyId: '',
+  secretAccessKey: '',
 };
 const response = {
   source: 'saved',
