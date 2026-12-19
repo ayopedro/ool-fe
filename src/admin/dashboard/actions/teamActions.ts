@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { action } from './action.ts';
 
-/** What admins and leaders do to people and teams: roles, members, newcomers, groups, departments and fellowships. */
+/** What admins and leaders do to people and teams: roles, members, children, newcomers, groups, departments and fellowships. */
 export const teamActions = {
   access_profile_create: action('created the role', ShieldCheck, 'add', 'created a role'),
   access_profile_update: action('updated the role', ShieldCheck, 'edit', 'updated a role'),
@@ -20,6 +20,13 @@ export const teamActions = {
   access_role_assign: action('changed access for', ShieldCheck, 'edit', 'changed someone’s access'),
   member_profile_update: action('updated their profile', Users, 'edit'),
   member_admin_update: action('updated the member', Users, 'edit', 'updated a member'),
+  member_dates_view: action(
+    'looked up the date of birth of',
+    Users,
+    'view',
+    'looked up a member’s date of birth',
+  ),
+  children_admin_view: action('viewed children’s details', Users, 'view'),
   report_resolve: action('dealt with the', Flag, 'edit', 'dealt with a report'),
   member_suspension_update: action(
     'changed the suspension of',
