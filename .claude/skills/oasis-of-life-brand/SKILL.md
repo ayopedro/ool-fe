@@ -111,6 +111,6 @@ Generate scenes with Canva's `generate-image` (`PORTRAIT_3_4`), passing both ref
   - 3 days, Elder John `DAHduteNWDk`
   - 2 days, Kemi `DAHdupac17w`
   - 1 day, Jack `DAHdurhGIeA`
-- **Launch day:** all four characters and a QR code to rccgsouthampton.org `DAHdvPE6DSc`. A QR code goes on a white rounded card with "Scan to join" above it. Check that it decodes from the exported PNG.
+- **Launch day:** all four characters and a QR code to rccgsouthampton.org `DAHdvPE6DSc`. A QR code goes on a white rounded card with "Scan to join" above it. Check that it decodes from the exported PNG. Landscape (1920 × 1080, laptop showing the website homepage, characters in front, QR card on the left) `DAHeNQu4WlA`.
 - **Seasonal:** Christmas `DAHduhsaqO8`; Christmas carols (today, 6pm at the church) `DAHeJ9J3K3A`.
 - Every poster goes out with a short caption for WhatsApp and Instagram.
