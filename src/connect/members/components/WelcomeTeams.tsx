@@ -1,5 +1,6 @@
-import { HandHeart, Users } from 'lucide-react';
+import { HandHeart, Home } from 'lucide-react';
 import { Loading } from '../../../common/components/Loading';
+import { meetingDay } from '../../../common/fellowships/format';
 import type { WelcomeState } from '../useWelcome';
 import { WelcomeChoice } from './WelcomeChoice';
 import { WelcomeSection } from './WelcomeSection';
@@ -40,46 +41,44 @@ export function WelcomeDepartments({ welcome }: { welcome: WelcomeState }) {
   );
 }
 
-/** Picking groups to join; open ones straight away, others ask the leader. */
-export function WelcomeGroups({ welcome }: { welcome: WelcomeState }) {
-  const { joinable, chosenGroups, busy } = welcome;
+/** Picking one house fellowship to ask to join; its leader confirms them. */
+export function WelcomeFellowships({ welcome }: { welcome: WelcomeState }) {
+  const { fellowships, fellowship, busy } = welcome;
   return (
     <WelcomeSection
-      id="welcome-groups-title"
-      icon={Users}
-      title="Would you like to join a group?"
-      intro="Groups are where friendships grow: fellowships, clubs and forums. Open groups you join straight away; others ask their leader first."
+      id="welcome-fellowship-title"
+      icon={Home}
+      title="Would you like to join a house fellowship?"
+      intro="House fellowships meet in homes during the week to pray, study the Bible and look out for each other. Pick one near you and its leader will confirm you."
     >
-      {welcome.groupsFailed ? (
+      {welcome.fellowshipsFailed ? (
         <p role="alert" className="welcome-serve-wide">
-          Groups couldn&rsquo;t be loaded. You can join them later from Groups.
+          House fellowships couldn&rsquo;t be loaded. You can ask to join one later from House
+          fellowships.
         </p>
-      ) : !joinable ? (
+      ) : !fellowships ? (
         <div className="welcome-serve-wide">
-          <Loading>Loading groups…</Loading>
+          <Loading>Loading house fellowships…</Loading>
         </div>
-      ) : joinable.length === 0 ? (
-        <p className="welcome-serve-wide">
-          There are no groups to join here yet. You&rsquo;ll find them all under Groups.
-        </p>
+      ) : fellowships.length === 0 ? (
+        <p className="welcome-serve-wide">There are no house fellowships to join yet.</p>
       ) : (
         <ul className="welcome-departments welcome-serve-wide">
-          {joinable.map((group) => (
+          {fellowships.map((item) => (
             <WelcomeChoice
-              key={group.id}
-              team={group}
-              note={group.access !== 'open' ? 'Asks the leader first' : group.tagline}
-              on={chosenGroups.includes(group.id)}
+              key={item.id}
+              team={{ id: item.id, name: item.name, tagline: item.area, image: null, hue: null }}
+              note={`${item.area} · ${meetingDay(item.meetingDayOfWeek)}s`}
+              on={fellowship === item.id}
               busy={busy}
-              onToggle={() => welcome.toggleGroup(group.id)}
+              onToggle={() => welcome.pickFellowship(item.id)}
             />
           ))}
         </ul>
       )}
-      {joinable && joinable.length > 0 && (
+      {fellowships && fellowships.length > 0 && (
         <p className="welcome-serve-wide welcome-serve-note">
-          Men&rsquo;s and women&rsquo;s groups, and groups for workers, are under Groups once your
-          profile is set up.
+          You can belong to one house fellowship. Picking another changes your choice.
         </p>
       )}
     </WelcomeSection>

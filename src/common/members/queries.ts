@@ -49,7 +49,10 @@ export function useMemberDirectory(
   );
 }
 
-/** What the completion prompt needs: the member's details (if not passed in) and how many teams they're in. */
+/**
+ * What the completion prompt needs: the member's details (if not passed in) and whether they're in
+ * a house fellowship or have asked to join one. Departments and groups don't count.
+ */
 export function useProfileCompletion(
   userId: string | undefined,
   fetchMember: boolean,
@@ -60,12 +63,12 @@ export function useProfileCompletion(
     queryKey: ['profile-completion', userId, fetchMember],
     enabled: Boolean(userId) && !dismissed,
     queryFn: async () => {
-      const [member, groups, departments] = await Promise.all([
+      const [member, fellowships, requests] = await Promise.all([
         fetchMember ? request<OwnMember>('members/me') : Promise.resolve(null),
-        request<unknown[]>('groups/mine'),
-        request<unknown[]>('departments/mine'),
+        request<unknown[]>('fellowships/mine'),
+        request<unknown[]>('fellowships/my-requests'),
       ]);
-      return { member, teams: groups.length + departments.length };
+      return { member, fellowship: fellowships.length + requests.length > 0 };
     },
   });
 }

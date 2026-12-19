@@ -3,7 +3,7 @@
  * (src/features/completion.ts).
  */
 export type CompletionStep = {
-  key: 'photo' | 'phone' | 'about' | 'teams';
+  key: 'photo' | 'phone' | 'about' | 'fellowship';
   label: string;
   why: string;
   done: boolean;
@@ -14,7 +14,8 @@ export function completionSteps(profile: {
   phone?: string | null;
   gender?: string | null;
   dateOfBirth?: string | null;
-  teams: number;
+  /** In a house fellowship, or waiting for its leader to confirm them. */
+  fellowship: boolean;
 }): CompletionStep[] {
   return [
     {
@@ -36,10 +37,10 @@ export function completionSteps(profile: {
       done: Boolean(profile.gender && profile.gender !== 'UNSPECIFIED' && profile.dateOfBirth),
     },
     {
-      key: 'teams',
-      label: 'Join a group or department',
-      why: 'Find your people and get involved.',
-      done: profile.teams > 0,
+      key: 'fellowship',
+      label: 'Join a house fellowship',
+      why: 'Meet with church family near you during the week.',
+      done: profile.fellowship,
     },
   ];
 }
