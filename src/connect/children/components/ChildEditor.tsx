@@ -6,17 +6,20 @@ import { FormError } from '../../../common/components/FormError';
 import type { Child } from '../../../common/children/types';
 import { type ChildForm, childSchema, childToForm } from '../childForm';
 
-const fields: (keyof ChildForm)[] = ['firstName', 'lastName', 'dateOfBirth'];
+const fields: (keyof ChildForm)[] = ['firstName', 'lastName', 'dateOfBirth', 'birthdayShared'];
 const today = () => new Date().toLocaleDateString('en-CA');
 
-/** Adds a child, or changes one's name and date of birth. */
+/** Adds a child, or changes their details and whether their birthday is shared. */
 export function ChildEditor({
   child,
   lastName,
   onSave,
   onCancel,
+  canShare = true,
 }: {
   child: Child | null;
+  /** Only guardians can share a birthday. Admins can still stop sharing one. */
+  canShare?: boolean;
   /** Suggested surname for a new child. */
   lastName?: string;
   onSave: (values: ChildForm) => Promise<void>;
@@ -36,6 +39,7 @@ export function ChildEditor({
         firstName: values.firstName.trim(),
         lastName: values.lastName.trim(),
         dateOfBirth: values.dateOfBirth,
+        birthdayShared: values.birthdayShared,
       });
     } catch (failure) {
       applyServerErrors(failure, fields, form.setError);
@@ -78,6 +82,18 @@ export function ChildEditor({
           <FormError id={`child-${id}-birth-error`} message={errors.dateOfBirth?.message} />
         </label>
       </div>
+      {(canShare || child?.birthdayShared) && (
+        <label className="child-share">
+          <span>
+            <strong>Celebrate their birthday with the church</strong>
+            <small>
+              Members will see their name and birthday on the feed and calendar, and can send you
+              wishes. Only the day and month are shown, never the year or their age.
+            </small>
+          </span>
+          <input {...register('birthdayShared')} type="checkbox" />
+        </label>
+      )}
       <div className="child-actions">
         <button className="btn btn-small" type="submit" disabled={isSubmitting}>
           {isSubmitting ? 'Saving…' : child ? 'Save' : 'Add child'}

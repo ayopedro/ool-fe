@@ -13,14 +13,20 @@ export const childSchema = z.object({
     .min(1, 'Enter their date of birth.')
     .refine((value) => (ageFrom(value) ?? -1) >= 0, 'Enter a date in the past.')
     .refine((value) => (ageFrom(value) ?? 0) < 18, 'Children can be added until they turn 18.'),
+  birthdayShared: z.boolean(),
 });
 
 export type ChildForm = z.infer<typeof childSchema>;
 
 export function childToForm(child: Child | null, lastName = ''): ChildForm {
   return child
-    ? { firstName: child.firstName, lastName: child.lastName, dateOfBirth: child.dateOfBirth }
-    : { firstName: '', lastName, dateOfBirth: '' };
+    ? {
+        firstName: child.firstName,
+        lastName: child.lastName,
+        dateOfBirth: child.dateOfBirth,
+        birthdayShared: child.birthdayShared,
+      }
+    : { firstName: '', lastName, dateOfBirth: '', birthdayShared: false };
 }
 
 export const inviteSchema = z.object({

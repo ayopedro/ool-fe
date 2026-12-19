@@ -1,7 +1,14 @@
 import { Loading } from '../../../common/components/Loading';
 import { Link } from 'react-router-dom';
 import { Cake, Check, Heart, PartyPopper } from 'lucide-react';
-import { celebrationLabel, celebrationWhen, wishesFor } from '../../../common/feed/celebrations';
+import {
+  celebrationKey,
+  celebrationLabel,
+  celebrationWhen,
+  isOwnCelebration,
+  wishesFor,
+  wishesMention,
+} from '../../../common/feed/celebrations';
 import type { Celebration } from '../../../common/feed/celebrations';
 import type { Mention } from '../mentions';
 import { useWeekCelebrations } from '../queries';
@@ -57,49 +64,56 @@ export function FeedCelebrations({
         <>
           {today.length > 0 && (
             <ul className="feed-celebration-today">
-              {today.map((item) => (
-                <li key={`${item.memberId}-${item.type}`}>
-                  <CelebrationIcon type={item.type} />
-                  <div>
-                    <strong>
-                      <Link to={`/portal/people/${encodeURIComponent(item.memberId)}`}>
-                        {item.memberId === selfMemberId ? 'You' : item.name}
-                      </Link>
-                    </strong>
-                    <span>
-                      {item.memberId === selfMemberId
-                        ? item.type === 'BIRTHDAY'
-                          ? 'It’s your birthday today 🎉'
-                          : 'It’s your anniversary today 💍'
-                        : item.type === 'BIRTHDAY'
-                          ? 'Celebrating a birthday today'
-                          : 'Celebrating their wedding anniversary today'}
-                    </span>
-                  </div>
-                  {item.memberId !== selfMemberId &&
-                    (item.wishedByMe || wishedIds?.has(item.memberId) ? (
-                      <button
-                        type="button"
-                        className="is-sent"
-                        disabled
-                        aria-label={`You’ve sent wishes to ${item.name}`}
-                      >
-                        <Check size={14} aria-hidden="true" />
-                        Wishes sent
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onSendWishes(wishesFor(item), { id: item.memberId, name: item.name })
-                        }
-                        aria-label={`Send wishes to ${item.name}`}
-                      >
-                        Send wishes
-                      </button>
-                    ))}
-                </li>
-              ))}
+              {today.map((item) => {
+                const own = isOwnCelebration(item, selfMemberId);
+                const mention = wishesMention(item);
+                return (
+                  <li key={celebrationKey(item)}>
+                    <CelebrationIcon type={item.type} />
+                    <div>
+                      <strong>
+                        <Link to={`/portal/people/${encodeURIComponent(item.memberId)}`}>
+                          {own ? 'You' : item.name}
+                        </Link>
+                      </strong>
+                      <span>
+                        {item.child
+                          ? item.child.mine
+                            ? 'Your child’s birthday today 🎂'
+                            : celebrationLabel(item)
+                          : own
+                            ? item.type === 'BIRTHDAY'
+                              ? 'It’s your birthday today 🎉'
+                              : 'It’s your anniversary today 💍'
+                            : item.type === 'BIRTHDAY'
+                              ? 'Celebrating a birthday today'
+                              : 'Celebrating their wedding anniversary today'}
+                      </span>
+                    </div>
+                    {!own &&
+                      !item.child?.mine &&
+                      (item.wishedByMe || wishedIds?.has(mention.id) ? (
+                        <button
+                          type="button"
+                          className="is-sent"
+                          disabled
+                          aria-label={`You’ve sent wishes to ${item.name}`}
+                        >
+                          <Check size={14} aria-hidden="true" />
+                          Wishes sent
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => onSendWishes(wishesFor(item), mention)}
+                          aria-label={`Send wishes to ${item.name}`}
+                        >
+                          Send wishes
+                        </button>
+                      ))}
+                  </li>
+                );
+              })}
             </ul>
           )}
           {upcoming.length > 0 && (
@@ -107,15 +121,15 @@ export function FeedCelebrations({
               {today.length > 0 && <h3 className="feed-panel-subheading">Coming up</h3>}
               <ul className="feed-celebration-list">
                 {upcoming.map((item) => (
-                  <li key={`${item.memberId}-${item.type}`}>
+                  <li key={celebrationKey(item)}>
                     <CelebrationIcon type={item.type} />
                     <div>
                       <strong>
                         <Link to={`/portal/people/${encodeURIComponent(item.memberId)}`}>
-                          {item.memberId === selfMemberId ? 'You' : item.name}
+                          {isOwnCelebration(item, selfMemberId) ? 'You' : item.name}
                         </Link>
                       </strong>
-                      <span>{celebrationLabel(item.type)}</span>
+                      <span>{celebrationLabel(item)}</span>
                     </div>
                     <time dateTime={item.date}>{celebrationWhen(item)}</time>
                   </li>

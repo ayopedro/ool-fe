@@ -48,7 +48,12 @@ export function AdminChildCard({ child, canEdit }: { child: Child; canEdit: bool
   if (editing)
     return (
       <li className="child-card">
-        <ChildEditor child={child} onSave={save} onCancel={() => setEditing(false)} />
+        <ChildEditor
+          child={child}
+          canShare={false}
+          onSave={save}
+          onCancel={() => setEditing(false)}
+        />
       </li>
     );
 

@@ -14,6 +14,33 @@ export type Celebration = {
   daysAway: number;
   /** Today's only: you've already shared a post mentioning them. */
   wishedByMe?: boolean;
+  /**
+   * Only on a child's birthday their parents shared. `memberId` is then the first parent's, so
+   * links and wishes go to the family.
+   */
+  child?: ChildOf;
+};
+
+export type ChildOf = {
+  id: string;
+  firstName: string;
+  parents: { memberId: string; name: string }[];
+  /** You look after them. */
+  mine: boolean;
+};
+
+/** A child's birthday as the API gives it (GET /children/celebrations). */
+export type ChildCelebration = {
+  childId: string;
+  firstName: string;
+  lastName: string;
+  name: string;
+  month: number;
+  day: number;
+  date: string;
+  daysAway: number;
+  parents: { memberId: string; name: string }[];
+  mine: boolean;
 };
 
 export function localDate(now = new Date()) {
@@ -21,12 +48,55 @@ export function localDate(now = new Date()) {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
-export function getCelebrations(days = 14, now = new Date()) {
+export function fromChild(item: ChildCelebration): Celebration | null {
+  const parent = item.parents[0];
+  if (!parent) return null;
+  return {
+    memberId: parent.memberId,
+    firstName: item.firstName,
+    lastName: item.lastName,
+    name: item.name,
+    type: 'BIRTHDAY',
+    month: item.month,
+    day: item.day,
+    date: item.date,
+    daysAway: item.daysAway,
+    child: { id: item.childId, firstName: item.firstName, parents: item.parents, mine: item.mine },
+  };
+}
+
+/** Members' shared celebrations and the children's birthdays parents shared, soonest first. */
+export function mergeCelebrations(members: Celebration[], children: ChildCelebration[]) {
+  const shared = children.map(fromChild).filter((item): item is Celebration => item !== null);
+  return [...members, ...shared].sort((a, b) => a.daysAway - b.daysAway);
+}
+
+export async function getCelebrations(days = 14, now = new Date()) {
   const query = new URLSearchParams({
     days: String(days),
     from: localDate(now),
   });
-  return authenticatedRequest<Celebration[]>(`members/celebrations?${query}`);
+  const [members, children] = await Promise.all([
+    authenticatedRequest<Celebration[]>(`members/celebrations?${query}`),
+    // Children are extra: the members' list still shows if these can't load.
+    authenticatedRequest<ChildCelebration[]>(`children/celebrations?${query}`).catch(() => []),
+  ]);
+  return mergeCelebrations(members, children);
+}
+
+/** A stable key for lists. */
+export function celebrationKey(item: Celebration) {
+  return item.child ? `child-${item.child.id}` : `${item.memberId}-${item.type}`;
+}
+
+/** The signed-in member's own birthday or anniversary (not their child's). */
+export function isOwnCelebration(item: Celebration, selfMemberId?: string) {
+  return !item.child && item.memberId === selfMemberId;
+}
+
+/** "Ayo Pedro" or "Ayo Pedro & Bisi Pedro". */
+export function parentNames(child: ChildOf) {
+  return child.parents.map((parent) => parent.name).join(' & ');
 }
 
 export function greetingFor(now = new Date()) {
@@ -43,14 +113,33 @@ export function celebrationWhen(item: Pick<Celebration, 'daysAway'>) {
   return `In ${item.daysAway} days`;
 }
 
-export function celebrationLabel(type: CelebrationType) {
-  return type === 'BIRTHDAY' ? 'Birthday' : 'Wedding anniversary';
+export function celebrationLabel(item: Pick<Celebration, 'type' | 'child'>) {
+  if (item.child)
+    return item.child.mine
+      ? 'Your child’s birthday'
+      : `Birthday · ${parentNames(item.child)}’s child`;
+  return item.type === 'BIRTHDAY' ? 'Birthday' : 'Wedding anniversary';
 }
 
-/** A ready-made wish that mentions the person, so they are notified when it is shared. */
-export function wishesFor(item: Pick<Celebration, 'name' | 'type' | 'daysAway'>) {
+/**
+ * A ready-made wish that mentions the person, so they are notified when it is shared. For a
+ * child it mentions their first parent instead.
+ */
+export function wishesFor(item: Pick<Celebration, 'name' | 'type' | 'daysAway' | 'child'>) {
   const when = item.daysAway === 0 ? '' : ' in advance';
+  if (item.child) {
+    const parent = item.child.parents[0];
+    return `Happy birthday${when} to ${item.child.firstName}, @${parent.name}! 🎂 Praying God blesses them richly in this new year.`;
+  }
   return item.type === 'BIRTHDAY'
     ? `Happy birthday${when}, @${item.name}! 🎉 Praying God blesses you richly in this new year.`
     : `Happy anniversary${when}, @${item.name}! 💍 May God keep strengthening your marriage.`;
+}
+
+/** Who wishes mention: the person, or a child's first parent. */
+export function wishesMention(item: Pick<Celebration, 'memberId' | 'name' | 'child'>) {
+  const parent = item.child?.parents[0];
+  return parent
+    ? { id: parent.memberId, name: parent.name }
+    : { id: item.memberId, name: item.name };
 }

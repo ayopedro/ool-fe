@@ -32,7 +32,8 @@ export function useProfileForm() {
   // What's saved, for the completion card: the last save, or what was loaded.
   const [savedNow, setSavedMember] = useState<OwnMember | null>(null);
   const savedMember = savedNow ?? me.data ?? null;
-  // Dates can't change once set (an admin corrects them).
+  // Gender and dates can't change once set (an admin corrects them).
+  const lockedGender = Boolean(savedMember?.gender && savedMember.gender !== 'UNSPECIFIED');
   const lockedDates = {
     dateOfBirth: Boolean(savedMember?.dateOfBirth),
     weddingDate: Boolean(savedMember?.weddingDate),
@@ -55,8 +56,8 @@ export function useProfileForm() {
         firstName: values.firstName.trim(),
         lastName: values.lastName.trim(),
         phone: values.phone.trim() || null,
-        // Locked dates are left out: they can't change once set (an admin corrects them).
-        gender: values.gender,
+        // Locked fields are left out: they can't change once set (an admin corrects them).
+        gender: lockedGender ? undefined : values.gender,
         dateOfBirth: lockedDates.dateOfBirth ? undefined : values.dateOfBirth || null,
         weddingDate: lockedDates.weddingDate ? undefined : values.weddingDate || null,
         celebrationsVisible: values.celebrationsVisible,
@@ -81,6 +82,7 @@ export function useProfileForm() {
     form,
     busy,
     savedMember,
+    lockedGender,
     lockedDates,
     fetching: me.isPending || (me.isFetching && me.isError),
     loadFailed,

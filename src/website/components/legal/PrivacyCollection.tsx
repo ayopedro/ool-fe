@@ -34,14 +34,17 @@ export function PrivacyCollection() {
         </p>
         <h3>Your profile</h3>
         <p>
-          Anything you choose to add: phone number, gender, profile photo, date of birth and wedding
-          date. We use your date of birth for birthday celebrations (only if you turn them on) and
-          for anonymous age-group figures. We never show your age to other members.
+          Your gender and date of birth, which we ask for when you first sign in, and anything else
+          you choose to add: phone number, profile photo and wedding date. We use your gender for
+          men&rsquo;s and women&rsquo;s groups and anonymous figures. We use your date of birth for
+          birthday celebrations (only if you turn them on) and for anonymous age-group figures. We
+          never show your age to other members.
         </p>
         <h3>Your children</h3>
         <p>
           If you add your children, their names and dates of birth. We use them to show you their
-          birthdays. See &ldquo;Children and young people&rdquo; below for who can see them.
+          birthdays, and to show their birthday to the church if you choose to share it. See
+          &ldquo;Children and young people&rdquo; below for who can see them.
         </p>
         <h3>Taking part in church life</h3>
         <ul>

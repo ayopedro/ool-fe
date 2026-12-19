@@ -9,21 +9,29 @@ import { OverviewPanel } from './OverviewPanel';
 
 type Props = Pick<AdminDashboard, 'upcomingEvents' | 'celebrations'>;
 
-/** Events, birthdays and anniversaries in the next two weeks. */
+/** Events in the next two weeks, and this week's birthdays and anniversaries: each part needs its own permission. */
 export function ComingUpPanel({ upcomingEvents, celebrations }: Props) {
   const { user } = useAuth();
+  const events = upcomingEvents ?? [];
+  const days = celebrations ?? [];
   return (
     <OverviewPanel
       id="coming-title"
       title="Coming up"
-      subtitle="The next two weeks"
+      subtitle={
+        upcomingEvents && celebrations
+          ? 'Events, birthdays and anniversaries'
+          : upcomingEvents
+            ? 'Events in the next two weeks'
+            : 'Birthdays and anniversaries this week'
+      }
       aside={canSeeAdminLink('/admin/events', user) && <Link to="/admin/events">Events</Link>}
     >
-      {upcomingEvents.length === 0 && celebrations.length === 0 ? (
+      {events.length === 0 && days.length === 0 ? (
         <p className="chart-empty">Nothing scheduled yet.</p>
       ) : (
         <ul className="overview-feed">
-          {upcomingEvents.map((event) => (
+          {events.map((event) => (
             <li key={event.id}>
               <span className="overview-feed-icon is-event" aria-hidden="true">
                 <CalendarDays size={16} />
@@ -37,7 +45,7 @@ export function ComingUpPanel({ upcomingEvents, celebrations }: Props) {
               </div>
             </li>
           ))}
-          {celebrations.map((item) => {
+          {days.map((item) => {
             const birthday = item.type === 'BIRTHDAY';
             return (
               <li key={`${item.memberId}-${item.type}`}>

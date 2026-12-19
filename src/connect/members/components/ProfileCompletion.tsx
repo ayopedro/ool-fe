@@ -21,8 +21,8 @@ function isDismissed(userId: string) {
 
 /**
  * How complete your profile is, with what's left to do, as in the app. Shown
- * on the community feed and your profile; nothing once it's complete, or
- * while it loads. On the profile page, pass the details being edited there so
+ * on the community feed and your profile; nothing once it's complete, once
+ * it's been dismissed (anywhere), or while it loads. On the profile page, pass the details being edited there so
  * it keeps up as they save.
  */
 export function ProfileCompletion({
@@ -34,10 +34,9 @@ export function ProfileCompletion({
 }) {
   const { user } = useAuth();
   const userId = user?.id;
-  // Hidden from the feed once dismissed; it stays on the profile page.
+  // Once dismissed it's hidden everywhere, the profile page included.
   const [dismissedFor, setDismissedFor] = useState<string | null>(null);
-  const dismissed =
-    !onProfilePage && Boolean(userId) && (dismissedFor === userId || isDismissed(userId!));
+  const dismissed = Boolean(userId) && (dismissedFor === userId || isDismissed(userId!));
   const fetchMember = details === undefined;
 
   // If anything fails to load, it stays hidden.
@@ -77,17 +76,15 @@ export function ProfileCompletion({
             you.
           </p>
         </div>
-        {!onProfilePage && (
-          <button
-            type="button"
-            className="profile-completion-dismiss"
-            onClick={dismiss}
-            aria-label="Hide this. You can still finish your profile from your profile page."
-            title="Hide"
-          >
-            <X size={18} aria-hidden="true" />
-          </button>
-        )}
+        <button
+          type="button"
+          className="profile-completion-dismiss"
+          onClick={dismiss}
+          aria-label="Hide this. You can still add these details from your profile page."
+          title="Hide"
+        >
+          <X size={18} aria-hidden="true" />
+        </button>
       </div>
       <div
         className="profile-completion-track"

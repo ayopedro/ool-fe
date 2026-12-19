@@ -64,19 +64,29 @@ export function PersonalDetailsFields({
           </span>
           <FormError id="profile-phone-error" message={errors.phone?.message} />
         </label>
-        <label>
-          Gender
-          <select
-            {...register('gender')}
-            aria-invalid={Boolean(errors.gender)}
-            aria-describedby={errors.gender ? 'profile-gender-error' : undefined}
-          >
-            <option value="UNSPECIFIED">Not specified</option>
-            <option value="FEMALE">Female</option>
-            <option value="MALE">Male</option>
-          </select>
-          <FormError id="profile-gender-error" message={errors.gender?.message} />
-        </label>
+        {profile.lockedGender && profile.savedMember ? (
+          <div className="profile-fixed-field">
+            <span>Gender</span>
+            <strong>{profile.savedMember.gender === 'FEMALE' ? 'Female' : 'Male'}</strong>
+            <small>Set. Contact an admin to correct it.</small>
+          </div>
+        ) : (
+          <label>
+            Gender
+            <select
+              {...register('gender')}
+              aria-invalid={Boolean(errors.gender)}
+              aria-describedby={errors.gender ? 'profile-gender-error' : undefined}
+            >
+              <option value="UNSPECIFIED" disabled>
+                Choose…
+              </option>
+              <option value="FEMALE">Female</option>
+              <option value="MALE">Male</option>
+            </select>
+            <FormError id="profile-gender-error" message={errors.gender?.message} />
+          </label>
+        )}
       </div>
       <label className="profile-option">
         <span>

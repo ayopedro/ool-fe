@@ -75,12 +75,14 @@ export function PrivacyRights() {
           You need to be 15 or older to have an account. Parents and guardians can add their
           children to their own profile with just a name and date of birth. Only the child&rsquo;s
           parents or guardians on Oasis Connect and church admins who look after member records can
-          see them, and their birthdays are never shown to other members. A parent can remove a
-          child at any time, and when a child turns 15 a parent can give them their own account,
-          which takes their date of birth with it. Children&rsquo;s and youth ministry is otherwise
-          handled by the church separately, under our safeguarding arrangements. If you believe a
-          child has given us information without a parent&rsquo;s or guardian&rsquo;s knowledge,
-          please contact us and we will deal with it.
+          see them. A parent can choose to share a child&rsquo;s birthday with the church, so
+          members can celebrate it: other members then see the child&rsquo;s name, the day and month
+          of their birthday and who their parents are, never the year or their age. Sharing can be
+          turned off at any time. A parent can remove a child at any time, and when a child turns 15
+          a parent can give them their own account, which takes their date of birth with it.
+          Children&rsquo;s and youth ministry is otherwise handled by the church separately, under
+          our safeguarding arrangements. If you believe a child has given us information without a
+          parent&rsquo;s or guardian&rsquo;s knowledge, please contact us and we will deal with it.
         </p>
       </Section>
 

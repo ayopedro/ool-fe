@@ -1,7 +1,7 @@
 import { Loading } from '../../../common/components/Loading';
 import { Link } from 'react-router-dom';
 import { Cake, Heart, PartyPopper } from 'lucide-react';
-import { celebrationLabel, localDate } from '../../../common/feed/celebrations';
+import { celebrationKey, celebrationLabel, localDate } from '../../../common/feed/celebrations';
 import { useOwnCelebrations } from '../ownCelebrations';
 import { Confetti } from '../../components/Confetti';
 import type { Celebration } from '../../../common/feed/celebrations';
@@ -38,7 +38,10 @@ export function Celebrations() {
         </span>
         <div>
           <h1>Celebrations</h1>
-          <p>Birthdays and wedding anniversaries across the church family over the next month.</p>
+          <p>
+            Birthdays, children&apos;s birthdays and wedding anniversaries across the church family
+            over the next month.
+          </p>
         </div>
       </header>
       {error ? (
@@ -64,7 +67,7 @@ export function Celebrations() {
               </h2>
               <ul>
                 {list.map((item) => (
-                  <li key={`${item.memberId}-${item.type}`}>
+                  <li key={celebrationKey(item)}>
                     <span
                       className={`celebrations-icon ${item.type === 'BIRTHDAY' ? 'is-birthday' : 'is-wedding'}`}
                       aria-hidden="true"
@@ -77,7 +80,7 @@ export function Celebrations() {
                           {item.name}
                         </Link>
                       </strong>
-                      <span>{celebrationLabel(item.type)}</span>
+                      <span>{celebrationLabel(item)}</span>
                     </div>
                   </li>
                 ))}
@@ -87,9 +90,10 @@ export function Celebrations() {
         </ol>
       )}
       <p className="celebrations-note">
-        Only members who choose to share appear here, and only the day and month are shown.{' '}
+        Only members who choose to share appear here, with children their parents chose to share,
+        and only the day and month are shown.{' '}
         <Link className="link" to="/portal/profile">
-          Manage yours in your profile
+          Manage yours and your children&apos;s in your profile
         </Link>
         .
       </p>
