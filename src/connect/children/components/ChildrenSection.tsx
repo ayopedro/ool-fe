@@ -24,8 +24,9 @@ export function ChildrenSection({
     <div className="children-section">
       <p className="profile-hint">
         Children under {MIN_ACCOUNT_AGE} can’t sign up themselves, so add them here. Only you, any
-        other parent you add and church admins can see them. Their birthdays show on your calendar,
-        never to other members.
+        other parent you add and church admins can see their details. Their birthdays show on your
+        calendar, and you can choose to celebrate a child’s birthday with the church: members then
+        see their name and birthday (day and month only).
       </p>
       {children.error && (
         <p className="profile-notice" role="alert">
