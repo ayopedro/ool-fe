@@ -7,6 +7,7 @@ import { errorMessage } from '../../../common/lib/errors';
 import { useChildActions } from '../useChildActions';
 import { ChildEditor } from './ChildEditor';
 import { ChildInviter } from './ChildInviter';
+import { ChildNote } from './ChildNote';
 import { GuardianAdder } from './GuardianAdder';
 import type { SpousePerson } from '../../../common/spouse/api';
 
@@ -47,9 +48,11 @@ export function ChildCard({
 
   async function remove() {
     const alsoDeletes = others.length === 0;
-    const message = alsoDeletes
-      ? `Remove ${child.firstName}? Their details will be deleted.`
-      : `Take ${child.firstName} off your profile? ${others.map((g) => g.name).join(' and ')} will still have them.`;
+    const message = child.account
+      ? `Take ${child.firstName} out of your family? Their own account stays.`
+      : alsoDeletes
+        ? `Remove ${child.firstName}? Their details will be deleted.`
+        : `Take ${child.firstName} off your profile? ${others.map((g) => g.name).join(' and ')} will still have them.`;
     if (!window.confirm(message)) return;
     setRemoving(true);
     try {
@@ -85,21 +88,19 @@ export function ChildCard({
           <small>
             {birthdayDate(child.nextBirthday.date)} · {birthdayCountdown(child)}
           </small>
-          <small>
-            {child.birthdayShared
-              ? 'Birthday shared with the church'
-              : 'Birthday private to you and other parents'}
-          </small>
+          {!child.account && (
+            <small>
+              {child.birthdayShared
+                ? 'Birthday shared with the church'
+                : 'Birthday private to you and other parents'}
+            </small>
+          )}
           {others.length > 0 && (
             <small>Also looked after by {others.map((g) => g.name).join(' and ')}</small>
           )}
         </span>
       </div>
-      {child.canHaveAccount && mode === 'view' && (
-        <p className="child-account-note">
-          {child.firstName} is {child.age} and can now have their own account.
-        </p>
-      )}
+      {mode === 'view' && <ChildNote child={child} />}
       {mode === 'guardian' && (
         <GuardianAdder
           child={child}
@@ -116,9 +117,15 @@ export function ChildCard({
       )}
       {mode === 'view' && (
         <div className="child-actions">
-          <button className="btn btn-small btn-ghost" type="button" onClick={() => setMode('edit')}>
-            Edit
-          </button>
+          {!child.account && (
+            <button
+              className="btn btn-small btn-ghost"
+              type="button"
+              onClick={() => setMode('edit')}
+            >
+              Edit
+            </button>
+          )}
           {offerSpouse && (
             <button
               className="btn btn-small"
@@ -149,7 +156,7 @@ export function ChildCard({
               void remove();
             }}
           >
-            {removing ? 'Removing…' : 'Remove'}
+            {removing ? 'Removing…' : child.account ? 'Take out of family' : 'Remove'}
           </button>
         </div>
       )}
