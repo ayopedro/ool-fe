@@ -8,6 +8,8 @@ export type WallAccess = {
   departmentId?: string;
   groupId?: string;
   isMember?: boolean;
+  /** Whether they lead it (absent from older API versions). */
+  isLeader?: boolean;
   isOpen?: boolean;
   canView: boolean;
   canPost: boolean;

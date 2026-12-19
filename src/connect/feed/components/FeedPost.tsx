@@ -1,7 +1,5 @@
 import { Award } from 'lucide-react';
 import { ImagePreview } from '../../../common/components/ImagePreview';
-import { announcementEventPath } from '../../../common/content/announcementEvent';
-import { useContent } from '../../../common/content/ContentContext';
 import type { FeedItem } from '../api/feed';
 import { initial, isLongPost } from '../feedFormat';
 import { plainMentions } from '../mentions';
@@ -27,20 +25,9 @@ export function FeedPost({
   state: MemberFeedState;
   actions: FeedActions;
 }) {
-  const {
-    announcements,
-    content: { events },
-  } = useContent();
   const author = authorOf(item);
   const commentable = item.commentCount !== null && item.commentCount !== undefined;
   const long = !inModal && isLongPost(plainMentions(item.text));
-  const eventPath =
-    item.type === 'ANNOUNCEMENT'
-      ? announcementEventPath(
-          announcements.find((announcement) => announcement.id === item.sourceId)?.eventId,
-          events,
-        )
-      : null;
   return (
     <>
       <FeedPostHeader item={item} author={author} inModal={inModal} state={state} />
@@ -67,7 +54,6 @@ export function FeedPost({
       <FeedPostActions
         item={item}
         author={author}
-        eventPath={eventPath}
         inModal={inModal}
         state={state}
         actions={actions}

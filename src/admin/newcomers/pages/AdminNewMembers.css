@@ -10,7 +10,7 @@
   left: 0.85rem;
   color: #6e6377;
 }
-.admin-main .new-members-search input {
+.new-members-board .new-members-search input {
   width: 100%;
   padding-left: 2.4rem;
   border-radius: 0.65rem;
@@ -265,13 +265,22 @@
   color: #6e6377;
   font-size: 0.9rem;
 }
+/* Phones: the initials beside the details, with progress and who follows them up underneath. */
 @media (max-width: 640px) {
   .new-members-list button {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 0.5rem 0.85rem;
+    padding: 0.9rem;
   }
   .new-members-meta {
+    grid-column: 2;
     justify-items: start;
     text-align: left;
+  }
+  .new-members-meta small {
+    overflow-wrap: anywhere;
   }
 }
 
@@ -293,8 +302,10 @@
 .newcomer-insights > summary::-webkit-details-marker {
   display: none;
 }
-.admin-main .newcomer-insights h2 {
+.new-members-board .newcomer-insights h2 {
   margin: 0;
+  font: 700 1.1rem/1.3 var(--sans);
+  letter-spacing: 0;
 }
 .newcomer-insights > summary span {
   color: #6e6377;
@@ -334,12 +345,16 @@
   gap: 1.25rem;
   margin-top: 1.25rem;
 }
-.admin-main .newcomer-insight-charts h3 {
+.new-members-board .newcomer-insight-charts h3 {
   margin: 0 0 0.6rem;
   font-size: 0.9rem;
 }
+/* Let each chart shrink to the card; the column chart scrolls sideways inside it on phones. */
+.newcomer-insight-charts > section {
+  min-width: 0;
+}
 @media (max-width: 1000px) {
   .newcomer-insight-charts {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

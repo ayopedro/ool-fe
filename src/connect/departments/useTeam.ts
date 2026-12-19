@@ -64,6 +64,8 @@ export function useTeam(target: WallTarget, access: WallAccess, info?: WallInfo)
     (tab === 'rota' && !rotaEnabled) || (tab === 'new-members' && !canFollowUp) ? 'wall' : tab;
   // Only people in the team (and its leader or admins who run it) see who else is in it.
   const canSeeMembers = access.isMember !== false || canManage;
+  // A department's helpers are its leader's to choose; groups keep leaders and group admins.
+  const canChooseHelpers = isGroup ? canManage : access.isLeader === true;
   const [membersVersion, setMembersVersion] = useState(0);
   const groupMembers = useGroupMembers(
     isGroup && (activeTab === 'rota' || (activeTab === 'members' && canSeeMembers))
@@ -78,7 +80,7 @@ export function useTeam(target: WallTarget, access: WallAccess, info?: WallInfo)
     { key: 'calendar', label: 'Calendar', icon: CalendarDays },
     ...(rotaEnabled ? [{ key: 'rota' as const, label: 'Rota', icon: ClipboardList }] : []),
     ...(canSeeMembers ? [{ key: 'members' as const, label: 'Members', icon: Users }] : []),
-    ...(canManage ? [{ key: 'helpers' as const, label: 'Helpers', icon: UserCog }] : []),
+    ...(canChooseHelpers ? [{ key: 'helpers' as const, label: 'Helpers', icon: UserCog }] : []),
   ];
 
   return {
@@ -110,6 +112,7 @@ export function useTeam(target: WallTarget, access: WallAccess, info?: WallInfo)
     canDeleteRota: canManage || hasPermission(access, 'ROTA'),
     canReviewRequests,
     canSeeMembers,
+    canChooseHelpers,
     groupMembers,
     membersChanged: () => setMembersVersion((n) => n + 1),
   };
