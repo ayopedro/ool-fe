@@ -34,7 +34,9 @@ export function useChildActions() {
     async invite(child: Child, email: string) {
       await request(`children/${child.id}/invite`, 'POST', { email });
       await refresh();
-      toast.success(`We've emailed ${child.firstName} a link to set up their account.`);
+      toast.success(
+        `We've emailed ${child.firstName} a link to set up their account. They stay in your family.`,
+      );
     },
   };
 }

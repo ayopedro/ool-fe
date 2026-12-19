@@ -29,7 +29,8 @@ export function ChildrenSection({
         Children under {MIN_ACCOUNT_AGE} can’t sign up themselves, so add them here. Only you, any
         other parent you add and church admins can see their details. Their birthdays show on your
         calendar, and you can choose to celebrate a child’s birthday with the church: members then
-        see their name and birthday (day and month only).
+        see their name and birthday (day and month only). From {MIN_ACCOUNT_AGE} you can give them
+        their own account, and they stay in your family.
       </p>
       {children.error && (
         <p className="profile-notice" role="alert">

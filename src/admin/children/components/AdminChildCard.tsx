@@ -68,16 +68,26 @@ export function AdminChildCard({ child, canEdit }: { child: Child; canEdit: bool
         <p className="report-meta">
           Parents: {child.guardians.map((guardian) => guardian.name).join(', ') || 'none'}
         </p>
+        {child.account && (
+          <p className="report-meta">
+            {child.account.status === 'joined'
+              ? 'Has their own account, which holds their details'
+              : 'Invited to their own account'}
+          </p>
+        )}
+        {child.grownUp && <p className="report-meta">18 or over with no account of their own</p>}
       </div>
       {canEdit && (
         <div className="child-actions">
-          <button
-            className="btn btn-small btn-ghost"
-            type="button"
-            onClick={() => setEditing(true)}
-          >
-            Edit
-          </button>
+          {!child.account && (
+            <button
+              className="btn btn-small btn-ghost"
+              type="button"
+              onClick={() => setEditing(true)}
+            >
+              Edit
+            </button>
+          )}
           <button
             className="btn btn-small btn-ghost"
             type="button"

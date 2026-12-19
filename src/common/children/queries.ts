@@ -1,7 +1,7 @@
 import { keepPreviousData } from '@tanstack/react-query';
 import { useAuth } from '../auth/useAuth';
 import { useLoad } from '../hooks/useLoad';
-import type { Child, ChildPage } from './types';
+import type { Child, ChildPage, Parent } from './types';
 
 export const CHILDREN_KEY = ['children'] as const;
 
@@ -12,6 +12,17 @@ export function useMyChildren(enabled: boolean) {
     [...CHILDREN_KEY, 'mine'],
     () => request<Child[]>('children', 'GET'),
     'Could not load your children.',
+    { enabled },
+  );
+}
+
+/** The signed-in member's parents, when a parent added them as a child. Usually empty. */
+export function useMyParents(enabled: boolean) {
+  const { request } = useAuth();
+  return useLoad(
+    [...CHILDREN_KEY, 'parents'],
+    () => request<Parent[]>('children/parents', 'GET'),
+    'Could not load your parents.',
     { enabled },
   );
 }

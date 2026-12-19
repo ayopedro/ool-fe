@@ -157,7 +157,14 @@
 }
 .profile-accordion {
   padding: 0;
-  overflow: hidden;
+  /* No overflow: hidden here: it would cut off dropdowns such as the member search. */
+}
+.profile-accordion > summary {
+  border-radius: inherit;
+}
+.profile-accordion[open] > summary {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
 }
 .profile-accordion > summary {
   display: flex;

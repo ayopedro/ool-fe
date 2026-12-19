@@ -47,6 +47,11 @@
   background: #eef3fb;
   color: #24406b !important;
 }
+.child-account-note.is-grown-up {
+  border-left: 3px solid #3c1076;
+  background: #f3eefa;
+  color: #2d1458 !important;
+}
 .child-actions {
   display: flex;
   flex-wrap: wrap;

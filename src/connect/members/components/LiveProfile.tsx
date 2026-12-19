@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Baby, Cake, UserRound } from 'lucide-react';
+import { Cake, UserRound } from 'lucide-react';
 import { useAuth } from '../../../common/auth/useAuth';
 import { Loading } from '../../../common/components/Loading';
 import { TriviaProfileSummary } from '../../trivia/components/TriviaWidgets';
@@ -11,8 +11,7 @@ import { ProfileSection } from './ProfileSection';
 import { PersonalDetailsFields } from './PersonalDetailsFields';
 import { SpecialDaysFields } from './SpecialDaysFields';
 import { AccountSettings } from './AccountSettings';
-import { ChildrenSection } from '../../children/components/ChildrenSection';
-import { SpousePanel } from '../../spouse/components/SpousePanel';
+import { FamilyPanel } from '../../family/components/FamilyPanel';
 
 export function LiveProfile() {
   const { user, loading } = useAuth();
@@ -75,14 +74,7 @@ export function LiveProfile() {
           )}
           {savedMember && (
             <div className="profile-sections">
-              <SpousePanel />
-              <ProfileSection
-                icon={Baby}
-                title="Children"
-                summary="Your children's details and birthdays"
-              >
-                <ChildrenSection myMemberId={savedMember.id} lastName={savedMember.lastName} />
-              </ProfileSection>
+              <FamilyPanel myMemberId={savedMember.id} lastName={savedMember.lastName} />
             </div>
           )}
           <AccountSettings isSuperAdmin={Boolean(user.isSuperAdmin)} />
