@@ -63,9 +63,34 @@ test('labels a child’s birthday with their parents', () => {
 
 test('sends a child’s wishes to their first parent', () => {
   const [item] = celebrations.mergeCelebrations([], [child]);
-  assert.deepEqual(celebrations.wishesMention(item), { id: 'p1', name: 'Ayo Ade' });
+  assert.deepEqual(celebrations.wishesMentions(item), [{ id: 'p1', name: 'Ayo Ade' }]);
   assert.match(celebrations.wishesFor(item), /^Happy birthday to Kemi, @Ayo Ade!/);
-  assert.deepEqual(celebrations.wishesMention(member), { id: 'm1', name: 'Ada Bello' });
+  assert.deepEqual(celebrations.wishesMentions(member), [{ id: 'm1', name: 'Ada Bello' }]);
+});
+
+test('a couple’s anniversary wishes tag both, and it’s theirs to both', () => {
+  const couple = {
+    memberId: 'm1',
+    firstName: 'Ada',
+    lastName: 'Bello',
+    name: 'Ada & Tobi Bello',
+    type: 'WEDDING_ANNIVERSARY',
+    month: 12,
+    day: 2,
+    date: '2026-12-02',
+    daysAway: 0,
+    partner: { memberId: 'm2', firstName: 'Tobi', lastName: 'Bello' },
+  };
+  assert.deepEqual(celebrations.wishesMentions(couple), [
+    { id: 'm1', name: 'Ada Bello' },
+    { id: 'm2', name: 'Tobi Bello' },
+  ]);
+  assert.equal(
+    celebrations.wishesFor(couple),
+    'Happy anniversary, @Ada Bello and @Tobi Bello! 💍 May God keep strengthening your marriage.',
+  );
+  assert.equal(celebrations.isOwnCelebration(couple, 'm2'), true);
+  assert.equal(celebrations.isOwnCelebration(couple, 'm3'), false);
 });
 
 test('a parent’s own birthday is theirs, their child’s is not', () => {

@@ -7,7 +7,7 @@ import {
   celebrationWhen,
   isOwnCelebration,
   wishesFor,
-  wishesMention,
+  wishesMentions,
 } from '../../../common/feed/celebrations';
 import type { Celebration } from '../../../common/feed/celebrations';
 import type { Mention } from '../mentions';
@@ -35,7 +35,7 @@ export function FeedCelebrations({
   sharing: boolean | null;
   selfMemberId?: string;
   wishedIds?: ReadonlySet<string>;
-  onSendWishes: (message: string, mention: Mention) => void;
+  onSendWishes: (message: string, mentions: Mention[]) => void;
 }) {
   const celebrations = useWeekCelebrations(enabled);
   const items = celebrations.data ?? null;
@@ -66,7 +66,7 @@ export function FeedCelebrations({
             <ul className="feed-celebration-today">
               {today.map((item) => {
                 const own = isOwnCelebration(item, selfMemberId);
-                const mention = wishesMention(item);
+                const mentions = wishesMentions(item);
                 return (
                   <li key={celebrationKey(item)}>
                     <CelebrationIcon type={item.type} />
@@ -92,7 +92,7 @@ export function FeedCelebrations({
                     </div>
                     {!own &&
                       !item.child?.mine &&
-                      (item.wishedByMe || wishedIds?.has(mention.id) ? (
+                      (item.wishedByMe || mentions.some((person) => wishedIds?.has(person.id)) ? (
                         <button
                           type="button"
                           className="is-sent"
@@ -105,7 +105,7 @@ export function FeedCelebrations({
                       ) : (
                         <button
                           type="button"
-                          onClick={() => onSendWishes(wishesFor(item), mention)}
+                          onClick={() => onSendWishes(wishesFor(item), mentions)}
                           aria-label={`Send wishes to ${item.name}`}
                         >
                           Send wishes

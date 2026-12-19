@@ -1,0 +1,41 @@
+.spouse-section {
+  display: grid;
+  gap: 0.9rem;
+  scroll-margin-top: 5rem;
+}
+.spouse-request,
+.spouse-linked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #e5dfe9;
+  border-radius: 0.75rem;
+}
+.spouse-request {
+  border-color: #c9b8e4;
+  background: #f6f1fc;
+}
+.spouse-request p,
+.spouse-linked p {
+  margin: 0;
+  flex: 1 1 16rem;
+}
+.spouse-ask {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 32rem;
+}
+.spouse-ask p {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+}
+.spouse-ask small {
+  color: #5b5466;
+}
+.spouse-ask .btn {
+  justify-self: start;
+}

@@ -86,6 +86,12 @@ export function NotificationTarget({
         View post →
       </Link>
     );
+  if (target.kind === 'SPOUSE')
+    return (
+      <Link onClick={onOpen} to="/portal/profile#spouse">
+        Open your profile →
+      </Link>
+    );
   if (target.kind === 'REPORT')
     return (
       <Link onClick={onOpen} to="/admin/reports">

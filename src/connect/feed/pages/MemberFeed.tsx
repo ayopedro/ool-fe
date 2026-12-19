@@ -56,9 +56,9 @@ export function MemberFeed() {
             sharing={ownCelebrations.sharing}
             selfMemberId={user?.profile?.id}
             wishedIds={state.wishedIds}
-            onSendWishes={(message, mention) => {
+            onSendWishes={(message, mentions) => {
               state.setDraft(message);
-              state.setDraftMentions([mention]);
+              state.setDraftMentions(mentions);
               composer.current?.focus();
               composer.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }}
