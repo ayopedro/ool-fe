@@ -8,6 +8,7 @@ import {
   type NewsletterEmailSettings,
   emailSettingsSchema,
   canKeepCredential,
+  type Credential,
   redactCredentialErrors,
 } from '../auth/emailSettings';
 import { applyServerErrors, formErrorMessage } from '../../common/auth/formErrors';
@@ -16,6 +17,7 @@ import { useConfirmation } from '../../common/components/useConfirmation';
 import { useLoad } from '../../common/hooks/useLoad';
 import { errorMessage } from '../../common/lib/errors';
 import { cancelCampaign } from '../../common/newsletter/api/newsletter';
+import { CREDENTIALS, MISSING } from './emailCredentials';
 
 const fields = [
   'from',
@@ -26,6 +28,9 @@ const fields = [
   'secure',
   'username',
   'password',
+  'region',
+  'accessKeyId',
+  'secretAccessKey',
 ] as const;
 
 function formValues(settings: EmailSettings): EmailSettingsValues {
@@ -38,6 +43,9 @@ function formValues(settings: EmailSettings): EmailSettingsValues {
     secure: settings.secure ?? false,
     username: '',
     password: '',
+    region: settings.region ?? 'eu-west-2',
+    accessKeyId: '',
+    secretAccessKey: '',
   };
 }
 
@@ -66,6 +74,9 @@ export function useEmailSettingsForm(
       secure: false,
       username: '',
       password: '',
+      region: 'eu-west-2',
+      accessKeyId: '',
+      secretAccessKey: '',
     },
   });
   const { reset, setError: setFieldError } = form;
@@ -83,13 +94,11 @@ export function useEmailSettingsForm(
   async function submit(values: EmailSettingsValues) {
     if (busy || !settings) return;
     let missingCredential = false;
-    const requiredCredentials =
-      values.provider === 'smtp' ? (['username', 'password'] as const) : (['apiKey'] as const);
-    for (const credential of requiredCredentials) {
+    for (const credential of CREDENTIALS[values.provider]) {
       if (!canKeepCredential(settings, values.provider, credential) && !values[credential].trim()) {
         setFieldError(credential, {
           type: 'required',
-          message: `Enter ${credential === 'apiKey' ? 'an API key' : `an SMTP ${credential}`} to save this configuration.`,
+          message: `Enter ${MISSING[credential]} to save this configuration.`,
         });
         missingCredential = true;
       }
@@ -152,7 +161,7 @@ export function useEmailSettingsForm(
     }
   }
 
-  const keeps = (credential: 'apiKey' | 'username' | 'password') =>
+  const keeps = (credential: Credential) =>
     settings ? canKeepCredential(settings, provider, credential) : false;
 
   return {
@@ -169,7 +178,13 @@ export function useEmailSettingsForm(
     cancelError,
     submit,
     cancelBlockingCampaign,
-    saved: { apiKey: keeps('apiKey'), username: keeps('username'), password: keeps('password') },
+    saved: {
+      apiKey: keeps('apiKey'),
+      username: keeps('username'),
+      password: keeps('password'),
+      accessKeyId: keeps('accessKeyId'),
+      secretAccessKey: keeps('secretAccessKey'),
+    },
   };
 }
 

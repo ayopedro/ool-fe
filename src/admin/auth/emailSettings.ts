@@ -1,8 +1,9 @@
 import { z } from 'zod';
 import { authenticatedRequest } from '../../common/auth/session';
 import { ApiError } from '../../common/auth/api/auth';
+import { AWS_ACCESS_KEY_ID, AWS_REGION, sesPayload } from './sesSettings';
 
-const providerSchema = z.enum(['resend', 'sendgrid', 'smtp']);
+const providerSchema = z.enum(['resend', 'sendgrid', 'smtp', 'ses']);
 const emailSettingsResponseSchema = z.object({
   source: z.enum(['saved', 'environment', 'none', 'reconfiguration_required']),
   provider: providerSchema,
@@ -13,10 +14,13 @@ const emailSettingsResponseSchema = z.object({
   secure: z.boolean().nullable(),
   usernameConfigured: z.boolean(),
   passwordConfigured: z.boolean(),
+  region: z.string().nullable().default(null),
+  accessKeyIdConfigured: z.boolean().default(false),
+  secretAccessKeyConfigured: z.boolean().default(false),
 });
 
 const authEmailSettingsResponseSchema = emailSettingsResponseSchema.extend({
-  provider: z.enum(['resend', 'smtp']),
+  provider: z.enum(['resend', 'smtp', 'ses']),
 });
 
 const newsletterEmailSettingsResponseSchema = emailSettingsResponseSchema.extend({
@@ -61,6 +65,9 @@ export const emailSettingsSchema = z
     secure: z.boolean(),
     username: z.string(),
     password: z.string(),
+    region: z.string(),
+    accessKeyId: z.string(),
+    secretAccessKey: z.string(),
   })
   .superRefine((values, context) => {
     if (
@@ -76,12 +83,26 @@ export const emailSettingsSchema = z
           'Enter an SMTP host of up to 253 characters using letters, numbers, dots, hyphens or colons.',
       });
     }
+    if (values.provider !== 'ses') return;
+    if (!AWS_REGION.test(values.region.trim()))
+      context.addIssue({
+        code: 'custom',
+        path: ['region'],
+        message: 'Choose the AWS region your SES account sends from.',
+      });
+    if (values.accessKeyId.trim() && !AWS_ACCESS_KEY_ID.test(values.accessKeyId.trim()))
+      context.addIssue({
+        code: 'custom',
+        path: ['accessKeyId'],
+        message: 'That doesn’t look like an AWS access key ID (it starts with AKIA).',
+      });
   });
 
 export type EmailSettingsValues = z.infer<typeof emailSettingsSchema>;
 
 export function emailSettingsPayload(values: EmailSettingsValues) {
   const common = { provider: values.provider, from: values.from.trim() };
+  if (values.provider === 'ses') return { ...common, ...sesPayload(values) };
   if (values.provider === 'smtp') {
     return {
       ...common,
@@ -98,10 +119,13 @@ export function emailSettingsPayload(values: EmailSettingsValues) {
   };
 }
 
+/** Secrets the server never sends back. */
+export type Credential = 'apiKey' | 'username' | 'password' | 'accessKeyId' | 'secretAccessKey';
+
 export function canKeepCredential(
   settings: EmailSettings,
   provider: EmailSettingsValues['provider'],
-  credential: 'apiKey' | 'username' | 'password',
+  credential: Credential,
 ) {
   return (
     settings.source === 'saved' &&
@@ -111,7 +135,13 @@ export function canKeepCredential(
 }
 
 export function redactCredentialErrors(failure: unknown, values: EmailSettingsValues): unknown {
-  const secrets = [values.apiKey.trim(), values.username.trim(), values.password].filter(Boolean);
+  const secrets = [
+    values.apiKey.trim(),
+    values.username.trim(),
+    values.password,
+    values.accessKeyId.trim(),
+    values.secretAccessKey.trim(),
+  ].filter(Boolean);
   const redact = (text: string) =>
     secrets.reduce((result, secret) => result.split(secret).join('[redacted]'), text);
   if (failure instanceof ApiError) {
