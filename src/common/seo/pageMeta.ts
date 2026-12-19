@@ -6,7 +6,7 @@ const DEFAULT_DESCRIPTION =
   'RCCG Oasis of Life is a welcoming church family in Southampton. Join us on Sundays at 9am and 11am, Wednesday midweek service and Friday prayer hour, in person or online.';
 
 const pages: Record<string, [string, string]> = {
-  '/': ['Oasis of Life · RCCG church in Southampton', DEFAULT_DESCRIPTION],
+  '/': ['Oasis Of Life | RCCG', DEFAULT_DESCRIPTION],
   '/about': [
     'About us',
     'Who we are: a parish of the Redeemed Christian Church of God in Southampton, our story, beliefs and pastors.',
@@ -141,8 +141,7 @@ export function metaFor(pathname: string): RouteMetaInfo {
   }
   const exact = pages[path];
   const section = exact ?? pages[`/${path.split('/')[1]}`];
-  if (!section)
-    return { title: `${SITE} · RCCG church in Southampton`, description: DEFAULT_DESCRIPTION };
+  if (!section) return { title: 'Oasis Of Life | RCCG', description: DEFAULT_DESCRIPTION };
   const [title, description] = section;
   return {
     title: path === '/' ? title : `${title} · ${SITE}`,
