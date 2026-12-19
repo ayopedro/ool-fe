@@ -17,9 +17,9 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 24.15.0
           cache: pnpm
@@ -33,9 +33,10 @@ jobs:
     needs: check
     runs-on: ubuntu-latest
     environment:
-      name: production
+      # Created by Railway's GitHub integration; RAILWAY_TOKEN is stored here.
+      name: oasis-of-life / production
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install the Railway CLI
         run: npm install --global @railway/cli@5
       - name: Deploy ool-fe to production
