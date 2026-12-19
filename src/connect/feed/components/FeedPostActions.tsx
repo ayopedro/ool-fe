@@ -7,18 +7,16 @@ import { ReactionPicker } from './ReactionPicker';
 
 const comments = (count: number) => `${count} ${count === 1 ? 'comment' : 'comments'}`;
 
-/** Reactions, comments, links to where the post came from, and the delete confirmation. */
+/** Reactions, comments, links to recognitions and fellowship walls, and the delete confirmation. */
 export function FeedPostActions({
   item,
   author,
-  eventPath,
   inModal,
   state,
   actions,
 }: {
   item: FeedItem;
   author: string;
-  eventPath: string | null;
   inModal: boolean;
   state: MemberFeedState;
   actions: FeedActions;
@@ -54,10 +52,6 @@ export function FeedPostActions({
           {commentCount > 0 ? comments(commentCount) : 'Comment'}
         </button>
       )}
-      {item.type === 'ANNOUNCEMENT' && (
-        <Link to={`/announcements/${encodeURIComponent(item.sourceId)}`}>See details</Link>
-      )}
-      {eventPath && <Link to={eventPath}>View event details</Link>}
       {item.type === 'RECOGNITION' && (
         <Link to={`/portal/recognitions/${encodeURIComponent(item.sourceId)}`}>
           View recognition
