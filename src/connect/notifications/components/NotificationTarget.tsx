@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom';
 import { feedPostLink } from '../../feed/api/feed';
 import type { Notification } from '../../../common/notifications/api/types';
+import { useAuth } from '../../../common/auth/useAuth';
+import { hasAdminScope } from '../../../common/auth/permissions';
+import { FOLLOW_UP_DEPARTMENT_SLUG } from '../../../common/newcomers/api/newcomers';
 
 /** The link from a notification to what it is about, or nothing when there is nowhere to go. */
 export function NotificationTarget({
@@ -98,11 +101,24 @@ export function NotificationTarget({
         Review →
       </Link>
     );
-  if (target.kind === 'NEWCOMER')
-    return (
-      <Link onClick={onOpen} to={`/admin/new-members?open=${encodeURIComponent(target.id)}`}>
-        Follow up →
-      </Link>
-    );
+  if (target.kind === 'NEWCOMER') return <NewcomerLink id={target.id} onOpen={onOpen} />;
   return null;
+}
+
+/** Admins open their list; the Follow-Up department opens it on their department page. */
+function NewcomerLink({ id, onOpen }: { id: string; onOpen?: () => void }) {
+  const { user } = useAuth();
+  const open = encodeURIComponent(id);
+  return (
+    <Link
+      onClick={onOpen}
+      to={
+        hasAdminScope(user, 'newcomers:manage')
+          ? `/admin/new-members?open=${open}`
+          : `/portal/departments/${FOLLOW_UP_DEPARTMENT_SLUG}?tab=new-members&open=${open}`
+      }
+    >
+      Follow up →
+    </Link>
+  );
 }

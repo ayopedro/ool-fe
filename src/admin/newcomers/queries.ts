@@ -1,7 +1,19 @@
 import { useLoad } from '../../common/hooks/useLoad';
 import type { NewcomerStatus } from '../../common/newcomers/api/newcomers';
-import { getNewcomerInsights, listNewcomers } from '../../common/newcomers/api/newcomers';
+import {
+  getNewcomerAccess,
+  getNewcomerInsights,
+  listNewcomers,
+} from '../../common/newcomers/api/newcomers';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
+
+export function useNewcomerAccess(userId: string | undefined) {
+  return useQuery({
+    queryKey: ['newcomers', 'access', userId],
+    queryFn: getNewcomerAccess,
+    enabled: Boolean(userId),
+  });
+}
 
 export function useNewcomerInsights() {
   return useQuery({ queryKey: ['newcomers', 'insights'], queryFn: getNewcomerInsights });
