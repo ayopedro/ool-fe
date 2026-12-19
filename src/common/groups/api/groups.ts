@@ -56,8 +56,6 @@ export function groupFormSchema(group: Group | null) {
       ['name', 'name'],
       ['tagline', 'tagline'],
       ['description', 'description'],
-      ['leader', 'leader'],
-      ['activities', 'activities'],
       ['access', 'membership'],
     ] as const) {
       if (!values[field] && (!group || group[field] !== '')) {

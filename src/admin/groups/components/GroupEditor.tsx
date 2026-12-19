@@ -58,7 +58,7 @@ export function GroupEditor({
         <FormError id="group-description-error" message={errors.description?.message} />
       </label>
       <label>
-        Leader
+        Leader (optional)
         <span className="small">
           The name shown on the group. To give someone access to run the group, make them its leader
           under Manage members.
@@ -66,19 +66,17 @@ export function GroupEditor({
         <input
           {...register('leader')}
           maxLength={200}
-          required
           aria-invalid={Boolean(errors.leader)}
           aria-describedby={errors.leader ? 'group-leader-error' : undefined}
         />
         <FormError id="group-leader-error" message={errors.leader?.message} />
       </label>
       <label>
-        Activities
+        Activities (optional)
         <textarea
           {...register('activities')}
           maxLength={10000}
           rows={3}
-          required
           aria-invalid={Boolean(errors.activities)}
           aria-describedby={
             errors.activities
