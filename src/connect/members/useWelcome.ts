@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../common/auth/useAuth';
-import { isWorker } from '../../common/auth/permissions';
 import { saveEmailPreferences } from '../../common/notifications/api/emails';
 import { errorMessage } from '../../common/lib/errors';
 import { queryClient } from '../../common/lib/queryClient';
 import { useOwnProfile } from '../../common/members/queries';
+import type { Fellowship, Page } from '../../common/fellowships/api/types';
 import { type AboutForm, aboutChanges } from './welcomeAbout';
 
 export type WelcomeDepartment = {
@@ -16,18 +16,14 @@ export type WelcomeDepartment = {
   image: string | null;
   hue: string | null;
 };
-export type WelcomeGroup = WelcomeDepartment & {
-  access: string;
-  isPrivate?: boolean;
-  gender?: string | null;
-};
 
 const toggled = (list: string[], id: string) =>
   list.includes(id) ? list.filter((item) => item !== id) : [...list, id];
 
 /**
- * What someone picks the first time they open Oasis Connect, and sending it. Gender and date of
- * birth are required; departments, groups and emails can be skipped.
+ * The welcome steps the first time someone opens Oasis Connect. First their profile (gender and
+ * date of birth are required), then the departments they serve in and a house fellowship, which
+ * they can skip. Groups wait for the Groups page.
  */
 export function useWelcome() {
   const { user, request, updateProfile } = useAuth();
@@ -37,92 +33,81 @@ export function useWelcome() {
     queryKey: ['departments', 'public'],
     queryFn: () => request<WelcomeDepartment[]>('departments/public'),
   });
-  const groups = useQuery({
-    queryKey: ['groups', 'public'],
-    queryFn: () => request<WelcomeGroup[]>('groups'),
+  const fellowships = useQuery({
+    queryKey: ['fellowships', 'welcome'],
+    queryFn: () => request<Page<Fellowship>>('fellowships?limit=50'),
   });
   const [chosen, setChosen] = useState<string[]>([]);
-  const [chosenGroups, setChosenGroups] = useState<string[]>([]);
+  // Members belong to one house fellowship, so it's one choice.
+  const [fellowship, setFellowship] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  // Asked once here: the weekly summary and event reminders by email (off unless ticked).
+  // Asked once: the weekly summary and event reminders by email (off unless ticked).
   const [emails, setEmails] = useState(false);
 
-  // Groups they can join or ask to join now. Closed groups take requests from workers only, and
-  // men's or women's groups need a gender on their profile first, so those wait for Groups.
-  const worker = isWorker(user);
-  const joinable =
-    groups.data?.filter(
-      (group) =>
-        !group.isPrivate &&
-        !group.gender &&
-        (group.access === 'open' || (worker && (group.access === 'closed' || group.access === ''))),
-    ) ?? null;
-
-  async function join(picked: string[], pickedGroups: string[]) {
-    return Promise.all([
-      Promise.allSettled(
-        picked.map((id) => request(`departments/${encodeURIComponent(id)}/join`, 'POST')),
-      ),
-      Promise.allSettled(
-        pickedGroups.map((id) =>
-          request<{ status: 'member' | 'pending' }>(
-            `groups/${encodeURIComponent(id)}/join`,
-            'POST',
-          ),
-        ),
-      ),
-    ]);
-  }
-
-  /** Saves their gender, date of birth and sharing choice, then the rest unless they skip it. */
-  async function finish(skip: boolean, about: AboutForm) {
-    if (busy) return;
+  /** Step one: saves their profile and email choice. Returns false if it didn't save. */
+  async function saveAbout(about: AboutForm) {
+    if (busy) return false;
     setBusy(true);
     try {
       await request('members/me', 'PATCH', aboutChanges(about, me.data));
-      void queryClient.invalidateQueries({ queryKey: ['members', 'me'] });
-      const picked = skip ? [] : chosen;
-      const pickedGroups = skip ? [] : chosenGroups;
-      const [results, groupResults] = await join(picked, pickedGroups);
-      const missed = picked.filter((_, index) => results[index].status === 'rejected');
-      const missedGroups = pickedGroups.filter(
-        (_, index) => groupResults[index].status === 'rejected',
-      );
-      if (!skip && emails)
+      await queryClient.invalidateQueries({ queryKey: ['members', 'me'] });
+      if (emails)
         await saveEmailPreferences({ weeklySummary: true, eventReminders: true }).catch(() =>
           toast.error('Your email choice wasn’t saved. You can turn it on in your profile.'),
         );
+      return true;
+    } catch (failure) {
+      toast.error(errorMessage(failure, 'Something went wrong. Please try again.'));
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /** Step two: asks to join what they picked (unless they skip), then finishes. */
+  async function finish(skip: boolean) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const picked = skip ? [] : chosen;
+      const house = skip ? null : fellowship;
+      const [results, houseResult] = await Promise.all([
+        Promise.allSettled(
+          picked.map((id) => request(`departments/${encodeURIComponent(id)}/join`, 'POST')),
+        ),
+        house
+          ? request(`fellowships/${encodeURIComponent(house)}/membership-requests`, 'POST', {})
+              .then(() => true)
+              .catch(() => false)
+          : Promise.resolve(null),
+      ]);
       const { onboardedAt } = await request<{ onboardedAt: string }>(
         'members/me/onboarding',
         'POST',
       );
       updateProfile({ onboardedAt });
-      const missedNames = [
-        ...(departments.data?.filter((item) => missed.includes(item.id)) ?? []),
-        ...(groups.data?.filter((item) => missedGroups.includes(item.id)) ?? []),
-      ].map((item) => item.name);
-      const settled = (status: 'member' | 'pending') =>
-        groupResults.filter(
-          (result) => result.status === 'fulfilled' && result.value.status === status,
-        ).length;
-      const joined = settled('member');
-      const asked = picked.length - missed.length + settled('pending');
-      if (missedNames.length) {
+      const missed = [
+        ...(departments.data ?? [])
+          .filter((item) =>
+            picked.some((id, i) => id === item.id && results[i].status === 'rejected'),
+          )
+          .map((item) => item.name),
+        ...(houseResult === false
+          ? (fellowships.data?.items ?? [])
+              .filter((item) => item.id === house)
+              .map((item) => item.name)
+          : []),
+      ];
+      const sent = picked.length + (house ? 1 : 0) - missed.length;
+      if (missed.length)
         toast.error(
-          `We couldn’t send your request to ${missedNames.join(', ')}. You can try again from Departments or Groups.`,
+          `We couldn’t send your request to ${missed.join(', ')}. You can try again from Departments or House fellowships.`,
         );
-      } else if (joined || asked) {
+      else if (sent)
         toast.success(
-          [
-            joined ? `You joined ${joined === 1 ? '1 group' : `${joined} groups`}.` : '',
-            asked
-              ? `${asked === 1 ? 'Your request was' : 'Your requests were'} sent; a leader will confirm you.`
-              : '',
-          ]
-            .filter(Boolean)
-            .join(' '),
+          `${sent === 1 ? 'Your request was' : 'Your requests were'} sent; a leader will confirm you.`,
         );
-      } else toast.success('Welcome to Oasis Connect!');
+      else toast.success('Welcome to Oasis Connect!');
     } catch (failure) {
       toast.error(errorMessage(failure, 'Something went wrong. Please try again.'));
     } finally {
@@ -137,15 +122,16 @@ export function useWelcome() {
     meLoading: me.isPending,
     departments: departments.data ?? null,
     departmentsFailed: departments.isError,
-    joinable,
-    groupsFailed: groups.isError,
+    fellowships: fellowships.data?.items ?? null,
+    fellowshipsFailed: fellowships.isError,
     chosen,
     toggle: (id: string) => setChosen((current) => toggled(current, id)),
-    chosenGroups,
-    toggleGroup: (id: string) => setChosenGroups((current) => toggled(current, id)),
+    fellowship,
+    pickFellowship: (id: string) => setFellowship((current) => (current === id ? null : id)),
     emails,
     setEmails,
     busy,
+    saveAbout,
     finish,
   };
 }

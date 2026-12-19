@@ -47,7 +47,7 @@ export function ProfileCompletion({
   const steps = completionSteps({
     ...member,
     photoUrl: user.profile.photoUrl,
-    teams: loaded.teams,
+    fellowship: loaded.fellowship,
   });
   const percent = completionPercent(steps);
   if (percent === 100) return null;
@@ -64,7 +64,7 @@ export function ProfileCompletion({
   }
 
   const where = (step: CompletionStep) =>
-    step.key === 'teams' ? '/portal/groups' : onProfilePage ? null : '/portal/profile';
+    step.key === 'fellowship' ? '/portal/fellowships' : onProfilePage ? null : '/portal/profile';
 
   return (
     <section className="profile-completion" aria-labelledby="profile-completion-title">
