@@ -1,3 +1,4 @@
+import type { TeamPermission } from '../teams/helpers';
 import { authenticatedRequest } from '../auth/session';
 
 export type WallKind = 'departments' | 'groups';
@@ -10,7 +11,12 @@ export type WallAccess = {
   isOpen?: boolean;
   canView: boolean;
   canPost: boolean;
+  /** The leader, a helper with the wall, or an admin: they can remove posts. */
   canModerate: boolean;
+  /** The leader, or an admin who runs it: they can do everything. */
+  canManage?: boolean;
+  /** What the leader has handed them. */
+  permissions?: TeamPermission[];
 };
 export type WallPost = {
   id: string;

@@ -16,8 +16,8 @@ export type Roster = {
   updatedAt: string | null;
 };
 
-/** The department or group a rota belongs to. */
-export type RosterTeam = { kind: 'departments' | 'groups'; id: string };
+/** The department, group or house fellowship a rota belongs to. */
+export type RosterTeam = { kind: 'departments' | 'groups' | 'fellowships'; id: string };
 
 const path = (team: RosterTeam, month: string) =>
   `${team.kind}/${encodeURIComponent(team.id)}/rosters/${encodeURIComponent(month)}`;

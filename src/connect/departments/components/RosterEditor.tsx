@@ -117,8 +117,13 @@ export function RosterEditor({
       )}
       {!members.length && (
         <p className="dept-roster-empty">
-          Add members to the {team.kind === 'groups' ? 'group' : 'department'} first, then put them
-          on the rota.
+          Add members to the{' '}
+          {team.kind === 'groups'
+            ? 'group'
+            : team.kind === 'fellowships'
+              ? 'house fellowship'
+              : 'department'}{' '}
+          first, then put them on the rota.
         </p>
       )}
       <label className="dept-roster-notes-field">

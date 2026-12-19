@@ -13,6 +13,7 @@ import { TeamHero } from './TeamHero';
 import { TeamTabs } from './TeamTabs';
 import { TeamPanel } from './TeamPanel';
 import { TeamWallFeed } from './TeamWallFeed';
+import { TeamHelpersPanel } from '../../../common/teams/components/TeamHelpersPanel';
 
 type Props = { target: WallTarget; access: WallAccess; info?: WallInfo; backTo?: string };
 
@@ -66,6 +67,14 @@ export function CommunityWall({ target, access, info, backTo }: Props) {
             <TeamMembers members={teamMembers} leaderName={team.leaderName} noun={team.noun} />
           )}
         </TeamPanel>
+      ) : activeTab === 'helpers' && team.canManage ? (
+        <TeamPanel tab="helpers">
+          {teamId ? (
+            <TeamHelpersPanel kind={target.kind} teamId={teamId} noun={team.noun} />
+          ) : (
+            <Loading>Loading helpers…</Loading>
+          )}
+        </TeamPanel>
       ) : activeTab === 'rota' ? (
         <TeamPanel tab="rota">
           {!teamId || !teamMembers ? (
@@ -75,7 +84,7 @@ export function CommunityWall({ target, access, info, backTo }: Props) {
               team={{ kind: target.kind, id: teamId }}
               members={teamMembers}
               canManage={team.canManageRota}
-              canDelete={access.canModerate}
+              canDelete={team.canDeleteRota}
               editing={action === 'rota'}
               onEditingChange={(open) => setAction(open ? 'rota' : null)}
             />

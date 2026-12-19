@@ -11,8 +11,15 @@ import { FellowshipWall } from '../components/FellowshipWall';
 import { MembershipRequests } from '../components/MembershipRequests';
 import { leaderName } from '../format';
 import { useFellowship } from '../queries';
+import { hasPermission } from '../../teams/helpers';
+import type { ComponentType } from 'react';
 
-export function FellowshipDetail() {
+/** A house fellowship. The portal passes its members' tools (the hosting rota and helpers). */
+export function FellowshipDetail({
+  tools: Tools,
+}: {
+  tools?: ComponentType<{ fellowship: Fellowship }>;
+} = {}) {
   const portalPath = usePortalPath();
   const { id = '' } = useParams();
   const { user, loading: authLoading } = useAuth();
@@ -48,6 +55,9 @@ export function FellowshipDetail() {
   const isLeader = Boolean(user && membership === 'LEADER');
   const canPost = Boolean(user && (membership === 'MEMBER' || membership === 'LEADER'));
   const isManager = hasAdminScope(user, 'fellowships:manage');
+  const access = { permissions: fellowship.myPermissions };
+  const canReview = isLeader || isManager || hasPermission(access, 'REQUESTS');
+  const canModerate = isLeader || isManager || hasPermission(access, 'WALL');
   const update = (change: (current: Fellowship) => Fellowship) =>
     detail.setData((current) => (current ? change(current) : current));
 
@@ -80,14 +90,21 @@ export function FellowshipDetail() {
           Read the shared fellowship manual
         </Link>
       </p>
-      {(isLeader || isManager) && (
-        <MembershipRequests fellowshipId={fellowship.id} isLeader={isLeader} onChange={update} />
+      {canReview && (
+        <MembershipRequests
+          fellowshipId={fellowship.id}
+          note={
+            isLeader
+              ? null
+              : isManager
+                ? 'You can review these because you manage fellowships.'
+                : 'You can review these because the leader asked you to help.'
+          }
+          onChange={update}
+        />
       )}
-      <FellowshipWall
-        fellowshipId={fellowship.id}
-        canPost={canPost}
-        canModerate={isLeader || isManager}
-      />
+      {Tools && <Tools fellowship={fellowship} />}
+      <FellowshipWall fellowshipId={fellowship.id} canPost={canPost} canModerate={canModerate} />
     </div>
   );
 }

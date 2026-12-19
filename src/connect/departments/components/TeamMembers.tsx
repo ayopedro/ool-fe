@@ -43,4 +43,4 @@ export function TeamMembers({
   );
 }
 
-export type TeamTab = 'wall' | 'prayer' | 'calendar' | 'rota' | 'members';
+export type TeamTab = 'wall' | 'prayer' | 'calendar' | 'rota' | 'members' | 'helpers';
