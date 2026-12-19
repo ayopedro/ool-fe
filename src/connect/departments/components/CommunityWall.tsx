@@ -75,7 +75,7 @@ export function CommunityWall({ target, access, info, backTo }: Props) {
             <TeamMembers members={teamMembers} leaderName={team.leaderName} noun={team.noun} />
           )}
         </TeamPanel>
-      ) : activeTab === 'helpers' && team.canManage ? (
+      ) : activeTab === 'helpers' && team.canChooseHelpers ? (
         <TeamPanel tab="helpers">
           {teamId ? (
             <TeamHelpersPanel kind={target.kind} teamId={teamId} noun={team.noun} />
