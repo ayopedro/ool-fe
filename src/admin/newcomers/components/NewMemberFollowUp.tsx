@@ -7,6 +7,7 @@ import {
   type NewcomerDetail,
   type NewcomerStatus,
 } from '../../../common/newcomers/api/newcomers';
+import { useConfirmation } from '../../../common/components/useConfirmation';
 import { statuses } from '../statuses';
 import type { NewcomerDetailState } from '../useNewcomerDetail';
 
@@ -15,6 +16,7 @@ type Props = { id: string; person: NewcomerDetail; state: NewcomerDetailState };
 /** Their progress, who follows them up, and their Oasis Connect account. */
 export function NewMemberFollowUp({ id, person, state }: Props) {
   const { team, busy, run } = state;
+  const confirm = useConfirmation();
   return (
     <>
       <div className="new-member-controls">
@@ -73,7 +75,7 @@ export function NewMemberFollowUp({ id, person, state }: Props) {
             ? person.invitedAt
               ? `Invited to Oasis Connect on ${formatDateTime(person.invitedAt)}.`
               : 'Has an Oasis Connect account.'
-            : 'No Oasis Connect account yet.'}
+            : 'No Oasis Connect account. Only invite them if they ask for one.'}
         </span>
         {person.email && (
           <button
@@ -81,14 +83,25 @@ export function NewMemberFollowUp({ id, person, state }: Props) {
             type="button"
             disabled={Boolean(busy)}
             onClick={() => {
-              void run(
-                'invite',
-                () => inviteNewcomer(id),
-                (value) =>
-                  value.account === 'existing'
-                    ? 'They already have an account.'
-                    : 'Invitation emailed.',
-              );
+              // Nobody is invited unless they asked: check before creating an account.
+              void (async () => {
+                if (
+                  !person.userId &&
+                  !(await confirm({
+                    message: `Only invite ${person.firstName} if they asked for an Oasis Connect account. Send the invitation?`,
+                    confirmLabel: 'Send invitation',
+                  }))
+                )
+                  return;
+                await run(
+                  'invite',
+                  () => inviteNewcomer(id),
+                  (value) =>
+                    value.account === 'existing'
+                      ? 'They already have an account.'
+                      : 'Invitation emailed.',
+                );
+              })();
             }}
           >
             <Send size={15} aria-hidden="true" />

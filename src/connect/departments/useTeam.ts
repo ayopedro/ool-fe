@@ -5,8 +5,10 @@ import {
   HandHeart,
   MessageCircle,
   UserCog,
+  UserPlus,
   Users,
 } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import { hasPermission } from '../../common/teams/helpers';
 import { useAuth } from '../../common/auth/useAuth';
 import { hasAdminScope, isWorker } from '../../common/auth/permissions';
@@ -14,6 +16,8 @@ import type { TeamTab } from './components/TeamMembers';
 import type { TeamAction } from './components/TeamActions';
 import { useDepartmentDetail, useGroupMembers } from '../../common/departments/queries';
 import type { WallAccess, WallTarget } from '../../common/departments/wall';
+import { FOLLOW_UP_DEPARTMENT_SLUG } from '../../common/newcomers/api/newcomers';
+import { useNewcomerAccess } from '../../admin/newcomers/queries';
 
 /** Header details for walls whose details come from elsewhere (groups). */
 export type WallInfo = {
@@ -35,8 +39,17 @@ export function useTeam(target: WallTarget, access: WallAccess, info?: WallInfo)
   const isGroup = target.kind === 'groups';
   const detail = useDepartmentDetail(target.ref, !isGroup);
   const members = detail?.members ?? [];
-  const isIntercessors = !isGroup && (detail?.slug ?? target.ref).toLowerCase() === 'intercessors';
-  const [tab, setTab] = useState<TeamTab>('wall');
+  const slug = (detail?.slug ?? target.ref).toLowerCase();
+  const isIntercessors = !isGroup && slug === 'intercessors';
+  // New members go to the Follow-Up department, as prayer requests go to the Intercessors.
+  const isFollowUp = !isGroup && slug === FOLLOW_UP_DEPARTMENT_SLUG;
+  const followUp = useNewcomerAccess(isFollowUp ? user?.id : undefined).data;
+  const canFollowUp = isFollowUp && followUp?.canView === true;
+  // A link can open a tab, e.g. a "new member to follow up" notification.
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState<TeamTab>(() =>
+    params.get('tab') === 'new-members' ? 'new-members' : 'wall',
+  );
   const [action, setAction] = useState<TeamAction | null>(null);
   // Leaders and team admins run it (older APIs only say canModerate). Members the leader handed
   // events or the rota to help with those; admins who manage events can add events here too.
@@ -47,7 +60,8 @@ export function useTeam(target: WallTarget, access: WallAccess, info?: WallInfo)
     canManage || hasPermission(access, 'ROTA') || (access.isMember === true && isWorker(user));
   const canReviewRequests = canManage || hasPermission(access, 'REQUESTS');
   const rotaEnabled = !isGroup || Boolean(info?.allowRota);
-  const activeTab = tab === 'rota' && !rotaEnabled ? 'wall' : tab;
+  const activeTab =
+    (tab === 'rota' && !rotaEnabled) || (tab === 'new-members' && !canFollowUp) ? 'wall' : tab;
   // Only people in the team (and its leader or admins who run it) see who else is in it.
   const canSeeMembers = access.isMember !== false || canManage;
   const [membersVersion, setMembersVersion] = useState(0);
@@ -60,6 +74,7 @@ export function useTeam(target: WallTarget, access: WallAccess, info?: WallInfo)
   const tabs: { key: TeamTab; label: string; icon: typeof Users }[] = [
     { key: 'wall', label: isGroup ? 'Group wall' : 'Department wall', icon: MessageCircle },
     ...(isIntercessors ? [{ key: 'prayer' as const, label: 'Prayer wall', icon: HandHeart }] : []),
+    ...(canFollowUp ? [{ key: 'new-members' as const, label: 'New members', icon: UserPlus }] : []),
     { key: 'calendar', label: 'Calendar', icon: CalendarDays },
     ...(rotaEnabled ? [{ key: 'rota' as const, label: 'Rota', icon: ClipboardList }] : []),
     ...(canSeeMembers ? [{ key: 'members' as const, label: 'Members', icon: Users }] : []),

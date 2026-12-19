@@ -163,12 +163,12 @@ export function NewcomerFields({
         <span>
           <strong>
             {team
-              ? 'Create an account and email them a link'
+              ? 'They asked for an Oasis Connect account'
               : 'Create an Oasis Connect account for me'}
           </strong>
           <small>
             {team
-              ? 'They’ll get an email to choose a password and finish their profile. Needs an email address.'
+              ? 'Only if they asked for an Oasis Connect account. They’ll get an email to choose a password and finish their profile. Needs an email address.'
               : 'We’ll email you a link to choose a password and finish your profile, so you can join groups, share prayer requests and keep up with church news.'}
           </small>
         </span>

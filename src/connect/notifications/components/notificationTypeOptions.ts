@@ -81,7 +81,7 @@ export const notificationTypeOptions: {
   {
     type: 'NEWCOMER',
     label: 'New members',
-    description: 'For the follow-up team: someone new to welcome.',
+    description: 'For the Follow-Up department: someone new to welcome.',
   },
   {
     type: 'REPORT',

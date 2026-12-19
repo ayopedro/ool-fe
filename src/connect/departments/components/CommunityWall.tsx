@@ -5,6 +5,7 @@ import { useTeam, type WallInfo } from '../useTeam';
 import { useWallPosts } from '../useWallPosts';
 import { Loading } from '../../../common/components/Loading';
 import { PrayerWall } from '../../prayer/pages/PrayerWall';
+import { NewMembersBoard } from '../../../admin/newcomers/components/NewMembersBoard';
 import { ChurchCalendar } from '../../../common/calendar/components/ChurchCalendar';
 import { TeamMembers } from './TeamMembers';
 import { DepartmentEvents } from './DepartmentEvents';
@@ -17,7 +18,10 @@ import { TeamHelpersPanel } from '../../../common/teams/components/TeamHelpersPa
 
 type Props = { target: WallTarget; access: WallAccess; info?: WallInfo; backTo?: string };
 
-/** The private wall of a department or group. The Intercessors department also gets its prayer wall as a tab. */
+/**
+ * The private wall of a department or group. The Intercessors department also gets its prayer
+ * wall as a tab, and the Follow-Up department the new members to follow up.
+ */
 export function CommunityWall({ target, access, info, backTo }: Props) {
   const team = useTeam(target, access, info);
   const posts = useWallPosts(target);
@@ -47,6 +51,10 @@ export function CommunityWall({ target, access, info, backTo }: Props) {
       {activeTab === 'prayer' ? (
         <TeamPanel tab="prayer" className="dept-wall-feed">
           <PrayerWall embedded />
+        </TeamPanel>
+      ) : activeTab === 'new-members' ? (
+        <TeamPanel tab="new-members">
+          <NewMembersBoard />
         </TeamPanel>
       ) : activeTab === 'calendar' ? (
         <TeamPanel tab="calendar">

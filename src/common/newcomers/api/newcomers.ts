@@ -127,6 +127,11 @@ export const addNewcomerNote = (id: string, body: string) =>
   });
 export const inviteNewcomer = (id: string) =>
   authenticatedRequest<NewcomerDetail>(`newcomers/admin/${encodeURIComponent(id)}/invite`, 'POST');
+/** The department whose members follow up new members, as the Intercessors pray for requests. */
+export const FOLLOW_UP_DEPARTMENT_SLUG = 'follow-up';
+/** Whether I follow up new members: admins with the permission, and the Follow-Up department. */
+export const getNewcomerAccess = () =>
+  authenticatedRequest<{ canView: boolean }>('newcomers/access');
 export const getFollowUpTeam = () =>
   authenticatedRequest<{ id: string; name: string }[]>('newcomers/admin/team');
 
