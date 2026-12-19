@@ -98,7 +98,7 @@ Generate scenes with Canva's `generate-image` (`PORTRAIT_3_4`), passing both ref
   - No. 03 Testimonies `DAHdst8QMbY`
   - No. 04 Fellowships `DAHdsV5IRRY`
   - No. 05 Departments `DAHdt1j37S4`
-  - No. 06 Children `DAHdt9FCKhU`
+  - No. 06 Children `DAHeJ2ixVK4` (current: parents can share a child's birthday with the church). The older `DAHdt9FCKhU` ("Only we can see the children's details") is out of date.
   - No. 07 Help Bank `DAHdt01O6Rw`
   - No. 08 Bible & trivia `DAHdt-HjfOA`
   - No. 09 Calendar & reminders `DAHdtyo0Plo`
@@ -112,5 +112,5 @@ Generate scenes with Canva's `generate-image` (`PORTRAIT_3_4`), passing both ref
   - 2 days, Kemi `DAHdupac17w`
   - 1 day, Jack `DAHdurhGIeA`
 - **Launch day:** all four characters and a QR code to rccgsouthampton.org `DAHdvPE6DSc`. A QR code goes on a white rounded card with "Scan to join" above it. Check that it decodes from the exported PNG.
-- **Seasonal:** Christmas `DAHduhsaqO8`.
+- **Seasonal:** Christmas `DAHduhsaqO8`; Christmas carols (today, 6pm at the church) `DAHeJ9J3K3A`.
 - Every poster goes out with a short caption for WhatsApp and Instagram.
