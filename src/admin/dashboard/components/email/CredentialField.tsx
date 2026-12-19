@@ -1,9 +1,10 @@
 import { FormError } from '../../../../common/components/FormError';
+import type { Credential } from '../../../auth/emailSettings';
 import type { EmailSettingsFormState } from '../../useEmailSettingsForm';
 
 type Props = {
   state: EmailSettingsFormState;
-  name: 'apiKey' | 'username' | 'password';
+  name: Credential;
   label: string;
   /** How the hint names it, such as "API key". */
   noun: string;

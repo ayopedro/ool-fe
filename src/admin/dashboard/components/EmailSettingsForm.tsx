@@ -8,6 +8,7 @@ import { FormError } from '../../../common/components/FormError';
 import { useEmailSettingsForm } from '../useEmailSettingsForm';
 import { EmailSettingsStatus } from './email/EmailSettingsStatus';
 import { SmtpFields } from './email/SmtpFields';
+import { SesFields } from './email/SesFields';
 import { CredentialField } from './email/CredentialField';
 
 export type EmailSettingsFormProps = {
@@ -55,6 +56,7 @@ export function EmailSettingsForm({ id, title, description, load, save }: EmailS
               >
                 {id === 'newsletter' && <option value="sendgrid">SendGrid</option>}
                 <option value="resend">Resend</option>
+                <option value="ses">Amazon SES</option>
                 <option value="smtp">SMTP</option>
               </select>
               <FormError id={`${id}-provider-error`} message={errors.provider?.message} />
@@ -75,6 +77,8 @@ export function EmailSettingsForm({ id, title, description, load, save }: EmailS
             </label>
             {provider === 'smtp' ? (
               <SmtpFields state={state} />
+            ) : provider === 'ses' ? (
+              <SesFields state={state} />
             ) : (
               <CredentialField
                 state={state}

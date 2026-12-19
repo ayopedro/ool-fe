@@ -12,6 +12,7 @@ import './AdminEmailSettings.css';
 import { AdminPageHeader } from '../../layouts/AdminPageHeader';
 import { MemberEmailSettings } from '../components/MemberEmailSettings';
 import { EmailSettingsForm } from '../components/EmailSettingsForm';
+import { EmailSuppressions } from '../components/email/EmailSuppressions';
 
 export function AdminEmailSettings() {
   const { user, loading, error } = useAuth();
@@ -52,6 +53,7 @@ export function AdminEmailSettings() {
             load={getNewsletterEmailSettings}
             save={saveNewsletterEmailSettings}
           />
+          <EmailSuppressions />
         </div>
       )}
     </div>
