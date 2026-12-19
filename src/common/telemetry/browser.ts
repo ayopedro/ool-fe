@@ -3,6 +3,7 @@ import {
   initializeFaro,
   TransportItemType,
   type TransportItem,
+  VERSION,
 } from '@grafana/faro-web-sdk';
 
 const MAX_ERRORS = 10;
@@ -71,7 +72,10 @@ export function startBrowserTelemetry(
       for (const item of Array.isArray(input) ? input : [input]) {
         if (stopped) return;
         const timestamp = new Date().toISOString();
-        const meta = { app: { name: 'ool-fe', environment } };
+        const meta = {
+          app: { name: 'ool-fe', environment },
+          sdk: { name: 'faro-web', version: VERSION },
+        };
         let body: object;
 
         if (
