@@ -37,8 +37,8 @@ export function ChildInviter({
       <p>
         <strong>Give {child.firstName} their own account</strong>
         <small>
-          We’ll email them a link to choose a password. Their birthday moves to their new profile,
-          and they come off yours.
+          We’ll email them a link to choose a password. Their birthday goes on their new profile,
+          and they stay in your family.
         </small>
       </p>
       <label>
