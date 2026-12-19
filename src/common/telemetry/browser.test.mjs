@@ -98,7 +98,10 @@ test('exports allowlisted Faro signals without sensitive event data or metadata'
       assert.deepEqual(request.body.meta.app, { name: 'ool-fe', environment: 'staging' });
       assert.equal(request.body.meta.sdk.name, 'faro-web');
       assert.match(request.body.meta.sdk.version, /^\d+\.\d+\.\d+/);
-      assert.deepEqual(Object.keys(request.body.meta).sort(), ['app', 'sdk']);
+      assert.deepEqual(Object.keys(request.body.meta).sort(), ['app', 'sdk', 'session']);
+      assert.match(request.body.meta.session.id, /^\w{10}$/);
+      assert.equal(request.headers['x-faro-session-id'], request.body.meta.session.id);
+      assert.equal(request.body.meta.session.id, endpoint.requests[0].body.meta.session.id);
       assert.deepEqual(
         Object.keys(request.body).sort(),
         request.body.events ? ['events', 'meta'] : ['measurements', 'meta'],
