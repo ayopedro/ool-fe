@@ -4,7 +4,7 @@ import { RouteMeta } from '../../common/seo/RouteMeta';
 import { SiteBanner } from '../../common/layouts/SiteBanner';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { ArrowRight, Play } from 'lucide-react';
-import { church } from '../../common/data/site';
+import { useChurchProfile } from '../../common/settings/churchProfile';
 import { churchLogo, churchLogoAlt, oasisLogoWhite } from '../../common/data/homeContent';
 import { useContent } from '../../common/content/ContentContext';
 import { SiteNavigation } from './SiteNavigation';
@@ -13,6 +13,7 @@ import { useSiteMotion } from '../hooks/useSiteMotion';
 import './SiteMotion.css';
 
 export function SiteLayout() {
+  const church = useChurchProfile();
   const { pathname } = useLocation();
   const main = useRef<HTMLElement>(null);
   useSiteMotion(main, pathname);
@@ -63,7 +64,7 @@ export function SiteLayout() {
             <div className="footer-contact">
               <h2>Find us</h2>
               <strong>
-                {church.name}, {church.location}
+                {church.name}, {church.town}
               </strong>
               <address>{church.address}</address>
               <ChurchPhoneLink />
@@ -99,7 +100,8 @@ export function SiteLayout() {
               <img src={oasisLogoWhite} alt="" width="120" height="60" />
             </Link>
             <p>
-              A parish of The Redeemed Christian Church of God · Est. {church.since} ·{' '}
+              A parish of The Redeemed Christian Church of God ·{' '}
+              {church.foundedYear ? `Est. ${church.foundedYear} · ` : ''}
               <Link to="/login">Sign in to Oasis Connect</Link> ·{' '}
               <Link to="/privacy">Privacy policy</Link> · <Link to="/terms">Terms of use</Link>
             </p>

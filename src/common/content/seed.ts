@@ -1,4 +1,5 @@
-import { services } from '../data/site';
+import { fallbackProfile } from '../data/site';
+import { profileServices } from './profileServices';
 import type { Content } from './schema';
 
 export const initialContent: Content = {
@@ -23,12 +24,5 @@ export const initialContent: Content = {
   messages: [],
   groups: [],
   departments: [],
-  services: services.map((service, index) => ({
-    id: `service-${index + 1}`,
-    name: service.name,
-    day: service.day,
-    times: service.times.join('\n'),
-    where: service.where,
-    online: service.online.join('\n'),
-  })),
+  services: profileServices(fallbackProfile),
 };

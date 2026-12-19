@@ -1,10 +1,11 @@
-import { church } from '../../../common/data/site';
+import { fallbackProfile } from '../../../common/data/site';
+import { useChurchProfile } from '../../../common/settings/churchProfile';
 import { Section } from '../../pages/LegalPage';
-
-const EMAIL = church.email;
 
 /** Posts, giving, church content and the service itself. */
 export function TermsService() {
+  const church = useChurchProfile();
+  const EMAIL = church.email || fallbackProfile.email;
   return (
     <>
       <Section id="what-you-post" title="What you post">

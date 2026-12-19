@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
-import { church } from '../../../common/data/site';
+import { fallbackProfile } from '../../../common/data/site';
+import { useChurchProfile } from '../../../common/settings/churchProfile';
 import { Section } from '../../pages/LegalPage';
-
-const EMAIL = church.email;
 
 /** Your rights, keeping information safe, and how to reach us. */
 export function PrivacyRights() {
+  const church = useChurchProfile();
+  const EMAIL = church.email || fallbackProfile.email;
   return (
     <>
       <Section id="your-choices" title="Your choices and rights">
@@ -96,7 +97,7 @@ export function PrivacyRights() {
 
       <Section id="contact" title="Contact us">
         <address className="privacy-contact">
-          {church.name}, {church.location}
+          {church.name}, {church.town}
           <br />
           {church.address}
           <br />
