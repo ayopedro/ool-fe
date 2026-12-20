@@ -347,7 +347,7 @@ test('member navigation exposes existing destinations without staff-only links',
   ]) {
     assert.ok(!navigation.includes(`href="${path}"`), path);
   }
-  assert.match(navigation, /href="\/"[^>]*>Visit the website/);
+  assert.match(navigation, /href="\/"[^>]*>(?:(?!<\/a>).)*Visit the website/);
   for (const path of destinations) {
     assert.ok(navigation.includes(`href="${path}"`), path);
     const page = renderToStaticMarkup(
