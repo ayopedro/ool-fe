@@ -54,6 +54,25 @@ export function monthTitle(month: string) {
   }).format(new Date(Date.UTC(year, value - 1, 1)));
 }
 
+/** The months from one month (YYYY-MM) for a count of months. */
+export function monthsFrom(month: string, count: number) {
+  return Array.from({ length: Math.max(1, count) }, (_, index) => addMonths(month, index));
+}
+
+/** "March 2027", "March to May 2027" or "December 2026 to February 2027". */
+export function monthsTitle(months: string[]) {
+  const first = months[0];
+  const last = months[months.length - 1];
+  if (first === last) return monthTitle(first);
+  const name = (month: string) =>
+    new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' }).format(
+      new Date(`${month}-01T00:00:00Z`),
+    );
+  return first.slice(0, 4) === last.slice(0, 4)
+    ? `${name(first)} to ${monthTitle(last)}`
+    : `${monthTitle(first)} to ${monthTitle(last)}`;
+}
+
 export function dayTitle(day: string) {
   return new Intl.DateTimeFormat('en-GB', {
     weekday: 'long',

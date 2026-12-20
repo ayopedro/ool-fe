@@ -7,8 +7,11 @@ export type RosterAssignment = {
   name?: string;
 };
 export type Roster = {
+  /** A month (YYYY-MM), or a span of months (YYYY-MM..YYYY-MM). */
   month: string;
   exists: boolean;
+  /** The months it covers, and which already had a rota. */
+  months?: { month: string; exists: boolean }[];
   roles: string[];
   dates: string[];
   notes: string | null;
@@ -18,6 +21,13 @@ export type Roster = {
 
 /** The department, group or house fellowship a rota belongs to. */
 export type RosterTeam = { kind: 'departments' | 'groups' | 'fellowships'; id: string };
+
+/** The API's name for a run of months: "2027-03", or "2027-03..2027-05". */
+export function rotaSpan(months: string[]) {
+  const first = months[0];
+  const last = months[months.length - 1];
+  return first === last ? first : `${first}..${last}`;
+}
 
 const path = (team: RosterTeam, month: string) =>
   `${team.kind}/${encodeURIComponent(team.id)}/rosters/${encodeURIComponent(month)}`;

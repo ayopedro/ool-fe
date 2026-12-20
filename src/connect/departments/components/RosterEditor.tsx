@@ -11,13 +11,19 @@ import { RosterGrid } from './RosterGrid';
 import { useConfirmation } from '../../../common/components/useConfirmation';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { monthTitle } from '../../../common/calendar/month';
+import { monthTitle, monthsFrom, monthsTitle } from '../../../common/calendar/month';
 import { errorMessage } from '../../../common/lib/errors';
 import { Trash2 } from 'lucide-react';
+
+/** How many months a leader can plan at once. */
+const SPANS = [1, 2, 3, 6];
 
 export function RosterEditor({
   team,
   roster,
+  months,
+  count,
+  onCount,
   members,
   canDelete,
   onClose,
@@ -26,6 +32,10 @@ export function RosterEditor({
 }: {
   team: RosterTeam;
   roster: Roster;
+  /** The months being planned, the first of them the one on show. */
+  months: string[];
+  count: number;
+  onCount: (count: number) => void;
   members: Member[];
   canDelete: boolean;
   onClose: () => void;
@@ -41,6 +51,26 @@ export function RosterEditor({
   const [notes, setNotes] = useState(roster.notes ?? '');
   const [notify, setNotify] = useState(true);
   const [busy, setBusy] = useState(false);
+  const snapshot = (value: {
+    roles: string[];
+    dates: string[];
+    slots: Map<string, string>;
+    notes: string;
+  }) => JSON.stringify([value.roles, value.dates, [...value.slots].sort(), value.notes.trim()]);
+  const [initial] = useState(() => snapshot({ roles, dates, slots, notes }));
+  const title = monthsTitle(months);
+
+  async function changeCount(next: number) {
+    if (
+      snapshot({ roles, dates, slots, notes }) !== initial &&
+      !(await confirm({
+        message: 'Plan a different number of months? The changes you have made here will be lost.',
+        confirmLabel: 'Change months',
+      }))
+    )
+      return;
+    onCount(next);
+  }
 
   async function save() {
     if (busy) return;
@@ -64,9 +94,9 @@ export function RosterEditor({
         notify,
       });
       toast.success(
-        notify && assignments.length
-          ? 'Rota saved. Everyone on it has been told their duties.'
-          : 'Rota saved.',
+        `${months.length > 1 ? `Rota for ${title} saved.` : 'Rota saved.'}${
+          notify && assignments.length ? ' Everyone on it has been told their duties.' : ''
+        }`,
       );
       onSaved(saved);
     } catch (failure) {
@@ -80,7 +110,7 @@ export function RosterEditor({
     if (
       busy ||
       !(await confirm({
-        message: `Delete the rota for ${monthTitle(roster.month)}?`,
+        message: `Delete the rota for ${title}?`,
         confirmLabel: 'Delete rota',
       }))
     )
@@ -99,8 +129,31 @@ export function RosterEditor({
 
   return (
     <div className="dept-roster-editor">
+      <label className="dept-roster-span">
+        Plan for
+        <select
+          value={count}
+          disabled={busy}
+          onChange={(event) => {
+            void changeCount(Number(event.target.value));
+          }}
+        >
+          {SPANS.map((option) => (
+            <option key={option} value={option}>
+              {option === 1
+                ? `${monthsTitle(months.slice(0, 1))} only`
+                : `${option} months, to ${monthTitle(monthsFrom(months[0], option)[option - 1])}`}
+            </option>
+          ))}
+        </select>
+      </label>
+      {months.length > 1 && (roster.months ?? []).some((item) => item.exists) && (
+        <p className="dept-roster-hint">
+          Months that already have a rota show it here. Saving updates every month in {title}.
+        </p>
+      )}
       <RosterSetup
-        month={roster.month}
+        months={months}
         roles={roles}
         onRoles={setRoles}
         dates={dates}
@@ -113,6 +166,7 @@ export function RosterEditor({
           members={members}
           slots={slots}
           onSlots={setSlots}
+          byMonth={months.length > 1}
         />
       )}
       {!members.length && (
@@ -155,7 +209,7 @@ export function RosterEditor({
             }}
           >
             <Trash2 size={14} aria-hidden="true" />
-            Delete rota
+            {months.length > 1 ? 'Delete these rotas' : 'Delete rota'}
           </button>
         )}
         <button type="button" className="btn btn-small btn-ghost" disabled={busy} onClick={onClose}>
