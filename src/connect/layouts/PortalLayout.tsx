@@ -46,6 +46,21 @@ export function PortalLayout() {
           </Link>
           <button
             type="button"
+            className="member-fold-toggle"
+            aria-expanded={!folded}
+            aria-controls="member-navigation"
+            aria-label={folded ? 'Expand menu' : 'Collapse menu'}
+            title={folded ? 'Expand menu' : 'Collapse menu'}
+            onClick={toggleFold}
+          >
+            {folded ? (
+              <PanelLeftOpen size={19} aria-hidden="true" />
+            ) : (
+              <PanelLeftClose size={19} aria-hidden="true" />
+            )}
+          </button>
+          <button
+            type="button"
             className="member-menu-toggle"
             aria-expanded={menuOpen}
             aria-controls="member-navigation"
@@ -56,21 +71,6 @@ export function PortalLayout() {
           </button>
         </div>
         <PortalNavigation open={menuOpen} folded={folded} onNavigate={closeMenu} />
-        <button
-          type="button"
-          className="member-fold-toggle"
-          aria-expanded={!folded}
-          aria-controls="member-navigation"
-          title={folded ? 'Expand menu' : undefined}
-          onClick={toggleFold}
-        >
-          {folded ? (
-            <PanelLeftOpen size={19} aria-hidden="true" />
-          ) : (
-            <PanelLeftClose size={19} aria-hidden="true" />
-          )}
-          <span className="member-nav-label">{folded ? 'Expand menu' : 'Collapse menu'}</span>
-        </button>
       </aside>
       <div className="member-workspace">
         <PortalTopbar onNavigate={closeMenu} />
