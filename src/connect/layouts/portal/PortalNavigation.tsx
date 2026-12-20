@@ -9,10 +9,14 @@ import {
   CircleUserRound,
   Contact,
   Gift,
+  Globe,
   HandCoins,
   HandHeart,
+  HeartHandshake,
   Home,
   House,
+  Library,
+  LockKeyhole,
   MessageCircleQuestion,
   MessageSquareHeart,
   Newspaper,
@@ -24,7 +28,12 @@ import { hasAdminScope } from '../../../common/auth/permissions';
 import { useQuestionAccess } from '../../../common/questions/queries';
 import { usePrayerAccess } from '../../prayer/queries';
 
-type Props = { open: boolean; onNavigate: () => void };
+type Props = {
+  open: boolean;
+  /** Showing only the icons: each link's name shows when hovered. */
+  folded?: boolean;
+  onNavigate: () => void;
+};
 
 const community = [
   { to: '/portal/groups', icon: UsersRound, label: 'Groups' },
@@ -36,7 +45,7 @@ const community = [
 ];
 
 /** The portal's sidebar links. Each staff link stays hidden when access can't be checked. */
-export function PortalNavigation({ open, onNavigate }: Props) {
+export function PortalNavigation({ open, folded = false, onNavigate }: Props) {
   const { user, loading } = useAuth();
   const userId = loading ? undefined : user?.id;
   const prayerAccess = usePrayerAccess(userId).data;
@@ -52,86 +61,147 @@ export function PortalNavigation({ open, onNavigate }: Props) {
       {!loading && user && (
         <>
           <p>Community</p>
-          <NavLink to="/portal" end onClick={onNavigate}>
+          <NavLink title={folded ? 'My feed' : undefined} to="/portal" end onClick={onNavigate}>
             <House size={19} aria-hidden="true" />
-            My feed
+            <span className="member-nav-label">My feed</span>
           </NavLink>
-          <NavLink to="/portal/calendar" onClick={onNavigate}>
+          <NavLink
+            title={folded ? 'Calendar' : undefined}
+            to="/portal/calendar"
+            onClick={onNavigate}
+          >
             <CalendarDays size={19} aria-hidden="true" />
-            Calendar
+            <span className="member-nav-label">Calendar</span>
           </NavLink>
           {(user.role === 'member' || user.role === 'worker' || user.role === 'admin') && (
-            <NavLink to="/portal/people" onClick={onNavigate}>
+            <NavLink title={folded ? 'People' : undefined} to="/portal/people" onClick={onNavigate}>
               <Contact size={19} aria-hidden="true" />
-              People
+              <span className="member-nav-label">People</span>
             </NavLink>
           )}
           {community.map(({ to, icon: Icon, label }) => (
-            <NavLink key={to} to={to} onClick={onNavigate}>
+            <NavLink title={folded ? label : undefined} key={to} to={to} onClick={onNavigate}>
               <Icon size={19} aria-hidden="true" />
-              {label}
+              <span className="member-nav-label">{label}</span>
             </NavLink>
           ))}
           <p>Care &amp; sharing</p>
-          <NavLink to="/portal/testimony" onClick={onNavigate}>
+          <NavLink
+            title={folded ? 'Share a testimony' : undefined}
+            to="/portal/testimony"
+            onClick={onNavigate}
+          >
             <MessageSquareHeart size={19} aria-hidden="true" />
-            Share a testimony
+            <span className="member-nav-label">Share a testimony</span>
           </NavLink>
-          <NavLink to="/portal/recognition-feedback" onClick={onNavigate}>
+          <NavLink
+            title={folded ? 'Recognition & feedback' : undefined}
+            to="/portal/recognition-feedback"
+            onClick={onNavigate}
+          >
             <Award size={19} aria-hidden="true" />
-            Recognition &amp; feedback
+            <span className="member-nav-label">Recognition &amp; feedback</span>
           </NavLink>
           {prayerAccess?.canView && (
-            <NavLink to="/portal/prayer-wall" onClick={onNavigate}>
+            <NavLink
+              title={folded ? 'Prayer wall' : undefined}
+              to="/portal/prayer-wall"
+              onClick={onNavigate}
+            >
               <HandHeart size={19} aria-hidden="true" />
-              Prayer wall
+              <span className="member-nav-label">Prayer wall</span>
             </NavLink>
           )}
-          <NavLink to="/portal/ask" onClick={onNavigate}>
+          <NavLink
+            title={folded ? 'Ask a question' : undefined}
+            to="/portal/ask"
+            onClick={onNavigate}
+          >
             <MessageCircleQuestion size={19} aria-hidden="true" />
-            Ask a question
+            <span className="member-nav-label">Ask a question</span>
           </NavLink>
-          <NavLink to="/portal/give" onClick={onNavigate}>
+          <NavLink
+            title={folded ? 'Give offering' : undefined}
+            to="/portal/give"
+            onClick={onNavigate}
+          >
             <Gift size={19} aria-hidden="true" />
-            Give offering
+            <span className="member-nav-label">Give offering</span>
           </NavLink>
-          <NavLink to="/portal/help-bank" onClick={onNavigate}>
+          <NavLink
+            title={folded ? 'Help Bank' : undefined}
+            to="/portal/help-bank"
+            onClick={onNavigate}
+          >
             <HandCoins size={19} aria-hidden="true" />
-            Help Bank
+            <span className="member-nav-label">Help Bank</span>
           </NavLink>
-          <Link to="/bulletins" onClick={onNavigate}>
+          <Link
+            title={folded ? 'Sunday bulletins' : undefined}
+            to="/bulletins"
+            onClick={onNavigate}
+          >
             <Newspaper size={19} aria-hidden="true" />
-            Sunday bulletins
+            <span className="member-nav-label">Sunday bulletins</span>
           </Link>
           <p>Account</p>
-          <NavLink to="/portal/notifications" onClick={onNavigate}>
+          <NavLink
+            title={folded ? 'Notifications' : undefined}
+            to="/portal/notifications"
+            onClick={onNavigate}
+          >
             <Bell size={19} aria-hidden="true" />
-            Notifications
+            <span className="member-nav-label">Notifications</span>
           </NavLink>
-          <NavLink to="/portal/profile" onClick={onNavigate}>
+          <NavLink
+            title={folded ? 'Profile & settings' : undefined}
+            to="/portal/profile"
+            onClick={onNavigate}
+          >
             <CircleUserRound size={19} aria-hidden="true" />
-            Profile &amp; settings
+            <span className="member-nav-label">Profile &amp; settings</span>
           </NavLink>
         </>
       )}
       {!loading && (counselling || feedback || answersQuestions) && <p>Staff</p>}
       {!loading && answersQuestions && (
-        <NavLink to="/portal/question-bank" onClick={onNavigate}>
-          Question bank
+        <NavLink
+          title={folded ? 'Question bank' : undefined}
+          to="/portal/question-bank"
+          onClick={onNavigate}
+        >
+          <Library size={19} aria-hidden="true" />
+          <span className="member-nav-label">Question bank</span>
         </NavLink>
       )}
       {!loading && counselling && (
-        <NavLink to="/portal/counselling" onClick={onNavigate}>
-          Counselling requests
+        <NavLink
+          title={folded ? 'Counselling requests' : undefined}
+          to="/portal/counselling"
+          onClick={onNavigate}
+        >
+          <HeartHandshake size={19} aria-hidden="true" />
+          <span className="member-nav-label">Counselling requests</span>
         </NavLink>
       )}
       {!loading && feedback && (
-        <NavLink to="/portal/feedback" onClick={onNavigate}>
-          Private feedback
+        <NavLink
+          title={folded ? 'Private feedback' : undefined}
+          to="/portal/feedback"
+          onClick={onNavigate}
+        >
+          <LockKeyhole size={19} aria-hidden="true" />
+          <span className="member-nav-label">Private feedback</span>
         </NavLink>
       )}
-      <Link className="member-website-link" to="/" onClick={onNavigate}>
-        Visit the website →
+      <Link
+        title={folded ? 'Visit the website' : undefined}
+        className="member-website-link"
+        to="/"
+        onClick={onNavigate}
+      >
+        <Globe size={19} aria-hidden="true" />
+        <span className="member-nav-label">Visit the website →</span>
       </Link>
     </nav>
   );
