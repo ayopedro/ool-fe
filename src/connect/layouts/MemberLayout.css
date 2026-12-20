@@ -1,6 +1,6 @@
 .member-shell {
   display: grid;
-  grid-template-columns: 15.5rem minmax(0, 1fr);
+  grid-template-columns: 16.5rem minmax(0, 1fr);
   background: #f6f5f7;
 }
 .member-sidebar {
@@ -18,10 +18,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0 0.4rem 1.7rem;
+  gap: 0.25rem;
+  padding: 0 0 1.7rem 0.25rem;
 }
 .member-sidebar .portal-brand {
+  min-width: 0;
+  gap: 0.6rem;
   font-size: 0.9rem;
 }
 .member-navigation {
@@ -64,30 +66,28 @@
   display: none;
 }
 .member-fold-toggle {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 2.8rem;
-  margin-top: auto;
-  padding: 0.6rem 0.75rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-right: -0.4rem;
+  padding: 0;
   border: 0;
-  border-top: 1px solid #eae4ed;
-  border-radius: 0;
+  border-radius: 0.55rem;
   background: none;
   color: #544762;
-  font: 700 0.92rem var(--sans);
-  text-align: left;
   cursor: pointer;
 }
 .member-fold-toggle:hover {
+  background: #f4f0f7;
   color: #2a0b5d;
 }
 .member-fold-toggle:focus-visible {
   outline: 2px solid #3c1076;
   outline-offset: 2px;
 }
-.member-navigation a svg,
-.member-fold-toggle svg {
+.member-navigation a svg {
   flex-shrink: 0;
 }
 /* Folded to its icons on tablets and up, by default between 801px and 1199px or by choice. */
@@ -99,7 +99,9 @@
     padding: 1.25rem 0.6rem;
   }
   .is-folded .member-sidebar-top {
+    flex-direction: column;
     justify-content: center;
+    gap: 0.6rem;
     padding: 0 0 1.25rem;
   }
   .is-folded .member-sidebar .portal-brand {
@@ -124,8 +126,7 @@
     overflow: hidden;
     border-top: 1px solid #eae4ed;
   }
-  .is-folded .member-navigation a,
-  .is-folded .member-fold-toggle {
+  .is-folded .member-navigation a {
     justify-content: center;
     padding: 0.6rem;
   }
