@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 import { RouteMeta } from '../../common/seo/RouteMeta';
 import { SiteBanner } from '../../common/layouts/SiteBanner';
 import { churchLogo } from '../../common/data/homeContent';
@@ -14,11 +14,13 @@ import { useOwnProfile } from '../../common/members/queries';
 import { needsAbout } from '../members/welcomeAbout';
 import { PortalNavigation } from './portal/PortalNavigation';
 import { PortalTopbar } from './portal/PortalTopbar';
+import { useSidebarFold } from './portal/useSidebarFold';
 import './MemberLayout.css';
 
 export function PortalLayout() {
   usePageVisits();
   const [menuOpen, setMenuOpen] = useState(false);
+  const { folded, toggle: toggleFold } = useSidebarFold();
   const { user } = useAuth();
   const { pathname } = useLocation();
   const closeMenu = () => setMenuOpen(false);
@@ -30,13 +32,13 @@ export function PortalLayout() {
   const checking = onboarded && me.isPending && pathname !== '/portal/delete-account';
 
   return (
-    <div className="portal portal-member member-shell">
+    <div className={`portal portal-member member-shell${folded ? ' is-folded' : ''}`}>
       <a className="skip-link" href="#main-content">
         Skip to main content
       </a>
       <aside className="member-sidebar">
         <div className="member-sidebar-top">
-          <Link to="/" className="brand portal-brand">
+          <Link to="/" className="brand portal-brand" title={folded ? 'Oasis Connect' : undefined}>
             <img className="brand-logo" src={churchLogo} alt="" />
             <span>
               Oasis Connect<small>Oasis of Life community</small>
@@ -53,7 +55,22 @@ export function PortalLayout() {
             {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
           </button>
         </div>
-        <PortalNavigation open={menuOpen} onNavigate={closeMenu} />
+        <PortalNavigation open={menuOpen} folded={folded} onNavigate={closeMenu} />
+        <button
+          type="button"
+          className="member-fold-toggle"
+          aria-expanded={!folded}
+          aria-controls="member-navigation"
+          title={folded ? 'Expand menu' : undefined}
+          onClick={toggleFold}
+        >
+          {folded ? (
+            <PanelLeftOpen size={19} aria-hidden="true" />
+          ) : (
+            <PanelLeftClose size={19} aria-hidden="true" />
+          )}
+          <span className="member-nav-label">{folded ? 'Expand menu' : 'Collapse menu'}</span>
+        </button>
       </aside>
       <div className="member-workspace">
         <PortalTopbar onNavigate={closeMenu} />
