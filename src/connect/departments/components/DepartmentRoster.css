@@ -129,6 +129,7 @@
 .dept-roster-setup {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  align-items: start;
   gap: 1rem;
 }
 .dept-roster-setup fieldset {
@@ -139,6 +140,8 @@
   border: 1px solid #eee9f1;
   border-radius: 0.8rem;
   background: #faf8fb;
+  /* Keep chips and the add row their own height, whatever the other box's size. */
+  align-content: start;
 }
 .dept-roster-setup legend {
   padding: 0 0.3rem;
@@ -182,6 +185,7 @@
 }
 .dept-roster-add {
   display: flex;
+  align-items: center;
   gap: 0.4rem;
 }
 .dept-roster-add input {
