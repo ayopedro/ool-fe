@@ -8,12 +8,13 @@ import type { RosterTeam } from '../../../common/departments/roster';
 import './DepartmentRoster.css';
 import type { Member } from '../rosterFormat';
 import { RosterTable } from './RosterTable';
-import { RosterEditor } from './RosterEditor';
+import { RosterPlanner } from './RosterPlanner';
 import { useRoster } from '../../../common/departments/queries';
 
 /**
- * A department's, group's or house fellowship's monthly duty rota: dates down the side, roles across the top, a
- * person in each slot. Members see it (their own duties highlighted); the leader plans it.
+ * A department's, group's or house fellowship's duty rota, shown a month at a time: dates down the side, roles
+ * across the top, a person in each slot. Members see it (their own duties highlighted); the leader plans it, for
+ * one month or several at once.
  */
 export function DepartmentRoster({
   team,
@@ -35,7 +36,7 @@ export function DepartmentRoster({
   const [month, setMonth] = useState(localToday().slice(0, 7));
   const { kind, id } = team;
   const section = useRef<HTMLElement>(null);
-  const { data: roster, setData: setRoster, error, reload, query } = useRoster(kind, id, month);
+  const { data: roster, error, reload, query } = useRoster(kind, id, month);
   const loading = query.isPending;
   if (!canManage && !loading && roster && !roster.exists && !editing) return null;
 
@@ -83,8 +84,8 @@ export function DepartmentRoster({
           <p>
             {canManage
               ? team.kind === 'fellowships'
-                ? 'Plan who hosts on each meeting day this month.'
-                : 'Plan who serves when for this month.'
+                ? 'Plan who hosts on each meeting day, for this month or the next few.'
+                : 'Plan who serves when, for this month or the next few.'
               : 'The rota will appear here once it has been planned.'}
           </p>
           {canManage && (
@@ -94,31 +95,23 @@ export function DepartmentRoster({
           )}
         </div>
       )}
-      {roster && (
-        <Modal
-          open={editing}
-          size="large"
-          title={`Plan the rota for ${monthTitle(month)}`}
-          onClose={() => onEditingChange(false)}
-        >
-          <RosterEditor
-            key={`${month}:${roster.updatedAt ?? 'new'}`}
+      <Modal
+        open={editing}
+        size="large"
+        title={team.kind === 'fellowships' ? 'Plan the hosting rota' : 'Plan the rota'}
+        onClose={() => onEditingChange(false)}
+      >
+        {editing && (
+          <RosterPlanner
             team={team}
-            roster={roster}
+            month={month}
             members={members}
             canDelete={canDelete}
             onClose={() => onEditingChange(false)}
-            onSaved={(saved) => {
-              setRoster(saved);
-              onEditingChange(false);
-            }}
-            onDeleted={() => {
-              onEditingChange(false);
-              reload();
-            }}
+            onDone={() => onEditingChange(false)}
           />
-        </Modal>
-      )}
+        )}
+      </Modal>
     </section>
   );
 }

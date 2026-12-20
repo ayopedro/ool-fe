@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Plus } from 'lucide-react';
-import { monthTitle } from '../../../common/calendar/month';
+import { monthsTitle } from '../../../common/calendar/month';
 import { shortDate } from '../rosterFormat';
 import { RosterChips } from './RosterChips';
 
 type Props = {
-  month: string;
+  /** The months the rota covers. */
+  months: string[];
   roles: string[];
   onRoles: (roles: string[]) => void;
   dates: string[];
@@ -14,7 +15,7 @@ type Props = {
 };
 
 /** The roles a rota fills and the dates it covers. */
-export function RosterSetup({ month, roles, onRoles, dates, onDates }: Props) {
+export function RosterSetup({ months, roles, onRoles, dates, onDates }: Props) {
   const [newRole, setNewRole] = useState('');
   const [newDate, setNewDate] = useState('');
 
@@ -31,8 +32,8 @@ export function RosterSetup({ month, roles, onRoles, dates, onDates }: Props) {
 
   function addDate() {
     if (!newDate) return;
-    if (!newDate.startsWith(month)) {
-      toast.error(`Choose a date in ${monthTitle(month)}.`);
+    if (!months.includes(newDate.slice(0, 7))) {
+      toast.error(`Choose a date in ${monthsTitle(months)}.`);
       return;
     }
     onDates([...new Set([...dates, newDate])].sort());
@@ -73,8 +74,8 @@ export function RosterSetup({ month, roles, onRoles, dates, onDates }: Props) {
         <input
           type="date"
           value={newDate}
-          min={`${month}-01`}
-          max={`${month}-31`}
+          min={`${months[0]}-01`}
+          max={`${months[months.length - 1]}-31`}
           aria-label="Another date"
           onChange={(event) => setNewDate(event.target.value)}
         />

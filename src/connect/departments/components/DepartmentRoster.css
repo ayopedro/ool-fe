@@ -188,6 +188,39 @@
   flex: 1;
   min-width: 0;
 }
+.dept-roster-span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.dept-roster-span select {
+  flex: 1 1 16rem;
+  max-width: 24rem;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #d8cfe4;
+  border-radius: 10px;
+  background: #fff;
+  color: #281d3d;
+  font: inherit;
+  font-weight: 600;
+}
+.dept-roster-hint {
+  margin: 0;
+  color: #6e6377;
+  font-size: 0.85rem;
+}
+.dept-roster-table .dept-roster-month-row th {
+  padding-top: 0.9rem;
+  background: #f4effa;
+  color: #3c1076;
+  font-family: 'Sora', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
 .dept-roster-notes-field {
   display: grid;
   gap: 0.3rem;

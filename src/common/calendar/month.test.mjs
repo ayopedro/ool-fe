@@ -62,3 +62,10 @@ test('occursOn matches the API repeat rules', () => {
   assert.equal(repeat.occursOn(lastSunday, '2027-02-21'), false);
   assert.equal(repeat.occursOn({ date: '2026-12-06' }, '2026-12-06'), false);
 });
+
+test('rota spans list their months and read as one title', () => {
+  assert.deepEqual(month.monthsFrom('2026-11', 3), ['2026-11', '2026-12', '2027-01']);
+  assert.equal(month.monthsTitle(['2027-03']), 'March 2027');
+  assert.equal(month.monthsTitle(['2027-03', '2027-04', '2027-05']), 'March to May 2027');
+  assert.equal(month.monthsTitle(['2026-12', '2027-01']), 'December 2026 to January 2027');
+});
