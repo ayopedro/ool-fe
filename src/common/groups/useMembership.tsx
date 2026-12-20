@@ -16,8 +16,11 @@ export type MembershipStatus = 'member' | 'pending' | 'none';
 export function useMembership(kind: 'groups' | 'departments', id: string) {
   const { user, loading, request } = useAuth();
   const owner = kind === 'groups' ? 'group' : 'department';
+  // Its own key: useMyMemberships caches a different shape under ['memberships', kind, userId], and
+  // reading that here left the page "Checking membership…" until a reload. Invalidating
+  // ['memberships', kind] still refreshes both.
   const membership = useLoad(
-    ['memberships', kind, user?.id],
+    ['memberships', kind, user?.id, 'status'],
     () =>
       Promise.all([
         request<{ id: string }[]>(`${kind}/mine`),
