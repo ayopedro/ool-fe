@@ -90,6 +90,8 @@
 .overview-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Wide panels can leave a gap at a row's end; a narrower one further down fills it. */
+  grid-auto-flow: row dense;
   gap: 1rem;
 }
 .overview-span-2 {
