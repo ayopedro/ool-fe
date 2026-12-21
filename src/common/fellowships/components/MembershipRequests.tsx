@@ -11,11 +11,14 @@ export function MembershipRequests({
   fellowshipId,
   note,
   onChange,
+  showEmpty = false,
 }: {
   fellowshipId: string;
   /** Why someone other than the leader is seeing these. */
   note: string | null;
   onChange: (update: (current: Fellowship) => Fellowship) => void;
+  /** Say so when there are none, rather than showing nothing (in a tab of its own). */
+  showEmpty?: boolean;
 }) {
   const pending = useMembershipRequests(fellowshipId, true);
   const requests = pending.data ?? [];
@@ -39,7 +42,8 @@ export function MembershipRequests({
     }
   }
 
-  if (requests.length === 0 && !loading && !pending.error) return null;
+  if (requests.length === 0 && !loading && !pending.error)
+    return showEmpty ? <p className="muted">No one is waiting to join right now.</p> : null;
   return (
     <section className="fellowship-requests" aria-labelledby="fellowship-requests-title">
       <h2 id="fellowship-requests-title">

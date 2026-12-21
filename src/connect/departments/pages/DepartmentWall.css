@@ -449,3 +449,17 @@
   font-size: 0.72rem;
   font-weight: 800;
 }
+
+/* A house fellowship's tabs, under its heading. */
+.fellowship-tabs {
+  display: grid;
+  max-width: 70rem;
+}
+.fellowship-tabs .dept-wall-tabs {
+  margin-top: 2rem;
+}
+.fellowship-tabs .fellowship-wall,
+.fellowship-tabs .fellowship-requests {
+  max-width: none;
+  padding-top: 0;
+}

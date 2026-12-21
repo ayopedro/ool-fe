@@ -1,19 +1,39 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { ClipboardList, MessageCircle, UserCog, UserPlus, Users } from 'lucide-react';
 import { hasAdminScope } from '../../../common/auth/permissions';
 import { useAuth } from '../../../common/auth/useAuth';
+import { Loading } from '../../../common/components/Loading';
 import { listFellowshipMembers } from '../../../common/fellowships/api/fellowships';
-import type { Fellowship } from '../../../common/fellowships/api/types';
+import { FellowshipWall } from '../../../common/fellowships/components/FellowshipWall';
+import { MembershipRequests } from '../../../common/fellowships/components/MembershipRequests';
+import { leaderName } from '../../../common/fellowships/format';
+import type { FellowshipBodyProps } from '../../../common/fellowships/pages/FellowshipDetail';
 import { hasPermission } from '../../../common/teams/helpers';
 import { TeamHelpersPanel } from '../../../common/teams/components/TeamHelpersPanel';
 import { DepartmentRoster } from '../../departments/components/DepartmentRoster';
+import { TeamMembers } from '../../departments/components/TeamMembers';
+import '../../departments/pages/DepartmentWall.css';
+
+type Tab = 'wall' | 'rota' | 'members' | 'requests' | 'helpers';
 
 /**
- * What the members of a house fellowship see in the portal: its hosting rota, planned by the
- * leader or whoever they hand it to, and for the leader, who helps them run it.
+ * A house fellowship in the portal, in tabs like a department's: its wall, hosting rota and
+ * members for those in it, join requests for the leader and those helping, and helpers for the
+ * leader. Anyone else sees the wall alone.
  */
-export function FellowshipTools({ fellowship }: { fellowship: Fellowship }) {
+export function FellowshipTools({
+  fellowship,
+  canPost,
+  canModerate,
+  canReview,
+  reviewNote,
+  onChange,
+}: FellowshipBodyProps) {
   const { user } = useAuth();
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState<Tab>(() => (params.get('tab') as Tab | null) ?? 'wall');
   const [editing, setEditing] = useState(false);
   const membership = fellowship.currentUserMembershipState;
   const isLeader = membership === 'LEADER';
@@ -21,27 +41,97 @@ export function FellowshipTools({ fellowship }: { fellowship: Fellowship }) {
   const canManage = isLeader || isManager;
   const canPlan = canManage || hasPermission({ permissions: fellowship.myPermissions }, 'ROTA');
   const canSee = canManage || membership === 'MEMBER';
-  // Only those who plan the rota pick hosts from the member list.
   const members = useQuery({
     queryKey: ['fellowships', fellowship.id, 'members'],
-    enabled: canPlan,
+    enabled: canSee,
     queryFn: () => listFellowshipMembers(fellowship.id),
   });
-  if (!canSee) return null;
+  const tabs: { key: Tab; label: string; icon: typeof Users }[] = [
+    { key: 'wall', label: 'Fellowship wall', icon: MessageCircle },
+    ...(canSee
+      ? [
+          { key: 'rota' as const, label: 'Hosting rota', icon: ClipboardList },
+          { key: 'members' as const, label: 'Members', icon: Users },
+        ]
+      : []),
+    ...(canReview ? [{ key: 'requests' as const, label: 'Join requests', icon: UserPlus }] : []),
+    ...(canManage ? [{ key: 'helpers' as const, label: 'Helpers', icon: UserCog }] : []),
+  ];
+  // A link can open a tab the viewer doesn't have (say, a request they already answered).
+  const active = tabs.some((item) => item.key === tab) ? tab : 'wall';
+  const wall = (
+    <FellowshipWall fellowshipId={fellowship.id} canPost={canPost} canModerate={canModerate} />
+  );
+  if (tabs.length === 1) return wall;
 
   return (
-    <>
-      <DepartmentRoster
-        team={{ kind: 'fellowships', id: fellowship.id }}
-        members={members.data ?? []}
-        canManage={canPlan}
-        canDelete={canPlan}
-        editing={editing}
-        onEditingChange={setEditing}
-      />
-      {canManage && (
-        <TeamHelpersPanel kind="fellowships" teamId={fellowship.id} noun="house fellowship" />
-      )}
-    </>
+    <div className="fellowship-tabs">
+      <div className="dept-wall-tabs" role="tablist" aria-label={fellowship.name}>
+        {tabs.map(({ key, label, icon: Icon }) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            id={`fellowship-tab-${key}`}
+            aria-controls="fellowship-panel"
+            aria-label={label}
+            title={label}
+            aria-selected={active === key}
+            onClick={() => {
+              setTab(key);
+              if (key !== 'rota') setEditing(false);
+            }}
+          >
+            <Icon size={15} aria-hidden="true" />
+            <span className="dept-wall-tab-label">{label}</span>
+          </button>
+        ))}
+      </div>
+      <section
+        className="dept-wall-panel"
+        id="fellowship-panel"
+        role="tabpanel"
+        aria-labelledby={`fellowship-tab-${active}`}
+      >
+        {active === 'rota' ? (
+          <DepartmentRoster
+            team={{ kind: 'fellowships', id: fellowship.id }}
+            members={members.data ?? []}
+            canManage={canPlan}
+            canDelete={canPlan}
+            editing={editing}
+            onEditingChange={setEditing}
+          />
+        ) : active === 'members' ? (
+          members.error ? (
+            <p className="fellowship-error" role="alert">
+              The members could not be loaded.
+            </p>
+          ) : !members.data ? (
+            <Loading>Loading members…</Loading>
+          ) : (
+            <TeamMembers
+              members={members.data}
+              leaderName={(() => {
+                const leader = members.data.find((member) => member.isLeader);
+                return leader ? `${leader.firstName} ${leader.lastName}` : leaderName(fellowship);
+              })()}
+              noun="house fellowship"
+            />
+          )
+        ) : active === 'requests' ? (
+          <MembershipRequests
+            fellowshipId={fellowship.id}
+            note={reviewNote}
+            onChange={onChange}
+            showEmpty
+          />
+        ) : active === 'helpers' ? (
+          <TeamHelpersPanel kind="fellowships" teamId={fellowship.id} noun="house fellowship" />
+        ) : (
+          wall
+        )}
+      </section>
+    </div>
   );
 }
