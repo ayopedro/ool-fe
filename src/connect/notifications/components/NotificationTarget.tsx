@@ -67,7 +67,13 @@ export function NotificationTarget({
     );
   if (target.kind === 'FELLOWSHIP')
     return (
-      <Link onClick={onOpen} to={`/portal/fellowships/${encodeURIComponent(target.id)}`}>
+      <Link
+        onClick={onOpen}
+        to={`/portal/fellowships/${encodeURIComponent(target.id)}${
+          // Hosting turns open the rota; a request to join opens the requests (the leader's).
+          type === 'ROSTER' ? '?tab=rota' : type === 'MEMBERSHIP' ? '?tab=requests' : ''
+        }`}
+      >
         View fellowship →
       </Link>
     );

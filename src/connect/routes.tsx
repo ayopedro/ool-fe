@@ -67,7 +67,7 @@ export function portalRoutes() {
       <Route path="groups" element={<Groups />} />
       <Route path="groups/:slug" element={<GroupPage />} />
       <Route path="fellowships" element={<FellowshipDirectory />} />
-      <Route path="fellowships/:id" element={<FellowshipDetail tools={FellowshipTools} />} />
+      <Route path="fellowships/:id" element={<FellowshipDetail body={FellowshipTools} />} />
       <Route path="bible" element={<BibleReader />} />
       <Route path="bible/:passageId" element={<BibleReader />} />
       <Route path="trivia" element={<Trivia />} />

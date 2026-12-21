@@ -35,7 +35,7 @@ export type FellowshipPost = {
   repliesNextCursor?: string | null;
 };
 
-/** Someone in a fellowship, as its leader and fellowship managers see them. */
+/** Someone in a fellowship, as its members see them. */
 export type FellowshipMember = {
   id: string;
   firstName: string;

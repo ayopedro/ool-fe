@@ -14,11 +14,25 @@ import { useFellowship } from '../queries';
 import { hasPermission } from '../../teams/helpers';
 import type { ComponentType } from 'react';
 
-/** A house fellowship. The portal passes its members' tools (the hosting rota and helpers). */
+/** What the portal shows under a fellowship's heading, in place of the join requests and wall. */
+export type FellowshipBodyProps = {
+  fellowship: Fellowship;
+  canPost: boolean;
+  canModerate: boolean;
+  canReview: boolean;
+  /** Why someone other than the leader sees join requests. */
+  reviewNote: string | null;
+  onChange: (change: (current: Fellowship) => Fellowship) => void;
+};
+
+/**
+ * A house fellowship. The website shows its join requests and wall in one page; the portal passes
+ * a body that puts them in tabs with the hosting rota, members and helpers.
+ */
 export function FellowshipDetail({
-  tools: Tools,
+  body: Body,
 }: {
-  tools?: ComponentType<{ fellowship: Fellowship }>;
+  body?: ComponentType<FellowshipBodyProps>;
 } = {}) {
   const portalPath = usePortalPath();
   const { id = '' } = useParams();
@@ -58,6 +72,11 @@ export function FellowshipDetail({
   const access = { permissions: fellowship.myPermissions };
   const canReview = isLeader || isManager || hasPermission(access, 'REQUESTS');
   const canModerate = isLeader || isManager || hasPermission(access, 'WALL');
+  const reviewNote = isLeader
+    ? null
+    : isManager
+      ? 'You can review these because you manage fellowships.'
+      : 'You can review these because the leader asked you to help.';
   const update = (change: (current: Fellowship) => Fellowship) =>
     detail.setData((current) => (current ? change(current) : current));
 
@@ -90,21 +109,27 @@ export function FellowshipDetail({
           Read the shared fellowship manual
         </Link>
       </p>
-      {canReview && (
-        <MembershipRequests
-          fellowshipId={fellowship.id}
-          note={
-            isLeader
-              ? null
-              : isManager
-                ? 'You can review these because you manage fellowships.'
-                : 'You can review these because the leader asked you to help.'
-          }
+      {Body ? (
+        <Body
+          fellowship={fellowship}
+          canPost={canPost}
+          canModerate={canModerate}
+          canReview={canReview}
+          reviewNote={reviewNote}
           onChange={update}
         />
+      ) : (
+        <>
+          {canReview && (
+            <MembershipRequests fellowshipId={fellowship.id} note={reviewNote} onChange={update} />
+          )}
+          <FellowshipWall
+            fellowshipId={fellowship.id}
+            canPost={canPost}
+            canModerate={canModerate}
+          />
+        </>
       )}
-      {Tools && <Tools fellowship={fellowship} />}
-      <FellowshipWall fellowshipId={fellowship.id} canPost={canPost} canModerate={canModerate} />
     </div>
   );
 }
