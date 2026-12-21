@@ -7,7 +7,7 @@ import { ReactionPicker } from './ReactionPicker';
 
 const comments = (count: number) => `${count} ${count === 1 ? 'comment' : 'comments'}`;
 
-/** Reactions, comments, links to recognitions and fellowship walls, and the delete confirmation. */
+/** Reactions, comments, links to announcements, recognitions and fellowship walls, and the delete confirmation. */
 export function FeedPostActions({
   item,
   author,
@@ -51,6 +51,10 @@ export function FeedPostActions({
           <MessageCircle size={18} aria-hidden="true" />
           {commentCount > 0 ? comments(commentCount) : 'Comment'}
         </button>
+      )}
+      {/* One link for an announcement: its page has the full details, and its event when there is one. */}
+      {item.type === 'ANNOUNCEMENT' && (
+        <Link to={`/announcements/${encodeURIComponent(item.sourceId)}`}>See details</Link>
       )}
       {item.type === 'RECOGNITION' && (
         <Link to={`/portal/recognitions/${encodeURIComponent(item.sourceId)}`}>
