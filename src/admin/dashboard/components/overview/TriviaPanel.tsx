@@ -17,6 +17,7 @@ export function TriviaPanel({ trivia }: { trivia: TriviaOverview }) {
   return (
     <OverviewPanel
       id="trivia-title"
+      span={2}
       title="Bible trivia"
       subtitle="How the church is playing"
       aside={<Link to="/admin/trivia">Questions</Link>}
