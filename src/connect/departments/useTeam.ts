@@ -4,6 +4,7 @@ import {
   ClipboardList,
   HandHeart,
   MessageCircle,
+  MessageCircleQuestion,
   UserCog,
   UserPlus,
   Users,
@@ -18,6 +19,10 @@ import { useDepartmentDetail, useGroupMembers } from '../../common/departments/q
 import type { WallAccess, WallTarget } from '../../common/departments/wall';
 import { FOLLOW_UP_DEPARTMENT_SLUG } from '../../common/newcomers/api/newcomers';
 import { useNewcomerAccess } from '../../admin/newcomers/queries';
+import { useQuestionAccess } from '../../common/questions/queries';
+
+/** Tabs a link can open with `?tab=`. */
+const LINKABLE_TABS: TeamTab[] = ['new-members', 'questions', 'rota'];
 
 /** Header details for walls whose details come from elsewhere (groups). */
 export type WallInfo = {
@@ -45,11 +50,19 @@ export function useTeam(target: WallTarget, access: WallAccess, info?: WallInfo)
   const isFollowUp = !isGroup && slug === FOLLOW_UP_DEPARTMENT_SLUG;
   const followUp = useNewcomerAccess(isFollowUp ? user?.id : undefined).data;
   const canFollowUp = isFollowUp && followUp?.canView === true;
+  // Questions for the Sunday school show on its wall, for everyone in the department.
+  const questionAccess = useQuestionAccess(isGroup ? undefined : user?.id).data;
+  const school = questionAccess?.sundaySchool;
+  const canAnswer =
+    !isGroup &&
+    Boolean(school) &&
+    (school?.id === detail?.id || school?.slug.toLowerCase() === slug);
   // A link can open a tab, e.g. a "new member to follow up" notification.
   const [params] = useSearchParams();
-  const [tab, setTab] = useState<TeamTab>(() =>
-    params.get('tab') === 'new-members' ? 'new-members' : 'wall',
-  );
+  const [tab, setTab] = useState<TeamTab>(() => {
+    const linked = params.get('tab') as TeamTab | null;
+    return linked && LINKABLE_TABS.includes(linked) ? linked : 'wall';
+  });
   const [action, setAction] = useState<TeamAction | null>(null);
   // Leaders and team admins run it (older APIs only say canModerate). Members the leader handed
   // events or the rota to help with those; admins who manage events can add events here too.
@@ -61,7 +74,11 @@ export function useTeam(target: WallTarget, access: WallAccess, info?: WallInfo)
   const canReviewRequests = canManage || hasPermission(access, 'REQUESTS');
   const rotaEnabled = !isGroup || Boolean(info?.allowRota);
   const activeTab =
-    (tab === 'rota' && !rotaEnabled) || (tab === 'new-members' && !canFollowUp) ? 'wall' : tab;
+    (tab === 'rota' && !rotaEnabled) ||
+    (tab === 'new-members' && !canFollowUp) ||
+    (tab === 'questions' && !canAnswer)
+      ? 'wall'
+      : tab;
   // Only people in the team (and its leader or admins who run it) see who else is in it.
   const canSeeMembers = access.isMember !== false || canManage;
   // A department's helpers are its leader's to choose; groups keep leaders and group admins.
@@ -77,6 +94,9 @@ export function useTeam(target: WallTarget, access: WallAccess, info?: WallInfo)
     { key: 'wall', label: isGroup ? 'Group wall' : 'Department wall', icon: MessageCircle },
     ...(isIntercessors ? [{ key: 'prayer' as const, label: 'Prayer wall', icon: HandHeart }] : []),
     ...(canFollowUp ? [{ key: 'new-members' as const, label: 'New members', icon: UserPlus }] : []),
+    ...(canAnswer
+      ? [{ key: 'questions' as const, label: 'Questions', icon: MessageCircleQuestion }]
+      : []),
     { key: 'calendar', label: 'Calendar', icon: CalendarDays },
     ...(rotaEnabled ? [{ key: 'rota' as const, label: 'Rota', icon: ClipboardList }] : []),
     ...(canSeeMembers ? [{ key: 'members' as const, label: 'Members', icon: Users }] : []),

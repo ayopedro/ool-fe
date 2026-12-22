@@ -4,6 +4,7 @@ import type { Notification } from '../../../common/notifications/api/types';
 import { useAuth } from '../../../common/auth/useAuth';
 import { hasAdminScope } from '../../../common/auth/permissions';
 import { FOLLOW_UP_DEPARTMENT_SLUG } from '../../../common/newcomers/api/newcomers';
+import { useQuestionAccess } from '../../../common/questions/queries';
 
 /** The link from a notification to what it is about, or nothing when there is nowhere to go. */
 export function NotificationTarget({
@@ -39,9 +40,7 @@ export function NotificationTarget({
   if (!target.id) return null;
   if (target.kind === 'QUESTION')
     return type === 'QUESTION_ASKED' ? (
-      <Link onClick={onOpen} to="/portal/question-bank">
-        Open the question bank →
-      </Link>
+      <QuestionBankLink onOpen={onOpen} />
     ) : (
       <Link onClick={onOpen} to="/portal/ask">
         See the answer →
@@ -109,6 +108,26 @@ export function NotificationTarget({
     );
   if (target.kind === 'NEWCOMER') return <NewcomerLink id={target.id} onOpen={onOpen} />;
   return null;
+}
+
+/** The Sunday school answers on its department wall; the pastor's team in the question bank. */
+function QuestionBankLink({ onOpen }: { onOpen?: () => void }) {
+  const { user } = useAuth();
+  const access = useQuestionAccess(user?.id).data;
+  if (access?.sundaySchool && !access.audiences.includes('PASTOR'))
+    return (
+      <Link
+        onClick={onOpen}
+        to={`/portal/departments/${encodeURIComponent(access.sundaySchool.slug)}?tab=questions`}
+      >
+        Open the questions →
+      </Link>
+    );
+  return (
+    <Link onClick={onOpen} to="/portal/question-bank">
+      Open the question bank →
+    </Link>
+  );
 }
 
 /** Admins open their list; the Follow-Up department opens it on their department page. */

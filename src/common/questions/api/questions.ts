@@ -75,8 +75,13 @@ export function getPublished(audience: QuestionAudience | '', page: number) {
 }
 
 export const getMyQuestions = () => authenticatedRequest<MyQuestion[]>('question-bank/mine');
-export const getQuestionAccess = () =>
-  authenticatedRequest<{ audiences: QuestionAudience[] }>('question-bank/access');
+/** Which questions you answer, and the Sunday school department whose wall shows its questions. */
+export type QuestionAccess = {
+  audiences: QuestionAudience[];
+  sundaySchool?: { id: string; slug: string } | null;
+};
+
+export const getQuestionAccess = () => authenticatedRequest<QuestionAccess>('question-bank/access');
 
 export function getQuestionBank(params: {
   page: number;
