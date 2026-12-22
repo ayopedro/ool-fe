@@ -1,3 +1,4 @@
+import { useMediaQuery } from '../../../common/hooks/useMediaQuery';
 import {
   type BulletinSunday,
   formatSunday,
@@ -59,6 +60,9 @@ export function BulletinEntry({
   latest?: boolean;
 }) {
   const description = describeBulletin(bulletin);
+  // Phones open the PDF in the same window: a new tab there is easy to lose. Larger screens keep it
+  // beside the site.
+  const phone = useMediaQuery('(max-width: 800px)');
   return (
     <div className={`bulletin-entry${latest ? ' bulletin-entry-latest' : ''}`}>
       <span className="bulletin-title">{bulletin.title ?? 'Sunday bulletin'}</span>
@@ -66,9 +70,9 @@ export function BulletinEntry({
         <a
           className={latest ? 'btn' : 'link'}
           href={bulletinPdfUrl(bulletin.id)}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Read ${description} (opens in a new tab)`}
+          target={phone ? undefined : '_blank'}
+          rel={phone ? undefined : 'noopener noreferrer'}
+          aria-label={phone ? `Read ${description}` : `Read ${description} (opens in a new tab)`}
         >
           Read PDF
         </a>
