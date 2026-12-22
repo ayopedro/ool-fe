@@ -12,41 +12,61 @@ import { useQuestionBank } from '../queries';
 /**
  * Questions sent to the pastor or the Sunday school. Each person only sees the questions they
  * answer: the pastor's need the questions:pastor permission; the Sunday school's go to its
- * department.
+ * department, where they show as a tab on its wall (`embedded`, with `only` set to SUNDAY_SCHOOL).
  */
-export function QuestionBank({ variant = 'admin' }: { variant?: 'admin' | 'portal' }) {
-  const [audience, setAudience] = useState<QuestionAudience | ''>('');
+export function QuestionBank({
+  variant = 'admin',
+  only,
+}: {
+  variant?: 'admin' | 'portal' | 'embedded';
+  only?: QuestionAudience;
+}) {
+  const [chosen, setAudience] = useState<QuestionAudience | ''>('');
+  const audience = only ?? chosen;
   const [status, setStatus] = useState<QuestionStatus | ''>('NEW');
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState<StaffQuestion | null>(null);
   // Keep the last page while the next loads, so the tabs and counts stay put.
   const { data: latest, error, reload, query } = useQuestionBank(audience, status, page);
   const bank = query.isPlaceholderData ? null : latest;
-  const audiences = latest?.audiences ?? [];
+  const audiences = only ? [only] : (latest?.audiences ?? []);
   const forbidden = /forbidden/i.test(error ?? '');
 
   return (
-    <div className={variant === 'admin' ? 'admin-page question-bank' : 'question-bank is-portal'}>
-      <header className={variant === 'admin' ? 'admin-page-heading' : 'ask-head'}>
-        <div>
-          {variant === 'admin' ? (
-            <p className="admin-overline">Pastoral care</p>
-          ) : (
-            <p className="ask-eyebrow">
-              <MessageCircleQuestion size={16} aria-hidden="true" />
-              Question bank
+    <div
+      className={
+        variant === 'admin'
+          ? 'admin-page question-bank'
+          : `question-bank is-portal${variant === 'embedded' ? ' is-embedded' : ''}`
+      }
+    >
+      {variant === 'embedded' ? (
+        <p className="question-bank-intro">
+          Questions people have sent {AUDIENCE_NAMES[audiences[0] ?? 'SUNDAY_SCHOOL']}. Anyone in
+          the department can answer. Some are personal: keep them confidential.
+        </p>
+      ) : (
+        <header className={variant === 'admin' ? 'admin-page-heading' : 'ask-head'}>
+          <div>
+            {variant === 'admin' ? (
+              <p className="admin-overline">Pastoral care</p>
+            ) : (
+              <p className="ask-eyebrow">
+                <MessageCircleQuestion size={16} aria-hidden="true" />
+                Question bank
+              </p>
+            )}
+            <h1>Question bank</h1>
+            <p>
+              Questions people have sent{' '}
+              {audiences.length === 1
+                ? `to ${AUDIENCE_NAMES[audiences[0]]}`
+                : 'to the pastor and the Sunday school'}
+              . Some are personal: keep them confidential.
             </p>
-          )}
-          <h1>Question bank</h1>
-          <p>
-            Questions people have sent{' '}
-            {audiences.length === 1
-              ? `to ${AUDIENCE_NAMES[audiences[0]]}`
-              : 'to the pastor and the Sunday school'}
-            . Some are personal: keep them confidential.
-          </p>
-        </div>
-      </header>
+          </div>
+        </header>
+      )}
       {forbidden ? (
         <p role="alert">
           The question bank is for the pastor&rsquo;s team and the Sunday school department.

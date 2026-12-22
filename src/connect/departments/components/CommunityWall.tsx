@@ -6,6 +6,7 @@ import { useWallPosts } from '../useWallPosts';
 import { Loading } from '../../../common/components/Loading';
 import { PrayerWall } from '../../prayer/pages/PrayerWall';
 import { NewMembersBoard } from '../../../admin/newcomers/components/NewMembersBoard';
+import { QuestionBank } from '../../../common/questions/pages/QuestionBank';
 import { ChurchCalendar } from '../../../common/calendar/components/ChurchCalendar';
 import { TeamMembers } from './TeamMembers';
 import { DepartmentEvents } from './DepartmentEvents';
@@ -20,7 +21,8 @@ type Props = { target: WallTarget; access: WallAccess; info?: WallInfo; backTo?:
 
 /**
  * The private wall of a department or group. The Intercessors department also gets its prayer
- * wall as a tab, and the Follow-Up department the new members to follow up.
+ * wall as a tab, the Follow-Up department the new members to follow up, and the Sunday school the
+ * questions people send it.
  */
 export function CommunityWall({ target, access, info, backTo }: Props) {
   const team = useTeam(target, access, info);
@@ -55,6 +57,10 @@ export function CommunityWall({ target, access, info, backTo }: Props) {
       ) : activeTab === 'new-members' ? (
         <TeamPanel tab="new-members">
           <NewMembersBoard />
+        </TeamPanel>
+      ) : activeTab === 'questions' ? (
+        <TeamPanel tab="questions">
+          <QuestionBank variant="embedded" only="SUNDAY_SCHOOL" />
         </TeamPanel>
       ) : activeTab === 'calendar' ? (
         <TeamPanel tab="calendar">

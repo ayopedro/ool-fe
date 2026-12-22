@@ -361,3 +361,14 @@
     transition: none;
   }
 }
+
+/* As a tab on the Sunday school's department wall: the wall gives the heading. */
+.question-bank.is-embedded {
+  max-width: none;
+  padding: 0;
+}
+
+.question-bank-intro {
+  margin: 0 0 1rem;
+  color: var(--muted, #645770);
+}

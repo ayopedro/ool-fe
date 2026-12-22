@@ -49,7 +49,8 @@ export function PortalNavigation({ open, folded = false, onNavigate }: Props) {
   const { user, loading } = useAuth();
   const userId = loading ? undefined : user?.id;
   const prayerAccess = usePrayerAccess(userId).data;
-  const answersQuestions = Boolean(useQuestionAccess(userId).data?.audiences.length);
+  // The Sunday school answers on its department wall; the bank here is for the pastor's.
+  const answersQuestions = Boolean(useQuestionAccess(userId).data?.audiences.includes('PASTOR'));
   const counselling = hasAdminScope(user, 'counselling:read');
   const feedback = hasAdminScope(user, 'feedback:read');
   return (
