@@ -5,6 +5,7 @@ import { Loading } from '../../components/Loading';
 import { Link } from 'react-router-dom';
 import { isWorker } from '../../auth/permissions';
 
+/** Anyone can join an open group; any other group takes requests the leader approves. */
 export function GroupMembership({
   id,
   access,
@@ -68,25 +69,28 @@ export function GroupMembership({
           </p>
           {status === 'member' && user.isSuperAdmin ? (
             <p>The account owner is a member of every group.</p>
-          ) : status === 'none' && access === 'closed' && !isWorker(user) ? (
-            <p>Only workers can request to join this group.</p>
           ) : (
-            <button
-              className="btn"
-              type="button"
-              disabled={busy}
-              onClick={() => {
-                void change();
-              }}
-            >
-              {status === 'member'
-                ? 'Leave group'
-                : status === 'pending'
-                  ? 'Cancel request'
-                  : access === 'closed'
-                    ? 'Request to join'
-                    : 'Join group'}
-            </button>
+            <>
+              {status === 'none' && access !== 'open' && (
+                <p>Ask to join and the group leader will confirm you.</p>
+              )}
+              <button
+                className="btn"
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  void change();
+                }}
+              >
+                {status === 'member'
+                  ? 'Leave group'
+                  : status === 'pending'
+                    ? 'Cancel request'
+                    : access === 'open'
+                      ? 'Join group'
+                      : 'Request to join'}
+              </button>
+            </>
           )}
         </>
       )}
