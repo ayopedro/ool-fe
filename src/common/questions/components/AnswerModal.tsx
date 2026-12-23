@@ -122,6 +122,7 @@ export function AnswerModal({
                     publicQuestion: publish ? publicQuestion.trim() : undefined,
                   }),
                 question.answer ? 'Answer updated.' : 'Answer sent.',
+                true,
               );
             }}
           >
