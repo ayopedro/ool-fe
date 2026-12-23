@@ -18,6 +18,7 @@ import { AppError } from './common/errors/pages/AppError';
 import { ContentProvider } from './common/content/ContentContext';
 import { AuthProvider } from './common/auth/AuthContext';
 import { ConfirmationProvider } from './common/components/Confirmation';
+import { ScrollUpAfterSubmit } from './common/components/ScrollUpAfterSubmit';
 import { siteRoutes } from './website/routes';
 import { portalRoutes } from './connect/routes';
 import { adminRoutes } from './admin/routes';
@@ -35,6 +36,7 @@ export default function App() {
         <ConfirmationProvider>
           <RouterProvider router={router} />
           <Toaster position="bottom-right" />
+          <ScrollUpAfterSubmit />
         </ConfirmationProvider>
       </ContentProvider>
     </AuthProvider>
