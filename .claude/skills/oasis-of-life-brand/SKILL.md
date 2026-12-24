@@ -72,6 +72,12 @@ All four are made up. Keep their looks exactly:
 - **Jack**: white British teenager of about 16, curly brown hair, purple hoodie, lilac headphones round his neck, light-blue jeans, white trainers.
 - **Elder John**: Caribbean-British man in his 70s, short grey hair and beard, glasses, purple cardigan, lilac shirt, magenta tie, grey trousers, wooden walking stick.
 
+Three more joined in December 2026, so the church family looks as multicultural as it is. Use them from No. 13 on, and keep their looks the same once their first scene is made (then save that scene's media ID here as a reference):
+
+- **Wei**: Chinese university student in Southampton, about 20, short straight black hair, round glasses, orange puffer jacket over a lilac jumper, dark jeans, white trainers, a backpack.
+- **Marek**: Polish-British dad in his early 40s, short light-brown hair, trimmed stubble, purple quarter-zip jumper, grey chinos, brown boots; often with his toddler daughter (made up too).
+- **Auntie Ama**: Ghanaian-British grandmother in her 60s, warm smile, kente-print headwrap and wrapper in purple, orange and gold, a lilac blouse, gold earrings.
+
 Generate scenes with Canva's `generate-image` (`PORTRAIT_3_4`), passing both references `MAHdsZ4orCY` and `MAHdsY497WY`. In the prompt:
 
 - Name each character and describe them again.
@@ -104,6 +110,7 @@ Generate scenes with Canva's `generate-image` (`PORTRAIT_3_4`), passing both ref
   - No. 09 Calendar & reminders `DAHdtyo0Plo`
   - No. 10 Privacy `DAHdukAwjG8`
   - No. 11 Groups `DAHeoJnAMAA` (current: Kemi, "It feels like I’ve always been part of it."; the earlier "One tap and I was in." is `DAHeoBw9XDA`; made-up sample groups only, and not "Prayer Warriors", which the church doesn't have as a group)
+  - No. 12 Our new website `DAHeoIQdaC4` (Jack; the phone shows the public homepage)
 - **Extras:**
   - Rotas, for the workers group `DAHduiR4FDM`
   - Sunday school quizzes `DAHdvEjsMZM` (the shared-link quizzes, not the manuals)
