@@ -103,6 +103,7 @@ Generate scenes with Canva's `generate-image` (`PORTRAIT_3_4`), passing both ref
   - No. 08 Bible & trivia `DAHdt-HjfOA`
   - No. 09 Calendar & reminders `DAHdtyo0Plo`
   - No. 10 Privacy `DAHdukAwjG8`
+  - No. 11 Groups `DAHeoBw9XDA` (Kemi; made-up sample groups only, and not "Prayer Warriors", which the church doesn't have as a group)
 - **Extras:**
   - Rotas, for the workers group `DAHduiR4FDM`
   - Sunday school quizzes `DAHdvEjsMZM` (the shared-link quizzes, not the manuals)
