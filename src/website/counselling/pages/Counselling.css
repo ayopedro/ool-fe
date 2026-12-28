@@ -11,7 +11,7 @@
   border-top: 1px solid var(--line);
 }
 .counselling-urgent h3 {
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.5rem;
 }
 .counselling-hint {
   color: #554665;
@@ -33,7 +33,7 @@
 .counselling-requests li {
   padding: 1.5rem;
   border: 1px solid var(--line);
-  border-radius: 0.8rem;
+  border-radius: var(--radius-card);
   background: #fff;
   overflow-wrap: anywhere;
 }

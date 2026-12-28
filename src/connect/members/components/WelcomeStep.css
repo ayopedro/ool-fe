@@ -23,8 +23,8 @@
   gap: 1rem 1.25rem;
   margin-top: 1.25rem;
   padding: 1.25rem 1.5rem;
-  border: 1px solid #e5dfe9;
-  border-radius: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   background: #fff;
 }
 .welcome-serve-icon {
@@ -32,7 +32,7 @@
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
-  border-radius: 0.7rem;
+  border-radius: var(--radius-control);
   background: #ece4f3;
   color: #3c1076;
 }
@@ -51,7 +51,7 @@
 .welcome-departments {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-  gap: 0.6rem;
+  gap: 0.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -63,8 +63,8 @@
   width: 100%;
   min-height: 3.75rem;
   padding: 0.5rem 0.75rem 0.5rem 0.5rem;
-  border: 1px solid #ddd3e3;
-  border-radius: 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
   background: #fff;
   color: var(--ink);
   font: inherit;
@@ -72,16 +72,16 @@
   cursor: pointer;
 }
 .welcome-departments button:hover {
-  border-color: #a58bbd;
+  border-color: var(--line-input);
 }
 .welcome-departments button:focus-visible {
-  outline: 3px solid #6d28a5;
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 .welcome-departments button[aria-pressed='true'] {
-  border-color: #3c1076;
+  border-color: var(--gold);
   background: #f6f1fa;
-  box-shadow: inset 0 0 0 1px #3c1076;
+  box-shadow: inset 0 0 0 1px var(--gold);
 }
 .welcome-departments button > span:nth-of-type(1) {
   flex: 1;
@@ -105,7 +105,7 @@
   flex: none;
   width: 2.75rem;
   height: 2.75rem;
-  border-radius: 0.55rem;
+  border-radius: var(--radius-control);
   object-fit: cover;
 }
 .welcome-departments .welcome-department-cover.group-cover-generated * {
@@ -117,24 +117,24 @@
   place-items: center;
   width: 1.4rem;
   height: 1.4rem;
-  border: 1.5px solid #b9abc4;
-  border-radius: 0.4rem;
+  border: 1px solid var(--line-input);
+  border-radius: var(--radius-badge);
   color: #fff;
 }
 .welcome-departments button[aria-pressed='true'] .welcome-department-check {
-  border-color: #3c1076;
+  border-color: var(--gold);
   background: #3c1076;
 }
 .welcome-step-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: 0.5rem;
   margin-top: 1.5rem;
 }
 @media (max-width: 30rem) {
   .welcome-serve {
     grid-template-columns: 1fr;
-    padding: 1.1rem;
+    padding: 1rem;
   }
   .welcome-step-actions .btn {
     flex: 1 1 100%;
@@ -147,8 +147,8 @@
   gap: 0.75rem;
   margin-top: 1.25rem;
   padding: 1rem 1.25rem;
-  border: 1px solid #e5dfe9;
-  border-radius: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   background: #fff;
   cursor: pointer;
 }
@@ -175,18 +175,18 @@
 }
 .terms-step-rules {
   display: grid;
-  gap: 0.6rem;
+  gap: 0.5rem;
   margin: 1.25rem 0 0;
   padding: 1.25rem 1.5rem;
-  border: 1px solid #e5dfe9;
-  border-radius: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   background: #fff;
   list-style: none;
 }
 .terms-step-rules li {
   display: flex;
   align-items: flex-start;
-  gap: 0.65rem;
+  gap: 0.75rem;
   line-height: 1.45;
 }
 .terms-step-rules span {
@@ -212,11 +212,11 @@
 }
 .welcome-about {
   display: grid;
-  gap: 0.9rem;
+  gap: 1rem;
   margin-top: 1.25rem;
   padding: 1.25rem 1.5rem;
-  border: 1px solid #e5dfe9;
-  border-radius: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   background: #fff;
 }
 .welcome-about h2 {
@@ -242,13 +242,13 @@
   font-weight: 700;
 }
 .welcome-gender legend {
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.5rem;
   padding: 0;
 }
 .welcome-gender label {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.5rem;
   min-height: 2.75rem;
   cursor: pointer;
 }
@@ -263,7 +263,7 @@
 }
 .welcome-birthday {
   display: grid;
-  gap: 0.35rem;
+  gap: 0.25rem;
   max-width: 18rem;
 }
 .welcome-birthday small {
@@ -276,7 +276,7 @@
 }
 .welcome-about .welcome-emails {
   margin-top: 0;
-  padding: 0.85rem 1rem;
+  padding: 0.75rem 1rem;
   background: #fbf9fc;
 }
 /* Profile, then departments and fellowship */
@@ -284,14 +284,14 @@
   display: flex;
   gap: 0.25rem;
   margin-top: 1.5rem;
-  border-bottom: 1px solid #e5dfe9;
+  border-bottom: 1px solid var(--line);
 }
 .welcome-tabs button {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   min-height: 2.75rem;
-  padding: 0.5rem 0.9rem;
+  padding: 0.5rem 1rem;
   border: 0;
   border-bottom: 3px solid transparent;
   margin-bottom: -1px;
@@ -301,7 +301,7 @@
   cursor: pointer;
 }
 .welcome-tabs button[aria-selected='true'] {
-  border-bottom-color: #3c1076;
+  border-bottom-color: var(--gold);
   color: #281d3d;
 }
 .welcome-tabs button:disabled {
@@ -309,7 +309,7 @@
   cursor: not-allowed;
 }
 .welcome-tabs button:focus-visible {
-  outline: 2px solid #3c1076;
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 .welcome-tab-number {

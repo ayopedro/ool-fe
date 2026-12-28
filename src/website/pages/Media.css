@@ -37,10 +37,10 @@
   width: 100%;
   aspect-ratio: 16 / 10;
   object-fit: cover;
-  border-radius: 0.7rem;
+  border-radius: var(--radius-control);
 }
 .media-list h3 {
-  margin: 0.4rem 0 0.6rem;
+  margin: 0.5rem 0 0.5rem;
 }
 .media-list article p:not(.media-meta) {
   max-width: 65ch;
@@ -48,7 +48,7 @@
 }
 .media-list article a {
   display: inline-block;
-  margin-top: 0.8rem;
+  margin-top: 0.75rem;
 }
 .media-meta {
   color: #3c1076;
@@ -70,7 +70,7 @@
   aspect-ratio: 16 / 9;
   margin: 1.5rem 0;
   border: 0;
-  border-radius: 0.8rem;
+  border-radius: var(--radius-card);
   background: #21123f;
 }
 .recording > p + a {
@@ -101,7 +101,7 @@
 }
 .media-filters label {
   display: grid;
-  gap: 0.3rem;
+  gap: 0.25rem;
   font-size: 0.9rem;
   font-weight: 600;
 }
@@ -113,16 +113,16 @@
   gap: 0.2rem;
   padding: 0.2rem;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-badge);
   background: #fff;
 }
 .media-format button {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.5rem 0.85rem;
+  gap: 0.25rem;
+  padding: 0.5rem 0.75rem;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-badge);
   background: transparent;
   color: #554665;
   font: 700 0.88rem var(--sans);
@@ -142,7 +142,7 @@
   cursor: pointer;
 }
 .media-series {
-  margin: -0.2rem 0 0.4rem;
+  margin: -0.2rem 0 0.5rem;
   color: #8a5a00;
   font-size: 0.85rem;
   font-weight: 700;
@@ -157,7 +157,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-top: 0.85rem;
+  margin-top: 0.75rem;
 }
 .media-list .media-actions a {
   margin-top: 0;

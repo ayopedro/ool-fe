@@ -7,21 +7,21 @@
   align-items: center;
   gap: 1rem;
   padding: 0.75rem;
-  border: 1px solid #e5e0e8;
-  border-radius: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   background: #faf8fb;
 }
 .dept-preview .dept-preview-cover {
   flex-shrink: 0;
   width: 8.5rem;
   aspect-ratio: 16 / 10;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-control);
   overflow: hidden;
 }
 .dept-preview .dept-preview-cover .group-cover-icon {
   width: 2.75rem;
   height: 2.75rem;
-  border-radius: 0.85rem;
+  border-radius: var(--radius-card);
 }
 .dept-preview .dept-preview-cover .group-cover-icon svg {
   width: 1.35rem;
@@ -54,7 +54,7 @@
 .dept-preview .dept-preview-meta {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0.25rem;
   margin-top: 0.2rem;
   color: #3c1076;
   font-size: 0.78rem;
@@ -70,7 +70,7 @@
 }
 .dept-section + .dept-section {
   padding-top: 1.5rem;
-  border-top: 1px solid #f0edf2;
+  border-top: 1px solid var(--line-soft);
 }
 .dept-section legend {
   margin-bottom: 1rem;
@@ -81,7 +81,7 @@
 }
 .dept-form label {
   display: grid;
-  gap: 0.4rem;
+  gap: 0.5rem;
   align-content: start;
   font-size: 0.88rem;
 }
@@ -92,8 +92,8 @@
 }
 .dept-form :is(input:not([type='radio']):not([type='checkbox']), textarea, select) {
   width: 100%;
-  border: 1px solid #d8cfdd;
-  border-radius: 0.7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
   background: #fff;
   font-size: 0.95rem;
 }
@@ -105,9 +105,9 @@
   resize: vertical;
 }
 .dept-form :is(input, textarea, select):focus-visible {
-  border-color: #3c1076;
+  border-color: var(--gold);
   outline: none;
-  box-shadow: 0 0 0 3px rgb(60 16 118 / 0.4);
+  box-shadow: var(--focus-ring);
 }
 .dept-hint {
   color: #766980;
@@ -122,17 +122,17 @@
 .dept-slug {
   display: flex;
   align-items: center;
-  border: 1px solid #d8cfdd;
-  border-radius: 0.7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
   background: #f6f3f7;
   overflow: hidden;
 }
 .dept-slug:focus-within {
-  border-color: #3c1076;
-  box-shadow: 0 0 0 3px rgb(60 16 118 / 0.4);
+  border-color: var(--gold);
+  box-shadow: var(--focus-ring);
 }
 .dept-slug > span {
-  padding-left: 0.9rem;
+  padding-left: 1rem;
   color: #766980;
   font-size: 0.88rem;
   white-space: nowrap;
@@ -172,7 +172,7 @@
   width: 2.4rem;
   height: 2.4rem;
   border: 2px solid #fff;
-  border-radius: 0.7rem;
+  border-radius: var(--radius-control);
   background: repeating-linear-gradient(135deg, #f1eef3 0 6px, #fff 6px 12px);
   box-shadow: 0 0 0 1px #dcd3e2;
   transition:
@@ -184,7 +184,7 @@
   transform: scale(1.06);
 }
 .dept-swatch input:focus-visible + span {
-  outline: 3px solid #6d28a5;
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 .dept-image {
@@ -196,7 +196,7 @@
   flex-shrink: 0;
   width: 2.75rem;
   height: 2.75rem;
-  border-radius: 0.6rem;
+  border-radius: var(--radius-control);
   object-fit: cover;
   box-shadow: 0 0 0 1px #dcd3e2;
 }
@@ -210,10 +210,10 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0.85rem;
-  padding: 0.9rem 1rem;
-  border: 1px solid #ddd4e2;
-  border-radius: 0.9rem;
+  gap: 0.75rem;
+  padding: 1rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   cursor: pointer;
   transition:
     border-color 0.15s,
@@ -224,11 +224,11 @@
   opacity: 0;
 }
 .dept-visibility:has(input:checked) {
-  border-color: #3c1076;
+  border-color: var(--gold);
   background: #f5f1f8;
 }
 .dept-visibility:has(input:focus-visible) {
-  outline: 3px solid #6d28a5;
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 .dept-visibility-icon {
@@ -237,7 +237,7 @@
   flex-shrink: 0;
   width: 2.4rem;
   height: 2.4rem;
-  border-radius: 0.7rem;
+  border-radius: var(--radius-control);
   background: #f1eef3;
   color: #60516d;
 }
@@ -260,7 +260,7 @@
   flex-shrink: 0;
   width: 2.6rem;
   height: 1.5rem;
-  border-radius: 999px;
+  border-radius: var(--radius-round);
   background: #d8cfdd;
   transition: background 0.2s;
 }
@@ -273,7 +273,7 @@
   height: 1.1rem;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 1px 3px #0003;
+  box-shadow: var(--shadow-sm);
   transition: transform 0.2s;
 }
 .dept-visibility:has(input:checked) .dept-switch {
@@ -283,8 +283,8 @@
   transform: translateX(1.1rem);
 }
 .dept-alert {
-  padding: 0.7rem 0.9rem;
-  border-radius: 0.7rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-control);
   background: #fffaf0;
   color: #6b542b;
   font-size: 0.88rem;

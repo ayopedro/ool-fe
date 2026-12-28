@@ -2,7 +2,7 @@
   max-width: 70rem;
 }
 .notifications-header h1 {
-  margin: 1.5rem 0 0.4rem;
+  margin: 1.5rem 0 0.5rem;
 }
 .notifications-header p,
 .notifications-state p {
@@ -16,7 +16,7 @@
   margin-top: 2rem;
 }
 .portal-main .notifications h2 {
-  margin: 0 0 0.8rem;
+  margin: 0 0 0.75rem;
   font-size: 1.3rem;
 }
 .notifications-section-heading {
@@ -25,16 +25,16 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.5rem 1rem;
-  padding-bottom: 0.35rem;
+  padding-bottom: 0.25rem;
 }
 .notifications-mark-all {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
   min-height: 2.75rem;
-  padding: 0.5rem 0.7rem;
+  padding: 0.5rem 0.75rem;
   border: 0;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-badge);
   background: transparent;
   color: #3c1076;
   font: 700 0.88rem var(--sans);
@@ -44,11 +44,11 @@
   background: #ece3f2;
 }
 .notifications-list {
-  border-top: 1px solid #ddd5e2;
+  border-top: 1px solid var(--line);
 }
 .notification-item {
-  padding: 1.2rem 1rem;
-  border-bottom: 1px solid #ddd5e2;
+  padding: 1.25rem 1rem;
+  border-bottom: 1px solid var(--line);
   overflow-wrap: anywhere;
 }
 /* Unread notifications sit on a soft lilac wash. */
@@ -67,14 +67,14 @@
   flex-shrink: 0;
   width: 2.75rem;
   height: 2.75rem;
-  border: 1px solid #c6b7cf;
+  border: 1px solid var(--line-strong);
   border-radius: 50%;
   background: #fff;
   color: #3c1076;
   cursor: pointer;
 }
 .notification-read:hover {
-  border-color: #3c1076;
+  border-color: var(--gold);
   background: #ece3f2;
 }
 .notification-meta {
@@ -89,7 +89,7 @@
   font-weight: 700;
 }
 .notification-item h3 {
-  margin: 0.45rem 0;
+  margin: 0.5rem 0;
   font: 700 1rem var(--sans);
 }
 .notification-item p {
@@ -113,23 +113,23 @@
 }
 .notifications-state {
   padding: 1.25rem;
-  border: 1px solid #ddd5e2;
-  border-radius: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
   background: #fff;
 }
 .notifications-state h2,
 .notifications-state h3 {
-  margin: 0 0 0.4rem;
+  margin: 0 0 0.5rem;
 }
 .notifications-state p {
-  margin: 0 0 0.8rem;
+  margin: 0 0 0.75rem;
 }
 .notifications-state button,
 .notifications-more {
   min-height: 2.75rem;
-  padding: 0.6rem 0.8rem;
-  border: 1px solid #c6b7cf;
-  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-badge);
   background: #fff;
   color: #3c1076;
   font: 700 0.88rem var(--sans);
@@ -144,7 +144,7 @@
 }
 .notifications button:focus-visible,
 .notifications a:focus-visible {
-  outline: 2px solid #3c1076;
+  outline: 2px solid var(--gold);
   outline-offset: 3px;
 }
 @media (max-width: 850px) {
@@ -159,18 +159,18 @@
   gap: 0.2rem;
   margin: 0.25rem 0 1rem;
   padding: 0.2rem;
-  border: 1px solid #ddd5e2;
-  border-radius: 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
   background: #fff;
 }
 .notifications-tabs button {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.25rem;
   min-height: 2.75rem;
-  padding: 0.4rem 0.9rem;
+  padding: 0.5rem 1rem;
   border: 0;
-  border-radius: 0.65rem;
+  border-radius: var(--radius-control);
   background: transparent;
   color: #60516d;
   font: 700 0.85rem var(--sans);

@@ -2,8 +2,8 @@
   display: grid;
   gap: 0.75rem;
   margin-top: 0.25rem;
-  padding: 0.85rem 0 0.6rem;
-  border-top: 1px solid #f3f0f4;
+  padding: 0.75rem 0 0.5rem;
+  border-top: 1px solid var(--line-soft);
 }
 .comment-thread-state {
   color: #6e6377;
@@ -27,7 +27,7 @@
 }
 .comment-list {
   display: grid;
-  gap: 0.6rem;
+  gap: 0.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -35,7 +35,7 @@
 .comment-list li {
   display: flex;
   align-items: flex-start;
-  gap: 0.55rem;
+  gap: 0.5rem;
 }
 .comment-avatar {
   display: grid;
@@ -51,8 +51,8 @@
 }
 .comment-bubble {
   min-width: 0;
-  padding: 0.5rem 0.8rem 0.6rem;
-  border-radius: 0.25rem 1rem 1rem 1rem;
+  padding: 0.5rem 0.75rem 0.5rem;
+  border-radius: var(--radius-xs) var(--radius-card) var(--radius-card) var(--radius-card);
   background: #f6f3f7;
 }
 .comment-meta {
@@ -86,7 +86,7 @@
   height: 2rem;
   margin-left: -0.1rem;
   border: 0;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-badge);
   background: transparent;
   color: #a59aab;
   cursor: pointer;
@@ -112,16 +112,16 @@
 .comment-form {
   display: flex;
   align-items: flex-end;
-  gap: 0.55rem;
+  gap: 0.5rem;
 }
 .comment-form textarea {
   flex: 1;
   min-width: 0;
   min-height: 2.4rem;
   max-height: 10rem;
-  padding: 0.55rem 0.9rem;
-  border: 1px solid #e5dfe8;
-  border-radius: 1.2rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
   background: #faf8fb;
   color: #281d3d;
   font: inherit;
@@ -130,10 +130,10 @@
   resize: none;
 }
 .comment-form textarea:focus-visible {
-  border-color: #3c1076;
+  border-color: var(--gold);
   outline: none;
   background: #fff;
-  box-shadow: 0 0 0 3px rgb(60 16 118 / 0.4);
+  box-shadow: var(--focus-ring);
 }
 .comment-form button {
   display: grid;
@@ -179,7 +179,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  margin-top: 0.3rem;
+  margin-top: 0.25rem;
 }
 .comment-react {
   display: inline-flex;
@@ -200,10 +200,10 @@
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.05rem 0.45rem 0.05rem 0.3rem;
-  border-radius: 0.4rem;
+  padding: 0.05rem 0.5rem 0.05rem 0.25rem;
+  border-radius: var(--radius-badge);
   background: #fff;
-  box-shadow: 0 1px 4px rgb(15 35 28 / 0.12);
+  box-shadow: var(--shadow-sm);
   color: #5a4d67;
   font-size: 0.74rem;
   font-weight: 700;
@@ -216,10 +216,10 @@
   display: flex;
   gap: 0.1rem;
   padding: 0.25rem;
-  border: 1px solid #e5dfe8;
-  border-radius: 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-badge);
   background: #fff;
-  box-shadow: 0 8px 22px rgb(15 35 28 / 0.16);
+  box-shadow: var(--shadow-md);
 }
 .comment-reaction-menu button {
   display: grid;

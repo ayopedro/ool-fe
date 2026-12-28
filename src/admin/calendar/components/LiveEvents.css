@@ -7,9 +7,9 @@
   place-items: center;
   min-width: 1.4rem;
   height: 1.4rem;
-  margin-left: 0.45rem;
-  padding: 0 0.35rem;
-  border-radius: 999px;
+  margin-left: 0.5rem;
+  padding: 0 0.25rem;
+  border-radius: var(--radius-round);
   background: #efe7f6;
   color: #3c1076;
   font-size: 0.75rem;

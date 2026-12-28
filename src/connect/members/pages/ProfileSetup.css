@@ -2,16 +2,16 @@
   max-width: 46rem;
 }
 .profile-setup > h1 {
-  margin: 1.75rem 0 0.4rem;
+  margin: 1.75rem 0 0.5rem;
 }
 .profile-setup > p {
   color: #61516f;
 }
 .profile-notice {
   margin: 1.5rem 0;
-  padding: 0.85rem 1rem;
+  padding: 0.75rem 1rem;
   border: 1px solid #e4d7b6;
-  border-radius: 0.6rem;
+  border-radius: var(--radius-control);
   background: #fffaf0;
   color: #6b542b !important;
 }
@@ -24,8 +24,8 @@
   gap: 1rem;
   margin-top: 1rem;
   padding: 1.5rem;
-  border: 1px solid #e5dfe9;
-  border-radius: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   background: #fff;
 }
 .portal-main .profile-panel h2 {
@@ -59,9 +59,9 @@
 .profile-panel select {
   width: 100%;
   min-height: 2.75rem;
-  padding: 0.8rem 1rem;
-  border: 1px solid #c8becd;
-  border-radius: 0.55rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
   color: var(--ink);
   font: 400 1rem var(--sans);
 }
@@ -77,7 +77,7 @@
   cursor: pointer;
 }
 .profile-example-button:focus-visible {
-  outline: 2px solid #3c1076;
+  outline: 2px solid var(--gold);
   outline-offset: 3px;
 }
 .profile-option {
@@ -86,7 +86,7 @@
   justify-content: space-between;
   gap: 1rem;
   padding-top: 1rem;
-  border-top: 1px solid #ebe5ee;
+  border-top: 1px solid var(--line);
 }
 .profile-option > span {
   display: grid;
@@ -131,9 +131,9 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.6rem 0.8rem;
-  border: 1px solid #d4cbda;
-  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-badge);
   background: #f9f7fa;
   color: #60516d;
   font-size: 0.9rem;
@@ -169,8 +169,8 @@
 .profile-accordion > summary {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
-  padding: 1.1rem 1.35rem;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
   cursor: pointer;
   list-style: none;
 }
@@ -181,7 +181,7 @@
   background: #fbfafc;
 }
 .profile-accordion > summary:focus-visible {
-  outline: 2px solid #3c1076;
+  outline: 2px solid var(--gold);
   outline-offset: -3px;
 }
 .profile-accordion-icon {
@@ -190,7 +190,7 @@
   flex-shrink: 0;
   width: 2.4rem;
   height: 2.4rem;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-control);
   background: #ede4f2;
   color: #341168;
 }
@@ -219,12 +219,12 @@
   transform: rotate(180deg);
 }
 .profile-accordion[open] > summary {
-  border-bottom: 1px solid #f0edf2;
+  border-bottom: 1px solid var(--line-soft);
 }
 .profile-accordion-body {
   display: grid;
   gap: 1rem;
-  padding: 1.25rem 1.35rem 1.4rem;
+  padding: 1.25rem 1.25rem 1.5rem;
 }
 .profile-accordion-body > .btn {
   justify-self: start;
@@ -236,7 +236,7 @@
 }
 /* Dates that are set and locked: clearly not editable. */
 .profile-fields input:disabled {
-  border-color: #e5dfe9;
+  border-color: var(--line);
   background: #f4f1f6;
   color: #6b5d78;
   cursor: not-allowed;
@@ -249,7 +249,7 @@
 /* A detail they've set and only an admin can change, such as gender. */
 .profile-fixed-field {
   display: grid;
-  gap: 0.35rem;
+  gap: 0.25rem;
   align-content: start;
 }
 .profile-fixed-field > span {
@@ -260,8 +260,8 @@
   align-items: center;
   min-height: 2.75rem;
   padding: 0 1rem;
-  border: 1px solid #e4dde8;
-  border-radius: 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
   background: #f7f4f9;
   color: var(--ink);
   font-weight: 400;

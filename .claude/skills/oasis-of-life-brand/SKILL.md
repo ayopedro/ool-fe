@@ -14,13 +14,45 @@ These notes override the general design skills for anything made for RCCG Oasis 
 - Fonts: **Sora** for headings (`--serif`) and **Source Sans 3** for body (`--sans`). Neither is on unvibe's banned list, so keep them.
 - Icons: lucide-react.
 
+## Design tokens (spacing, corners, lines, depth)
+
+The tokens are in `src/index.css`. `src/designTokens.test.mjs` fails the build when a stylesheet strays from them.
+
+- **Spacing** uses a 4px grid: every padding, margin and gap is a multiple of 0.25rem. Reach for `--space-2` (0.5rem) to `--space-6` (1.5rem) first; `--space-8` and up are for sections. The same distance should mean the same relationship:
+  - 0.25–0.5rem between a label and its value.
+  - 0.75–1rem between items in a list.
+  - 1–1.5rem inside a card.
+  - 2rem or more between sections.
+- **Corners** say what a thing is:
+  - `--radius-badge` (0.4rem) for badges and tags.
+  - `--radius-control` (0.65rem) for buttons, inputs, chips and icon buttons.
+  - `--radius-card` (1rem) for cards.
+  - `--radius-panel` (1.25rem) for big panels and dialogs.
+  - `--radius-xs` for thin bars.
+  - `--radius-round` only for switches, progress tracks and count bubbles.
+  - `50%` for avatars and dots.
+  - No pills on buttons, chips or badges.
+- **Lines**:
+  - `--line-soft` for dividers inside a card.
+  - `--line` for card and panel edges (the default).
+  - `--line-strong` for dashed drop zones, hover edges and unselected chips.
+  - `--line-input` for anything you type into or pick from (text boxes, selects, checkboxes). It meets the 3:1 contrast that makes a control findable.
+  - Brand purple (`--gold`) for selected, and `--focus` for focus.
+- **Depth**:
+  - `--shadow-sm` for a lift on hover.
+  - `--shadow-md` for sticky bars and floating cards.
+  - `--shadow-lg` for menus, popovers and dialogs.
+  - `--focus-ring` for custom focus states.
+  - Cards are flat with a line; don't add both a line and a big shadow.
+- **Tap targets** are at least 44px (2.75rem) in both directions. When a link must look small, give it `min-height: 2.75rem` and a negative block margin so it doesn't push the layout.
+
 ## Allowed exceptions to the unvibe rules
 
 - The logo's magenta-to-orange gradient and the gradient wordmark in the homepage hero ("& become.", orange `#f7941d` to magenta `#e0218a`, with the Oasis "O" standing in for the "o") are **brand assets**, so they are not defects. They are the only gradients on the website: panels, cards, banners and page heroes are flat colour (`--hero-wash #efe8f4` for inner-page heroes, `#21123f` for dark panels).
 - Orange (`--accent`) is the one rare accent: the homepage hero's "Plan your visit" button and the poster date. Pink `#ff8ab8` is no longer used; on dark panels use the lilac `#cdbfe0` for icons and small text.
 - Inner pages have no badge label above the heading, and quotes are set as large Sora type with a hanging opening quote mark, not in a box or with a side border.
 - The Oasis "O" replacing a letter is the site's one creative highlight (unvibe rule 3).
-- The Connect portal and the admin follow the same rules: flat panels (`#21123f` for greetings and banners), corners of 0.65rem on controls and 0.4rem on badges (only switches, progress tracks and count bubbles stay round), sentence-case labels at 13px or more, 44px tap targets and one purple focus ring. The sign-in pages reuse the website hero (photo under a flat `#140a2bcc` scrim, white Oasis logo).
+- The Connect portal and the admin follow the same rules: flat panels (`#21123f` for greetings and banners), corners from the radius tokens above (only switches, progress tracks and count bubbles stay round), sentence-case labels at 13px or more, 44px tap targets and one purple focus ring. The sign-in pages reuse the website hero (photo under a flat `#140a2bcc` scrim, white Oasis logo).
 - Two deliberate exceptions: calendar chips keep a thin left edge in their category colour, and admin charts that compare categories keep the colour-blind-safe set green `#0d7f62`, amber `#e09a1e`, purple `#6a4ce2`. Single-series charts and bars use brand purple `#3c1076`, and chart axes count in round steps.
 - Posters and social graphics follow the social-carousel skill, not the website rules, so eyebrow labels and the middot date line on the launch posters are fine there.
 

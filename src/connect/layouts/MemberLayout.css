@@ -11,7 +11,7 @@
   display: flex;
   flex-direction: column;
   padding: 1.5rem 1rem;
-  border-right: 1px solid #e5dfe9;
+  border-right: 1px solid var(--line);
   background: #fff;
 }
 .member-sidebar-top {
@@ -19,11 +19,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.25rem;
-  padding: 0 0 1.7rem 0.25rem;
+  padding: 0 0 1.75rem 0.25rem;
 }
 .member-sidebar .portal-brand {
   min-width: 0;
-  gap: 0.6rem;
+  gap: 0.5rem;
   font-size: 0.9rem;
 }
 .member-navigation {
@@ -41,8 +41,8 @@
   align-items: center;
   gap: 0.75rem;
   min-height: 2.8rem;
-  padding: 0.6rem 0.75rem;
-  border-radius: 0.55rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-control);
   color: #544762;
   font-size: 0.92rem;
   font-weight: 700;
@@ -57,7 +57,7 @@
 }
 .member-navigation .member-website-link {
   margin-top: 1rem;
-  border-top: 1px solid #eae4ed;
+  border-top: 1px solid var(--line);
   border-radius: 0;
   padding-top: 1rem;
   color: #3c1076;
@@ -71,10 +71,10 @@
   flex-shrink: 0;
   width: 2.25rem;
   height: 2.25rem;
-  margin-right: -0.4rem;
+  margin-right: -0.5rem;
   padding: 0;
   border: 0;
-  border-radius: 0.55rem;
+  border-radius: var(--radius-control);
   background: none;
   color: #544762;
   cursor: pointer;
@@ -84,7 +84,7 @@
   color: #2a0b5d;
 }
 .member-fold-toggle:focus-visible {
-  outline: 2px solid #3c1076;
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 .member-navigation a svg {
@@ -96,12 +96,12 @@
     grid-template-columns: 4.75rem minmax(0, 1fr);
   }
   .is-folded .member-sidebar {
-    padding: 1.25rem 0.6rem;
+    padding: 1.25rem 0.5rem;
   }
   .is-folded .member-sidebar-top {
     flex-direction: column;
     justify-content: center;
-    gap: 0.6rem;
+    gap: 0.5rem;
     padding: 0 0 1.25rem;
   }
   .is-folded .member-sidebar .portal-brand {
@@ -121,14 +121,14 @@
   }
   .is-folded .member-navigation > p {
     height: 0;
-    margin: 0.6rem 0.5rem;
+    margin: 0.5rem 0.5rem;
     padding: 0;
     overflow: hidden;
-    border-top: 1px solid #eae4ed;
+    border-top: 1px solid var(--line);
   }
   .is-folded .member-navigation a {
     justify-content: center;
-    padding: 0.6rem;
+    padding: 0.5rem;
   }
   .is-folded .member-navigation .member-website-link {
     padding-top: 1rem;
@@ -144,19 +144,19 @@
   gap: 1rem;
   min-height: 4.5rem;
   padding: 0.75rem clamp(1.25rem, 3vw, 3rem);
-  border-bottom: 1px solid #e6e1e9;
+  border-bottom: 1px solid var(--line);
   background: #fff;
   color: #5f506c;
   font-size: 0.9rem;
 }
 .member-topbar p span {
-  padding: 0 0.4rem;
+  padding: 0 0.5rem;
   color: #9e91a6;
 }
 .member-topbar-actions {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
   flex-shrink: 0;
 }
 .member-icon-link {
@@ -164,7 +164,7 @@
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
-  border-radius: 0.55rem;
+  border-radius: var(--radius-control);
   color: #473261;
 }
 .member-notifications-link {
@@ -182,7 +182,7 @@
 }
 .member-notifications-link:hover .member-notifications-badge,
 .member-notifications-link.active .member-notifications-badge {
-  border-color: #ece3f2;
+  border-color: var(--line);
 }
 .member-sign-out {
   padding: 0;
@@ -201,11 +201,11 @@
 }
 .member-icon-link:focus-visible,
 .member-menu-toggle:focus-visible {
-  outline: 2px solid #3c1076;
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 .member-topbar .portal-sign-in {
-  margin-left: 0.4rem;
+  margin-left: 0.5rem;
   font-weight: 700;
 }
 .member-workspace > .portal-main {
@@ -221,9 +221,9 @@
     min-width: 0;
     position: static;
     height: auto;
-    padding: 0.85rem 1.25rem;
+    padding: 0.75rem 1.25rem;
     border-right: 0;
-    border-bottom: 1px solid #e5dfe9;
+    border-bottom: 1px solid var(--line);
   }
   .member-sidebar-top {
     padding: 0;
@@ -239,9 +239,9 @@
     align-items: center;
     gap: 0.5rem;
     min-height: 2.75rem;
-    padding: 0.6rem 0.7rem;
-    border: 1px solid #c6b7cf;
-    border-radius: 0.65rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-control);
     background: #fff;
     color: #3c1076;
     font: 700 0.9rem var(--sans);
@@ -271,7 +271,7 @@
     display: none;
   }
   .member-topbar .portal-sign-in {
-    padding: 0.6rem 0.7rem;
+    padding: 0.5rem 0.75rem;
   }
 }
 .member-topbar-photo {

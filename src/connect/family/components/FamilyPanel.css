@@ -9,7 +9,7 @@
 }
 .family-panel > section + section {
   padding-top: 1.5rem;
-  border-top: 1px solid #ece6f0;
+  border-top: 1px solid var(--line-soft);
 }
 .family-panel h3 {
   margin: 0;
@@ -27,7 +27,7 @@
 .family-parents li {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.75rem;
 }
 .family-parents img,
 .family-parents span {

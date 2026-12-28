@@ -1,5 +1,5 @@
 .signup-card {
-  gap: 1.15rem;
+  gap: 1.25rem;
 }
 .signup-step {
   display: grid;
@@ -20,7 +20,7 @@
 .signup-example-button,
 .signup-back {
   justify-self: start;
-  padding: 0.3rem 0;
+  padding: 0.25rem 0;
   border: 0;
   background: none;
   color: #3c1076;
@@ -32,7 +32,7 @@
 .signup-back {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
 }
 .signup-step > .btn + .signup-back {
   margin-top: 0.5rem;
@@ -62,17 +62,17 @@
 .signup-example-button:focus-visible,
 .signup-back:focus-visible,
 .signup-password button:focus-visible {
-  outline: 2px solid #3c1076;
+  outline: 2px solid var(--gold);
   outline-offset: 3px;
 }
 .signup-terms {
   display: grid;
-  gap: 0.35rem;
+  gap: 0.25rem;
 }
 .signup-terms label {
   display: flex;
   align-items: flex-start;
-  gap: 0.65rem;
+  gap: 0.75rem;
   color: #342846;
   font-size: 0.9rem;
   line-height: 1.5;

@@ -22,7 +22,7 @@
   margin-top: 3rem;
   padding: clamp(1.5rem, 4vw, 2.5rem);
   background: #eee7f2;
-  border-radius: 0.65rem;
+  border-radius: var(--radius-control);
 }
 .bulletins-latest h2,
 .bulletins-archive h2 {
@@ -44,7 +44,7 @@
 }
 .bulletins-latest .bulletins-services > li + li {
   padding-top: 1rem;
-  border-top: 1px solid #d8cde0;
+  border-top: 1px solid var(--line-strong);
 }
 .bulletin-entry {
   display: flex;
@@ -108,12 +108,12 @@
 }
 .bulletin-title-chip {
   min-height: 2.5rem;
-  padding: 0.4rem 0.9rem;
+  padding: 0.5rem 1rem;
   color: var(--ink);
   font: 600 0.9rem var(--sans);
   background: #fff;
-  border: 1px solid #c2b7c8;
-  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
   cursor: pointer;
 }
 .bulletin-title-chip span {

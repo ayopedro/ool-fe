@@ -15,7 +15,7 @@
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  border-radius: 0.8rem;
+  border-radius: var(--radius-card);
 }
 .editorial-entry time {
   color: var(--muted);
@@ -42,7 +42,7 @@
   align-items: center;
   gap: 2rem;
   padding: clamp(1.5rem, 3vw, 2.5rem);
-  border-radius: 1rem;
+  border-radius: var(--radius-card);
   background: #ede4f2;
 }
 .devotional-source h2 {
@@ -63,7 +63,7 @@
   width: 100%;
   max-height: 30rem;
   object-fit: cover;
-  border-radius: 1rem;
+  border-radius: var(--radius-card);
   margin: 2rem 0;
 }
 .editorial-summary {
@@ -105,7 +105,7 @@
   width: min(100%, 55rem);
   max-height: 30rem;
   margin: 2rem 0;
-  border-radius: 1rem;
+  border-radius: var(--radius-card);
   object-fit: cover;
 }
 @media (max-width: 760px) {
@@ -123,5 +123,5 @@
 .rich-article-image img {
   display: block;
   width: 100%;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-control);
 }

@@ -8,7 +8,7 @@
   padding: 1rem;
   background: var(--bg-2);
   border: 1px solid var(--line);
-  border-radius: 0.6rem;
+  border-radius: var(--radius-control);
 }
 .cms-sections {
   display: flex;
@@ -21,8 +21,8 @@
   color: var(--muted);
   background: transparent;
   border: 1px solid var(--line);
-  border-radius: 0.5rem;
-  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius-badge);
+  padding: 0.5rem 0.75rem;
   font: 500 0.9rem var(--sans);
   cursor: pointer;
 }
@@ -79,7 +79,7 @@
 .cms-editor .cms-checkbox {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.5rem;
 }
 .cms-checkbox input {
   width: auto;
@@ -92,17 +92,17 @@
   margin: 0;
   padding: 1rem 1.25rem 1.25rem;
   border: 1px solid var(--line);
-  border-radius: 0.7rem;
+  border-radius: var(--radius-control);
 }
 .cms-editor legend {
-  padding: 0 0.4rem;
+  padding: 0 0.5rem;
   font-weight: 700;
 }
 .admin-member-editor {
   margin: 1rem 0 1.5rem;
-  padding: 1.4rem;
-  border: 1px solid #e5e0e8;
-  border-radius: 0.75rem;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
   background: #fff;
 }
 .cms-event-image {
@@ -110,7 +110,7 @@
   width: min(100%, 20rem);
   max-height: 14rem;
   margin-top: 0.75rem;
-  border-radius: 0.6rem;
+  border-radius: var(--radius-control);
   object-fit: contain;
   object-position: left;
 }
@@ -121,8 +121,8 @@
 .cms-editor textarea,
 .cms-editor select {
   width: 100%;
-  padding: 0.8rem 1rem;
-  border-radius: 0.7rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-control);
   border: 1px solid var(--line);
   background: var(--bg);
   color: var(--ink);

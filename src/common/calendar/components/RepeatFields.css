@@ -5,7 +5,7 @@
 .repeat-fields > label {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.25rem;
   font-weight: 700;
 }
 .repeat-fields-hint {
@@ -20,7 +20,7 @@
 }
 .repeat-fields-row label {
   display: grid;
-  gap: 0.3rem;
+  gap: 0.25rem;
   font-weight: 700;
   font-size: 0.9rem;
 }
@@ -31,7 +31,7 @@
 }
 .repeat-fields-skip {
   display: flex;
-  gap: 0.4rem;
+  gap: 0.5rem;
 }
 .repeat-fields-skip input {
   flex: 1;
@@ -40,7 +40,7 @@
 .repeat-fields-skipped {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -48,9 +48,9 @@
 .repeat-fields-skipped li {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.3rem 0.4rem 0.3rem 0.7rem;
-  border-radius: 0.4rem;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.75rem;
+  border-radius: var(--radius-badge);
   background: #f3ecf8;
   color: #3c1076;
   font-size: 0.82rem;

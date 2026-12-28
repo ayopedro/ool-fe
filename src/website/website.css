@@ -19,7 +19,7 @@
 .section-label {
   color: #3c1076;
   font-weight: 700;
-  margin-bottom: 0.8rem;
+  margin-bottom: 0.75rem;
 }
 .page-top {
   padding-top: 5rem;
@@ -114,13 +114,13 @@
 }
 .hero-sub {
   max-width: 44ch;
-  margin: 1.6rem 0 2.2rem;
+  margin: 1.5rem 0 2.25rem;
   color: #e8dcef;
   font-size: 1.15rem;
 }
 .hero-cta {
   display: flex;
-  gap: 0.8rem;
+  gap: 0.75rem;
   flex-wrap: wrap;
 }
 .hero .hero-btn-primary {
@@ -150,11 +150,11 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 1.6rem;
-  border: 1px solid #e6dfea;
-  border-radius: 1.4rem;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
   background: #fff;
-  box-shadow: 0 1px 2px #21123f0a;
+  box-shadow: var(--shadow-sm);
   overflow: hidden;
   transition:
     transform 0.25s,
@@ -163,8 +163,8 @@
 }
 .service-tile:hover {
   transform: translateY(-4px);
-  border-color: #d4c5dc;
-  box-shadow: 0 24px 40px -24px #21123f40;
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-lg);
 }
 .service-tile-featured {
   border-color: #21123f;
@@ -184,7 +184,7 @@
   align-content: center;
   width: 4.25rem;
   height: 4.25rem;
-  border-radius: 1.1rem;
+  border-radius: var(--radius-card);
   background: #f0e8f4;
   color: #180d32;
   font: 800 1.25rem/1 var(--serif);
@@ -208,14 +208,14 @@
   font-size: 1.45rem;
 }
 .service-tile .service-day {
-  margin-bottom: 0.45rem;
+  margin-bottom: 0.5rem;
 }
 .service-tile-featured .service-day {
   color: #cdbfe0;
 }
 .service-tile-times {
   display: grid;
-  gap: 0.45rem;
+  gap: 0.5rem;
   margin: 0 0 1.25rem;
   padding: 0;
   list-style: none;
@@ -223,7 +223,7 @@
 .service-tile-times li {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.5rem;
   font-size: 1.02rem;
   font-weight: 700;
 }
@@ -235,10 +235,10 @@
 }
 .service-tile-where {
   display: grid;
-  gap: 0.4rem;
+  gap: 0.5rem;
   margin-top: auto;
   padding-top: 1rem;
-  border-top: 1px dashed #dcd3e2;
+  border-top: 1px dashed var(--line);
   color: #60516d;
   font-size: 0.9rem;
   font-weight: 600;
@@ -262,7 +262,7 @@
 .service-day {
   display: inline-flex;
   width: fit-content;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.25rem;
   color: var(--gold);
   font-size: 1rem;
   font-weight: 700;
@@ -289,13 +289,13 @@
 .stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
-  gap: 1.2rem;
+  gap: 1.25rem;
 }
 .card {
   background: var(--bg-2);
   border: 1px solid var(--line);
-  border-radius: 1rem;
-  padding: 1.8rem;
+  border-radius: var(--radius-card);
+  padding: 1.75rem;
 }
 .service-card {
   display: flex;
@@ -303,7 +303,7 @@
   min-height: 18rem;
   padding: clamp(1.5rem, 3vw, 2rem);
   background: #f0e8f4;
-  border-color: #dfd3e6;
+  border-color: var(--line);
 }
 .service-card:nth-child(3n + 1) {
   background: #21123f;
@@ -320,7 +320,7 @@
   width: 3.8rem;
   height: 3.8rem;
   margin-bottom: 1.5rem;
-  border-radius: 1.2rem;
+  border-radius: var(--radius-panel);
   background: #decce8;
   font-size: 2rem;
   line-height: 1;
@@ -345,7 +345,7 @@
 .service-attendance {
   margin-top: auto;
   padding-top: 1rem;
-  border-top: 1px solid #c2b7c8;
+  border-top: 1px solid var(--line-strong);
   color: #554665;
   font-size: 0.9rem;
   font-weight: 700;
@@ -379,11 +379,11 @@ cite {
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.7rem;
+  gap: 0.75rem;
 }
 .chip {
-  padding: 0.75rem 1.2rem;
-  border-radius: 2rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-control);
   background: #ede4f2;
   color: #341168;
   font-weight: 700;
@@ -424,7 +424,7 @@ cite {
 .event-today-label {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
   color: #a8322d;
   font-weight: 800;
 }
@@ -439,9 +439,9 @@ cite {
 .event-today-badge {
   display: block;
   width: fit-content;
-  margin-top: 0.35rem;
+  margin-top: 0.25rem;
   padding: 0.1rem 0.5rem;
-  border-radius: 999px;
+  border-radius: var(--radius-badge);
   background: #fbeeed;
   color: #a8322d;
   font-size: 0.72rem;
@@ -463,9 +463,9 @@ cite {
 .event-level {
   display: inline-block;
   width: fit-content;
-  margin: 0 0 0.35rem;
-  padding: 0.1rem 0.55rem;
-  border-radius: 999px;
+  margin: 0 0 0.25rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--radius-badge);
   background: #efe7f6;
   color: #4a1a85;
   font-size: 0.72rem;
@@ -480,28 +480,28 @@ p > .event-level {
 .event-scope {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.5rem;
   margin: 0 0 1.25rem;
 }
 .event-scope button {
   min-height: 2.5rem;
-  padding: 0.4rem 0.95rem;
-  border: 1px solid #dcd3e2;
-  border-radius: 999px;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
   background: #fff;
   color: #493a5c;
   font: 700 0.85rem var(--sans);
   cursor: pointer;
 }
 .event-scope button:hover {
-  border-color: #b19dbd;
+  border-color: var(--line-input);
 }
 .event-scope button[aria-pressed='true'] {
-  border-color: #3c1076;
+  border-color: var(--gold);
   background: #3c1076;
   color: #fff;
 }
 .event-scope button:focus-visible {
-  outline: 3px solid #6d28a5;
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }

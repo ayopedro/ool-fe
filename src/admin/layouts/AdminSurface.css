@@ -1,6 +1,5 @@
 /* Shared visual language for every admin screen. Scoped to .admin-main so the public site and portal are untouched. */
 .admin-main {
-  --admin-border: #e5e0e8;
   --admin-soft: #f6f3f8;
   --admin-muted: #6e6377;
   --admin-ink: #281d3d;
@@ -12,7 +11,7 @@
 }
 .admin-main .admin-page-heading {
   padding-bottom: 1.25rem;
-  border-bottom: 1px solid var(--admin-border);
+  border-bottom: 1px solid var(--line);
 }
 .admin-main .admin-page-heading > div:first-child {
   min-width: 0;
@@ -23,18 +22,18 @@
 .admin-page-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: 0.5rem;
 }
 .admin-main .admin-outline-button,
 .admin-main .btn {
-  gap: 0.45rem;
+  gap: 0.5rem;
   font-family: var(--sans);
   cursor: pointer;
 }
 
 /* Headings: the portal's serif display sizes are too loud inside admin tools */
 .admin-main h2 {
-  margin: 2rem 0 0.85rem;
+  margin: 2rem 0 0.75rem;
   font: 700 1.1rem/1.3 var(--sans);
   letter-spacing: 0;
 }
@@ -49,7 +48,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 0.6rem;
+  gap: 0.5rem;
 }
 .admin-toolbar > :first-child {
   margin-right: auto;
@@ -62,7 +61,7 @@
 .admin-switch {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.5rem;
   color: #493a5c;
   font-size: 0.9rem;
   font-weight: 600;
@@ -75,7 +74,7 @@
   width: 2.5rem;
   height: 1.4rem;
   margin: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-round);
   background: #c9bdd3;
   cursor: pointer;
   transition: background 0.15s;
@@ -89,7 +88,7 @@
   height: 1rem;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  box-shadow: var(--shadow-sm);
   transition: transform 0.15s;
 }
 .admin-switch input:checked {
@@ -99,7 +98,7 @@
   transform: translateX(1.1rem);
 }
 .admin-switch input:focus-visible {
-  outline: 2px solid #3c1076;
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 .admin-switch input:disabled {
@@ -115,15 +114,15 @@
 
 /* List rows become a single card with dividers */
 .admin-main .cms-list {
-  border: 1px solid var(--admin-border);
-  border-radius: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   background: #fff;
   overflow: hidden;
 }
 .admin-main .cms-row {
   gap: 1.25rem;
   padding: 1rem 1.25rem;
-  border-bottom: 1px solid #f1eef2;
+  border-bottom: 1px solid var(--line-soft);
   transition: background 0.12s;
 }
 .admin-main .cms-row:last-child {
@@ -155,7 +154,7 @@
 }
 .admin-main .cms-row .admin-outline-button {
   min-height: 2.35rem;
-  padding: 0.45rem 0.8rem;
+  padding: 0.5rem 0.75rem;
   font-size: 0.85rem;
 }
 
@@ -163,10 +162,10 @@
 .admin-empty-state {
   display: grid;
   justify-items: center;
-  gap: 0.35rem;
+  gap: 0.25rem;
   padding: 2.5rem 1.5rem;
-  border: 1px dashed #d6cddb;
-  border-radius: 0.9rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-card);
   background: #fff;
   text-align: center;
 }
@@ -183,8 +182,8 @@
 .admin-main .cms-editor {
   max-width: 48rem;
   padding: 1.5rem;
-  border: 1px solid var(--admin-border);
-  border-radius: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   background: #fff;
 }
 .admin-main .cms-editor > h2:first-child {
@@ -208,7 +207,7 @@
 .admin-modal-form > .cms-actions {
   justify-content: flex-end;
   padding-top: 1rem;
-  border-top: 1px solid #f0edf2;
+  border-top: 1px solid var(--line-soft);
 }
 .admin-modal-form > .btn:last-child {
   grid-column: 1 / -1;
@@ -218,8 +217,8 @@
   :is(.cms-editor, .newsletter-form, .livestream-form)
   :is(input:not([type='checkbox']):not([type='radio']), textarea, select),
 .app-modal :is(input:not([type='checkbox']):not([type='radio']), textarea, select) {
-  border-color: #d8cfdd;
-  border-radius: 0.6rem;
+  border-color: var(--line-strong);
+  border-radius: var(--radius-control);
   background: #fff;
   font-size: 0.95rem;
   transition:
@@ -228,9 +227,9 @@
 }
 .admin-main :is(input, textarea, select):focus-visible,
 .app-modal :is(input, textarea, select):focus-visible {
-  border-color: #3c1076;
+  border-color: var(--gold);
   outline: none;
-  box-shadow: 0 0 0 3px rgb(60 16 118 / 0.4);
+  box-shadow: var(--focus-ring);
 }
 .admin-main .cms-editor label,
 .app-modal .cms-editor label {
@@ -240,7 +239,7 @@
 .app-modal .cms-checkbox {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.5rem;
   font-weight: 600;
 }
 .admin-main .cms-checkbox input,
@@ -264,8 +263,8 @@
   font: 800 0.85rem var(--sans);
 }
 .app-modal .admin-group-table {
-  border: 1px solid #e5e0e8;
-  border-radius: 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
   border-collapse: separate;
   border-spacing: 0;
   overflow: hidden;
@@ -288,15 +287,15 @@
 /* Notices, tables and status */
 .admin-main .newsletter-feedback,
 .admin-main .cms-notice {
-  padding: 0.9rem 1.1rem;
-  border: 1px solid var(--admin-border);
-  border-radius: 0.75rem;
+  padding: 1rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
   background: var(--admin-soft);
   color: #46335d;
 }
 .admin-main .admin-table-scroll {
-  border: 1px solid var(--admin-border);
-  border-radius: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   background: #fff;
 }
 .admin-main .admin-panel .admin-table-scroll {
@@ -332,9 +331,9 @@
 .admin-main .admin-status {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.2rem 0.6rem 0.2rem 0.5rem;
-  border-radius: 0.4rem;
+  gap: 0.25rem;
+  padding: 0.2rem 0.5rem 0.2rem 0.5rem;
+  border-radius: var(--radius-badge);
   background: #f1eff2;
   color: #5d5268;
   font-size: 0.75rem;
@@ -362,7 +361,7 @@
 .admin-member-modal-status {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.5rem;
   color: #60516d;
   font-size: 0.88rem;
   font-weight: 600;
@@ -372,7 +371,7 @@
 .admin-member-view {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: 0.9rem 1.25rem;
+  gap: 1rem 1.25rem;
   margin: 0;
 }
 .admin-member-view div {
@@ -401,9 +400,9 @@
   justify-items: start;
   gap: 0.75rem;
   margin: 0.5rem 0 1rem;
-  padding: 1rem 1.15rem;
+  padding: 1rem 1.25rem;
   border: 1px solid #ecc6cc;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-control);
   background: #fdf3f4;
   color: #5c1a24;
 }
@@ -414,9 +413,9 @@
 .admin-main div[role='alert']:not(.admin-empty-state) button:not(.btn) {
   min-height: 2.75rem;
   margin: 0;
-  padding: 0.5rem 0.9rem;
-  border: 1px solid #d6cddb;
-  border-radius: 0.65rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
   background: #fff;
   color: #3c1076;
   font: 700 0.9rem var(--sans);

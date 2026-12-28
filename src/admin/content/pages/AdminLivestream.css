@@ -10,7 +10,7 @@
   padding: 1rem;
   background: var(--bg-2);
   border: 1px solid var(--line);
-  border-radius: 0.6rem;
+  border-radius: var(--radius-control);
 }
 .livestream-form {
   display: grid;

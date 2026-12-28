@@ -3,11 +3,11 @@
   max-height: calc(100% - 2rem);
   margin: auto;
   padding: 1.5rem;
-  border: 1px solid #ddd5e2;
-  border-radius: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
   background: #fff;
   color: #2a1e3f;
-  box-shadow: 0 1rem 3rem rgb(20 40 30 / 0.2);
+  box-shadow: var(--shadow-lg);
 }
 .confirmation-dialog::backdrop {
   background: rgb(15 31 24 / 0.55);
@@ -30,9 +30,9 @@
 }
 .confirmation-actions button {
   min-height: 2.75rem;
-  padding: 0.6rem 1rem;
-  border: 1px solid #3c1076;
-  border-radius: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-badge);
   font: 700 0.9rem var(--sans);
   cursor: pointer;
 }
@@ -45,6 +45,6 @@
   color: #fff;
 }
 .confirmation-actions button:focus-visible {
-  outline: 2px solid #3c1076;
+  outline: 2px solid var(--gold);
   outline-offset: 3px;
 }
