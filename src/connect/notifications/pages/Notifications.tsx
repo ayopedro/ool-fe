@@ -9,6 +9,7 @@ import { NotificationItem } from '../components/NotificationItem';
 import { useMarkAllNotificationsRead, useMarkNotificationRead } from '../mutations';
 import { useNotificationList, useUnreadNotifications } from '../queries';
 import './Notifications.css';
+import { ErrorState } from '../../../common/components/StateMessage';
 
 type Tab = 'all' | NotificationStatus;
 const tabs: { value: Tab; label: string }[] = [
@@ -117,7 +118,7 @@ export function Notifications() {
                   title={anyUnread ? undefined : 'No unread notifications'}
                   onClick={markAllRead}
                 >
-                  <CheckCheck size={17} aria-hidden="true" />
+                  <CheckCheck size={16} aria-hidden="true" />
                   {busy === 'all' ? 'Marking as read…' : 'Mark all as read'}
                 </button>
               )}
@@ -141,12 +142,7 @@ export function Notifications() {
             {loading ? (
               <Loading>Loading notifications…</Loading>
             ) : list.error ? (
-              <div className="notifications-state" role="alert">
-                <p>{list.error}</p>
-                <button type="button" onClick={list.reload}>
-                  Try again
-                </button>
-              </div>
+              <ErrorState onRetry={list.reload}>{list.error}</ErrorState>
             ) : items.length === 0 ? (
               <div className="notifications-state">
                 {tab === 'read' ? (

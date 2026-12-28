@@ -14,6 +14,7 @@ import { meetingLabel } from '../format';
 import { useFellowship } from '../queries';
 import { hasPermission } from '../../teams/helpers';
 import type { ComponentType } from 'react';
+import { ErrorState } from '../../components/StateMessage';
 
 /** What the portal shows under a fellowship's heading, in place of the join requests and wall. */
 export type FellowshipBodyProps = {
@@ -43,7 +44,7 @@ export function FellowshipDetail({
   const loading = authLoading || detail.query.isPending || (detail.query.isFetching && !fellowship);
   const back = (
     <Link className="fellowship-back" to={portalPath('/fellowships')}>
-      <ArrowLeft size={17} aria-hidden="true" /> All house fellowships
+      <ArrowLeft size={16} aria-hidden="true" /> All house fellowships
     </Link>
   );
 
@@ -57,12 +58,9 @@ export function FellowshipDetail({
     return (
       <div className="fellowships fellowship-detail page-top">
         {back}
-        <div className="fellowship-message fellowship-message-error" role="alert">
-          <p>{detail.error ?? 'This fellowship could not be found.'}</p>
-          <button className="btn btn-small" type="button" onClick={detail.reload}>
-            Try again
-          </button>
-        </div>
+        <ErrorState onRetry={detail.reload}>
+          {detail.error ?? 'This fellowship could not be found.'}
+        </ErrorState>
       </div>
     );
 

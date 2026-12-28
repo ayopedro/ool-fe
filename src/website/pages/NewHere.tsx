@@ -72,7 +72,7 @@ export function NewHere() {
           <ul className="newcomer-promises">
             <li>
               <span aria-hidden="true">
-                <Coffee size={18} />
+                <Coffee size={20} />
               </span>
               <div>
                 <strong>A friendly hello</strong>Someone from our welcome team will get in touch, by
@@ -81,7 +81,7 @@ export function NewHere() {
             </li>
             <li>
               <span aria-hidden="true">
-                <Users size={18} />
+                <Users size={20} />
               </span>
               <div>
                 <strong>Find your place</strong>We&rsquo;ll help you find a group, a house
@@ -90,7 +90,7 @@ export function NewHere() {
             </li>
             <li>
               <span aria-hidden="true">
-                <HeartHandshake size={18} />
+                <HeartHandshake size={20} />
               </span>
               <div>
                 <strong>Prayer and care</strong>Share anything you&rsquo;d like us to pray about. It
@@ -103,7 +103,7 @@ export function NewHere() {
           {sent ? (
             <div className="newcomer-sent" role="status">
               <span aria-hidden="true">
-                <CheckCircle2 size={30} />
+                <CheckCircle2 size={24} />
               </span>
               <h3>
                 Thank you

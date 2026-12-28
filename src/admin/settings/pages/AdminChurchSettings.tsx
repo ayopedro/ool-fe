@@ -9,6 +9,7 @@ import { GivingAccounts } from '../components/GivingAccounts';
 import { PhoneSettings } from '../components/PhoneSettings';
 import { ChurchProfileSettings } from '../components/ChurchProfileSettings';
 import './AdminChurchSettings.css';
+import { ErrorState } from '../../../common/components/StateMessage';
 
 /** Church profile, banner, giving accounts and phone numbers, all in one place. */
 export function AdminChurchSettings() {
@@ -30,12 +31,9 @@ export function AdminChurchSettings() {
       ) : !allowed ? (
         <p className="newsletter-feedback">The “Manage church settings” permission is required.</p>
       ) : error ? (
-        <p role="alert">
-          {error}{' '}
-          <button type="button" onClick={reload}>
-            Try again
-          </button>
-        </p>
+        <ErrorState size="inline" onRetry={reload}>
+          {error}
+        </ErrorState>
       ) : !form ? (
         <Loading>Loading settings…</Loading>
       ) : (

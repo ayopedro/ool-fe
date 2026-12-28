@@ -8,6 +8,7 @@ import '../components/Questions.css';
 import { when, STATUS_LABELS, askerLabel } from '../format';
 import { AnswerModal } from '../components/AnswerModal';
 import { useQuestionBank } from '../queries';
+import { ErrorState } from '../../components/StateMessage';
 
 /**
  * Questions sent to the pastor or the Sunday school. Each person only sees the questions they
@@ -111,12 +112,9 @@ export function QuestionBank({
             </div>
           </div>
           {error ? (
-            <p role="alert">
-              {error}{' '}
-              <button className="btn btn-small btn-ghost" type="button" onClick={reload}>
-                Try again
-              </button>
-            </p>
+            <ErrorState size="inline" onRetry={reload}>
+              {error}
+            </ErrorState>
           ) : !bank ? (
             <Loading>Loading questions…</Loading>
           ) : !bank.data.length ? (
@@ -142,7 +140,7 @@ export function QuestionBank({
                         <span>{when(item.createdAt)}</span>
                         {item.published && (
                           <span>
-                            <Globe size={12} aria-hidden="true" />
+                            <Globe size={16} aria-hidden="true" />
                             Published
                           </span>
                         )}

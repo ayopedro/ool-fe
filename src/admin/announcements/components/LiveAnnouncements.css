@@ -11,13 +11,13 @@
   display: block;
   width: 100%;
   max-height: 22rem;
-  border-radius: 0.8rem;
+  border-radius: var(--radius-card);
   object-fit: cover;
 }
 .announcement-preview-body {
   margin: 0;
   color: #281d3d;
-  font-size: 1.02rem;
+  font-size: var(--text-ui);
   line-height: 1.65;
   white-space: pre-wrap;
   overflow-wrap: anywhere;

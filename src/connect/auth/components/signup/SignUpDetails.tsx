@@ -15,7 +15,7 @@ export function SignUpDetails({ signUp }: { signUp: SignUpState }) {
           <label>
             First name
             <span className="auth-input">
-              <UserRound size={18} aria-hidden="true" />
+              <UserRound size={20} aria-hidden="true" />
               <input
                 {...register('firstName')}
                 aria-invalid={Boolean(errors.firstName)}
@@ -31,7 +31,7 @@ export function SignUpDetails({ signUp }: { signUp: SignUpState }) {
           <label>
             Last name
             <span className="auth-input">
-              <UserRound size={18} aria-hidden="true" />
+              <UserRound size={20} aria-hidden="true" />
               <input
                 {...register('lastName')}
                 aria-invalid={Boolean(errors.lastName)}
@@ -49,7 +49,7 @@ export function SignUpDetails({ signUp }: { signUp: SignUpState }) {
       <label>
         Email address
         <span className="auth-input">
-          <Mail size={18} aria-hidden="true" />
+          <Mail size={20} aria-hidden="true" />
           <input
             {...register('email')}
             type="email"
@@ -88,7 +88,7 @@ export function SignUpDetails({ signUp }: { signUp: SignUpState }) {
         </div>
       )}
       <button className="btn" disabled={busy}>
-        {busy ? 'Sending…' : 'Continue'} <ArrowRight size={17} aria-hidden="true" />
+        {busy ? 'Sending…' : 'Continue'} <ArrowRight size={16} aria-hidden="true" />
       </button>
     </>
   );

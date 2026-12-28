@@ -7,6 +7,7 @@ import { MemberRowActions } from './MemberRowActions';
 import { MemberDetailsModal } from './MemberDetailsModal';
 import { MemberEditModal } from './MemberEditModal';
 import { MemberDatesModal } from './MemberDatesModal';
+import { EmptyState } from '../../../common/components/StateMessage';
 
 const headerClass = (id: string) =>
   id === 'actions'
@@ -139,7 +140,9 @@ export function MemberTable({
           </tbody>
         </table>
         {notice ??
-          (!members.length && <p className="admin-empty">No members match these filters.</p>)}
+          (!members.length && (
+            <EmptyState size="inline">No members match these filters.</EmptyState>
+          ))}
       </div>
     </>
   );

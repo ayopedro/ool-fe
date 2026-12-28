@@ -14,6 +14,7 @@ import { NewcomerInsights } from './NewcomerInsights';
 import { NewcomerRow } from './NewcomerRow';
 import { NewcomerStatusTabs } from './NewcomerStatusTabs';
 import { useNewcomerList } from '../queries';
+import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 
 /**
  * The follow-up team's list of new members: search, progress tabs, insights and each person's
@@ -56,7 +57,7 @@ export function NewMembersBoard() {
             setSearch(query.trim());
           }}
         >
-          <Search size={17} aria-hidden="true" />
+          <Search size={16} aria-hidden="true" />
           <label className="sr-only" htmlFor="new-members-search">
             Search new members
           </label>
@@ -94,19 +95,15 @@ export function NewMembersBoard() {
         }}
       />
       {current.error ? (
-        <p role="alert">
-          {current.error}{' '}
-          <button className="admin-outline-button" type="button" onClick={list.reload}>
-            Try again
-          </button>
-        </p>
+        <ErrorState size="inline" onRetry={list.reload}>
+          {current.error}
+        </ErrorState>
       ) : !current.value ? (
         <Loading>Loading new members…</Loading>
       ) : current.value.data.length === 0 ? (
-        <div className="admin-empty-state">
-          <h2>{status === 'NEW' ? 'Everyone has been contacted' : 'No one here yet'}</h2>
-          <p>New members who fill in the website form, or that you add, appear here.</p>
-        </div>
+        <EmptyState title={status === 'NEW' ? 'Everyone has been contacted' : 'No one here yet'}>
+          New members who fill in the website form, or that you add, appear here.
+        </EmptyState>
       ) : (
         <ul className="new-members-list">
           {current.value.data.map((person) => (

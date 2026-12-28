@@ -16,17 +16,17 @@
 }
 .watch-intro h1 {
   max-width: 17ch;
-  font-size: clamp(2.5rem, 4.5vw, 4.5rem);
+  font-size: var(--text-display);
 }
 .watch-intro p {
   max-width: 30ch;
   color: #dfd4e5;
-  font-size: 1.15rem;
+  font-size: var(--text-title);
 }
 .watch-player {
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: 1rem;
+  border-radius: var(--radius-card);
   background: #0f0a1d;
 }
 .watch-player iframe {
@@ -43,13 +43,13 @@
   min-height: 20rem;
   padding: clamp(2rem, 5vw, 4rem);
   border: 1px solid #ffffff36;
-  border-radius: 1rem;
+  border-radius: var(--radius-card);
   background: #190e31;
 }
 .watch-offline h2 {
   max-width: 22ch;
   margin-bottom: 1rem;
-  font-size: clamp(1.8rem, 3vw, 2.8rem);
+  font-size: var(--text-heading);
 }
 .watch-offline p,
 .watch-help {
@@ -66,7 +66,7 @@
   margin-top: 1.5rem;
 }
 .watch-help {
-  margin-top: 1.2rem;
+  margin-top: 1.25rem;
 }
 .watch-retry {
   margin-top: 1.5rem;

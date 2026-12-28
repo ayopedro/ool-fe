@@ -16,14 +16,14 @@
 .editorial-features {
   display: grid;
   grid-template-columns: 1.15fr 1fr;
-  gap: 1.2rem;
+  gap: 1.25rem;
 }
 .editorial-feature {
   display: flex;
   flex-direction: column;
   min-height: 20rem;
   padding: clamp(1.75rem, 3vw, 3rem);
-  border-radius: 1rem;
+  border-radius: var(--radius-card);
 }
 .editorial-feature-pastor {
   background: #21123f;
@@ -38,7 +38,7 @@
   width: 3.25rem;
   height: 3.25rem;
   margin-bottom: 1rem;
-  border-radius: 1rem;
+  border-radius: var(--radius-card);
   background: #ffffffcc;
   color: #3c1076;
 }
@@ -48,10 +48,10 @@
 .editorial-feature h3 {
   max-width: 24ch;
   margin: 1.5rem 0 0.75rem;
-  font-size: clamp(1.6rem, 2.5vw, 2.4rem);
+  font-size: var(--text-subheading);
 }
 .editorial-feature time {
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .editorial-feature time + p {
   max-width: 44ch;

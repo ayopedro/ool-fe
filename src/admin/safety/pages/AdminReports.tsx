@@ -12,6 +12,7 @@ import '../../../common/safety/components/safety.css';
 import { date } from '../format';
 import { ResolveDialog } from '../components/ResolveDialog';
 import { useReports } from '../../../common/safety/queries';
+import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 
 /**
  * What members have reported. The app stores expect reports to be looked at
@@ -48,23 +49,15 @@ export function AdminReports() {
         </button>
       </div>
       {error ? (
-        <div className="admin-empty-state" role="alert">
-          <p>{error}</p>
-          <button className="btn btn-small" type="button" onClick={reload}>
-            Try again
-          </button>
-        </div>
+        <ErrorState onRetry={reload}>{error}</ErrorState>
       ) : !result ? (
         <Loading>Loading reports…</Loading>
       ) : result.data.length === 0 ? (
-        <div className="admin-empty-state">
-          <h2>{status === 'OPEN' ? 'All caught up' : 'Nothing yet'}</h2>
-          <p>
-            {status === 'OPEN'
-              ? 'New reports will appear here, and you’ll get a notification.'
-              : 'Reports you deal with will be kept here.'}
-          </p>
-        </div>
+        <EmptyState title={status === 'OPEN' ? 'All caught up' : 'Nothing yet'}>
+          {status === 'OPEN'
+            ? 'New reports will appear here, and you’ll get a notification.'
+            : 'Reports you deal with will be kept here.'}
+        </EmptyState>
       ) : (
         <>
           <ul className="report-queue">

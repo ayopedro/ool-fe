@@ -12,6 +12,7 @@ import { QuizAdminItem } from '../components/QuizAdminItem';
 import { QuizEditor } from '../components/QuizEditor';
 import { ResultsModal } from '../components/ResultsModal';
 import { useAdminQuizzes } from '../../../common/quizzes/queries';
+import { ErrorState } from '../../../common/components/StateMessage';
 
 /** Quizzes to share by link, e.g. for a Sunday school quiz day. */
 export function AdminQuizzes() {
@@ -56,12 +57,9 @@ export function AdminQuizzes() {
       ) : !allowed ? (
         <p role="alert">The quizzes:manage permission is required.</p>
       ) : error ? (
-        <p role="alert">
-          {error}{' '}
-          <button className="admin-outline-button" type="button" onClick={reload}>
-            Try again
-          </button>
-        </p>
+        <ErrorState size="inline" onRetry={reload}>
+          {error}
+        </ErrorState>
       ) : !quizzes ? (
         <Loading>Loading quizzes…</Loading>
       ) : quizzes.length === 0 ? (

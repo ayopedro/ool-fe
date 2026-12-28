@@ -6,6 +6,7 @@ import { ExploreHeading, YourMemberships } from '../../community/components/Your
 import { useMyMemberships } from '../../community/memberships';
 import { FellowshipResult } from '../components/FellowshipResult';
 import { useFellowshipList } from '../queries';
+import { EmptyState, ErrorState } from '../../components/StateMessage';
 
 export function FellowshipDirectory() {
   const portalPath = usePortalPath();
@@ -49,19 +50,11 @@ export function FellowshipDirectory() {
       )}
 
       {loading && <Loading className="fellowship-status">Finding house fellowships…</Loading>}
-      {error && (
-        <div className="fellowship-message fellowship-message-error" role="alert">
-          <p>{error}</p>
-          <button className="btn btn-small" type="button" onClick={list.reload}>
-            Try again
-          </button>
-        </div>
-      )}
+      {error && <ErrorState onRetry={list.reload}>{error}</ErrorState>}
       {!loading && !error && fellowships.length === 0 && (
-        <div className="fellowship-empty">
-          <h2>No house fellowships listed yet</h2>
-          <p>Please check back later for a fellowship near you.</p>
-        </div>
+        <EmptyState title="No house fellowships listed yet">
+          Please check back later for a fellowship near you.
+        </EmptyState>
       )}
       {!loading && !error && fellowships.length > 0 && (
         <div className="fellowship-results" aria-live="polite">

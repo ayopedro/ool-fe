@@ -12,6 +12,7 @@ import { PersonalDetailsFields } from './PersonalDetailsFields';
 import { SpecialDaysFields } from './SpecialDaysFields';
 import { AccountSettings } from './AccountSettings';
 import { FamilyPanel } from '../../family/components/FamilyPanel';
+import { ErrorState } from '../../../common/components/StateMessage';
 
 export function LiveProfile() {
   const { user, loading } = useAuth();
@@ -36,17 +37,13 @@ export function LiveProfile() {
       ) : (
         <>
           {error && (
-            <p className="profile-notice" role="alert">
-              {error}
-              {loadFailed && (
-                <>
-                  {' '}
-                  <button className="btn btn-small" type="button" onClick={profile.retry}>
-                    Try again
-                  </button>
-                </>
-              )}
-            </p>
+            <ErrorState
+              title={loadFailed ? 'Your profile could not be loaded' : error}
+              size="inline"
+              onRetry={loadFailed ? profile.retry : undefined}
+            >
+              {loadFailed && error}
+            </ErrorState>
           )}
           {notice && (
             <p className="profile-notice" role="status">

@@ -29,7 +29,7 @@ export function SortButton({
       aria-label={`${title}, ${current ? `sorted ${current.label}` : 'not sorted'}. Change the order.`}
     >
       {title}
-      <Icon size={14} aria-hidden="true" />
+      <Icon size={16} aria-hidden="true" />
       {current && <small className="admin-sort-order">{current.label}</small>}
     </button>
   );

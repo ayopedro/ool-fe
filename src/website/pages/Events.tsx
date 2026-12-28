@@ -12,6 +12,7 @@ import { Loading } from '../../common/components/Loading';
 import { repeatLabel } from '../../common/calendar/repeat';
 import { isStreamUrl } from '../../common/content/livestream';
 import '../../common/site/pages/ChurchPages.css';
+import { EmptyState, ErrorState } from '../../common/components/StateMessage';
 
 export function Events() {
   const {
@@ -67,12 +68,7 @@ export function Events() {
         ) : eventsStatus === 'unavailable' ? (
           <p>Events are not currently available. Contact the church for details.</p>
         ) : eventsStatus === 'error' ? (
-          <p role="alert">
-            Could not load events.{' '}
-            <button className="btn btn-small" type="button" onClick={retryCommunity}>
-              Try again
-            </button>
-          </p>
+          <ErrorState title="Could not load events" size="inline" onRetry={retryCommunity} />
         ) : upcoming.length ? (
           upcoming.map((event) => (
             <article className="event-row" key={event.id}>
@@ -133,14 +129,9 @@ export function Events() {
         ) : announcementsStatus === 'unavailable' ? (
           <p>Announcements are not currently available. Contact the church for details.</p>
         ) : announcementsStatus === 'error' ? (
-          <p role="alert">
-            Could not load announcements.{' '}
-            <button className="btn btn-small" type="button" onClick={retryCommunity}>
-              Try again
-            </button>
-          </p>
+          <ErrorState title="Could not load announcements" size="inline" onRetry={retryCommunity} />
         ) : announcements.length === 0 ? (
-          <p>No announcements yet.</p>
+          <EmptyState size="inline">No announcements yet.</EmptyState>
         ) : (
           announcements.map((item) => (
             <article className="event-row announcement-row" key={item.id}>

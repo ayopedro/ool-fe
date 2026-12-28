@@ -5,6 +5,7 @@ import { queryClient } from '../lib/queryClient';
 import { toast } from 'sonner';
 import { errorMessage } from '../lib/errors';
 import { Loading } from '../components/Loading';
+import { ErrorState } from '../components/StateMessage';
 
 export type MembershipStatus = 'member' | 'pending' | 'none';
 
@@ -61,14 +62,9 @@ export function useMembership(kind: 'groups' | 'departments', id: string) {
   const progress = (
     <>
       {error && (
-        <p role="alert">
-          {error}{' '}
-          {!status && (
-            <button type="button" onClick={membership.reload}>
-              Try again
-            </button>
-          )}
-        </p>
+        <ErrorState size="inline" onRetry={!status ? membership.reload : undefined}>
+          {error}
+        </ErrorState>
       )}
       {!status && !error && <Loading>Checking membership…</Loading>}
     </>

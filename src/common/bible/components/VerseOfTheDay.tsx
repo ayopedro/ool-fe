@@ -30,7 +30,7 @@ export function VerseOfTheDay({ variant = 'feed' }: { variant?: 'feed' | 'home' 
     >
       <div className="verse-card-heading">
         <h2 id={`verse-${variant}-title`}>
-          <BookOpenText size={18} aria-hidden="true" />
+          <BookOpenText size={20} aria-hidden="true" />
           Verse of the day
         </h2>
       </div>

@@ -76,7 +76,7 @@ export function ProfilePhoto() {
         </p>
         <div className="profile-photo-actions">
           <label className={`btn btn-small${busy ? ' is-disabled' : ''}`}>
-            <Camera size={15} aria-hidden="true" />
+            <Camera size={16} aria-hidden="true" />
             {busy ? 'Saving…' : profile.photoUrl ? 'Change photo' : 'Add a photo'}
             <input
               ref={input}
@@ -98,7 +98,7 @@ export function ProfilePhoto() {
                 void remove();
               }}
             >
-              <Trash2 size={15} aria-hidden="true" />
+              <Trash2 size={16} aria-hidden="true" />
               Remove
             </button>
           )}

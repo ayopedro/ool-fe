@@ -23,32 +23,32 @@ export function TeamEventItem({ item, busy, onDelete }: Props) {
       <div>
         <strong>{item.title}</strong>
         <small>
-          <Clock size={13} aria-hidden="true" />
+          <Clock size={16} aria-hidden="true" />
           {item.repeat
             ? `${repeatLabel(item.repeat, item.date)}, next ${formatEventDate(item.nextDate ?? item.date)}`
             : spanLabel(item.date, item.endDate)}{' '}
           · {item.times}
           {item.location && (
             <>
-              <MapPin size={13} aria-hidden="true" />
+              <MapPin size={16} aria-hidden="true" />
               {item.location}
             </>
           )}
           {item.repeat && (
             <>
-              <RepeatIcon size={13} aria-hidden="true" />
+              <RepeatIcon size={16} aria-hidden="true" />
               Repeats
             </>
           )}
           {!item.repeat && item.sendReminder !== false && (
             <>
-              <BellRing size={13} aria-hidden="true" />
+              <BellRing size={16} aria-hidden="true" />
               Reminder on
             </>
           )}
           {item.showOnWebsite && (
             <>
-              <Globe size={13} aria-hidden="true" />
+              <Globe size={16} aria-hidden="true" />
               On the website
             </>
           )}
@@ -63,7 +63,7 @@ export function TeamEventItem({ item, busy, onDelete }: Props) {
           disabled={busy}
           onClick={onDelete}
         >
-          <Trash2 size={15} aria-hidden="true" />
+          <Trash2 size={16} aria-hidden="true" />
         </button>
       )}
     </li>

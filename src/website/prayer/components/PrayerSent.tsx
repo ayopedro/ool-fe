@@ -4,7 +4,7 @@ export function PrayerSent({ onAgain }: { onAgain: () => void }) {
   return (
     <div className="prayer-sent" role="status">
       <span aria-hidden="true">
-        <CheckCircle2 size={30} />
+        <CheckCircle2 size={24} />
       </span>
       <h3>Thank you. We&rsquo;re praying with you.</h3>
       <p>Your request has been shared with our Intercessors.</p>

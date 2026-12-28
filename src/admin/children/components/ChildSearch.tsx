@@ -12,7 +12,7 @@ export function ChildSearch({ onSearch }: { onSearch: (term: string) => void }) 
     >
       <label className="access-search-field">
         <span className="sr-only">Search by child or parent name</span>
-        <Search size={18} aria-hidden="true" />
+        <Search size={20} aria-hidden="true" />
         <input
           {...form.register('search')}
           type="search"

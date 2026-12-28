@@ -1,15 +1,18 @@
 .community-header {
   display: grid;
-  gap: 0.6rem;
+  gap: 0.5rem;
   min-width: 0;
 }
 .community-back {
   display: inline-flex;
   align-items: center;
   justify-self: start;
-  gap: 0.35rem;
-  color: #3c1076;
-  font-size: 0.88rem;
+  gap: 0.25rem;
+  /* A full-size tap target that doesn't push the header down. */
+  min-height: 2.75rem;
+  margin-block: -0.75rem;
+  color: var(--gold);
+  font-size: var(--text-small);
   font-weight: 700;
 }
 .community-back:hover {
@@ -27,36 +30,36 @@
 }
 .community-header .community-header-title h1 {
   margin: 0;
-  font-size: clamp(1.45rem, 4vw, 2rem);
+  font-size: var(--text-subheading);
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
 .community-header-title p {
   margin: 0.2rem 0 0;
   color: var(--muted, #6e6377);
-  font-size: 0.88rem;
+  font-size: var(--text-small);
 }
 .community-header-actions {
   display: flex;
   align-items: center;
   flex-shrink: 0;
-  gap: 0.4rem;
+  gap: 0.5rem;
 }
 .community-icon-button {
   display: grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 0;
-  border: 1px solid #ddd2e4;
-  border-radius: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
   background: #fff;
   color: #3c1076;
   cursor: pointer;
 }
 a.community-icon-button:hover,
 button.community-icon-button:hover:not(:disabled) {
-  border-color: #3c1076;
+  border-color: var(--gold);
   background: #f6f1f9;
 }
 .community-icon-button:disabled {
@@ -67,7 +70,7 @@ button.community-icon-button:hover:not(:disabled) {
   flex-shrink: 0;
   width: 2.75rem;
   height: 2.75rem;
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   overflow: hidden;
 }
 .community-info {
@@ -80,13 +83,13 @@ button.community-icon-button:hover:not(:disabled) {
 }
 .community-info dl {
   display: grid;
-  gap: 0.85rem;
+  gap: 0.75rem;
   margin: 0;
 }
 .community-info-item {
   display: flex;
   align-items: start;
-  gap: 0.7rem;
+  gap: 0.75rem;
 }
 .community-info-icon {
   display: grid;
@@ -94,13 +97,13 @@ button.community-icon-button:hover:not(:disabled) {
   flex-shrink: 0;
   width: 2.1rem;
   height: 2.1rem;
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   background: #f0e8f4;
   color: #3c1076;
 }
 .community-info dt {
   color: var(--muted, #6e6377);
-  font-size: 0.8rem;
+  font-size: var(--text-caption);
   font-weight: 700;
 }
 .community-info dd {
@@ -109,7 +112,7 @@ button.community-icon-button:hover:not(:disabled) {
 }
 @media (max-width: 420px) {
   .community-header-row {
-    gap: 0.6rem;
+    gap: 0.5rem;
   }
 }
 .community-header .fellowship-membership {

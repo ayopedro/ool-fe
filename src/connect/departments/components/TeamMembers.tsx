@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Avatar } from '../../components/Avatar';
+import { EmptyState } from '../../../common/components/StateMessage';
 
 /** Everyone in the team, for its members to see. Each name opens their profile. */
 export function TeamMembers({
@@ -14,7 +15,7 @@ export function TeamMembers({
   const sorted = [...members].sort((a, b) =>
     `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`),
   );
-  if (!sorted.length) return <p className="dept-wall-note">No one is in this {noun} yet.</p>;
+  if (!sorted.length) return <EmptyState size="inline">No one is in this {noun} yet.</EmptyState>;
   return (
     <div className="team-members">
       <p className="dept-wall-note">

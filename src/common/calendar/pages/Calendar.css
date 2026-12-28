@@ -16,7 +16,7 @@
   flex-shrink: 0;
   width: 3.25rem;
   height: 3.25rem;
-  border-radius: 1rem;
+  border-radius: var(--radius-card);
   background: #efe7f7;
   color: #4a1a85;
 }

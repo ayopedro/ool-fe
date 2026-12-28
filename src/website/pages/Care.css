@@ -1,11 +1,11 @@
 .care-options {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.2rem;
+  gap: 1.25rem;
 }
 .care-options article {
   padding: clamp(1.5rem, 3vw, 2.5rem);
-  border-radius: 1rem;
+  border-radius: var(--radius-card);
   background: #ede4f2;
 }
 .care-options article:nth-child(2) {
@@ -18,21 +18,21 @@
   width: 3.5rem;
   height: 3.5rem;
   margin-bottom: 1.5rem;
-  border-radius: 1rem;
+  border-radius: var(--radius-card);
   background: #fff;
   color: #3c1076;
-  box-shadow: 0 8px 20px -12px #21123f40;
+  box-shadow: var(--shadow-md);
 }
 .care-options article:nth-child(2) > span {
   background: #21123f;
   color: #fff;
 }
 .care-options h2 {
-  margin-bottom: 0.8rem;
-  font-size: 1.5rem;
+  margin-bottom: 0.75rem;
+  font-size: var(--text-subheading);
 }
 .care-options p {
-  margin-bottom: 1.3rem;
+  margin-bottom: 1.25rem;
 }
 .care-options article:nth-child(2) .link {
   color: #ede4f2;
@@ -42,12 +42,12 @@
   padding-top: 0;
 }
 .care-note h2 {
-  font-size: 1.7rem;
-  margin-bottom: 0.8rem;
+  font-size: var(--text-subheading);
+  margin-bottom: 0.75rem;
 }
 .care-note p {
   max-width: 65ch;
-  margin-bottom: 0.8rem;
+  margin-bottom: 0.75rem;
   color: #554665;
 }
 @media (max-width: 760px) {

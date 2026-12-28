@@ -48,7 +48,7 @@ export function FeedPostActions({
             else showPost(item, true);
           }}
         >
-          <MessageCircle size={18} aria-hidden="true" />
+          <MessageCircle size={20} aria-hidden="true" />
           {commentCount > 0 ? comments(commentCount) : 'Comment'}
         </button>
       )}

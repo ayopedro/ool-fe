@@ -10,6 +10,7 @@ import { EmailSettingsStatus } from './email/EmailSettingsStatus';
 import { SmtpFields } from './email/SmtpFields';
 import { SesFields } from './email/SesFields';
 import { CredentialField } from './email/CredentialField';
+import { ErrorState } from '../../../common/components/StateMessage';
 
 export type EmailSettingsFormProps = {
   id: string;
@@ -29,14 +30,9 @@ export function EmailSettingsForm({ id, title, description, load, save }: EmailS
       <p>{description}</p>
       {loading && <Loading className="newsletter-feedback">Loading email settings…</Loading>}
       {!loading && !settings && (
-        <div className="newsletter-feedback">
-          <p className="error" role="alert">
-            {error}
-          </p>
-          <button className="newsletter-text-button" type="button" onClick={state.reload}>
-            Try again
-          </button>
-        </div>
+        <ErrorState title="Email settings could not be loaded" size="inline" onRetry={state.reload}>
+          {error}
+        </ErrorState>
       )}
       {!loading && settings && (
         <>

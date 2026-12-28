@@ -78,9 +78,9 @@ export function AskForm({ signedIn, onSent }: { signedIn: boolean; onSent: () =>
               onChange={() => setAudience(value)}
             />
             {value === 'PASTOR' ? (
-              <UserRound size={18} aria-hidden="true" />
+              <UserRound size={20} aria-hidden="true" />
             ) : (
-              <BookOpen size={18} aria-hidden="true" />
+              <BookOpen size={20} aria-hidden="true" />
             )}
             <span>
               <strong>{AUDIENCE_LABELS[value]}</strong>

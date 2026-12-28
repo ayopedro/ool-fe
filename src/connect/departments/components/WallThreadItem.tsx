@@ -112,7 +112,7 @@ export function WallThreadItem({
             type="button"
             onClick={() => setReplying(true)}
           >
-            <MessageCircle size={15} aria-hidden="true" />
+            <MessageCircle size={16} aria-hidden="true" />
             Reply
           </button>
         ))}

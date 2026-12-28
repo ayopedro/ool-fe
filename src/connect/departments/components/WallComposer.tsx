@@ -37,7 +37,7 @@ export function WallComposer({ posts, isGroup, noun }: Props) {
           type="submit"
           disabled={empty || !photos.ready || busy === 'post'}
         >
-          <Send size={15} aria-hidden="true" />
+          <Send size={16} aria-hidden="true" />
           {busy === 'post' ? 'Posting…' : photos.uploading ? 'Uploading…' : 'Post'}
         </button>
       </div>

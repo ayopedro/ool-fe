@@ -37,7 +37,7 @@ export function OfferCard({ offer, state }: { offer: Offer; state: HelpBankState
               <div>
                 <dt className="sr-only">Area</dt>
                 <dd>
-                  <MapPin size={14} aria-hidden="true" />
+                  <MapPin size={16} aria-hidden="true" />
                   {offer.location}
                 </dd>
               </div>

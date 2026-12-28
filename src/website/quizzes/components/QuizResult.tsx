@@ -45,7 +45,7 @@ export function ReviewRow({ row, number }: { row: QuizResultRow; number: number 
     <li className={row.correct ? 'is-correct' : 'is-wrong'}>
       <p className="quiz-review-question">
         <span className="quiz-review-mark" aria-hidden="true">
-          {row.correct ? <Check size={14} /> : <X size={14} />}
+          {row.correct ? <Check size={16} /> : <X size={16} />}
         </span>
         {number}. {row.prompt}
         <span className="sr-only">{row.correct ? ' (right)' : ' (wrong)'}</span>

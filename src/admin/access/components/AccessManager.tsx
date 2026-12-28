@@ -14,6 +14,7 @@ import { type AccountType, AccountTypes } from './AccountTypes';
 import { AssignAccessModal } from './AssignAccessModal';
 import { RoleEditorModal } from './RoleEditorModal';
 import { RoleList } from './RoleList';
+import { ErrorState } from '../../../common/components/StateMessage';
 
 export function AccessManager({
   canManage,
@@ -94,22 +95,22 @@ export function AccessManager({
       </AccessHeading>
 
       {error && (
-        <p className="access-notice error" role="alert">
-          {error}{' '}
-          {!profiles && (
-            <button className="access-link-button" type="button" onClick={settings.reload}>
-              Try again
-            </button>
-          )}
-        </p>
+        <ErrorState
+          title={profiles ? error : 'Roles could not be loaded'}
+          size="inline"
+          onRetry={profiles ? undefined : settings.reload}
+        >
+          {!profiles && error}
+        </ErrorState>
       )}
       {accountError && (
-        <p className="access-notice error" role="alert">
-          {accountError}{' '}
-          <button className="access-link-button" type="button" onClick={counts.reload}>
-            Try again
-          </button>
-        </p>
+        <ErrorState
+          title="Account counts could not be loaded"
+          size="inline"
+          onRetry={counts.reload}
+        >
+          {accountError}
+        </ErrorState>
       )}
       {!profiles && !error && <Loading>Loading access settings…</Loading>}
 

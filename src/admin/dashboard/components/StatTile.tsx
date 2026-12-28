@@ -21,7 +21,7 @@ export function StatTile({
     <article className={`overview-stat${hero ? ' is-hero' : ''}${alert ? ' is-alert' : ''}`}>
       <span className="overview-stat-top">
         <span className="overview-stat-icon" aria-hidden="true">
-          <Icon size={18} />
+          <Icon size={20} />
         </span>
         <span className="overview-stat-label">{label}</span>
       </span>

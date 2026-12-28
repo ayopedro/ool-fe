@@ -3,6 +3,7 @@ import { useGroupMembers } from '../useGroupMembers';
 import { GroupJoinRequests } from './GroupJoinRequests';
 import { GroupMemberList } from './GroupMemberList';
 import { GroupMemberSearch } from './GroupMemberSearch';
+import { ErrorState } from '../../../common/components/StateMessage';
 
 export function GroupMembers({
   group,
@@ -19,12 +20,9 @@ export function GroupMembers({
   return (
     <div className="admin-group-members">
       {loadError && (
-        <p className="roster-status" role="alert">
+        <ErrorState size="inline" onRetry={roster.reload}>
           {loadError}
-          <button type="button" onClick={roster.reload}>
-            Try again
-          </button>
-        </p>
+        </ErrorState>
       )}
       {canWrite && <GroupJoinRequests state={state} />}
       {canRead && <GroupMemberList state={state} />}

@@ -16,6 +16,7 @@ import {
   TriviaFilters,
 } from '../../../common/trivia/components/TriviaFilters';
 import { useTriviaBank } from '../../../common/trivia/queries';
+import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 
 /** Review, edit, add and retire the daily Bible trivia questions. */
 export function AdminTrivia() {
@@ -58,16 +59,13 @@ export function AdminTrivia() {
           <section className="admin-panel admin-members-panel">
             <TriviaFilters filters={filters} filter={filter} />
             {error ? (
-              <p role="alert">
-                {error}{' '}
-                <button className="admin-outline-button" type="button" onClick={reload}>
-                  Try again
-                </button>
-              </p>
+              <ErrorState size="inline" onRetry={reload}>
+                {error}
+              </ErrorState>
             ) : !bank ? (
               <Loading>Loading questions…</Loading>
             ) : bank.data.length === 0 ? (
-              <p className="admin-empty">No questions match.</p>
+              <EmptyState size="inline">No questions match.</EmptyState>
             ) : (
               <ol className="trivia-bank-list">
                 {bank.data.map((item) => (

@@ -1,3 +1,5 @@
+import { afterServerChange } from '../../lib/queryClient';
+
 export type AuthUser = {
   id: string;
   email: string;
@@ -122,6 +124,7 @@ async function request<T>(
   if (!payload || typeof payload !== 'object' || !('data' in payload)) {
     throw new ErrorType('The server returned an unexpected response. Please try again.');
   }
+  if (method !== 'GET') afterServerChange(path);
   return payload.data as T;
 }
 

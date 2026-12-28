@@ -17,7 +17,7 @@ export function SettingsCard({ id, icon: Icon, title, description, action, child
     <section className="church-settings-card" aria-labelledby={id}>
       <header>
         <span aria-hidden="true">
-          <Icon size={18} />
+          <Icon size={20} />
         </span>
         <div>
           <h2 id={id}>{title}</h2>

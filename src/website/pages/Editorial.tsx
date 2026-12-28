@@ -7,6 +7,7 @@ import { newestFirst } from '../content/editorial';
 import { formatEventDate } from '../../common/content/events';
 import type { Entry } from '../../common/content/schema';
 import './Editorial.css';
+import { EmptyState } from '../../common/components/StateMessage';
 
 type EditorialKind = 'pastorDesk' | 'devotionals';
 const labels = {
@@ -89,9 +90,9 @@ export function Editorial({ kind }: { kind: EditorialKind }) {
           ? entries.map((entry) => <EntryLink entry={entry} path={path} key={entry.id} />)
           : editorialStatus !== 'loading' &&
             editorialStatus !== 'error' && (
-              <p>
+              <EmptyState size="inline">
                 No {kind === 'pastorDesk' ? 'messages' : 'devotionals'} yet. Please check back soon.
-              </p>
+              </EmptyState>
             )}
       </section>
     </>

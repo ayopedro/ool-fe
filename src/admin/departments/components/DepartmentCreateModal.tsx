@@ -58,7 +58,7 @@ export function DepartmentCreateModal({ onClose, onCreated }: Props) {
             <strong>{preview.name}</strong>
             <span>{preview.tagline}</span>
             <span className="dept-preview-meta">
-              <Globe size={13} /> Public directory
+              <Globe size={16} /> Public directory
             </span>
           </div>
         </div>

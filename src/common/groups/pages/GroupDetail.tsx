@@ -49,7 +49,7 @@ export function DirectoryDetail({ kind, group: g }: { kind: DirectoryKind; group
       <section className="group-hero">
         <div className="group-hero-copy">
           <Link to={portalPath(`/${kind}`)} className="directory-back">
-            <ArrowLeft size={15} aria-hidden="true" />
+            <ArrowLeft size={16} aria-hidden="true" />
             All {kind}
           </Link>
           <h1 data-reveal>{g.name}</h1>
@@ -81,7 +81,7 @@ export function DirectoryDetail({ kind, group: g }: { kind: DirectoryKind; group
                   .filter(Boolean)
                   .map((a, index) => (
                     <li key={index}>
-                      <CheckCircle2 size={18} aria-hidden="true" />
+                      <CheckCircle2 size={20} aria-hidden="true" />
                       {a}
                     </li>
                   ))}
@@ -123,7 +123,7 @@ export function DirectoryDetail({ kind, group: g }: { kind: DirectoryKind; group
           )}
           {!isPortal && (
             <ChurchPhoneLink className="btn">
-              <Phone size={17} aria-hidden="true" />
+              <Phone size={16} aria-hidden="true" />
               Call the church
             </ChurchPhoneLink>
           )}

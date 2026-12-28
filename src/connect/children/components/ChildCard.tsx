@@ -81,7 +81,7 @@ export function ChildCard({
     <li className="child-card">
       <div className="child-summary">
         <span className="child-cake" aria-hidden="true">
-          <Cake size={18} />
+          <Cake size={20} />
         </span>
         <span>
           <strong>{child.name}</strong>

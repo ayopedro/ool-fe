@@ -2,6 +2,7 @@ import { useParams, Link } from 'react-router-dom';
 import { Loading } from '../../../common/components/Loading';
 import { RecognitionItem } from '../components/RecognitionItem';
 import { useRecognition } from '../queries';
+import { ErrorState } from '../../../common/components/StateMessage';
 
 export function RecognitionDetail() {
   const { id = '' } = useParams();
@@ -14,12 +15,9 @@ export function RecognitionDetail() {
       </Link>
       <h1>Community recognition</h1>
       {error ? (
-        <p className="recognition-error" role="alert">
-          This recognition could not be loaded. {error}{' '}
-          <button className="recognition-text-button" type="button" onClick={reload}>
-            Try again
-          </button>
-        </p>
+        <ErrorState title="This recognition could not be loaded" size="inline" onRetry={reload}>
+          {error}
+        </ErrorState>
       ) : !recognition ? (
         <Loading>Loading recognition…</Loading>
       ) : (

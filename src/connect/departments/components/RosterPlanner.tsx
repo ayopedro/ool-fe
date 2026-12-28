@@ -6,6 +6,7 @@ import { type Roster, type RosterTeam, rotaSpan } from '../../../common/departme
 import { useRoster } from '../../../common/departments/queries';
 import type { Member } from '../rosterFormat';
 import { RosterEditor } from './RosterEditor';
+import { ErrorState } from '../../../common/components/StateMessage';
 
 /**
  * Plans the rota from one month for as many months as the leader chooses (up to six). Each month
@@ -40,12 +41,9 @@ export function RosterPlanner({
 
   if (error)
     return (
-      <p className="dept-roster-empty" role="alert">
-        {error}{' '}
-        <button type="button" className="dept-roster-link" onClick={reload}>
-          Try again
-        </button>
-      </p>
+      <ErrorState size="inline" onRetry={reload}>
+        {error}
+      </ErrorState>
     );
   if (!roster || roster.month !== span) return <Loading>Loading the rota…</Loading>;
   return (

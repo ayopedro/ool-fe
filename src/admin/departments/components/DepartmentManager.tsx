@@ -7,6 +7,7 @@ import { DepartmentCreateModal } from './DepartmentCreateModal';
 import { DepartmentEditor } from './DepartmentEditor';
 import { DepartmentMembers } from './DepartmentMembers';
 import { DepartmentRow } from './DepartmentRow';
+import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 
 export function DepartmentManager({
   canCreate,
@@ -82,23 +83,17 @@ export function DepartmentManager({
         />
       )}
       {error && (
-        <p role="alert">
-          {error}{' '}
-          <button type="button" onClick={reload}>
-            Try again
-          </button>
-        </p>
+        <ErrorState size="inline" onRetry={reload}>
+          {error}
+        </ErrorState>
       )}
       {!departments && !error && <Loading>Loading departments…</Loading>}
       {departments?.length === 0 && (
-        <div className="admin-empty-state">
-          <h2>{archived ? 'No archived departments' : 'No departments yet'}</h2>
-          <p>
-            {archived
-              ? 'Archived departments will appear here.'
-              : 'Create a department to organise teams and their members.'}
-          </p>
-        </div>
+        <EmptyState title={archived ? 'No archived departments' : 'No departments yet'}>
+          {archived
+            ? 'Archived departments will appear here.'
+            : 'Create a department to organise teams and their members.'}
+        </EmptyState>
       )}
       {departments && departments.length > 0 && (
         <div

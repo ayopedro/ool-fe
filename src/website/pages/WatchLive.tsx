@@ -4,6 +4,7 @@ import { useContent } from '../../common/content/ContentContext';
 import { youtubeEmbedUrl } from '../../common/content/livestream';
 import { NewTabIndicator } from '../../common/components/NewTabIndicator';
 import './WatchLive.css';
+import { ErrorState } from '../../common/components/StateMessage';
 
 export function WatchLive() {
   const {
@@ -26,13 +27,13 @@ export function WatchLive() {
               <Loading>Loading livestream settings…</Loading>
             </div>
           ) : livestreamStatus !== 'ready' ? (
-            <div className="watch-offline" role="alert">
-              <h2>Livestream unavailable</h2>
-              <p>We couldn&rsquo;t load the livestream. Please try again.</p>
-              <button className="btn watch-retry" type="button" onClick={retryLivestream}>
-                Try again
-              </button>
-            </div>
+            <ErrorState
+              title="Livestream unavailable"
+              className="watch-offline"
+              onRetry={retryLivestream}
+            >
+              We couldn&rsquo;t load the livestream. Please try again.
+            </ErrorState>
           ) : embed ? (
             <div className="watch-player">
               <iframe

@@ -16,6 +16,7 @@ import { FellowshipMembers } from '../components/FellowshipMembers';
 import { FellowshipRow } from '../components/FellowshipRow';
 import '../../groups/pages/AdminGroups.css';
 import { useAdminFellowshipList } from '../../../common/fellowships/queries';
+import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 
 export function AdminFellowships() {
   const { user, loading } = useAuth();
@@ -65,25 +66,31 @@ export function AdminFellowships() {
             )}
           </div>
           {error && (
-            <p role="alert">
-              {error}{' '}
-              <button type="button" onClick={reload}>
-                Try again
-              </button>
-            </p>
+            <ErrorState size="inline" onRetry={reload}>
+              {error}
+            </ErrorState>
           )}
           {!items && !error && <Loading>Loading fellowships…</Loading>}
           {items?.length === 0 && (
-            <div className="admin-empty-state">
-              <h2>No house fellowships yet</h2>
-              <p>Start the first one and choose who will lead it.</p>
-              {canCreate && (
-                <button className="btn btn-small" type="button" onClick={() => setCreating(true)}>
-                  <Plus size={16} aria-hidden="true" />
-                  New fellowship
-                </button>
-              )}
-            </div>
+            <EmptyState
+              title="No house fellowships yet"
+              action={
+                <>
+                  {canCreate && (
+                    <button
+                      className="btn btn-small"
+                      type="button"
+                      onClick={() => setCreating(true)}
+                    >
+                      <Plus size={16} aria-hidden="true" />
+                      New fellowship
+                    </button>
+                  )}
+                </>
+              }
+            >
+              Start the first one and choose who will lead it.
+            </EmptyState>
           )}
           {items && items.length > 0 && (
             <div

@@ -48,8 +48,8 @@ export function LessonQuizQuestion({
                 {String.fromCharCode(65 + optionIndex)}
               </span>
               <span>{option}</span>
-              {state === 'correct' && <CheckCircle2 size={18} aria-label="Correct answer" />}
-              {state === 'wrong' && <XCircle size={18} aria-label="Your answer" />}
+              {state === 'correct' && <CheckCircle2 size={20} aria-label="Correct answer" />}
+              {state === 'wrong' && <XCircle size={20} aria-label="Your answer" />}
             </label>
           );
         })}

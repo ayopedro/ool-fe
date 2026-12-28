@@ -6,6 +6,7 @@ import { ApiError } from '../../../common/auth/api/auth';
 import { dateLabel } from '../format';
 import { Pagination } from '../../../common/components/Pagination';
 import { useFeedback } from '../queries';
+import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 
 export function FeedbackStaff() {
   const { user, loading: authLoading, error: authError } = useAuth();
@@ -54,16 +55,11 @@ export function FeedbackList() {
     <section className="feedback-list" aria-labelledby="feedback-inbox-heading">
       <h2 id="feedback-inbox-heading">Feedback inbox</h2>
       {error ? (
-        <div role="alert">
-          <p className="recognition-error">{error}</p>
-          <button className="recognition-text-button" type="button" onClick={feedback.reload}>
-            Try again
-          </button>
-        </div>
+        <ErrorState onRetry={feedback.reload}>{error}</ErrorState>
       ) : !page ? (
         <Loading>Loading private feedback…</Loading>
       ) : page.items.length === 0 ? (
-        <p>No feedback has been shared yet.</p>
+        <EmptyState size="inline">No feedback has been shared yet.</EmptyState>
       ) : (
         <ul>
           {page.items.map((item) => (

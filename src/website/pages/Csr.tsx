@@ -47,14 +47,14 @@ export function Csr() {
                   <img src={item.image} alt={item.imageAlt || ''} loading="lazy" />
                 ) : (
                   <span className="csr-card-icon" aria-hidden="true">
-                    <Icon size={28} />
+                    <Icon size={24} />
                   </span>
                 )}
                 <div>
                   <h3>{item.title}</h3>
                   {item.when && (
                     <p className="csr-when">
-                      <CalendarDays size={14} aria-hidden="true" />
+                      <CalendarDays size={16} aria-hidden="true" />
                       {item.when}
                     </p>
                   )}
@@ -73,7 +73,7 @@ export function Csr() {
                       rel="noopener noreferrer"
                     >
                       {item.linkLabel || 'Visit the website'}
-                      <ArrowUpRight size={15} aria-hidden="true" />
+                      <ArrowUpRight size={16} aria-hidden="true" />
                       <span className="sr-only"> (opens in a new tab)</span>
                     </a>
                   )}
@@ -114,7 +114,7 @@ export function Csr() {
                     {event.location ? (
                       <>
                         {' '}
-                        · <MapPin size={12} aria-hidden="true" />
+                        · <MapPin size={16} aria-hidden="true" />
                         {event.location}
                       </>
                     ) : null}
@@ -129,17 +129,17 @@ export function Csr() {
         <h2 id="csr-involved">Get involved</h2>
         <div className="csr-ways">
           <Link to="/care">
-            <Users size={22} aria-hidden="true" />
+            <Users size={24} aria-hidden="true" />
             <strong>Volunteer</strong>
             <span>Join a team on the day, sort donations or drive deliveries.</span>
           </Link>
           <Link to="/give">
-            <Gift size={22} aria-hidden="true" />
+            <Gift size={24} aria-hidden="true" />
             <strong>Give</strong>
             <span>Support outreach with a donation for families in need.</span>
           </Link>
           <Link to="/prayer">
-            <HandHeart size={22} aria-hidden="true" />
+            <HandHeart size={24} aria-hidden="true" />
             <strong>Pray</strong>
             <span>Pray for the families and schools we serve.</span>
           </Link>

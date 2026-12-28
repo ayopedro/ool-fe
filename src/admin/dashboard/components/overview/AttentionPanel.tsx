@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import type { AdminDashboard } from '../../dashboard';
 import { OverviewPanel } from './OverviewPanel';
+import { EmptyState } from '../../../../common/components/StateMessage';
 
 /** Queues waiting on the signed-in admin. */
 export function AttentionPanel({ items }: { items: AdminDashboard['attention'] }) {
@@ -12,7 +13,7 @@ export function AttentionPanel({ items }: { items: AdminDashboard['attention'] }
       subtitle="Waiting on you and your team"
     >
       {items.length === 0 ? (
-        <p className="chart-empty">Nothing in your areas right now.</p>
+        <EmptyState size="inline">Nothing in your areas right now.</EmptyState>
       ) : (
         <ul className="overview-attention">
           {items.map((item) => (
@@ -22,7 +23,7 @@ export function AttentionPanel({ items }: { items: AdminDashboard['attention'] }
                   {item.count}
                 </span>
                 <span>{item.label}</span>
-                <ArrowRight size={15} aria-hidden="true" />
+                <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </li>
           ))}

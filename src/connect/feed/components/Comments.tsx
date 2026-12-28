@@ -5,6 +5,7 @@ import { useCommentThread } from '../useCommentThread';
 import { CommentItem } from './CommentItem';
 import { CommentForm } from './CommentForm';
 import './Comments.css';
+import { ErrorState } from '../../../common/components/StateMessage';
 
 type Props = {
   item: Pick<FeedItem, 'type' | 'sourceId'>;
@@ -32,12 +33,9 @@ export function CommentThread({ item, autoFocus, viewerInitial, total, onCountCh
   return (
     <div className="comment-thread">
       {thread.error ? (
-        <p className="comment-thread-state" role="alert">
-          {thread.error}{' '}
-          <button type="button" onClick={thread.reload}>
-            Try again
-          </button>
-        </p>
+        <ErrorState size="inline" onRetry={thread.reload}>
+          {thread.error}
+        </ErrorState>
       ) : !comments ? (
         <Loading className="comment-thread-state">Loading comments…</Loading>
       ) : (

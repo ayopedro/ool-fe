@@ -6,6 +6,7 @@ import { eventTiming } from '../../../../common/content/events';
 import type { AdminDashboard } from '../../dashboard';
 import { shortDate } from '../../dashboardFormat';
 import { OverviewPanel } from './OverviewPanel';
+import { EmptyState } from '../../../../common/components/StateMessage';
 
 type Props = Pick<AdminDashboard, 'upcomingEvents' | 'celebrations'>;
 
@@ -28,7 +29,7 @@ export function ComingUpPanel({ upcomingEvents, celebrations }: Props) {
       aside={canSeeAdminLink('/admin/events', user) && <Link to="/admin/events">Events</Link>}
     >
       {events.length === 0 && days.length === 0 ? (
-        <p className="chart-empty">Nothing scheduled yet.</p>
+        <EmptyState size="inline">Nothing scheduled yet.</EmptyState>
       ) : (
         <ul className="overview-feed">
           {events.map((event) => (

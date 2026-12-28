@@ -13,6 +13,7 @@ import { Loading } from '../../../common/components/Loading';
 import { FormError } from '../../../common/components/FormError';
 import { RichArticle } from '../../../common/site/components/RichArticle';
 import { NewsletterCampaign } from './NewsletterCampaign';
+import { EmptyState } from '../../../common/components/StateMessage';
 
 export function NewsletterEditor({ userId }: { userId: string }) {
   const confirm = useConfirmation();
@@ -115,7 +116,9 @@ export function NewsletterEditor({ userId }: { userId: string }) {
           </p>
         )}
         {!listLoading && !listError && newsletters.length === 0 && (
-          <p>No published newsletters yet. Create and publish one in the content editor.</p>
+          <EmptyState size="inline">
+            No published newsletters yet. Create and publish one in the content editor.
+          </EmptyState>
         )}
         {!listLoading && !listError && newsletters.length > 0 && (
           <label>

@@ -6,6 +6,7 @@ import type { Bulletin } from '../../../common/bulletins/api/bulletins';
 import './Bulletins.css';
 import { messageFor } from '../../../common/bulletins/bulletinFormat';
 import { BulletinSundays } from '../components/BulletinSundays';
+import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 
 export function Bulletins() {
   const [bulletins, setBulletins] = useState<Bulletin[]>([]);
@@ -38,24 +39,20 @@ export function Bulletins() {
       {loading ? (
         <Loading className="bulletins-status">Loading bulletins…</Loading>
       ) : error ? (
-        <div className="bulletins-status" role="alert">
-          <p className="error">{error}</p>
-          <button
-            className="btn btn-ghost"
-            type="button"
-            onClick={() => {
-              setError(null);
-              setLoading(true);
-              setAttempt((n) => n + 1);
-            }}
-          >
-            Try again
-          </button>
-        </div>
+        <ErrorState
+          title="Bulletins could not be loaded"
+          onRetry={() => {
+            setError(null);
+            setLoading(true);
+            setAttempt((n) => n + 1);
+          }}
+        >
+          {error}
+        </ErrorState>
       ) : bulletins.length === 0 ? (
-        <p className="bulletins-status">
+        <EmptyState size="inline">
           There are no bulletins available yet. Please check back later.
-        </p>
+        </EmptyState>
       ) : (
         <BulletinSundays sundays={groupBySunday(bulletins)} />
       )}

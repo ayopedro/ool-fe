@@ -15,7 +15,7 @@ export function FormShell({
   return (
     <div className="section help-form-page">
       <Link className="directory-back" to={hb('/help-bank')}>
-        <ArrowLeft size={15} aria-hidden="true" />
+        <ArrowLeft size={16} aria-hidden="true" />
         Help Bank
       </Link>
       <h1>{title}</h1>

@@ -11,6 +11,7 @@ import {
 } from '../../../common/groups/components/MemberRoster';
 import { Loading } from '../../../common/components/Loading';
 import { Crown, UserMinus, UserPlus } from 'lucide-react';
+import { ErrorState } from '../../../common/components/StateMessage';
 
 export function DepartmentMembers({ department }: { department: Department }) {
   const {
@@ -82,7 +83,7 @@ export function DepartmentMembers({ department }: { department: Department }) {
                         void lead(isLeader ? null : person.id, person.name);
                       }}
                     >
-                      <Crown size={17} aria-hidden="true" />
+                      <Crown size={16} aria-hidden="true" />
                     </RosterButton>
                     <RosterButton
                       label={`Remove ${person.name}`}
@@ -92,7 +93,7 @@ export function DepartmentMembers({ department }: { department: Department }) {
                         void change(person.id, false, person.name);
                       }}
                     >
-                      <UserMinus size={17} aria-hidden="true" />
+                      <UserMinus size={16} aria-hidden="true" />
                     </RosterButton>
                   </>
                 );
@@ -112,12 +113,9 @@ export function DepartmentMembers({ department }: { department: Department }) {
           }}
         />
         {searchError && (
-          <p className="roster-status" role="alert">
+          <ErrorState size="inline" onRetry={found.reload}>
             {searchError}
-            <button type="button" onClick={found.reload}>
-              Try again
-            </button>
-          </p>
+          </ErrorState>
         )}
         {search !== null && !results && !searchError && (
           <Loading className="roster-status">Searching…</Loading>
@@ -145,7 +143,7 @@ export function DepartmentMembers({ department }: { department: Department }) {
                       void change(person.id, true, person.name);
                     }}
                   >
-                    <UserPlus size={17} aria-hidden="true" />
+                    <UserPlus size={16} aria-hidden="true" />
                   </RosterButton>
                 );
               }}

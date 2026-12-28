@@ -44,7 +44,7 @@ export function AccessRoleFields({ state, profiles }: Props) {
                 onChange={() => state.selectAccountType(role)}
               />
               <span className="access-option-icon" aria-hidden="true">
-                <Icon size={18} />
+                <Icon size={20} />
               </span>
               <span>
                 <strong>{title}</strong>

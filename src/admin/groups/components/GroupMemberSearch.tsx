@@ -9,6 +9,7 @@ import {
   RosterSearch,
   RosterSection,
 } from '../../../common/groups/components/MemberRoster';
+import { ErrorState } from '../../../common/components/StateMessage';
 
 export function GroupMemberSearch({ state }: { state: GroupMembersState }) {
   const {
@@ -37,12 +38,9 @@ export function GroupMemberSearch({ state }: { state: GroupMembersState }) {
         <Loading className="roster-status">Searching members…</Loading>
       )}
       {searchError && (
-        <p className="roster-status" role="alert">
+        <ErrorState size="inline" onRetry={found.reload}>
           {searchError}
-          <button type="button" onClick={found.reload}>
-            Try again
-          </button>
-        </p>
+        </ErrorState>
       )}
       {results && (
         <>
@@ -65,7 +63,7 @@ export function GroupMemberSearch({ state }: { state: GroupMembersState }) {
                     void change(() => addGroupMember(group.id, person.id));
                   }}
                 >
-                  <UserPlus size={17} aria-hidden="true" />
+                  <UserPlus size={16} aria-hidden="true" />
                 </RosterButton>
               );
             }}

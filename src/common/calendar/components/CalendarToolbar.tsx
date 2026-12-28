@@ -21,7 +21,7 @@ export function CalendarToolbar({
           aria-label="Previous month"
           onClick={() => calendar.go(-1)}
         >
-          <ChevronLeft size={18} aria-hidden="true" />
+          <ChevronLeft size={20} aria-hidden="true" />
         </button>
         <h2 aria-live="polite">{monthTitle(month)}</h2>
         <button
@@ -30,7 +30,7 @@ export function CalendarToolbar({
           aria-label="Next month"
           onClick={() => calendar.go(1)}
         >
-          <ChevronRight size={18} aria-hidden="true" />
+          <ChevronRight size={20} aria-hidden="true" />
         </button>
         {!today.startsWith(month) && (
           <button type="button" className="calendar-today" onClick={calendar.goToday}>

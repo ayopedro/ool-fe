@@ -20,11 +20,11 @@ export function PasswordRecovery() {
       />
       <main className="auth-card signup-card">
         <Link to="/login" className="auth-back">
-          <ArrowLeft size={17} aria-hidden="true" /> Back to sign in
+          <ArrowLeft size={16} aria-hidden="true" /> Back to sign in
         </Link>
         <div className="auth-heading">
           <span className="auth-heading-icon">
-            <LockKeyhole size={23} aria-hidden="true" />
+            <LockKeyhole size={24} aria-hidden="true" />
           </span>
           <h1>Reset your password</h1>
           <p>We&rsquo;ll help you get back into your account.</p>

@@ -63,7 +63,7 @@ export function DepartmentRequests({
                 void resolve(person.id, person.name, true);
               }}
             >
-              <Check size={17} aria-hidden="true" />
+              <Check size={16} aria-hidden="true" />
             </RosterButton>
             <RosterButton
               label={`Decline ${person.name}`}
@@ -73,7 +73,7 @@ export function DepartmentRequests({
                 void resolve(person.id, person.name, false);
               }}
             >
-              <X size={17} aria-hidden="true" />
+              <X size={16} aria-hidden="true" />
             </RosterButton>
           </>
         )}

@@ -31,7 +31,7 @@ export function WelcomeChoice({ team, note, on, busy, onToggle }: Props) {
           {note && <small>{note}</small>}
         </span>
         <span className="welcome-department-check" aria-hidden="true">
-          {on && <Check size={15} strokeWidth={3} />}
+          {on && <Check size={12} strokeWidth={3} />}
         </span>
       </button>
     </li>

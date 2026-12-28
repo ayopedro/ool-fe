@@ -18,7 +18,7 @@ export function SignUpPassword({ signUp }: { signUp: SignUpState }) {
       <label>
         Password
         <span className="auth-input">
-          <LockKeyhole size={18} aria-hidden="true" />
+          <LockKeyhole size={20} aria-hidden="true" />
           <input
             {...form.register('password')}
             aria-invalid={Boolean(errors.password)}

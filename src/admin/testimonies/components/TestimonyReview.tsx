@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { message } from '../messages';
 import { Loading } from '../../../common/components/Loading';
 import { usePendingTestimonies } from '../../../common/testimonies/queries';
+import { EmptyState } from '../../../common/components/StateMessage';
 
 export function TestimonyReview() {
   const confirm = useConfirmation();
@@ -67,7 +68,7 @@ export function TestimonyReview() {
       {items === null && !error ? (
         <Loading>Loading testimonies…</Loading>
       ) : items?.length === 0 ? (
-        <p>No testimonies are awaiting review.</p>
+        <EmptyState size="inline">No testimonies are awaiting review.</EmptyState>
       ) : (
         <div className="testimony-review-list">
           {items?.map((item) => (

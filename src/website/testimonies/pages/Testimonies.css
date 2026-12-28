@@ -10,22 +10,22 @@
   gap: 0.75rem;
   margin-top: 1.5rem;
   padding: 1.5rem;
-  border: 1px solid #e5dfe9;
-  border-radius: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   background: #fff;
 }
 .testimony-panel h2 {
   margin: 0;
-  font: 700 1.15rem var(--sans);
+  font: 700 var(--text-title) var(--sans);
 }
 .testimony-panel > p {
   margin: 0;
 }
 .testimony-panel textarea {
   width: 100%;
-  padding: 0.8rem;
-  border: 1px solid #b9aebf;
-  border-radius: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line-input);
+  border-radius: var(--radius-badge);
   background: #f9f7fa;
   color: #2b1f40;
   font: inherit;
@@ -45,7 +45,7 @@
 .testimony-panel .testimony-choice {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.5rem;
   font-weight: 400;
 }
 .testimony-choice input {
@@ -59,7 +59,7 @@
 .testimony-notice {
   padding: 1rem;
   border: 1px solid #e4d7b6;
-  border-radius: 0.6rem;
+  border-radius: var(--radius-control);
   background: #fffaf0;
 }
 .testimony-error {
@@ -70,7 +70,7 @@
   border: 0;
   background: none;
   color: #3c1076;
-  font: 700 0.9rem var(--sans);
+  font: 700 var(--text-small) var(--sans);
   text-decoration: underline;
   cursor: pointer;
   justify-self: start;
@@ -81,12 +81,12 @@
   gap: 0.75rem;
 }
 .testimony-secondary {
-  padding: 0.65rem 1rem;
-  border: 1px solid #a59aac;
-  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line-input);
+  border-radius: var(--radius-badge);
   background: #fff;
   color: #2b1f40;
-  font: 700 0.9rem var(--sans);
+  font: 700 var(--text-small) var(--sans);
   cursor: pointer;
 }
 .testimony-secondary:disabled,
@@ -96,7 +96,7 @@
 }
 .testimony-text-button:focus-visible,
 .testimony-secondary:focus-visible {
-  outline: 2px solid #3c1076;
+  outline: 2px solid var(--gold);
   outline-offset: 3px;
 }
 .testimony-content {

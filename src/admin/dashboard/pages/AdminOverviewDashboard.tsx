@@ -16,6 +16,7 @@ import { hasAnyPanel } from '../overviewPanels';
 import './AdminDashboard.css';
 import './AdminOverviewDashboard.css';
 import { useAdminDashboard } from '../queries';
+import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 
 /**
  * Every admin's home page. It shows only the panels their permissions cover: the API leaves out
@@ -30,26 +31,19 @@ export function AdminOverviewDashboard() {
     <div className="admin-page overview">
       <OverviewHero attention={data ? attention : null} />
       {error ? (
-        <div className="admin-empty-state" role="alert">
-          <h2>The overview could not be loaded</h2>
-          <p>{error}</p>
-          <button className="btn btn-small" type="button" onClick={reload}>
-            Try again
-          </button>
-        </div>
+        <ErrorState title="The overview could not be loaded" onRetry={reload}>
+          {error}
+        </ErrorState>
       ) : !data ? (
         <Loading>Loading the overview…</Loading>
       ) : (
         <>
           <OverviewStats data={data} attention={attention} />
           {!hasAnyPanel(data) ? (
-            <div className="admin-empty-state">
-              <h2>Nothing on your overview yet</h2>
-              <p>
-                Panels appear here for the areas you look after. Ask a super admin if you need
-                access to more.
-              </p>
-            </div>
+            <EmptyState title="Nothing on your overview yet">
+              Panels appear here for the areas you look after. Ask a super admin if you need access
+              to more.
+            </EmptyState>
           ) : (
             <div className="overview-grid">
               {data.engagement && <ActiveMembersPanel engagement={data.engagement} />}

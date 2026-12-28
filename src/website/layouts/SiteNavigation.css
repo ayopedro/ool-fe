@@ -10,7 +10,7 @@
   transition: box-shadow 0.2s ease;
 }
 .site-nav.is-scrolled {
-  box-shadow: 0 10px 30px -18px #190e3166;
+  box-shadow: var(--shadow-lg);
 }
 .site-nav-bar {
   transition:
@@ -58,10 +58,10 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 0.9rem;
+  padding: 0 1rem;
   color: #4e415d;
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: var(--text-ui);
   text-decoration: underline 2px transparent;
   text-underline-offset: 0.55em;
   transition:
@@ -84,12 +84,12 @@
   display: inline-flex;
   min-height: 44px;
   align-items: center;
-  gap: 0.7rem;
-  padding: 0.65rem 0;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
   border: 0;
   background: transparent;
   color: var(--ink);
-  font: 700 0.95rem var(--sans);
+  font: 700 var(--text-ui) var(--sans);
   cursor: pointer;
 }
 .site-nav-toggle:hover {
@@ -98,7 +98,7 @@
 .site-nav-toggle-icon {
   display: grid;
   align-content: center;
-  gap: 4px;
+  gap: 0.25rem;
   width: 1.35rem;
   height: 1.35rem;
 }
@@ -122,12 +122,12 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.75rem 1.1rem;
-  border-radius: 0.65rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-control);
   background: #21123f;
   color: #fff;
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: var(--text-ui);
   white-space: nowrap;
 }
 .site-nav-portal:hover {
@@ -142,7 +142,7 @@
   overflow-y: auto;
   background: #fff;
   border-bottom: 1px solid var(--line);
-  box-shadow: 0 20px 35px #190e312b;
+  box-shadow: var(--shadow-lg);
   animation: nav-reveal 0.25s ease-out;
 }
 .site-explore-inner {
@@ -160,11 +160,11 @@
   min-height: 15rem;
   padding: 1.75rem;
   background: #ede4f2;
-  border-radius: 1rem;
+  border-radius: var(--radius-card);
 }
 .site-explore-welcome p {
   max-width: 12ch;
-  font: 600 clamp(1.7rem, 2.6vw, 2.5rem)/1.15 var(--serif);
+  font: 600 var(--text-subheading)/1.15 var(--serif);
   letter-spacing: -0.035em;
 }
 .site-explore-welcome a {
@@ -177,9 +177,9 @@
   text-decoration: underline;
 }
 .site-explore-section h2 {
-  margin: 0 0 0.6rem;
+  margin: 0 0 0.5rem;
   color: var(--muted);
-  font: 700 0.85rem var(--sans);
+  font: 700 var(--text-small) var(--sans);
 }
 .site-explore-link {
   display: flex;
@@ -194,11 +194,11 @@
   display: block;
 }
 .site-explore-link strong {
-  font-size: 1rem;
+  font-size: var(--text-ui);
 }
 .site-explore-link small {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 .site-explore-link:hover strong {
   color: var(--gold);
@@ -234,8 +234,8 @@
   .site-nav-portal {
     order: -1;
     min-height: 44px;
-    padding: 0.65rem 0.95rem;
-    font-size: 0.9rem;
+    padding: 0.75rem 1rem;
+    font-size: var(--text-small);
   }
   .site-nav-portal-full {
     display: none;
@@ -245,9 +245,9 @@
   }
   .site-nav-toggle {
     min-height: 44px;
-    padding: 0.7rem 1rem;
+    padding: 0.75rem 1rem;
     border: 1px solid var(--line);
-    border-radius: 0.65rem;
+    border-radius: var(--radius-control);
   }
   .site-explore {
     max-height: calc(100dvh - 4.75rem);
@@ -266,7 +266,7 @@
   }
   .site-explore-welcome p {
     max-width: none;
-    font-size: 1.45rem;
+    font-size: var(--text-title);
   }
   .site-explore-welcome a {
     flex-shrink: 0;
@@ -279,10 +279,10 @@
     flex-wrap: wrap;
   }
   .site-explore-mobile-links a {
-    padding: 0.55rem 0.8rem;
-    border-radius: 2rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-control);
     background: #f8f7f9;
-    font-size: 0.9rem;
+    font-size: var(--text-small);
     font-weight: 700;
   }
   .site-explore-mobile-links a.active {
@@ -308,7 +308,7 @@
     flex-direction: column;
   }
   .site-explore-link {
-    padding: 0.65rem 0;
+    padding: 0.75rem 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -341,13 +341,13 @@
   }
   .site-nav-actions {
     flex-shrink: 0;
-    gap: 0.4rem;
+    gap: 0.5rem;
   }
   .site-nav-portal {
-    padding: 0.55rem 0.8rem;
+    padding: 0.5rem 0.75rem;
   }
   .site-nav-toggle {
-    padding: 0.55rem 0.8rem;
+    padding: 0.5rem 0.75rem;
   }
 }
 @media (max-width: 360px) {
@@ -355,7 +355,7 @@
     display: none;
   }
   .site-nav-portal {
-    padding: 0.6rem;
+    padding: 0.5rem;
   }
   /* Small phones: the menu button keeps its name for screen readers but shows only its icon. */
   .site-nav-toggle-mobile {
@@ -367,7 +367,7 @@
     white-space: nowrap;
   }
   .site-nav-toggle {
-    padding: 0.6rem 0.7rem;
+    padding: 0.5rem 0.75rem;
   }
 }
 

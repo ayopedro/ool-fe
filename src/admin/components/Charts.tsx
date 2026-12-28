@@ -1,4 +1,5 @@
 import './Charts.css';
+import { EmptyState } from '../../common/components/StateMessage';
 
 /** Ranked or ordered horizontal bars in one hue, each labelled with its value. */
 export function BarList({
@@ -12,7 +13,7 @@ export function BarList({
 }) {
   const max = Math.max(1, ...items.map((item) => item.value));
   const total = items.reduce((sum, item) => sum + item.value, 0);
-  if (total === 0) return <p className="chart-empty">{emptyText}</p>;
+  if (total === 0) return <EmptyState size="inline">{emptyText}</EmptyState>;
   return (
     <ul className="bar-list" aria-label={label}>
       {items.map((item) => (
@@ -45,7 +46,7 @@ export function SegmentedBar({
   label: string;
 }) {
   const total = parts.reduce((sum, part) => sum + part.value, 0);
-  if (total === 0) return <p className="chart-empty">No members yet.</p>;
+  if (total === 0) return <EmptyState size="inline">No members yet.</EmptyState>;
   const visible = parts.filter((part) => part.value > 0);
   return (
     <div className="segmented">

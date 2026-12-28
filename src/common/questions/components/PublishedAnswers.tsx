@@ -4,6 +4,7 @@ import { HelpCircle, ChevronDown } from 'lucide-react';
 import { Loading } from '../../components/Loading';
 import { Pagination } from '../../components/Pagination';
 import { usePublishedAnswers } from '../queries';
+import { EmptyState } from '../../components/StateMessage';
 
 export function PublishedAnswers() {
   const [audience, setAudience] = useState<QuestionAudience | ''>('');
@@ -43,7 +44,7 @@ export function PublishedAnswers() {
       {!data ? (
         <Loading>Loading answers…</Loading>
       ) : !data.data.length ? (
-        <p className="ask-waiting">Nothing shared here yet.</p>
+        <EmptyState size="inline">Nothing shared here yet.</EmptyState>
       ) : (
         <>
           <div className="ask-faq">
@@ -51,7 +52,7 @@ export function PublishedAnswers() {
               <details key={item.id}>
                 <summary>
                   <span>{item.question}</span>
-                  <ChevronDown size={18} aria-hidden="true" />
+                  <ChevronDown size={20} aria-hidden="true" />
                 </summary>
                 <div className="ask-faq-answer">
                   <p className="ask-answer-label">{AUDIENCE_LABELS[item.audience]} answered</p>

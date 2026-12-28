@@ -19,13 +19,13 @@ export function ProfileSection({
     <details className="profile-panel profile-accordion" open={defaultOpen}>
       <summary>
         <span className="profile-accordion-icon" aria-hidden="true">
-          <Icon size={18} />
+          <Icon size={20} />
         </span>
         <span className="profile-accordion-title">
           <strong>{title}</strong>
           <small>{summary}</small>
         </span>
-        <ChevronDown className="profile-accordion-chevron" size={18} aria-hidden="true" />
+        <ChevronDown className="profile-accordion-chevron" size={20} aria-hidden="true" />
       </summary>
       <div className="profile-accordion-body">{children}</div>
     </details>

@@ -36,7 +36,7 @@ export function TriviaFilters({
             onChange={(event) => setDraft(event.target.value)}
           />
           <button className="admin-outline-button" type="submit">
-            <Search size={15} aria-hidden="true" />
+            <Search size={16} aria-hidden="true" />
             Search
           </button>
         </span>

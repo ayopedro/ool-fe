@@ -56,9 +56,9 @@ export function MediaFilters({
                 onClick={() => setFilter('format', value)}
               >
                 {value === 'audio' ? (
-                  <Headphones size={15} aria-hidden="true" />
+                  <Headphones size={16} aria-hidden="true" />
                 ) : value === 'video' ? (
-                  <PlayCircle size={15} aria-hidden="true" />
+                  <PlayCircle size={16} aria-hidden="true" />
                 ) : null}
                 {label}
               </button>

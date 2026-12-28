@@ -14,6 +14,7 @@ import { toast } from 'sonner';
 import { monthTitle, monthsFrom, monthsTitle } from '../../../common/calendar/month';
 import { errorMessage } from '../../../common/lib/errors';
 import { Trash2 } from 'lucide-react';
+import { EmptyState } from '../../../common/components/StateMessage';
 
 /** How many months a leader can plan at once. */
 const SPANS = [1, 2, 3, 6];
@@ -170,7 +171,7 @@ export function RosterEditor({
         />
       )}
       {!members.length && (
-        <p className="dept-roster-empty">
+        <EmptyState size="inline">
           Add members to the{' '}
           {team.kind === 'groups'
             ? 'group'
@@ -178,7 +179,7 @@ export function RosterEditor({
               ? 'house fellowship'
               : 'department'}{' '}
           first, then put them on the rota.
-        </p>
+        </EmptyState>
       )}
       <label className="dept-roster-notes-field">
         Notes <span>Optional</span>
@@ -208,7 +209,7 @@ export function RosterEditor({
               void remove();
             }}
           >
-            <Trash2 size={14} aria-hidden="true" />
+            <Trash2 size={16} aria-hidden="true" />
             {months.length > 1 ? 'Delete these rotas' : 'Delete rota'}
           </button>
         )}

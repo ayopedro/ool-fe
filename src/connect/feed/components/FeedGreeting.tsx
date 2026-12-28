@@ -32,19 +32,19 @@ export function FeedGreeting({ firstName }: { firstName?: string }) {
       </div>
       <nav className="feed-quick-links" aria-label="Quick actions">
         <Link to="/prayer">
-          <HandHeart size={17} aria-hidden="true" />
+          <HandHeart size={16} aria-hidden="true" />
           Prayer request
         </Link>
         <Link to="/portal/testimony">
-          <MessageSquareQuote size={17} aria-hidden="true" />
+          <MessageSquareQuote size={16} aria-hidden="true" />
           Share a testimony
         </Link>
         <Link to="/live">
-          <Radio size={17} aria-hidden="true" />
+          <Radio size={16} aria-hidden="true" />
           Watch live
         </Link>
         <Link to="/bulletins">
-          <BookOpen size={17} aria-hidden="true" />
+          <BookOpen size={16} aria-hidden="true" />
           Bulletins
         </Link>
       </nav>

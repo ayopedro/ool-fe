@@ -7,6 +7,7 @@ import { manuals, ministryYear, groupByYear } from '../../../common/fellowships/
 import { useManualLessons } from '../../../common/fellowships/queries';
 import { ManualLoadError } from '../../../common/fellowships/components/ManualLoadError';
 import { QuizBadge } from '../components/QuizBadge';
+import { EmptyState } from '../../../common/components/StateMessage';
 
 export function FellowshipManual({ kind = 'fellowship' }: { kind?: ManualKind }) {
   const { lessons, loading, error, retry } = useManualLessons(kind);
@@ -24,7 +25,7 @@ export function FellowshipManual({ kind = 'fellowship' }: { kind?: ManualKind })
       {loading && <Loading>Loading the manual…</Loading>}
       {error && <ManualLoadError error={error} retry={retry} />}
       {!loading && !error && lessons.length === 0 && (
-        <p className="manual-empty">No lessons have been added to the manual yet.</p>
+        <EmptyState size="inline">No lessons have been added to the manual yet.</EmptyState>
       )}
       {!loading &&
         !error &&

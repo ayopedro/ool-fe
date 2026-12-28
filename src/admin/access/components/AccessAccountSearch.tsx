@@ -4,6 +4,7 @@ import { Loading } from '../../../common/components/Loading';
 import { ChevronRight, Search } from 'lucide-react';
 import { initials } from '../initials';
 import { useLoad } from '../../../common/hooks/useLoad';
+import { ErrorState } from '../../../common/components/StateMessage';
 
 export type AccessAccount = {
   id: string;
@@ -66,7 +67,7 @@ export function AccessAccountSearch({
       >
         <label className="access-search-field">
           <span className="sr-only">Search accounts by name or email</span>
-          <Search size={18} aria-hidden="true" />
+          <Search size={20} aria-hidden="true" />
           <input
             type="search"
             maxLength={100}
@@ -82,12 +83,9 @@ export function AccessAccountSearch({
       </p>
       {!results && !error && <Loading className="access-search-status">Loading accounts…</Loading>}
       {error && (
-        <p className="access-search-status error" role="alert">
-          {error}{' '}
-          <button className="access-link-button" type="button" onClick={reload}>
-            Try again
-          </button>
-        </p>
+        <ErrorState size="inline" onRetry={reload}>
+          {error}
+        </ErrorState>
       )}
       {results &&
         (results.accounts.length === 0 ? (
@@ -118,7 +116,7 @@ export function AccessAccountSearch({
                         : account.role}
                     </span>
                   )}
-                  <ChevronRight size={18} aria-hidden="true" />
+                  <ChevronRight size={20} aria-hidden="true" />
                 </button>
               </li>
             ))}

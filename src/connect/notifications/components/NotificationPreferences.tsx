@@ -6,6 +6,7 @@ import { useNotificationFellowships, useNotificationPreferences } from '../queri
 import { EmailPreferences } from './EmailPreferences';
 import { notificationTypeOptions } from './notificationTypeOptions';
 import './NotificationPreferences.css';
+import { ErrorState } from '../../../common/components/StateMessage';
 
 export function NotificationPreferences() {
   const {
@@ -45,16 +46,15 @@ export function NotificationPreferences() {
         Mute future notifications by type or fellowship. Notifications you already have stay put.
       </p>
       {preferencesError && (
-        <p className="notifications-error" role="alert">
+        <ErrorState
+          title="Preferences could not be loaded"
+          size="inline"
+          onRetry={!preferences ? retry : undefined}
+        >
           {preferencesError}
-        </p>
+        </ErrorState>
       )}
       {!preferences && !preferencesError && <Loading>Loading preferences…</Loading>}
-      {!preferences && preferencesError && (
-        <button type="button" onClick={retry}>
-          Try again
-        </button>
-      )}
       {preferences && (
         <>
           <h3>By type</h3>
@@ -81,14 +81,9 @@ export function NotificationPreferences() {
           </div>
           <h3>By fellowship</h3>
           {fellowshipError ? (
-            <div>
-              <p className="notifications-error" role="alert">
-                {fellowshipError}
-              </p>
-              <button type="button" onClick={retry}>
-                Try again
-              </button>
-            </div>
+            <ErrorState title="Fellowships could not be loaded" size="inline" onRetry={retry}>
+              {fellowshipError}
+            </ErrorState>
           ) : !fellowships ? (
             <Loading>Loading fellowships…</Loading>
           ) : fellowships.length === 0 ? (

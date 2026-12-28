@@ -32,7 +32,7 @@ export function AnnouncementReview({ admin }: { admin: AnnouncementAdmin }) {
                 disabled={busy || Boolean(editing)}
                 onClick={then(() => admin.edit(viewing))}
               >
-                <Pencil size={15} aria-hidden="true" />
+                <Pencil size={16} aria-hidden="true" />
                 Edit
               </button>
             )}
@@ -43,7 +43,7 @@ export function AnnouncementReview({ admin }: { admin: AnnouncementAdmin }) {
                 disabled={busy}
                 onClick={then(() => void admin.move(viewing, 'reject'))}
               >
-                <Undo2 size={15} aria-hidden="true" />
+                <Undo2 size={16} aria-hidden="true" />
                 Reject
               </button>
             )}
@@ -54,7 +54,7 @@ export function AnnouncementReview({ admin }: { admin: AnnouncementAdmin }) {
                 disabled={busy}
                 onClick={then(() => void admin.move(viewing, 'submit'))}
               >
-                <Send size={15} aria-hidden="true" />
+                <Send size={16} aria-hidden="true" />
                 Submit for approval
               </button>
             )}
@@ -65,7 +65,7 @@ export function AnnouncementReview({ admin }: { admin: AnnouncementAdmin }) {
                 disabled={busy}
                 onClick={then(() => void admin.publish(viewing))}
               >
-                <Check size={15} aria-hidden="true" />
+                <Check size={16} aria-hidden="true" />
                 {viewing.status === 'PENDING_APPROVAL' ? 'Approve and publish' : 'Publish'}
               </button>
             )}

@@ -30,7 +30,7 @@ export function GroupJoinRequests({ state }: { state: GroupMembersState }) {
                 void change(() => resolveGroupRequest(group.id, person.id, true));
               }}
             >
-              <Check size={17} aria-hidden="true" />
+              <Check size={16} aria-hidden="true" />
             </RosterButton>
             <RosterButton
               label={`Reject ${person.name}`}
@@ -43,7 +43,7 @@ export function GroupJoinRequests({ state }: { state: GroupMembersState }) {
                 );
               }}
             >
-              <X size={17} aria-hidden="true" />
+              <X size={16} aria-hidden="true" />
             </RosterButton>
           </>
         )}

@@ -145,9 +145,9 @@ export function Give({ variant = 'public' }: { variant?: 'public' | 'portal' }) 
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    <CreditCard size={19} aria-hidden="true" />
+                    <CreditCard size={20} aria-hidden="true" />
                     Give {current.label.toLowerCase()} online
-                    <ArrowUpRight size={18} aria-hidden="true" />
+                    <ArrowUpRight size={20} aria-hidden="true" />
                   </a>
                 )}
                 {!online && current.url && (
@@ -158,7 +158,7 @@ export function Give({ variant = 'public' }: { variant?: 'public' | 'portal' }) 
                 {primary && (
                   <div className="give-transfer">
                     <h4>
-                      <Landmark size={17} aria-hidden="true" />
+                      <Landmark size={16} aria-hidden="true" />
                       {online || current.url ? 'Or give by bank transfer' : 'Give by bank transfer'}
                     </h4>
                     <BankDetails account={primary} reference={current.reference} />
@@ -169,7 +169,7 @@ export function Give({ variant = 'public' }: { variant?: 'public' | 'portal' }) 
             {(current ? accounts.slice(1) : accounts).map((account, index) => (
               <article className="give-account" key={`${account.label}-${index}`}>
                 <h3>
-                  <Landmark size={18} aria-hidden="true" />
+                  <Landmark size={20} aria-hidden="true" />
                   {account.label}
                 </h3>
                 <BankDetails account={account} />

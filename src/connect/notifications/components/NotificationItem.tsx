@@ -35,7 +35,7 @@ export function NotificationItem({
             aria-label={`Mark ${item.title} as read`}
             title="Mark as read"
           >
-            <Check size={18} aria-hidden="true" />
+            <Check size={20} aria-hidden="true" />
           </button>
         )}
       </div>

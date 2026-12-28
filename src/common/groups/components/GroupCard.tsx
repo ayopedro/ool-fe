@@ -69,9 +69,7 @@ export function GroupCover({ group, className = '' }: { group: Entry; className?
       aria-hidden="true"
     >
       <span className="group-cover-pattern" />
-      <span className="group-cover-icon">
-        {createElement(groupIcon(group), { size: 34, strokeWidth: 1.6 })}
-      </span>
+      <span className="group-cover-icon">{createElement(groupIcon(group), { size: 24 })}</span>
     </div>
   );
 }

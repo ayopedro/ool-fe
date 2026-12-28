@@ -35,7 +35,7 @@ export function AccessLookup({
         >
           <label className="access-search-field">
             <span className="sr-only">User ID</span>
-            <Search size={18} aria-hidden="true" />
+            <Search size={20} aria-hidden="true" />
             <input
               required
               placeholder="User ID"

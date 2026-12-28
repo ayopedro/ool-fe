@@ -26,7 +26,7 @@ export function OwnCelebrationBanner({
       <span className="own-celebration-confetti" aria-hidden="true" />
       <Confetti onceKey={`${celebration.type}:${localDate()}`} />
       <span className="own-celebration-icon" aria-hidden="true">
-        {birthday ? <Cake size={26} /> : <Heart size={26} />}
+        {birthday ? <Cake size={24} /> : <Heart size={24} />}
       </span>
       <div>
         <h2>

@@ -6,17 +6,17 @@
 .member-select-control {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.5rem;
   min-height: 2.9rem;
-  padding: 0 0.65rem 0 0.75rem;
-  border: 1px solid #d8cfdd;
-  border-radius: 0.6rem;
+  padding: 0 0.75rem 0 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
   background: #fff;
 }
 .member-select.is-open .member-select-control,
 .member-select-control:focus-within {
-  border-color: #6d28a5;
-  box-shadow: 0 0 0 3px #6d28a526;
+  border-color: var(--focus);
+  box-shadow: var(--focus-ring);
 }
 .member-select.is-invalid .member-select-control {
   border-color: #c4314b;
@@ -30,7 +30,7 @@
   outline: none;
   background: transparent;
   color: var(--ink);
-  font: 500 0.95rem var(--sans);
+  font: 400 var(--text-ui) var(--sans);
   box-shadow: none;
 }
 .member-select-control input:disabled {
@@ -52,7 +52,7 @@
   height: 1.8rem;
   padding: 0;
   border: 0;
-  border-radius: 0.45rem;
+  border-radius: var(--radius-badge);
   background: transparent;
   color: #6e6377;
   cursor: pointer;
@@ -70,8 +70,8 @@
   border-radius: 50%;
   background: #ece4f3;
   color: #3c1076;
-  font-size: 0.68rem;
-  font-weight: 800;
+  font-size: var(--text-caption);
+  font-weight: 700;
 }
 .member-select-avatar.is-none {
   background: #f1edf4;
@@ -85,22 +85,22 @@
   left: 0;
   max-height: 18rem;
   margin: 0;
-  padding: 0.35rem;
+  padding: 0.25rem;
   overflow-y: auto;
-  border: 1px solid #e2dce5;
-  border-radius: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
   background: #fff;
-  box-shadow: 0 18px 40px -18px #21123f59;
+  box-shadow: var(--shadow-lg);
   list-style: none;
 }
 .member-select-list li[role='option'] {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.5rem 0.55rem;
-  border-radius: 0.5rem;
+  gap: 0.5rem;
+  padding: 0.5rem 0.5rem;
+  border-radius: var(--radius-badge);
   color: var(--ink);
-  font-size: 0.92rem;
+  font-size: var(--text-small);
   font-weight: 600;
   cursor: pointer;
 }
@@ -122,9 +122,9 @@
   color: #3c1076;
 }
 .member-select-note {
-  padding: 0.55rem 0.6rem;
+  padding: 0.5rem 0.5rem;
   color: #766980;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 @media (prefers-reduced-motion: no-preference) {
   .member-select-chevron {

@@ -1,7 +1,6 @@
 .access-page {
   --access-accent: #3c1076;
   --access-soft: #f3eef6;
-  --access-border: #e5e0e8;
 }
 .access-page .admin-page-heading {
   flex-wrap: wrap;
@@ -9,30 +8,30 @@
 .access-heading-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: 0.5rem;
 }
 .access-heading-actions .btn,
 .access-heading-actions .admin-outline-button {
-  gap: 0.45rem;
+  gap: 0.5rem;
   font-family: var(--sans);
   cursor: pointer;
 }
 .access-notice {
-  padding: 1rem 1.2rem;
-  border: 1px solid var(--access-border);
-  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
   background: #fff;
 }
 
 .access-section-heading {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.5rem;
   margin-bottom: 1rem;
 }
 .portal-main .access-section-heading h2 {
   margin: 0;
-  font: 700 1.1rem/1.3 var(--sans);
+  font: 700 var(--text-body)/1.3 var(--sans);
   letter-spacing: 0;
 }
 .access-count {
@@ -40,11 +39,11 @@
   place-items: center;
   min-width: 1.6rem;
   height: 1.6rem;
-  padding: 0 0.45rem;
-  border-radius: 999px;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-round);
   background: var(--access-soft);
   color: var(--access-accent);
-  font-size: 0.8rem;
+  font-size: var(--text-caption);
   font-weight: 700;
 }
 
@@ -61,7 +60,7 @@
   width: 2.25rem;
   height: 2.25rem;
   border: 0;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-badge);
   background: transparent;
   color: #60546a;
   cursor: pointer;
@@ -79,38 +78,13 @@
   cursor: not-allowed;
 }
 
-.access-empty {
-  display: grid;
-  justify-items: center;
-  gap: 0.5rem;
-  padding: 3rem 1.5rem;
-  border: 1px dashed #d6cddb;
-  border-radius: 0.9rem;
-  background: #fff;
-  text-align: center;
-}
-.portal-main .access-empty h3 {
-  margin: 0.5rem 0 0;
-  font: 700 1.05rem var(--sans);
-  letter-spacing: 0;
-}
-.access-empty p {
-  max-width: 40ch;
-  color: #6e6377;
-  font-size: 0.92rem;
-}
-.access-empty .btn {
-  margin-top: 0.75rem;
-  gap: 0.45rem;
-}
-
 .access-link-button {
   min-height: 2.75rem;
   padding: 0;
   border: 0;
   background: none;
   color: #3c1076;
-  font: 700 0.85rem var(--sans);
+  font: 700 var(--text-small) var(--sans);
   cursor: pointer;
 }
 .access-link-button:hover {
@@ -118,19 +92,19 @@
 }
 .access-muted {
   color: #6e6377;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   font-weight: 400;
 }
 .access-optional {
   color: #958a9b;
-  font-size: 0.78rem;
+  font-size: var(--text-caption);
   font-weight: 600;
 }
 .access-footer-note {
   margin-right: auto;
   align-self: center;
   color: #6e6377;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 
 /* Forms inside modals */
@@ -145,9 +119,9 @@
 .access-form textarea {
   width: 100%;
   padding: 0.75rem 1rem;
-  border: 1px solid #c8becd;
-  border-radius: 0.55rem;
-  font: 400 1rem var(--sans);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  font: 400 var(--text-ui) var(--sans);
   resize: vertical;
 }
 .access-form fieldset {
@@ -158,13 +132,13 @@
 .access-form legend {
   margin-bottom: 0.75rem;
   padding: 0;
-  font-size: 0.95rem;
+  font-size: var(--text-ui);
   font-weight: 700;
 }
 
 .access-permissions {
   display: grid;
-  gap: 0.85rem;
+  gap: 0.75rem;
 }
 .access-permission-groups {
   display: grid;
@@ -173,21 +147,21 @@
   align-items: start;
 }
 .access-permission-group {
-  padding: 0.9rem 1rem;
-  border: 1px solid var(--access-border, #e5e0e8);
-  border-radius: 0.75rem;
+  padding: 1rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
   background: #fcfbfd;
 }
 .access-permission-group-heading {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  margin-bottom: 0.65rem;
-  font-size: 0.9rem;
+  margin-bottom: 0.75rem;
+  font-size: var(--text-small);
 }
 .access-permission-group-heading .access-link-button {
   margin-left: auto;
-  font-size: 0.8rem;
+  font-size: var(--text-caption);
 }
 .access-scope-list {
   display: grid;
@@ -200,9 +174,9 @@
   position: relative;
   display: flex;
   align-items: flex-start;
-  gap: 0.6rem;
-  padding: 0.5rem 0.55rem;
-  border-radius: 0.55rem;
+  gap: 0.5rem;
+  padding: 0.5rem 0.5rem;
+  border-radius: var(--radius-control);
   font-weight: 400;
   cursor: pointer;
   transition: background 0.12s;
@@ -226,8 +200,8 @@
   width: 1.15rem;
   height: 1.15rem;
   margin-top: 0.1rem;
-  border: 1.5px solid #af9fb8;
-  border-radius: 0.3rem;
+  border: 1px solid var(--line-input);
+  border-radius: var(--radius-xs);
   background: #fff;
   color: transparent;
   transition:
@@ -235,12 +209,12 @@
     border-color 0.12s;
 }
 .access-scope:has(input:checked) .access-scope-box {
-  border-color: #3c1076;
+  border-color: var(--gold);
   background: #3c1076;
   color: #fff;
 }
 .access-scope:has(input:focus-visible) {
-  outline: 3px solid #6d28a5;
+  outline: 3px solid var(--focus);
   outline-offset: 1px;
 }
 .access-scope.included {
@@ -253,7 +227,7 @@
   cursor: default;
 }
 .access-scope.included .access-scope-box {
-  border-color: #a68fb3;
+  border-color: var(--line-input);
   background: #a68fb3;
 }
 .access-scope-text {
@@ -265,14 +239,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
   color: #2b1f40;
-  font-size: 0.86rem;
+  font-size: var(--text-small);
   font-weight: 700;
 }
 .access-scope-description {
   color: #6e6377;
-  font-size: 0.78rem;
+  font-size: var(--text-caption);
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -280,18 +254,18 @@
   display: inline-flex;
   align-items: center;
   gap: 0.2rem;
-  padding: 0.05rem 0.4rem;
-  border-radius: 0.4rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: var(--radius-badge);
   background: #fff3df;
   color: #8a5a00;
-  font-size: 0.68rem;
+  font-size: var(--text-caption);
   font-weight: 700;
 }
 
 /* Search */
 .access-search {
   display: grid;
-  gap: 0.85rem;
+  gap: 0.75rem;
 }
 .access-search-bar {
   display: flex;
@@ -310,32 +284,32 @@
   pointer-events: none;
 }
 .access-search-field input {
-  padding-left: 2.6rem;
+  padding-left: 2.5rem;
 }
 .access-filter input {
   min-height: 2.5rem;
   padding-block: 0.5rem;
-  font-size: 0.92rem;
+  font-size: var(--text-small);
 }
 .access-search-status {
   color: #6e6377;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .access-account-list {
   display: grid;
   padding: 0;
-  border: 1px solid var(--access-border, #e5e0e8);
-  border-radius: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
   list-style: none;
   overflow: hidden;
 }
 .access-account-list li + li {
-  border-top: 1px solid #f1eef2;
+  border-top: 1px solid var(--line-soft);
 }
 .access-account-list button {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
+  gap: 0.75rem;
   width: 100%;
   padding: 0.75rem 1rem;
   border: 0;
@@ -364,13 +338,13 @@
   border-radius: 50%;
   background: #e7dcee;
   color: #35185f;
-  font-size: 0.85rem;
-  font-weight: 800;
+  font-size: var(--text-small);
+  font-weight: 700;
 }
 .access-avatar.large {
   width: 3rem;
   height: 3rem;
-  font-size: 1rem;
+  font-size: var(--text-ui);
 }
 .access-account-text {
   display: grid;
@@ -379,12 +353,12 @@
   gap: 0.1rem;
 }
 .access-account-text strong {
-  font-size: 0.95rem;
+  font-size: var(--text-ui);
   overflow-wrap: anywhere;
 }
 .access-account-text > span:not(.access-badges) {
   color: #6e6377;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   overflow-wrap: anywhere;
 }
 .access-pagination {
@@ -393,12 +367,12 @@
   justify-content: space-between;
   gap: 1rem;
   color: #6e6377;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 .access-pagination .admin-outline-button {
-  gap: 0.3rem;
+  gap: 0.25rem;
   min-height: 2.25rem;
-  padding: 0.4rem 0.7rem;
+  padding: 0.5rem 0.75rem;
   font-family: var(--sans);
   cursor: pointer;
 }
@@ -411,9 +385,9 @@
 .access-person {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
+  gap: 1rem;
   padding: 1rem;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-control);
   background: #f6f3f8;
 }
 .access-person .access-link-button {
@@ -423,20 +397,20 @@
 .access-badges {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
-  margin-top: 0.35rem;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
 }
 .access-badge {
-  padding: 0.15rem 0.55rem;
-  border: 1px solid #ddd4e2;
-  border-radius: 0.4rem;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-badge);
   background: #fff;
   color: #493a5c;
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
   font-weight: 700;
 }
 .access-badge.admin {
-  border-color: #3c1076;
+  border-color: var(--gold);
   background: #3c1076;
   color: #fff;
 }
@@ -448,7 +422,7 @@
 .access-option-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  gap: 0.6rem;
+  gap: 0.5rem;
 }
 .access-profile-list {
   display: grid;
@@ -461,9 +435,9 @@
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
-  padding: 0.9rem 1rem;
-  border: 1px solid #ddd4e2;
-  border-radius: 0.75rem;
+  padding: 1rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
   background: #fff;
   font-weight: 400;
   cursor: pointer;
@@ -474,7 +448,7 @@
 }
 .access-option.compact {
   align-items: center;
-  padding: 0.7rem 1rem;
+  padding: 0.75rem 1rem;
 }
 .access-option input {
   position: absolute;
@@ -483,15 +457,15 @@
   height: 1px;
 }
 .access-option:hover {
-  border-color: #b19dbd;
+  border-color: var(--line-input);
 }
 .access-option:has(input:checked) {
-  border-color: #3c1076;
+  border-color: var(--gold);
   background: #f5f1f8;
-  box-shadow: inset 0 0 0 1px #3c1076;
+  box-shadow: inset 0 0 0 1px var(--gold);
 }
 .access-option:has(input:focus-visible) {
-  outline: 3px solid #6d28a5;
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 .access-option > span:not(.access-option-icon):not(.access-option-count) {
@@ -501,11 +475,11 @@
   gap: 0.15rem;
 }
 .access-option strong {
-  font-size: 0.92rem;
+  font-size: var(--text-small);
 }
 .access-option small {
   color: #6e6377;
-  font-size: 0.82rem;
+  font-size: var(--text-caption);
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -515,10 +489,10 @@
 }
 .access-option-count {
   padding: 0.1rem 0.5rem;
-  border-radius: 999px;
+  border-radius: var(--radius-round);
   background: var(--access-soft, #f3eef6);
   color: #3c1076;
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
   font-weight: 700;
 }
 
@@ -540,8 +514,8 @@
 .access-search-caption {
   margin: 0.25rem 0 -0.25rem;
   color: #6e6377;
-  font-size: 0.85rem;
-  font-weight: 800;
+  font-size: var(--text-small);
+  font-weight: 700;
 }
 .access-account-list {
   max-height: min(22rem, 50vh);
@@ -557,14 +531,13 @@
 
 /* Role cards */
 .access-role-icon,
-.access-option-icon,
-.access-empty-icon {
+.access-option-icon {
   display: inline-grid;
   place-items: center;
   flex-shrink: 0;
   width: 2.4rem;
   height: 2.4rem;
-  border-radius: 0.65rem;
+  border-radius: var(--radius-control);
   background: var(--access-soft, #f3eef6);
   color: var(--access-accent, #3c1076);
 }
@@ -573,8 +546,8 @@
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
-  border: 1px solid var(--access-border, #e5e0e8);
-  border-radius: 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   background: #fff;
   transition:
     transform 0.2s,
@@ -583,8 +556,8 @@
 }
 .access-role-card:hover {
   transform: translateY(-2px);
-  border-color: #d3c8d9;
-  box-shadow: 0 18px 36px -26px #21123f73;
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-lg);
 }
 .access-role-banner {
   position: relative;
@@ -592,7 +565,7 @@
   align-items: flex-start;
   justify-content: space-between;
   height: 4.5rem;
-  padding: 0.85rem 1rem;
+  padding: 0.75rem 1rem;
   background: var(--role-from);
 }
 .access-role-banner .access-role-icon {
@@ -602,10 +575,10 @@
   width: 2.75rem;
   height: 2.75rem;
   border: 3px solid #fff;
-  border-radius: 0.9rem;
+  border-radius: var(--radius-card);
   background: #fff;
   color: var(--role-to);
-  box-shadow: 0 6px 14px -6px #21123f66;
+  box-shadow: var(--shadow-md);
 }
 .access-role-actions {
   display: flex;
@@ -627,18 +600,18 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 0.7rem;
+  gap: 0.75rem;
   padding: 1.75rem 1.25rem 1.25rem;
 }
 .access-role-title {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.4rem 0.6rem;
+  gap: 0.5rem 0.5rem;
 }
 .portal-main .access-role-title h3 {
   margin: 0;
-  font: 700 1.1rem/1.3 var(--sans);
+  font: 700 var(--text-body)/1.3 var(--sans);
   letter-spacing: 0;
   overflow-wrap: anywhere;
 }
@@ -647,25 +620,25 @@
   align-items: center;
   gap: 0.25rem;
   padding: 0.15rem 0.5rem;
-  border-radius: 0.4rem;
+  border-radius: var(--radius-badge);
   background: #fbeef0;
   color: #a62232;
-  font-size: 0.72rem;
-  font-weight: 800;
+  font-size: var(--text-caption);
+  font-weight: 700;
 }
 .access-role-description {
   color: #60516d;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
 .access-role-meter {
   display: grid;
-  gap: 0.35rem;
+  gap: 0.25rem;
 }
 .access-role-meter-track {
   height: 0.45rem;
-  border-radius: 0.2rem;
+  border-radius: var(--radius-xs);
   background: #eee9f1;
   overflow: hidden;
 }
@@ -677,7 +650,7 @@
 }
 .access-role-meta {
   color: #6e6377;
-  font-size: 0.8rem;
+  font-size: var(--text-caption);
 }
 .access-role-meta strong {
   color: #281d3d;
@@ -685,22 +658,22 @@
 .access-role-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: 0.25rem;
   margin-top: auto;
-  padding: 0.85rem 0 0;
-  border-top: 1px solid #f1eef2;
+  padding: 0.75rem 0 0;
+  border-top: 1px solid var(--line-soft);
   list-style: none;
 }
 .access-role-chips li {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.25rem 0.35rem 0.25rem 0.65rem;
-  border: 1px solid #e5e0e8;
-  border-radius: 0.4rem;
+  gap: 0.25rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-badge);
   background: #faf8fb;
   color: #382b4c;
-  font-size: 0.78rem;
+  font-size: var(--text-caption);
   font-weight: 700;
 }
 .access-role-chips li span {
@@ -708,18 +681,11 @@
   place-items: center;
   min-width: 1.3rem;
   height: 1.3rem;
-  padding: 0 0.3rem;
-  border-radius: 0.4rem;
+  padding: 0 0.25rem;
+  border-radius: var(--radius-badge);
   background: #fff;
   color: #60516d;
-  font-size: 0.7rem;
-}
-.access-role-empty {
-  margin-top: auto;
-  padding-top: 0.85rem;
-  border-top: 1px solid #f1eef2;
-  color: #6e6377;
-  font-size: 0.85rem;
+  font-size: var(--text-caption);
 }
 @media (prefers-reduced-motion: reduce) {
   .access-role-card,
@@ -734,16 +700,16 @@
 /* Read-only list of a role's permissions */
 .access-role-view {
   display: grid;
-  gap: 1.1rem;
+  gap: 1rem;
 }
 .app-modal .access-role-view h3 {
-  margin: 0 0 0.45rem;
+  margin: 0 0 0.5rem;
   color: #6e6377;
-  font: 800 0.85rem var(--sans);
+  font: 700 var(--text-small) var(--sans);
 }
 .access-role-view ul {
   display: grid;
-  gap: 0.45rem;
+  gap: 0.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -751,22 +717,22 @@
 .access-role-view li {
   display: grid;
   gap: 0.1rem;
-  padding: 0.6rem 0.75rem;
-  border: 1px solid #ebe6ee;
-  border-radius: 0.6rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
   background: #fbfafc;
 }
 .access-role-view li strong {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
   color: #281d3d;
-  font-size: 0.92rem;
+  font-size: var(--text-small);
 }
 .access-role-view li > span:last-child {
   color: #6e6377;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 .access-role-view li .access-role-flag {
   width: fit-content;
@@ -789,13 +755,13 @@
   grid-template-areas: 'icon count' 'label label' 'text text' 'more more';
   grid-template-rows: auto auto 1fr auto;
   align-items: center;
-  gap: 0.35rem 0.85rem;
+  gap: 0.25rem 0.75rem;
   width: 100%;
   height: 100%;
-  padding: 1.15rem 1.25rem;
-  border: 1px solid var(--access-border, #e5e0e8);
+  padding: 1.25rem 1.25rem;
+  border: 1px solid var(--line);
   border-top: 4px solid var(--card-accent);
-  border-radius: 0.9rem;
+  border-radius: var(--radius-card);
   background: #fff;
   color: inherit;
   font: inherit;
@@ -819,11 +785,11 @@
   --card-soft: #e4f4f4;
 }
 .access-account-card:hover {
-  box-shadow: 0 10px 24px rgba(28, 22, 43, 0.08);
+  box-shadow: var(--shadow-md);
   transform: translateY(-2px);
 }
 .access-account-card:focus-visible {
-  outline: 3px solid #6d28a5;
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 .access-account-card-icon {
@@ -832,7 +798,7 @@
   place-items: center;
   width: 2.6rem;
   height: 2.6rem;
-  border-radius: 0.7rem;
+  border-radius: var(--radius-control);
   background: var(--card-soft);
   color: var(--card-accent);
 }
@@ -840,34 +806,34 @@
   grid-area: count;
   justify-self: end;
   color: #1c162b;
-  font: 800 2rem/1 var(--sans);
+  font: 700 var(--text-subheading)/1 var(--sans);
   font-variant-numeric: tabular-nums;
 }
 .access-account-card-label {
   grid-area: label;
   margin-top: 0.5rem;
   color: #1c162b;
-  font-weight: 800;
-  font-size: 1.05rem;
+  font-weight: 700;
+  font-size: var(--text-body);
 }
 .access-account-card-text {
   grid-area: text;
   align-self: start;
   color: #6b5d78;
-  font-size: 0.88rem;
+  font-size: var(--text-small);
   line-height: 1.45;
 }
 .access-account-card-more {
   grid-area: more;
-  margin-top: 0.35rem;
+  margin-top: 0.25rem;
   color: var(--card-accent);
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   font-weight: 700;
 }
 .access-account-table .access-account-person {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.5rem;
 }
 .access-account-initials {
   display: grid;
@@ -878,8 +844,8 @@
   border-radius: 50%;
   background: #efe7f6;
   color: #3c1076;
-  font-size: 0.75rem;
-  font-weight: 800;
+  font-size: var(--text-caption);
+  font-weight: 700;
 }
 .access-account-pages {
   display: flex;
@@ -888,7 +854,7 @@
   justify-content: space-between;
   gap: 0.75rem;
   color: #6e6377;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 @media (prefers-reduced-motion: reduce) {
   .access-account-card {
@@ -914,20 +880,20 @@
 .access-account-search input {
   width: 100%;
   min-height: 2.75rem;
-  padding: 0.55rem 0.9rem 0.55rem 2.4rem;
-  border: 1px solid #d9d1df;
-  border-radius: 0.65rem;
+  padding: 0.5rem 1rem 0.5rem 2.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
   background: #fff;
   font: inherit;
 }
 .access-account-search input:focus-visible {
-  outline: 3px solid #6d28a5;
+  outline: 3px solid var(--focus);
   outline-offset: 1px;
 }
 .access-account-matches {
-  margin: -0.4rem 0 0.75rem;
+  margin: -0.5rem 0 0.75rem;
   color: #6b5d78;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 .access-account-email {
   color: #6b5d78;

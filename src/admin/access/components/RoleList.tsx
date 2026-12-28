@@ -2,6 +2,7 @@ import { Plus, ShieldCheck } from 'lucide-react';
 import type { Scope } from '../scopes';
 import type { Profile } from '../types';
 import { RoleCard } from './RoleCard';
+import { EmptyState } from '../../../common/components/StateMessage';
 
 export function RoleList({
   profiles,
@@ -44,21 +45,26 @@ export function RoleList({
           ))}
         </ul>
       ) : (
-        <div className="access-empty">
-          <span className="access-empty-icon" aria-hidden="true">
-            <ShieldCheck size={22} />
-          </span>
-          <h3>No roles yet</h3>
-          <p>
-            Roles group permissions together so you can give someone exactly the access they need.
-          </p>
-          {canManage && (
-            <button className="btn btn-small" type="button" onClick={() => setEditorProfile('new')}>
-              <Plus size={16} aria-hidden="true" />
-              Create your first role
-            </button>
-          )}
-        </div>
+        <EmptyState
+          title="No roles yet"
+          icon={ShieldCheck}
+          action={
+            <>
+              {canManage && (
+                <button
+                  className="btn btn-small"
+                  type="button"
+                  onClick={() => setEditorProfile('new')}
+                >
+                  <Plus size={16} aria-hidden="true" />
+                  Create your first role
+                </button>
+              )}
+            </>
+          }
+        >
+          Roles group permissions together so you can give someone exactly the access they need.
+        </EmptyState>
       )}
     </section>
   );

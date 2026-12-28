@@ -37,7 +37,7 @@ export function CommunityHeader({
   return (
     <header className="community-header">
       <Link className="community-back" to={backTo}>
-        <ArrowLeft size={15} aria-hidden="true" /> {backLabel}
+        <ArrowLeft size={16} aria-hidden="true" /> {backLabel}
       </Link>
       <div className="community-header-row">
         {thumbnail}
@@ -54,7 +54,7 @@ export function CommunityHeader({
             title="About"
             onClick={() => setOpen(true)}
           >
-            <Info size={19} aria-hidden="true" />
+            <Info size={20} aria-hidden="true" />
           </button>
         </div>
       </div>

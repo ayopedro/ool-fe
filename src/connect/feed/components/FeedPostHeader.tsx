@@ -77,7 +77,7 @@ export function FeedPostHeader({
           disabled={Boolean(busy)}
           onClick={() => setConfirmDelete(confirmDelete === item.id ? null : item.id)}
         >
-          <Trash2 size={18} aria-hidden="true" />
+          <Trash2 size={20} aria-hidden="true" />
         </button>
       )}
     </div>

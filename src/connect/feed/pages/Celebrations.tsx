@@ -7,6 +7,7 @@ import { Confetti } from '../../components/Confetti';
 import type { Celebration } from '../../../common/feed/celebrations';
 import './Celebrations.css';
 import { useMonthCelebrations } from '../queries';
+import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 
 function dayHeading(item: Celebration) {
   if (item.daysAway === 0) return 'Today';
@@ -45,19 +46,13 @@ export function Celebrations() {
         </div>
       </header>
       {error ? (
-        <div className="celebrations-empty" role="alert">
-          <p>{error}</p>
-          <button className="btn btn-small" type="button" onClick={reload}>
-            Try again
-          </button>
-        </div>
+        <ErrorState onRetry={reload}>{error}</ErrorState>
       ) : !items ? (
         <Loading>Loading celebrations…</Loading>
       ) : items.length === 0 ? (
-        <div className="celebrations-empty">
-          <h2>Nothing coming up this month</h2>
-          <p>When members share their special days, they&apos;ll appear here.</p>
-        </div>
+        <EmptyState title="Nothing coming up this month">
+          When members share their special days, they&apos;ll appear here.
+        </EmptyState>
       ) : (
         <ol className="celebrations-days">
           {[...days.entries()].map(([date, list]) => (
@@ -72,7 +67,7 @@ export function Celebrations() {
                       className={`celebrations-icon ${item.type === 'BIRTHDAY' ? 'is-birthday' : 'is-wedding'}`}
                       aria-hidden="true"
                     >
-                      {item.type === 'BIRTHDAY' ? <Cake size={18} /> : <Heart size={18} />}
+                      {item.type === 'BIRTHDAY' ? <Cake size={20} /> : <Heart size={20} />}
                     </span>
                     <div>
                       <strong>

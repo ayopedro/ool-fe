@@ -10,6 +10,7 @@ import { errorMessage } from '../../../common/lib/errors';
 import '../../../common/prayer/pages/Prayer.css';
 import { type Status, timeAgo } from '../timeAgo';
 import { usePrayerWall } from '../queries';
+import { ErrorState } from '../../../common/components/StateMessage';
 
 /** Every prayer request: "Open" until someone prays, then "Prayed for". `embedded` drops the page heading (used as a tab on the Intercessors wall). */
 export function PrayerWall({ embedded = false }: { embedded?: boolean }) {
@@ -115,12 +116,7 @@ export function PrayerWall({ embedded = false }: { embedded?: boolean }) {
             </p>
           </div>
         ) : (
-          <div className="prayer-wall-state" role="alert">
-            <p>{error.message}</p>
-            <button className="prayer-wall-more" type="button" onClick={wall.reload}>
-              Try again
-            </button>
-          </div>
+          <ErrorState onRetry={wall.reload}>{error.message}</ErrorState>
         )
       ) : !items ? (
         <Loading>Loading prayer requests…</Loading>

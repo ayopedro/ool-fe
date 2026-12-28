@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { useAuth } from '../../../common/auth/useAuth';
 import { useMemberDirectory } from '../../../common/members/queries';
+import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 
 export function LivePeople() {
   const { user, loading } = useAuth();
@@ -54,12 +55,9 @@ export function LivePeople() {
           </form>
           {fetching && <Loading>Loading people…</Loading>}
           {error && (
-            <p className="profile-notice" role="alert">
-              {error}{' '}
-              <button className="btn btn-small" type="button" onClick={reload}>
-                Try again
-              </button>
-            </p>
+            <ErrorState size="inline" onRetry={reload}>
+              {error}
+            </ErrorState>
           )}
           {result && (
             <>
@@ -82,12 +80,12 @@ export function LivePeople() {
                           <small>{[person.email, person.phone].filter(Boolean).join(' · ')}</small>
                         )}
                       </span>
-                      <ChevronRight size={18} aria-hidden="true" />
+                      <ChevronRight size={20} aria-hidden="true" />
                     </Link>
                   ))}
                 </div>
               ) : (
-                <p className="people-empty">No members match your search.</p>
+                <EmptyState size="inline">No members match your search.</EmptyState>
               )}
               <Pagination
                 page={result.page}

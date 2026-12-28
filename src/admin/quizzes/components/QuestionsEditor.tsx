@@ -49,7 +49,7 @@ export function QuestionsEditor({
                 disabled={index === 0}
                 onClick={() => move(index, -1)}
               >
-                <ArrowUp size={15} />
+                <ArrowUp size={16} />
               </button>
               <button
                 type="button"
@@ -57,7 +57,7 @@ export function QuestionsEditor({
                 disabled={index === questions.length - 1}
                 onClick={() => move(index, 1)}
               >
-                <ArrowDown size={15} />
+                <ArrowDown size={16} />
               </button>
               <button
                 type="button"
@@ -71,7 +71,7 @@ export function QuestionsEditor({
                   )
                 }
               >
-                <Trash2 size={15} />
+                <Trash2 size={16} />
               </button>
             </div>
           )}
@@ -112,7 +112,7 @@ export function QuestionsEditor({
                       }))
                     }
                   />
-                  <Check size={15} aria-hidden="true" />
+                  <Check size={16} aria-hidden="true" />
                   <span className="sr-only">Correct answer</span>
                 </label>
                 <input
@@ -146,7 +146,7 @@ export function QuestionsEditor({
                       }))
                     }
                   >
-                    <X size={15} />
+                    <X size={16} />
                   </button>
                 )}
               </div>
@@ -162,7 +162,7 @@ export function QuestionsEditor({
                   }))
                 }
               >
-                <Plus size={14} aria-hidden="true" />
+                <Plus size={16} aria-hidden="true" />
                 Add an answer
               </button>
             )}

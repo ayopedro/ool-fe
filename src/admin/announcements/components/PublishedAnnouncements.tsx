@@ -3,6 +3,7 @@ import { Loading } from '../../../common/components/Loading';
 import { RowActions } from '../../components/RowActions';
 import { useContent } from '../../../common/content/ContentContext';
 import type { AnnouncementAdmin } from '../useAnnouncementAdmin';
+import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 
 /** Announcements everyone can see. */
 export function PublishedAnnouncements({ admin }: { admin: AnnouncementAdmin }) {
@@ -19,14 +20,13 @@ export function PublishedAnnouncements({ admin }: { admin: AnnouncementAdmin }) 
       {announcementsStatus === 'loading' ? (
         <Loading className="admin-empty">Loading announcements…</Loading>
       ) : announcementsStatus === 'error' ? (
-        <p className="admin-empty" role="alert">
-          Could not load published announcements.{' '}
-          <button className="admin-outline-button" type="button" onClick={retryCommunity}>
-            Try again
-          </button>
-        </p>
+        <ErrorState
+          title="Could not load published announcements"
+          size="inline"
+          onRetry={retryCommunity}
+        />
       ) : announcements.length === 0 ? (
-        <p className="admin-empty">No published announcements.</p>
+        <EmptyState size="inline">No published announcements.</EmptyState>
       ) : (
         <div
           className="admin-table-scroll"

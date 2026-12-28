@@ -3,6 +3,7 @@ import { Modal } from '../../../common/components/Modal';
 import { Download } from 'lucide-react';
 import { Loading } from '../../../common/components/Loading';
 import { useQuizResults } from '../../../common/quizzes/queries';
+import { EmptyState } from '../../../common/components/StateMessage';
 
 function csv(results: QuizResults) {
   const cell = (value: string | number | null) => {
@@ -66,7 +67,7 @@ export function ResultsModal({ id, onClose }: { id: string; onClose: () => void 
             disabled={!results?.entries.length}
             onClick={download}
           >
-            <Download size={15} aria-hidden="true" />
+            <Download size={16} aria-hidden="true" />
             Download CSV
           </button>
         </>
@@ -86,7 +87,7 @@ export function ResultsModal({ id, onClose }: { id: string; onClose: () => void 
               : ''}
           </p>
           {results.entries.length === 0 ? (
-            <p className="quiz-editor-empty">No one has started this quiz yet.</p>
+            <EmptyState size="inline">No one has started this quiz yet.</EmptyState>
           ) : (
             <>
               <div className="admin-table-scroll" role="region" aria-label="Scores" tabIndex={0}>

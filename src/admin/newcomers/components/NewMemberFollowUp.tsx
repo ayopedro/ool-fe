@@ -69,7 +69,7 @@ export function NewMemberFollowUp({ id, person, state }: Props) {
         </label>
       </div>
       <div className="new-member-account">
-        <UserCheck size={18} aria-hidden="true" />
+        <UserCheck size={20} aria-hidden="true" />
         <span>
           {person.userId
             ? person.invitedAt
@@ -104,7 +104,7 @@ export function NewMemberFollowUp({ id, person, state }: Props) {
               })();
             }}
           >
-            <Send size={15} aria-hidden="true" />
+            <Send size={16} aria-hidden="true" />
             {busy === 'invite'
               ? 'Sending…'
               : person.invitedAt

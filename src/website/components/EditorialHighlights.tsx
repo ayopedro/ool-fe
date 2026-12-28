@@ -23,7 +23,7 @@ export function EditorialHighlights() {
       <div className="editorial-features">
         <article className="editorial-feature editorial-feature-pastor">
           <span className="editorial-illustration" aria-hidden="true">
-            <Mail size={26} />
+            <Mail size={24} />
           </span>
           <p>From the pastor&rsquo;s desk</p>
           <h3>{pastor?.title || 'A word from the pastor'}</h3>
@@ -42,7 +42,7 @@ export function EditorialHighlights() {
         </article>
         <article className="editorial-feature editorial-feature-devotional">
           <span className="editorial-illustration" aria-hidden="true">
-            <Sprout size={26} />
+            <Sprout size={24} />
           </span>
           <p>Devotionals</p>
           <h3>{devotional?.title || 'Make time for the Word'}</h3>

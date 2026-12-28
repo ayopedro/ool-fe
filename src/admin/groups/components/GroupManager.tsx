@@ -12,6 +12,7 @@ import { Loading } from '../../../common/components/Loading';
 import { GroupMembers } from './GroupMembers';
 import { GroupTable } from './GroupTable';
 import { useAdminGroups } from '../../../common/groups/queries';
+import { EmptyState } from '../../../common/components/StateMessage';
 
 export function GroupManager({
   canWrite,
@@ -139,10 +140,9 @@ export function GroupManager({
       )}
       {!groups && !error && <Loading>Loading groups…</Loading>}
       {groups?.length === 0 && (
-        <div className="admin-empty-state">
-          <h2>No groups yet</h2>
-          <p>Create a public or private group to get started.</p>
-        </div>
+        <EmptyState title="No groups yet">
+          Create a public or private group to get started.
+        </EmptyState>
       )}
       {groups && groups.length > 0 && (
         <GroupTable

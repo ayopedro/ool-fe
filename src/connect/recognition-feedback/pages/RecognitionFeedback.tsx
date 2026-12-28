@@ -12,6 +12,7 @@ import { RecognitionForm } from '../components/RecognitionForm';
 import { FeedbackForm } from '../../../common/recognition-feedback/components/FeedbackForm';
 import { RecognitionItem } from '../components/RecognitionItem';
 import { RecognitionPagination } from '../components/RecognitionPagination';
+import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 
 export function RecognitionFeedback() {
   const [recognitions, setRecognitions] = useState<RecognitionPage | null>(null);
@@ -64,16 +65,13 @@ export function RecognitionFeedback() {
         <h2 id="recognition-feed-heading">Community recognition</h2>
         <p>Thank-yous from across the church family.</p>
         {feedError ? (
-          <div role="alert">
-            <p>Recognitions could not be loaded. {feedError}</p>
-            <button className="recognition-text-button" type="button" onClick={retry}>
-              Try again
-            </button>
-          </div>
+          <ErrorState title="Recognitions could not be loaded" onRetry={retry}>
+            {feedError}
+          </ErrorState>
         ) : !recognitions ? (
           <Loading>Loading recognitions…</Loading>
         ) : recognitions.items.length === 0 ? (
-          <p>No recognitions have been shared yet.</p>
+          <EmptyState size="inline">No recognitions have been shared yet.</EmptyState>
         ) : (
           <ul className="recognition-list">
             {recognitions.items.map((item) => (

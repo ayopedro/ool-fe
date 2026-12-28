@@ -54,9 +54,9 @@ export function PortalLayout() {
             onClick={toggleFold}
           >
             {folded ? (
-              <PanelLeftOpen size={19} aria-hidden="true" />
+              <PanelLeftOpen size={20} aria-hidden="true" />
             ) : (
-              <PanelLeftClose size={19} aria-hidden="true" />
+              <PanelLeftClose size={20} aria-hidden="true" />
             )}
           </button>
           <button
@@ -67,7 +67,7 @@ export function PortalLayout() {
             onClick={() => setMenuOpen(!menuOpen)}
           >
             {menuOpen ? 'Close menu' : 'Menu'}{' '}
-            {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+            {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
           </button>
         </div>
         <PortalNavigation open={menuOpen} folded={folded} onNavigate={closeMenu} />

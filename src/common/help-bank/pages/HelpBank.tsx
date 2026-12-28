@@ -9,6 +9,7 @@ import { OfferCard } from '../components/OfferCard';
 import { InterestModal } from '../components/InterestModal';
 import '../../site/pages/ChurchPages.css';
 import './HelpBank.css';
+import { EmptyState, ErrorState } from '../../components/StateMessage';
 
 export function HelpBank() {
   const hb = usePortalPath();
@@ -23,29 +24,28 @@ export function HelpBank() {
         <OfferFilters state={state} />
 
         {error ? (
-          <div className="directory-empty" role="alert">
-            <h2>The Help Bank could not be loaded</h2>
-            <p>{error}</p>
-            <button className="btn btn-small" type="button" onClick={state.reload}>
-              Try again
-            </button>
-          </div>
+          <ErrorState title="The Help Bank could not be loaded" onRetry={state.reload}>
+            {error}
+          </ErrorState>
         ) : !offers ? (
           <Loading>Loading offers…</Loading>
         ) : offers.length === 0 ? (
-          <div className="directory-empty">
-            <h2>{search || category ? 'Nothing matches yet' : 'No offers yet'}</h2>
-            <p>
-              {user
-                ? 'Be the first to share something with the church family.'
-                : 'Check back soon, or sign in to share something.'}
-            </p>
-            {user && (
-              <Link className="btn btn-small" to={hb('/help-bank/offer')}>
-                Share an offer
-              </Link>
-            )}
-          </div>
+          <EmptyState
+            title={search || category ? 'Nothing matches yet' : 'No offers yet'}
+            action={
+              <>
+                {user && (
+                  <Link className="btn btn-small" to={hb('/help-bank/offer')}>
+                    Share an offer
+                  </Link>
+                )}
+              </>
+            }
+          >
+            {user
+              ? 'Be the first to share something with the church family.'
+              : 'Check back soon, or sign in to share something.'}
+          </EmptyState>
         ) : (
           <div className="help-offer-grid">
             {offers.map((offer) => (
@@ -68,7 +68,7 @@ export function HelpBank() {
 
         <aside className="help-bank-care">
           <span aria-hidden="true">
-            <HandHeart size={26} />
+            <HandHeart size={24} />
           </span>
           <div>
             <h2>Need a helping hand?</h2>

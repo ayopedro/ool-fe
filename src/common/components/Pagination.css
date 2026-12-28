@@ -9,19 +9,19 @@
 }
 .pagination-summary {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   font-variant-numeric: tabular-nums;
 }
 .pagination-controls {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.25rem;
   margin-left: auto;
-  padding: 0.3rem;
+  padding: 0.25rem;
   border: 1px solid var(--line);
-  border-radius: 0.65rem;
+  border-radius: var(--radius-control);
   background: #fff;
-  box-shadow: 0 1px 2px rgb(28 22 43 / 0.05);
+  box-shadow: var(--shadow-sm);
 }
 .pagination-pages {
   display: flex;
@@ -36,15 +36,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.3rem;
+  gap: 0.25rem;
   min-width: 2.25rem;
   height: 2.25rem;
   padding: 0 0.75rem;
   border: 0;
-  border-radius: 0.65rem;
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--ink);
-  font: 600 0.88rem/1 var(--sans);
+  font: 600 var(--text-small)/1 var(--sans);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
   transition:
@@ -77,9 +77,9 @@
   text-align: center;
 }
 .pagination-current {
-  padding: 0 0.6rem;
+  padding: 0 0.5rem;
   color: var(--muted);
-  font-size: 0.88rem;
+  font-size: var(--text-small);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -87,7 +87,7 @@
   display: none;
   padding: 0 0.5rem;
   color: var(--muted);
-  font-size: 0.88rem;
+  font-size: var(--text-small);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }

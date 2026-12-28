@@ -5,6 +5,7 @@ import { ACTIONS, MARKS, SELF, guess } from '../activityActions';
 import { pageName } from '../activityPages';
 import type { ActivityItem } from '../activityActions';
 import './ActivityFeed.css';
+import { EmptyState } from '../../../common/components/StateMessage';
 
 export type { ActivityItem } from '../activityActions';
 
@@ -59,7 +60,7 @@ export function ActivityFeed({
   empty?: string;
   onPerson?: (item: ActivityItem) => void;
 }) {
-  if (!items.length) return <p className="chart-empty">{empty}</p>;
+  if (!items.length) return <EmptyState size="inline">{empty}</EmptyState>;
   return (
     <ol className="activity-feed">
       {items.map((item) => {
@@ -93,9 +94,9 @@ export function ActivityFeed({
         return (
           <li key={item.id} className={kind.mark === 'fail' ? 'is-problem' : undefined}>
             <span className="activity-icon" aria-hidden="true">
-              <Icon size={18} />
+              <Icon size={20} />
               <span className={`activity-mark is-${kind.mark}`}>
-                <Mark size={11} strokeWidth={3} />
+                <Mark size={12} strokeWidth={3} />
               </span>
             </span>
             <div className="activity-body">

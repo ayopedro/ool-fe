@@ -7,6 +7,7 @@ import {
 } from '../../../common/groups/components/MemberRoster';
 import type { Fellowship } from '../../../common/fellowships/api/types';
 import { useFellowshipRoster } from '../useFellowshipRoster';
+import { ErrorState } from '../../../common/components/StateMessage';
 
 const fullName = (person: { firstName: string; lastName: string }) =>
   `${person.firstName} ${person.lastName}`;
@@ -29,12 +30,9 @@ export function FellowshipMembers({
   return (
     <div className="admin-group-members">
       {requests.error && (
-        <p className="roster-status" role="alert">
+        <ErrorState size="inline" onRetry={requests.reload}>
           {requests.error}
-          <button type="button" onClick={requests.reload}>
-            Try again
-          </button>
-        </p>
+        </ErrorState>
       )}
       {pending.length > 0 && (
         <RosterSection title="Join requests" count={pending.length}>
@@ -56,7 +54,7 @@ export function FellowshipMembers({
                     void roster.approve(person.id);
                   }}
                 >
-                  <Check size={17} aria-hidden="true" />
+                  <Check size={16} aria-hidden="true" />
                 </RosterButton>
                 <RosterButton
                   label={`Decline ${person.name}`}
@@ -66,7 +64,7 @@ export function FellowshipMembers({
                     void roster.decline(person.id, person.name);
                   }}
                 >
-                  <X size={17} aria-hidden="true" />
+                  <X size={16} aria-hidden="true" />
                 </RosterButton>
               </>
             )}
@@ -75,12 +73,9 @@ export function FellowshipMembers({
       )}
       <RosterSection title="Members" count={people?.length}>
         {members.error ? (
-          <p className="roster-status" role="alert">
+          <ErrorState size="inline" onRetry={members.reload}>
             {members.error}
-            <button type="button" onClick={members.reload}>
-              Try again
-            </button>
-          </p>
+          </ErrorState>
         ) : !people ? (
           <Loading className="roster-status">Loading members…</Loading>
         ) : (
@@ -113,7 +108,7 @@ export function FellowshipMembers({
                           : roster.makeLeader(person.id, person.name));
                       }}
                     >
-                      <Crown size={17} aria-hidden="true" />
+                      <Crown size={16} aria-hidden="true" />
                     </RosterButton>
                   )}
                   <RosterButton
@@ -128,7 +123,7 @@ export function FellowshipMembers({
                       void roster.remove(person.id, person.name);
                     }}
                   >
-                    <UserMinus size={17} aria-hidden="true" />
+                    <UserMinus size={16} aria-hidden="true" />
                   </RosterButton>
                 </>
               );

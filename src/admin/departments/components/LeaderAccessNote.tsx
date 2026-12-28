@@ -64,7 +64,7 @@ function LeaderAccess({
         {loading ? 'Loading…' : error && open ? 'Try again' : 'Review access'}
       </button>
       <button type="button" aria-label="Dismiss" title="Dismiss" onClick={onDismiss}>
-        <X size={15} aria-hidden="true" />
+        <X size={16} aria-hidden="true" />
       </button>
       {open && error && <span role="alert">{error}</span>}
       {open && profiles && target && (

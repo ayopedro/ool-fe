@@ -14,6 +14,7 @@ import { accessFilters } from '../accessFilters';
 import { DirectoryState } from '../components/DirectoryState';
 import { DirectoryCrosslinks } from '../components/DirectoryCrosslinks';
 import { type AccessFilter, DirectoryToolbar } from '../components/DirectoryToolbar';
+import { EmptyState } from '../../components/StateMessage';
 
 export function Groups({ kind = 'groups' }: { kind?: DirectoryKind }) {
   const portalPath = usePortalPath();
@@ -125,7 +126,7 @@ export function Groups({ kind = 'groups' }: { kind?: DirectoryKind }) {
                         mine.items?.some((item) => item.pending && item.id === g.backendId) && (
                           <div className="group-card-action">
                             <span className="group-card-pending">
-                              <Clock size={14} aria-hidden="true" />
+                              <Clock size={16} aria-hidden="true" />
                               Request pending
                             </span>
                           </div>
@@ -136,32 +137,34 @@ export function Groups({ kind = 'groups' }: { kind?: DirectoryKind }) {
               </div>
             )}
             {items.length === 0 && (
-              <div className="directory-empty">
-                <h2>No {kind} are listed yet.</h2>
-                <p>Please check back soon or contact the church to find out more.</p>
-              </div>
+              <EmptyState title={<>No {kind} are listed yet</>}>
+                Please check back soon or contact the church to find out more.
+              </EmptyState>
             )}
             {items.length > 0 &&
               visible.length === 0 &&
               (term || access !== 'all' ? (
-                <div className="directory-empty">
-                  <h2>No {kind} match your search.</h2>
-                  <button
-                    className="link"
-                    type="button"
-                    onClick={() => {
-                      setQuery('');
-                      setAccess('all');
-                    }}
-                  >
-                    Clear filters
-                  </button>
-                </div>
+                <EmptyState
+                  title={<>No {kind} match your search</>}
+                  action={
+                    <>
+                      <button
+                        className="btn btn-small btn-ghost"
+                        type="button"
+                        onClick={() => {
+                          setQuery('');
+                          setAccess('all');
+                        }}
+                      >
+                        Clear filters
+                      </button>
+                    </>
+                  }
+                />
               ) : (
-                <div className="directory-empty">
-                  <h2>You&rsquo;re part of every {noun} already.</h2>
-                  <p>Thank you for being so involved.</p>
-                </div>
+                <EmptyState title={<>You&rsquo;re part of every {noun} already</>}>
+                  Thank you for being so involved.
+                </EmptyState>
               ))}
           </>
         )}

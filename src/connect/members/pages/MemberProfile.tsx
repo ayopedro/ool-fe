@@ -19,6 +19,7 @@ import { ReportButton } from '../../../common/safety/components/ReportButton';
 import { BlockButton } from '../../safety/components/Blocking';
 import { type Link_, dayMonth, postDate } from '../../../common/members/publicProfile';
 import { useMemberProfile } from '../../../common/members/queries';
+import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 
 /** What members can see about each other. */
 export function MemberProfile() {
@@ -52,12 +53,7 @@ export function MemberProfile() {
         People
       </Link>
       {error ? (
-        <div className="member-profile-state" role="alert">
-          <p>{error}</p>
-          <button className="btn btn-small" type="button" onClick={reload}>
-            Try again
-          </button>
-        </div>
+        <ErrorState onRetry={reload}>{error}</ErrorState>
       ) : !profile ? (
         <Loading>Loading profile…</Loading>
       ) : (
@@ -77,7 +73,7 @@ export function MemberProfile() {
               <ul className="member-profile-contact">
                 {profile.email && (
                   <li>
-                    <Mail size={15} aria-hidden="true" />
+                    <Mail size={16} aria-hidden="true" />
                     <a href={`mailto:${profile.email}`}>{profile.email}</a>
                   </li>
                 )}
@@ -86,7 +82,7 @@ export function MemberProfile() {
                 )}
                 {profile.phone && (
                   <li>
-                    <Phone size={15} aria-hidden="true" />
+                    <Phone size={16} aria-hidden="true" />
                     <a href={`tel:${profile.phone}`}>{profile.phone}</a>
                   </li>
                 )}
@@ -95,13 +91,13 @@ export function MemberProfile() {
                 <ul className="member-profile-days">
                   {profile.birthday && (
                     <li>
-                      <Cake size={15} aria-hidden="true" />
+                      <Cake size={16} aria-hidden="true" />
                       Birthday · {dayMonth(profile.birthday)}
                     </li>
                   )}
                   {profile.weddingAnniversary && (
                     <li>
-                      <Heart size={15} aria-hidden="true" />
+                      <Heart size={16} aria-hidden="true" />
                       Wedding anniversary · {dayMonth(profile.weddingAnniversary)}
                     </li>
                   )}
@@ -138,7 +134,7 @@ export function MemberProfile() {
                   .map(({ label, icon: Icon, base, items }) => (
                     <div className="member-profile-belongs" key={label}>
                       <h3>
-                        <Icon size={15} aria-hidden="true" />
+                        <Icon size={16} aria-hidden="true" />
                         {label}
                       </h3>
                       <ul>
@@ -158,11 +154,11 @@ export function MemberProfile() {
             </section>
             <section className="member-profile-card" aria-labelledby="profile-posts">
               <h2 id="profile-posts">
-                <MessageSquareText size={17} aria-hidden="true" />
+                <MessageSquareText size={16} aria-hidden="true" />
                 Recent posts
               </h2>
               {profile.recentPosts.length === 0 ? (
-                <p className="member-profile-muted">No posts yet.</p>
+                <EmptyState size="inline">No posts yet.</EmptyState>
               ) : (
                 <ul className="member-profile-posts">
                   {profile.recentPosts.map((post) => (

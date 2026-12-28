@@ -12,7 +12,7 @@ export function PrayerIntro({ signedIn, phone }: { signedIn: boolean; phone: str
       <ul className="prayer-assurances">
         <li>
           <span aria-hidden="true">
-            <Users size={18} />
+            <Users size={20} />
           </span>
           <div>
             <strong>Seen only by our Intercessors</strong>Requests are never shown publicly on the
@@ -21,7 +21,7 @@ export function PrayerIntro({ signedIn, phone }: { signedIn: boolean; phone: str
         </li>
         <li>
           <span aria-hidden="true">
-            <Lock size={18} />
+            <Lock size={20} />
           </span>
           <div>
             <strong>Share as much or as little as you like</strong>Your name and email are optional,
@@ -30,7 +30,7 @@ export function PrayerIntro({ signedIn, phone }: { signedIn: boolean; phone: str
         </li>
         <li>
           <span aria-hidden="true">
-            <HandHeart size={18} />
+            <HandHeart size={20} />
           </span>
           <div>
             <strong>Prayed for by name or need</strong>Intercessors mark each request as they pray

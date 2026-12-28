@@ -61,7 +61,7 @@ export function TriviaProfileSummary() {
     <section className="trivia-summary" aria-labelledby="trivia-summary-title">
       <div className="trivia-summary-head">
         <h2 id="trivia-summary-title">
-          <BookOpenCheck size={19} aria-hidden="true" />
+          <BookOpenCheck size={20} aria-hidden="true" />
           Bible trivia
         </h2>
         <Link className="btn btn-small btn-ghost" to="/portal/trivia">

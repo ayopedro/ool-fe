@@ -7,9 +7,9 @@
   cursor: zoom-in;
 }
 .image-preview-trigger:focus-visible {
-  outline: 3px solid #6d28a5;
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
-  border-radius: 0.8rem;
+  border-radius: var(--radius-card);
 }
 .image-preview {
   width: 100vw;
@@ -31,7 +31,7 @@
 .image-preview img {
   max-width: calc(100vw - 2rem);
   max-height: calc(100dvh - 5rem);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-badge);
   object-fit: contain;
   cursor: zoom-out;
   pointer-events: none;

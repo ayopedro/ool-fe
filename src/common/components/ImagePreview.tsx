@@ -52,7 +52,7 @@ export function ImagePreview({
             aria-label="Close picture"
             onClick={() => dialog.current?.close()}
           >
-            <X size={22} aria-hidden="true" />
+            <X size={24} aria-hidden="true" />
           </button>
         </dialog>
       )}

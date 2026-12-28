@@ -63,7 +63,7 @@ export function PortalNavigation({ open, folded = false, onNavigate }: Props) {
         <>
           <p>Community</p>
           <NavLink title={folded ? 'My feed' : undefined} to="/portal" end onClick={onNavigate}>
-            <House size={19} aria-hidden="true" />
+            <House size={20} aria-hidden="true" />
             <span className="member-nav-label">My feed</span>
           </NavLink>
           <NavLink
@@ -71,18 +71,18 @@ export function PortalNavigation({ open, folded = false, onNavigate }: Props) {
             to="/portal/calendar"
             onClick={onNavigate}
           >
-            <CalendarDays size={19} aria-hidden="true" />
+            <CalendarDays size={20} aria-hidden="true" />
             <span className="member-nav-label">Calendar</span>
           </NavLink>
           {(user.role === 'member' || user.role === 'worker' || user.role === 'admin') && (
             <NavLink title={folded ? 'People' : undefined} to="/portal/people" onClick={onNavigate}>
-              <Contact size={19} aria-hidden="true" />
+              <Contact size={20} aria-hidden="true" />
               <span className="member-nav-label">People</span>
             </NavLink>
           )}
           {community.map(({ to, icon: Icon, label }) => (
             <NavLink title={folded ? label : undefined} key={to} to={to} onClick={onNavigate}>
-              <Icon size={19} aria-hidden="true" />
+              <Icon size={20} aria-hidden="true" />
               <span className="member-nav-label">{label}</span>
             </NavLink>
           ))}
@@ -92,7 +92,7 @@ export function PortalNavigation({ open, folded = false, onNavigate }: Props) {
             to="/portal/testimony"
             onClick={onNavigate}
           >
-            <MessageSquareHeart size={19} aria-hidden="true" />
+            <MessageSquareHeart size={20} aria-hidden="true" />
             <span className="member-nav-label">Share a testimony</span>
           </NavLink>
           <NavLink
@@ -100,7 +100,7 @@ export function PortalNavigation({ open, folded = false, onNavigate }: Props) {
             to="/portal/recognition-feedback"
             onClick={onNavigate}
           >
-            <Award size={19} aria-hidden="true" />
+            <Award size={20} aria-hidden="true" />
             <span className="member-nav-label">Recognition &amp; feedback</span>
           </NavLink>
           {prayerAccess?.canView && (
@@ -109,7 +109,7 @@ export function PortalNavigation({ open, folded = false, onNavigate }: Props) {
               to="/portal/prayer-wall"
               onClick={onNavigate}
             >
-              <HandHeart size={19} aria-hidden="true" />
+              <HandHeart size={20} aria-hidden="true" />
               <span className="member-nav-label">Prayer wall</span>
             </NavLink>
           )}
@@ -118,7 +118,7 @@ export function PortalNavigation({ open, folded = false, onNavigate }: Props) {
             to="/portal/ask"
             onClick={onNavigate}
           >
-            <MessageCircleQuestion size={19} aria-hidden="true" />
+            <MessageCircleQuestion size={20} aria-hidden="true" />
             <span className="member-nav-label">Ask a question</span>
           </NavLink>
           <NavLink
@@ -126,7 +126,7 @@ export function PortalNavigation({ open, folded = false, onNavigate }: Props) {
             to="/portal/give"
             onClick={onNavigate}
           >
-            <Gift size={19} aria-hidden="true" />
+            <Gift size={20} aria-hidden="true" />
             <span className="member-nav-label">Give offering</span>
           </NavLink>
           <NavLink
@@ -134,7 +134,7 @@ export function PortalNavigation({ open, folded = false, onNavigate }: Props) {
             to="/portal/help-bank"
             onClick={onNavigate}
           >
-            <HandCoins size={19} aria-hidden="true" />
+            <HandCoins size={20} aria-hidden="true" />
             <span className="member-nav-label">Help Bank</span>
           </NavLink>
           <Link
@@ -142,7 +142,7 @@ export function PortalNavigation({ open, folded = false, onNavigate }: Props) {
             to="/bulletins"
             onClick={onNavigate}
           >
-            <Newspaper size={19} aria-hidden="true" />
+            <Newspaper size={20} aria-hidden="true" />
             <span className="member-nav-label">Sunday bulletins</span>
           </Link>
           <p>Account</p>
@@ -151,7 +151,7 @@ export function PortalNavigation({ open, folded = false, onNavigate }: Props) {
             to="/portal/notifications"
             onClick={onNavigate}
           >
-            <Bell size={19} aria-hidden="true" />
+            <Bell size={20} aria-hidden="true" />
             <span className="member-nav-label">Notifications</span>
           </NavLink>
           <NavLink
@@ -159,7 +159,7 @@ export function PortalNavigation({ open, folded = false, onNavigate }: Props) {
             to="/portal/profile"
             onClick={onNavigate}
           >
-            <CircleUserRound size={19} aria-hidden="true" />
+            <CircleUserRound size={20} aria-hidden="true" />
             <span className="member-nav-label">Profile &amp; settings</span>
           </NavLink>
         </>
@@ -171,7 +171,7 @@ export function PortalNavigation({ open, folded = false, onNavigate }: Props) {
           to="/portal/question-bank"
           onClick={onNavigate}
         >
-          <Library size={19} aria-hidden="true" />
+          <Library size={20} aria-hidden="true" />
           <span className="member-nav-label">Question bank</span>
         </NavLink>
       )}
@@ -181,7 +181,7 @@ export function PortalNavigation({ open, folded = false, onNavigate }: Props) {
           to="/portal/counselling"
           onClick={onNavigate}
         >
-          <HeartHandshake size={19} aria-hidden="true" />
+          <HeartHandshake size={20} aria-hidden="true" />
           <span className="member-nav-label">Counselling requests</span>
         </NavLink>
       )}
@@ -191,7 +191,7 @@ export function PortalNavigation({ open, folded = false, onNavigate }: Props) {
           to="/portal/feedback"
           onClick={onNavigate}
         >
-          <LockKeyhole size={19} aria-hidden="true" />
+          <LockKeyhole size={20} aria-hidden="true" />
           <span className="member-nav-label">Private feedback</span>
         </NavLink>
       )}
@@ -201,7 +201,7 @@ export function PortalNavigation({ open, folded = false, onNavigate }: Props) {
         to="/"
         onClick={onNavigate}
       >
-        <Globe size={19} aria-hidden="true" />
+        <Globe size={20} aria-hidden="true" />
         <span className="member-nav-label">Visit the website →</span>
       </Link>
     </nav>

@@ -63,7 +63,7 @@ export function QuizEditor({
           <QuizSettingsFields settings={settings} change={change} />
           {locked && (
             <p className="quiz-locked-note">
-              <Lock size={14} aria-hidden="true" /> People have already started this quiz, so you
+              <Lock size={16} aria-hidden="true" /> People have already started this quiz, so you
               can only fix the wording. Duplicate it to add or remove questions or change answers.
             </p>
           )}

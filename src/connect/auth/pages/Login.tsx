@@ -96,11 +96,11 @@ export function Login() {
       />
       <form className="auth-card" ref={card} onSubmit={handleSubmit(submit)} noValidate>
         <Link to="/" className="auth-back">
-          <ArrowLeft size={17} aria-hidden="true" /> Back to website
+          <ArrowLeft size={16} aria-hidden="true" /> Back to website
         </Link>
         <div className="auth-heading">
           <span className="auth-heading-icon">
-            <UsersRound size={23} aria-hidden="true" />
+            <UsersRound size={24} aria-hidden="true" />
           </span>
           <h1>Welcome back</h1>
           <p>Your church family is right here.</p>

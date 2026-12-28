@@ -8,6 +8,7 @@ import { isStreamUrl } from '../../../common/content/livestream';
 import { NewTabIndicator } from '../../../common/components/NewTabIndicator';
 import { repeatLabel } from '../../../common/calendar/repeat';
 import '../../../common/site/pages/ChurchPages.css';
+import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 
 export function EventDetail() {
   const { id } = useParams();
@@ -21,12 +22,12 @@ export function EventDetail() {
     return <Loading className="section page-top">Loading event…</Loading>;
   if (eventsStatus === 'error')
     return (
-      <p className="section page-top" role="alert">
-        Could not load this event.{' '}
-        <button type="button" onClick={retryCommunity}>
-          Try again
-        </button>
-      </p>
+      <ErrorState
+        title="Could not load this event"
+        size="inline"
+        className="section page-top"
+        onRetry={retryCommunity}
+      />
     );
   if (!event)
     return (
@@ -118,9 +119,9 @@ export function EventDetail() {
           <ChurchPhoneLink className="link">Call the church</ChurchPhoneLink>
         </div>
         {!event.registrationUrl && !event.calendarUrl && (
-          <p className="muted small">
+          <EmptyState size="inline">
             No registration or calendar links have been provided for this event.
-          </p>
+          </EmptyState>
         )}
         {((event.registrationUrl && !isStreamUrl(event.registrationUrl)) ||
           (event.calendarUrl && !isStreamUrl(event.calendarUrl))) && (

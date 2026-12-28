@@ -5,6 +5,7 @@ import { useFellowshipWall } from '../useFellowshipWall';
 import { FellowshipWallPost } from './FellowshipWallPost';
 import { PostComposer } from './PostComposer';
 import { usePostPhotos } from '../../community/photos/postPhotos';
+import { EmptyState, ErrorState } from '../../components/StateMessage';
 
 /** The fellowship's public wall. Approved members post and reply; the author, leader and managers can delete. */
 export function FellowshipWall({
@@ -47,18 +48,11 @@ export function FellowshipWall({
         </p>
       )}
       {loading && <Loading>Loading the wall…</Loading>}
-      {error && (
-        <div className="fellowship-message fellowship-message-error" role="alert">
-          <p>{error}</p>
-          <button className="btn btn-small" type="button" onClick={wall.reload}>
-            Try again
-          </button>
-        </div>
-      )}
+      {error && <ErrorState onRetry={wall.reload}>{error}</ErrorState>}
       {!loading && !error && posts.length === 0 && (
-        <p className="fellowship-empty-wall">
+        <EmptyState size="inline">
           There are no posts yet. {canPost ? 'Start the conversation.' : 'Check back for updates.'}
-        </p>
+        </EmptyState>
       )}
       {!loading && !error && posts.length > 0 && (
         <div className="fellowship-post-list">

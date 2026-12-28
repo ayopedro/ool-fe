@@ -10,6 +10,7 @@ import { QuizEditorModal } from '../../quizzes/components/QuizEditorModal';
 import { Link } from 'react-router-dom';
 import { Loading } from '../../../common/components/Loading';
 import { ManualLoadError } from '../../../common/fellowships/components/ManualLoadError';
+import { EmptyState } from '../../../common/components/StateMessage';
 
 export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKind }) {
   const { user, loading: authLoading, error: authError } = useAuth();
@@ -67,7 +68,7 @@ export function AdminFellowshipManual({ kind = 'fellowship' }: { kind?: ManualKi
           {loading && <Loading className="manual-feedback">Loading lessons…</Loading>}
           {error && <ManualLoadError error={error} retry={retry} />}
           {!loading && !error && lessons.length === 0 && (
-            <p className="manual-feedback">No lessons yet.</p>
+            <EmptyState size="inline">No lessons yet.</EmptyState>
           )}
           {!loading &&
             !error &&

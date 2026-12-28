@@ -45,7 +45,7 @@ export function GroupMemberList({ state }: { state: GroupMembersState }) {
                             }, `Make ${person.name} the leader of ${group.name}? They’ll be able to moderate its wall, approve join requests and manage its events.`);
                           }}
                         >
-                          <Crown size={17} aria-hidden="true" />
+                          <Crown size={16} aria-hidden="true" />
                         </RosterButton>
                       )}
                       {person.id === leaderId && (
@@ -61,7 +61,7 @@ export function GroupMemberList({ state }: { state: GroupMembersState }) {
                             }, `Stop ${person.name} leading ${group.name}?`);
                           }}
                         >
-                          <Crown size={17} aria-hidden="true" />
+                          <Crown size={16} aria-hidden="true" />
                         </RosterButton>
                       )}
                       <RosterButton
@@ -75,7 +75,7 @@ export function GroupMemberList({ state }: { state: GroupMembersState }) {
                           );
                         }}
                       >
-                        <UserMinus size={17} aria-hidden="true" />
+                        <UserMinus size={16} aria-hidden="true" />
                       </RosterButton>
                     </>
                   )

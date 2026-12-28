@@ -1,6 +1,7 @@
 import { Check, Lock, Search, ShieldAlert } from 'lucide-react';
 import type { Scope } from '../scopes';
 import type { RoleEditorState } from '../useRoleEditor';
+import { EmptyState } from '../../../common/components/StateMessage';
 
 export function PermissionPicker({ scopes, editor }: { scopes: Scope[]; editor: RoleEditorState }) {
   const { filter, setFilter, groups, included, effective, selected, toggle } = editor;
@@ -19,9 +20,9 @@ export function PermissionPicker({ scopes, editor }: { scopes: Scope[]; editor: 
           />
         </label>
       )}
-      {scopes.length === 0 && <p className="access-muted">No permissions are available.</p>}
+      {scopes.length === 0 && <EmptyState size="inline">No permissions are available.</EmptyState>}
       {scopes.length > 0 && groups.length === 0 && (
-        <p className="access-muted">No permissions match “{filter}”.</p>
+        <EmptyState size="inline">No permissions match “{filter}”.</EmptyState>
       )}
       <div className="access-permission-groups">
         {groups.map((group, index) => {
@@ -72,14 +73,14 @@ export function PermissionPicker({ scopes, editor }: { scopes: Scope[]; editor: 
                           }}
                         />
                         <span className="access-scope-box" aria-hidden="true">
-                          {grantedBy ? <Lock size={11} /> : <Check size={13} />}
+                          {grantedBy ? <Lock size={16} /> : <Check size={16} />}
                         </span>
                         <span className="access-scope-text">
                           <span className="access-scope-label">
                             {scope.label}
                             {scope.sensitive && (
                               <span className="access-sensitive">
-                                <ShieldAlert size={12} aria-hidden="true" />
+                                <ShieldAlert size={16} aria-hidden="true" />
                                 Private data
                               </span>
                             )}
