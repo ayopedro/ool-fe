@@ -155,9 +155,11 @@ export function HomeLatest() {
       )}
 
       <p className="home-latest-more">
-        <Link className="link" to="/events">
-          See all events
-        </Link>
+        {!featured && (
+          <Link className="link" to="/events">
+            See all events
+          </Link>
+        )}
         <Link className="link" to="/messages">
           See sermons and media
         </Link>
