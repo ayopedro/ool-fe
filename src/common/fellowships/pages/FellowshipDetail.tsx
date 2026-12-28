@@ -104,11 +104,6 @@ export function FellowshipDetail({
       </header>
       <FellowshipMeeting fellowship={fellowship} />
       <FellowshipMembership routeId={id} fellowship={fellowship} onChange={update} />
-      <p className="fellowship-manual-link">
-        <Link className="link" to="/fellowship-manual">
-          Read the shared fellowship manual
-        </Link>
-      </p>
       {Body ? (
         <Body
           fellowship={fellowship}

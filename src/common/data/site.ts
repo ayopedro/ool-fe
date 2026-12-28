@@ -41,3 +41,14 @@ export const fallbackProfile: ChurchProfile = {
     },
   ],
 };
+
+/** The church's social media pages, shown in the website footer. One left empty is not shown. */
+export const socialLinks: {
+  network: 'facebook' | 'instagram' | 'youtube';
+  label: string;
+  url: string;
+}[] = [
+  { network: 'facebook', label: 'Facebook', url: '' },
+  { network: 'instagram', label: 'Instagram', url: '' },
+  { network: 'youtube', label: 'YouTube', url: '' },
+];

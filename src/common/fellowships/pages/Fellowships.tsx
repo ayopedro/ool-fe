@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Loading } from '../../components/Loading';
-import { Link } from 'react-router-dom';
 import { usePortalPath } from '../../hooks/usePortalPath';
 import './Fellowships.css';
 import { ExploreHeading, YourMemberships } from '../../community/components/YourMemberships';
@@ -35,11 +34,6 @@ export function FellowshipDirectory() {
         <div>
           <h1>House fellowships</h1>
           <p>Find a nearby group to share faith, friendship and the week ahead.</p>
-          <p className="fellowship-manual-link">
-            <Link className="link" to="/fellowship-manual">
-              Read the shared fellowship manual
-            </Link>
-          </p>
         </div>
       </header>
 
