@@ -20,6 +20,7 @@ export function ServiceTiles() {
           <article
             className={`service-tile${index === 0 ? ' service-tile-featured' : ''}`}
             key={s.id}
+            style={{ '--i': index } as React.CSSProperties}
           >
             <div className="service-tile-top">
               {s.day ? (
