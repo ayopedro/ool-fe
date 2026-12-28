@@ -91,7 +91,7 @@ export function WatchLive() {
             Send a prayer request
           </Link>
           <Link className="link" to="/messages">
-            Explore messages
+            Watch past sermons
           </Link>
         </div>
       </section>

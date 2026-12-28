@@ -39,7 +39,7 @@ export function Care() {
           <h2>Serve together</h2>
           <p>Discover departments and ask the church how you can help.</p>
           <Link className="link" to="/departments">
-            Explore departments
+            See all departments
           </Link>
         </article>
       </section>

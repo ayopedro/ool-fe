@@ -20,7 +20,7 @@ export function DirectoryCrosslinks({
           </span>
           <span>
             <p className="directory-switch">Looking for fellowship?</p>
-            <strong>Explore groups</strong>
+            <strong>See all groups</strong>
           </span>
           <ArrowRight size={20} aria-hidden="true" />
         </Link>
@@ -31,7 +31,7 @@ export function DirectoryCrosslinks({
           </span>
           <span>
             <p className="directory-switch">Looking for a place to serve?</p>
-            <strong>Explore departments</strong>
+            <strong>See all departments</strong>
           </span>
           <ArrowRight size={20} aria-hidden="true" />
         </Link>
@@ -43,7 +43,7 @@ export function DirectoryCrosslinks({
           </span>
           <span>
             <p className="directory-switch">Looking for a local gathering?</p>
-            <strong>Explore house fellowships</strong>
+            <strong>See all house fellowships</strong>
           </span>
           <ArrowRight size={20} aria-hidden="true" />
         </Link>

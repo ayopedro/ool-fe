@@ -107,3 +107,34 @@
     grid-template-columns: 1fr;
   }
 }
+
+.church-story-mission {
+  margin: 1.5rem 0 0.5rem;
+  font-size: var(--text-title);
+}
+.church-story .mission {
+  gap: 0.25rem;
+  margin-bottom: 1.25rem;
+  font-size: var(--text-body);
+}
+.home-latest {
+  display: grid;
+  gap: 1.25rem;
+}
+.home-latest .updates-heading {
+  margin-bottom: 0.75rem;
+}
+.updates-grid.is-single,
+.editorial-features.is-single {
+  grid-template-columns: 1fr;
+}
+.home-latest .post-grid {
+  margin-top: 1.25rem;
+}
+.home-latest-more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 2rem;
+  margin-top: 0.75rem;
+}

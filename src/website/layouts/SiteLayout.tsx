@@ -102,7 +102,6 @@ export function SiteLayout() {
               <img src={oasisLogoWhite} alt="" width="120" height="60" />
             </Link>
             <p>
-              A parish of The Redeemed Christian Church of God ·{' '}
               {church.foundedYear ? `Est. ${church.foundedYear} · ` : ''}
               <Link to="/privacy">Privacy policy</Link> · <Link to="/terms">Terms of use</Link>
             </p>
