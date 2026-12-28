@@ -1,5 +1,3 @@
-import { Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
 import type { WallAccess, WallTarget } from '../../../common/departments/wall';
 import { useTeam, type WallInfo } from '../useTeam';
 import { useWallPosts } from '../useWallPosts';
@@ -32,11 +30,7 @@ export function CommunityWall({ target, access, info, backTo }: Props) {
 
   return (
     <div className="dept-wall">
-      <Link className="directory-back" to={backTo ?? `/portal/${target.kind}`}>
-        <ArrowLeft size={15} aria-hidden="true" />
-        All {target.kind}
-      </Link>
-      <TeamHero team={team} />
+      <TeamHero team={team} backTo={backTo ?? `/portal/${target.kind}`} />
 
       {teamId && (
         <DepartmentEvents

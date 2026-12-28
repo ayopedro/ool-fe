@@ -1,15 +1,16 @@
-import { ArrowLeft, MapPin, UsersRound } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { hasAdminScope } from '../../auth/permissions';
 import { useAuth } from '../../auth/useAuth';
 import { Loading } from '../../components/Loading';
 import { usePortalPath } from '../../hooks/usePortalPath';
 import type { Fellowship } from '../api/types';
-import { FellowshipMeeting } from '../components/FellowshipMeeting';
+import { FellowshipFacts, MeetingButtons } from '../components/FellowshipMeeting';
+import { CommunityHeader } from '../../community/components/CommunityHeader';
 import { FellowshipMembership } from '../components/FellowshipMembership';
 import { FellowshipWall } from '../components/FellowshipWall';
 import { MembershipRequests } from '../components/MembershipRequests';
-import { leaderName } from '../format';
+import { meetingLabel } from '../format';
 import { useFellowship } from '../queries';
 import { hasPermission } from '../../teams/helpers';
 import type { ComponentType } from 'react';
@@ -80,30 +81,20 @@ export function FellowshipDetail({
   const update = (change: (current: Fellowship) => Fellowship) =>
     detail.setData((current) => (current ? change(current) : current));
 
+  const joined = membership === 'MEMBER' || membership === 'LEADER';
+
   return (
     <div className="fellowships fellowship-detail page-top">
-      {back}
-      <header className="fellowship-detail-heading">
-        <div>
-          <p className="fellowship-area">
-            <MapPin size={16} aria-hidden="true" />
-            {fellowship.area}
-          </p>
-          <h1>{fellowship.name}</h1>
-          <p className="fellowship-detail-description">{fellowship.description}</p>
-        </div>
-        <div className="fellowship-leader-block">
-          <span className="fellowship-leader-icon">
-            <UsersRound size={20} aria-hidden="true" />
-          </span>
-          <span>
-            <small>Led by</small>
-            <strong>{leaderName(fellowship)}</strong>
-          </span>
-        </div>
-      </header>
-      <FellowshipMeeting fellowship={fellowship} />
-      <FellowshipMembership routeId={id} fellowship={fellowship} onChange={update} />
+      <CommunityHeader
+        backTo={portalPath('/fellowships')}
+        backLabel="All house fellowships"
+        title={fellowship.name}
+        summary={`${fellowship.area} · ${meetingLabel(fellowship).replace(/ \(.*\)$/, '')} · ${fellowship.memberCount} ${fellowship.memberCount === 1 ? 'member' : 'members'}`}
+        actions={<MeetingButtons fellowship={fellowship} />}
+        info={<FellowshipFacts fellowship={fellowship} />}
+      >
+        {!joined && <FellowshipMembership routeId={id} fellowship={fellowship} onChange={update} />}
+      </CommunityHeader>
       {Body ? (
         <Body
           fellowship={fellowship}

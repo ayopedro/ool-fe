@@ -1,0 +1,129 @@
+.community-header {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.community-back {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.35rem;
+  color: #3c1076;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+.community-back:hover {
+  text-decoration: underline;
+}
+.community-header-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.community-header-title {
+  flex: 1;
+  min-width: 0;
+}
+.community-header .community-header-title h1 {
+  margin: 0;
+  font-size: clamp(1.45rem, 4vw, 2rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.community-header-title p {
+  margin: 0.2rem 0 0;
+  color: var(--muted, #6e6377);
+  font-size: 0.88rem;
+}
+.community-header-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 0.4rem;
+}
+.community-icon-button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid #ddd2e4;
+  border-radius: 10px;
+  background: #fff;
+  color: #3c1076;
+  cursor: pointer;
+}
+a.community-icon-button:hover,
+button.community-icon-button:hover:not(:disabled) {
+  border-color: #3c1076;
+  background: #f6f1f9;
+}
+.community-icon-button:disabled {
+  color: #b5a9bd;
+  cursor: not-allowed;
+}
+.community-header .community-header-thumb {
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.community-info {
+  display: grid;
+  gap: 1rem;
+}
+.community-info > p {
+  margin: 0;
+  color: #3f3249;
+}
+.community-info dl {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0;
+}
+.community-info-item {
+  display: flex;
+  align-items: start;
+  gap: 0.7rem;
+}
+.community-info-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 10px;
+  background: #f0e8f4;
+  color: #3c1076;
+}
+.community-info dt {
+  color: var(--muted, #6e6377);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.community-info dd {
+  margin: 0.1rem 0 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 420px) {
+  .community-header-row {
+    gap: 0.6rem;
+  }
+}
+.community-header .fellowship-membership {
+  padding: 0;
+  border: 0;
+}
+.community-header .community-header-thumb .group-cover-icon {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.community-header .community-header-thumb .group-cover-icon svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}

@@ -29,6 +29,8 @@ export type WallInfo = {
   id: string;
   name: string;
   tagline: string;
+  description?: string;
+  activities?: string;
   image: string | null;
   hue: string | null;
   leaderName: string | null;

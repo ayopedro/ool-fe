@@ -1,80 +1,98 @@
-import { Users } from 'lucide-react';
+import { Sparkles, UserRound, Users } from 'lucide-react';
 import { GroupCover } from '../../../common/groups/components/GroupCard';
 import {
   GroupMembership,
   DepartmentMembership,
 } from '../../../common/groups/components/MembershipActions';
+import { CommunityHeader, InfoItem } from '../../../common/community/components/CommunityHeader';
 import { joinMode } from '../../../common/content/groupAccess';
-import { initials } from '../wallFormat';
 import type { Team } from '../useTeam';
 import { TeamActions } from './TeamActions';
 
-/** Cover, name, members and the join button at the top of a team's page. */
-export function TeamHero({ team }: { team: Team }) {
-  const { target, access, info, detail, isGroup, name, tagline, members, memberCount } = team;
+/**
+ * The top of a department's or group's page: its name and member count, the join button for
+ * people outside it, the leader's actions, and the rest of its details behind the info button.
+ */
+export function TeamHero({ team, backTo }: { team: Team; backTo: string }) {
+  const { target, access, info, detail, isGroup, name, tagline, memberCount } = team;
   const join = joinMode(info?.joinAccess);
+  const noun = isGroup ? 'Group' : 'Department';
+  const description = detail?.description ?? info?.description ?? '';
+  const activities = info?.activities ?? '';
+  const members =
+    memberCount !== undefined
+      ? `${memberCount} ${memberCount === 1 ? 'member' : 'members'}`
+      : 'Members only';
   return (
-    <header className="dept-wall-hero">
-      <GroupCover
-        group={{
-          id: detail?.id ?? info?.id ?? target.ref,
-          name,
-          tagline,
-          image: detail?.image ?? info?.image ?? '',
-          hue: detail?.hue ?? info?.hue ?? '',
-        }}
-        className="dept-wall-cover"
-      />
-      <div className="dept-wall-intro">
-        <p className="dept-wall-eyebrow">{isGroup ? 'Group' : 'Department'}</p>
-        <h1>{name}</h1>
-        {tagline && <p>{tagline}</p>}
-        <div className="dept-wall-people">
-          {members.length > 0 && (
-            <span className="dept-wall-avatars" aria-hidden="true">
-              {members.slice(0, 5).map((member) => (
-                <span key={member.id}>{initials(`${member.firstName} ${member.lastName}`)}</span>
-              ))}
-            </span>
-          )}
-          <span>
-            <Users size={15} aria-hidden="true" />
-            {memberCount !== undefined
-              ? `${memberCount} ${memberCount === 1 ? 'member' : 'members'}`
-              : 'Members only'}
-            {team.leaderName ? ` · Led by ${team.leaderName}` : ''}
-          </span>
-        </div>
-        {access.isMember === false &&
-          !info?.isPrivate &&
-          (isGroup
-            ? join !== 'none' && (
-                <div className="dept-wall-join">
-                  <GroupMembership
-                    id={target.ref}
-                    access={join === 'open' ? 'open' : 'closed'}
-                    returnTo={`/portal/groups/${encodeURIComponent(info?.id ?? target.ref)}`}
-                  />
-                </div>
-              )
-            : detail && (
-                <div className="dept-wall-join">
-                  <DepartmentMembership
-                    id={detail.id}
-                    returnTo={`/portal/departments/${encodeURIComponent(detail.slug)}`}
-                  />
-                </div>
-              ))}
-      </div>
-      {team.actions.length > 0 && (
-        <TeamActions
-          actions={team.actions}
-          onChoose={(choice) => {
-            if (choice === 'rota') team.setTab('rota');
-            team.setAction(choice);
+    <CommunityHeader
+      backTo={backTo}
+      backLabel={`All ${target.kind}`}
+      title={name}
+      summary={`${noun} · ${members}`}
+      thumbnail={
+        <GroupCover
+          group={{
+            id: detail?.id ?? info?.id ?? target.ref,
+            name,
+            tagline,
+            image: detail?.image ?? info?.image ?? '',
+            hue: detail?.hue ?? info?.hue ?? '',
           }}
+          className="community-header-thumb"
         />
-      )}
-    </header>
+      }
+      actions={
+        team.actions.length > 0 && (
+          <TeamActions
+            actions={team.actions}
+            onChoose={(choice) => {
+              if (choice === 'rota') team.setTab('rota');
+              team.setAction(choice);
+            }}
+          />
+        )
+      }
+      info={
+        <>
+          {tagline && <p>{tagline}</p>}
+          {description && description !== tagline && <p>{description}</p>}
+          <dl>
+            <InfoItem icon={<UserRound size={17} />} label="Led by">
+              {team.leaderName || 'Not yet assigned'}
+            </InfoItem>
+            {activities && (
+              <InfoItem icon={<Sparkles size={17} />} label="What we do">
+                {activities}
+              </InfoItem>
+            )}
+            <InfoItem icon={<Users size={17} />} label="Members">
+              {members}
+              {access.isMember ? ', including you' : ''}
+            </InfoItem>
+          </dl>
+        </>
+      }
+    >
+      {access.isMember === false &&
+        !info?.isPrivate &&
+        (isGroup
+          ? join !== 'none' && (
+              <div className="dept-wall-join">
+                <GroupMembership
+                  id={target.ref}
+                  access={join === 'open' ? 'open' : 'closed'}
+                  returnTo={`/portal/groups/${encodeURIComponent(info?.id ?? target.ref)}`}
+                />
+              </div>
+            )
+          : detail && (
+              <div className="dept-wall-join">
+                <DepartmentMembership
+                  id={detail.id}
+                  returnTo={`/portal/departments/${encodeURIComponent(detail.slug)}`}
+                />
+              </div>
+            ))}
+    </CommunityHeader>
   );
 }

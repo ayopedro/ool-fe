@@ -72,6 +72,13 @@
 .portal-main > div {
   max-width: 70rem;
 }
+/* Pages shared with the website keep the website's roomy top spacing out of the portal. */
+.portal-main .page-top {
+  padding-top: 0;
+}
+.portal-main .fellowships {
+  width: 100%;
+}
 .portal-preview {
   max-width: 70rem;
   margin: 0 0 1.5rem;
