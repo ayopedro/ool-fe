@@ -5,7 +5,6 @@ import { DailyLife } from '../components/DailyLife';
 import { EditorialHighlights } from '../components/EditorialHighlights';
 import { HomeHero } from '../components/HomeHero';
 import { ServiceTiles } from '../components/ServiceTiles';
-import { HomeGroups } from '../components/HomeGroups';
 
 export function Home() {
   const page = useReveal<HTMLDivElement>();
@@ -35,8 +34,6 @@ export function Home() {
           <cite>Matthew 28:19</cite>
         </blockquote>
       </section>
-
-      <HomeGroups />
     </div>
   );
 }
