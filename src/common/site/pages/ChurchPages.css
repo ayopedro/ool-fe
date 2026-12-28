@@ -2,7 +2,7 @@
   position: relative;
   display: grid;
   gap: 0;
-  padding: clamp(4rem, 8vw, 6.5rem) clamp(1.25rem, 5vw, 5rem) clamp(3.5rem, 7vw, 5.5rem);
+  padding: clamp(2.5rem, 5vw, 4rem) clamp(1.25rem, 5vw, 5rem) clamp(2rem, 4vw, 3rem);
   background: var(--hero-wash);
 }
 .church-page-hero > * {

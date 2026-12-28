@@ -74,7 +74,7 @@ export function Resources() {
       <section className="section resource-end">
         <p>Looking for a community to grow with?</p>
         <Link className="link" to="/groups">
-          Explore groups
+          See all groups
         </Link>
       </section>
     </>

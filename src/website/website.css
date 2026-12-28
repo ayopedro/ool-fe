@@ -1,5 +1,5 @@
 .section {
-  padding: 6rem clamp(1.25rem, 5vw, 5rem);
+  padding: clamp(3rem, 6vw, 5rem) clamp(1.25rem, 5vw, 5rem);
   max-width: 1440px;
   margin: 0 auto;
 }
@@ -375,15 +375,15 @@ cite {
   margin-top: 1rem;
 }
 @media (max-width: 760px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
   .section {
-    padding-top: 4rem;
-    padding-bottom: 4rem;
+    padding-top: 3rem;
+    padding-bottom: 3rem;
   }
   .page-top {
     padding-top: 4rem;
-  }
-  .split {
-    grid-template-columns: 1fr;
   }
   .hero-inner {
     grid-template-columns: 1fr;

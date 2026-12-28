@@ -1,39 +1,23 @@
-import { VerseOfTheDay } from '../../common/bible/components/VerseOfTheDay';
 import { useReveal } from '../../common/hooks/useReveal';
-import { HomeContent } from '../components/HomeContent';
 import { DailyLife } from '../components/DailyLife';
-import { EditorialHighlights } from '../components/EditorialHighlights';
+import { HomeAbout } from '../components/HomeAbout';
 import { HomeHero } from '../components/HomeHero';
+import { HomeLatest } from '../components/HomeLatest';
 import { ServiceTiles } from '../components/ServiceTiles';
 
+/**
+ * Five sections: who, when and where first, then what's new, a verse with
+ * ways to reach out, and who we are. Sections with nothing published hide.
+ */
 export function Home() {
   const page = useReveal<HTMLDivElement>();
   return (
     <div ref={page}>
       <HomeHero />
-
       <ServiceTiles />
-
-      <VerseOfTheDay variant="home" />
+      <HomeLatest />
       <DailyLife />
-      <EditorialHighlights />
-      <HomeContent />
-
-      <section className="section split">
-        <div data-reveal>
-          <h2>Our mission</h2>
-          <ol className="mission">
-            <li>To make heaven.</li>
-            <li>To take as many people with us.</li>
-            <li>To accomplish No. 1 above, holiness will be our lifestyle.</li>
-          </ol>
-        </div>
-        <blockquote data-reveal>
-          “Go ye therefore, and teach all nations, baptizing them in the name of the Father, and of
-          the Son, and of the Holy Ghost.”
-          <cite>Matthew 28:19</cite>
-        </blockquote>
-      </section>
+      <HomeAbout />
     </div>
   );
 }
