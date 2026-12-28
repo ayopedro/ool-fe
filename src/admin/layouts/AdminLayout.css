@@ -101,8 +101,8 @@
 .admin-nav-section a {
   position: relative;
   transition:
-    background 0.12s,
-    color 0.12s;
+    background var(--dur-quick) var(--ease-swap),
+    color var(--dur-quick) var(--ease-swap);
 }
 .admin-nav-footer {
   display: grid;

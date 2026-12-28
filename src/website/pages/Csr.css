@@ -125,7 +125,7 @@
   background: #21123f;
   color: #fff;
   text-decoration: none;
-  transition: transform 0.15s;
+  transition: transform var(--dur-move) var(--ease-settle);
 }
 .csr-ways a:hover {
   transform: translateY(-2px);

@@ -79,9 +79,10 @@ export function Login() {
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.from('.auth-card > :not(:disabled)', {
           opacity: 0,
-          duration: 0.7,
-          stagger: 0.07,
-          ease: 'power3.out',
+          y: 8,
+          duration: 0.45,
+          stagger: 0.05,
+          ease: 'expo.out',
         });
       });
     }, card);

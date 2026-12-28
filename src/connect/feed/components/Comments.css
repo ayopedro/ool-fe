@@ -92,9 +92,9 @@
   cursor: pointer;
   opacity: 0;
   transition:
-    opacity 0.15s,
-    background 0.15s,
-    color 0.15s;
+    opacity var(--dur-quick) var(--ease-swap),
+    background var(--dur-quick) var(--ease-swap),
+    color var(--dur-quick) var(--ease-swap);
 }
 .comment-list li:hover .comment-delete,
 .comment-delete:focus-visible {
@@ -147,8 +147,8 @@
   color: #fff;
   cursor: pointer;
   transition:
-    background 0.15s,
-    opacity 0.15s;
+    background var(--dur-quick) var(--ease-swap),
+    opacity var(--dur-quick) var(--ease-swap);
 }
 .comment-form button:disabled {
   background: #c7b9cf;
@@ -232,8 +232,8 @@
   font-size: var(--text-body);
   cursor: pointer;
   transition:
-    transform 0.12s,
-    background 0.12s;
+    transform var(--dur-move) var(--ease-settle),
+    background var(--dur-quick) var(--ease-swap);
 }
 .comment-reaction-menu button:hover {
   background: #f2eef5;

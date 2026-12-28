@@ -146,7 +146,7 @@
   height: 100%;
   border-radius: inherit;
   background: var(--gold);
-  transition: width 0.2s ease;
+  transition: width var(--dur-panel) var(--ease-settle);
 }
 .quiz-runner h2 {
   margin: 0.5rem 0 0;

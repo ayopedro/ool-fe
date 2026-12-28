@@ -44,9 +44,9 @@
   background: #fff;
   color: var(--ink);
   transition:
-    border-color 0.2s,
-    box-shadow 0.2s,
-    transform 0.2s;
+    border-color var(--dur-quick) var(--ease-swap),
+    box-shadow var(--dur-quick) var(--ease-swap),
+    transform var(--dur-move) var(--ease-settle);
 }
 .your-memberships-list a:hover {
   border-color: var(--line-strong);

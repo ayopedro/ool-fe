@@ -157,9 +157,9 @@
   box-shadow: var(--shadow-sm);
   overflow: hidden;
   transition:
-    transform 0.25s,
-    box-shadow 0.25s,
-    border-color 0.25s;
+    transform var(--dur-move) var(--ease-settle),
+    box-shadow var(--dur-quick) var(--ease-swap),
+    border-color var(--dur-quick) var(--ease-swap);
 }
 .service-tile:hover {
   transform: translateY(-4px);
@@ -385,7 +385,7 @@ cite {
   background: #ede4f2;
   color: #341168;
   font-weight: 700;
-  transition: background 0.2s;
+  transition: background var(--dur-quick) var(--ease-swap);
 }
 .chip:hover {
   background: #decce8;
@@ -432,7 +432,8 @@ cite {
   height: 0.5rem;
   border-radius: 50%;
   background: currentColor;
-  animation: event-today-pulse 1.6s ease-in-out infinite;
+  /* Pulses three times to catch the eye, then rests. */
+  animation: event-today-pulse 1.6s var(--ease-swap) 3;
 }
 .event-today-badge {
   display: block;

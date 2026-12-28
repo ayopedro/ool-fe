@@ -169,3 +169,16 @@ test('load errors use the shared ErrorState', () => {
     .map((file) => relative(root, file));
   assert.deepEqual(off, []);
 });
+
+test('transitions take their timing from the motion tokens', () => {
+  // --dur-press / quick / move / panel with --ease-swap or --ease-settle (see index.css).
+  const off = all
+    .filter((d) => d.property === 'transition' && d.value !== 'none')
+    .filter((d) =>
+      /(^|[\s,(])[\d.]+m?s\b|(?<![\w-])(ease|ease-in|ease-out|ease-in-out|linear)(?![\w-])|cubic-bezier/.test(
+        d.value.replace(/var\([^()]*(\([^()]*\))?[^()]*\)/g, ''),
+      ),
+    )
+    .map((d) => `${d.where}: ${d.value}`);
+  assert.deepEqual(off, []);
+});

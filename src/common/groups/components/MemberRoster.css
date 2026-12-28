@@ -98,9 +98,9 @@
   color: #493a5c;
   cursor: pointer;
   transition:
-    background 0.15s,
-    color 0.15s,
-    border-color 0.15s;
+    background var(--dur-quick) var(--ease-swap),
+    color var(--dur-quick) var(--ease-swap),
+    border-color var(--dur-quick) var(--ease-swap);
 }
 .roster-button:hover:not(:disabled) {
   border-color: var(--gold);

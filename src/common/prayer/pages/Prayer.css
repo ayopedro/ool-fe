@@ -236,8 +236,8 @@
   background: #fff;
   overflow-wrap: anywhere;
   transition:
-    box-shadow 0.2s,
-    border-color 0.2s;
+    box-shadow var(--dur-quick) var(--ease-swap),
+    border-color var(--dur-quick) var(--ease-swap);
 }
 .prayer-wall-item:hover {
   border-color: var(--line-strong);
@@ -303,9 +303,9 @@
   font: 700 var(--text-small) var(--sans);
   cursor: pointer;
   transition:
-    background 0.15s,
-    color 0.15s,
-    border-color 0.15s;
+    background var(--dur-quick) var(--ease-swap),
+    color var(--dur-quick) var(--ease-swap),
+    border-color var(--dur-quick) var(--ease-swap);
 }
 .prayer-wall-pray[aria-pressed='true'] {
   border-color: var(--gold);
@@ -399,7 +399,7 @@
   height: 1.55rem;
   border-radius: var(--radius-round);
   background: #d3cbd8;
-  transition: background 0.15s;
+  transition: background var(--dur-quick) var(--ease-swap);
 }
 .prayer-switch-track::after {
   content: '';
@@ -411,7 +411,7 @@
   border-radius: 50%;
   background: #fff;
   box-shadow: var(--shadow-sm);
-  transition: transform 0.15s;
+  transition: transform var(--dur-move) var(--ease-settle);
 }
 .prayer-switch input:checked + .prayer-switch-track {
   background: #3c1076;

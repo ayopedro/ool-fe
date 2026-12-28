@@ -61,6 +61,19 @@ The tokens are in `src/index.css`. `src/designTokens.test.mjs` fails the build w
   - The one exception: a 12px mark inside a tiny status circle keeps `strokeWidth={3}`, which draws the same visible line.
 - **Tap targets** are at least 44px (2.75rem) in both directions. When a link must look small, give it `min-height: 2.75rem` and a negative block margin so it doesn't push the layout.
 
+## Motion
+
+Tokens in `src/index.css`; `designTokens.test.mjs` fails on a transition with its own timing.
+
+- **Curves:** `--ease-settle` (`cubic-bezier(0.22, 0.8, 0.2, 1)`) for things moving into place; `--ease-swap` (`cubic-bezier(0.4, 0, 0.2, 1)`) for changes in place.
+- **Durations:** `--dur-press` 120ms (a press), `--dur-quick` 200ms (colour, border, shadow, opacity), `--dur-move` 320ms (lifts, small moves, dialogs), `--dur-panel` 450ms (steps, panels, reveals).
+- **One main movement at a time**, and no bounce. Scroll reveals rise 12 to 16px and settle; they never float in from far away.
+- **Buttons** change colour on hover and push in slightly (`scale(0.97)`) when pressed. Cards may lift 2 to 3px on hover.
+- **No endless loops** except loading indicators. A "today" or "live" dot pulses three times, then rests.
+- **Steps** keep their heading still while the next question slides in from the side the person is heading towards (see the welcome flow).
+- **Reduced motion:** `index.css` stops every transition and animation for people who ask for less motion.
+- The homepage hero's word-by-word entrance, with the Oasis "O" turning into place, is the site's one signature flourish.
+
 ## Allowed exceptions to the unvibe rules
 
 - The logo's magenta-to-orange gradient and the gradient wordmark in the homepage hero ("& become.", orange `#f7941d` to magenta `#e0218a`, with the Oasis "O" standing in for the "o") are **brand assets**, so they are not defects. They are the only gradients on the website: panels, cards, banners and page heroes are flat colour (`--hero-wash #efe8f4` for inner-page heroes, `#21123f` for dark panels).

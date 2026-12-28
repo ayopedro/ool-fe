@@ -155,7 +155,7 @@
   color: #281d3d;
   font-size: var(--text-small);
   font-weight: 600;
-  transition: background 0.15s;
+  transition: background var(--dur-quick) var(--ease-swap);
 }
 .overview-attention a:hover {
   background: #f6f3f8;
