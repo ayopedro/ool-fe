@@ -48,7 +48,19 @@ export const socialLinks: {
   label: string;
   url: string;
 }[] = [
-  { network: 'facebook', label: 'Facebook', url: '' },
-  { network: 'instagram', label: 'Instagram', url: '' },
-  { network: 'youtube', label: 'YouTube', url: '' },
+  {
+    network: 'facebook',
+    label: 'Facebook',
+    url: 'https://www.facebook.com/profile.php?id=100064797903705',
+  },
+  {
+    network: 'instagram',
+    label: 'Instagram',
+    url: 'https://www.instagram.com/rccgoasisoflife/',
+  },
+  {
+    network: 'youtube',
+    label: 'YouTube',
+    url: 'https://www.youtube.com/@rccgoasisoflifesouthampton5320',
+  },
 ];
