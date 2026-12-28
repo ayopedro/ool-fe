@@ -5,7 +5,6 @@ import './Fellowships.css';
 import { ExploreHeading, YourMemberships } from '../../community/components/YourMemberships';
 import { useMyMemberships } from '../../community/memberships';
 import { FellowshipResult } from '../components/FellowshipResult';
-import { FellowshipSearch } from '../components/FellowshipSearch';
 import { useFellowshipList } from '../queries';
 
 export function FellowshipDirectory() {
@@ -15,17 +14,16 @@ export function FellowshipDirectory() {
   const mineIds = new Set(
     (mine.items ?? []).filter((item) => !item.pending).map((item) => item.id),
   );
-  const [area, setArea] = useState('');
-  const list = useFellowshipList(area);
+  const list = useFellowshipList();
   const fellowships = list.items ?? [];
   const loading = !list.items && !list.error;
   const { error } = list;
-  const [moreError, setMoreError] = useState<{ area: string; message: string } | null>(null);
+  const [moreError, setMoreError] = useState<string | null>(null);
 
   async function loadMore() {
     setMoreError(null);
     const failure = await list.loadMore('More fellowships could not be loaded.');
-    if (failure) setMoreError({ area, message: failure });
+    if (failure) setMoreError(failure);
   }
 
   return (
@@ -49,7 +47,6 @@ export function FellowshipDirectory() {
           <ExploreHeading kind="fellowships" />
         </>
       )}
-      <FellowshipSearch area={area} onArea={setArea} />
 
       {loading && <Loading className="fellowship-status">Finding house fellowships…</Loading>}
       {error && (
@@ -62,14 +59,8 @@ export function FellowshipDirectory() {
       )}
       {!loading && !error && fellowships.length === 0 && (
         <div className="fellowship-empty">
-          <h2>
-            {area ? 'No fellowships found in this area yet' : 'No house fellowships listed yet'}
-          </h2>
-          <p>
-            {area
-              ? 'Try another neighbourhood or town.'
-              : 'Please check back later for a fellowship near you.'}
-          </p>
+          <h2>No house fellowships listed yet</h2>
+          <p>Please check back later for a fellowship near you.</p>
         </div>
       )}
       {!loading && !error && fellowships.length > 0 && (
@@ -91,9 +82,9 @@ export function FellowshipDirectory() {
                 href={portalPath(`/fellowships/${encodeURIComponent(fellowship.id)}`)}
               />
             ))}
-          {moreError?.area === area && (
+          {moreError && (
             <p className="fellowship-error" role="alert">
-              {moreError.message}
+              {moreError}
             </p>
           )}
           {list.hasMore && (

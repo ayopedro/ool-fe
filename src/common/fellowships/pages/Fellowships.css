@@ -20,20 +20,6 @@
 .fellowships-heading .btn {
   flex-shrink: 0;
 }
-.fellowship-search {
-  max-width: 42rem;
-  margin: 2.5rem 0 3rem;
-}
-.fellowship-search > div {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-top: 0.5rem;
-}
-.fellowship-search input {
-  min-width: 0;
-}
-.fellowship-clear,
 .fellowship-reply-toggle {
   border: 0;
   background: none;
@@ -43,7 +29,6 @@
   text-underline-offset: 0.2em;
   cursor: pointer;
 }
-.fellowship-search-caption,
 .fellowship-result-count,
 .fellowship-status {
   margin-top: 0.75rem;
@@ -526,12 +511,6 @@
   }
 }
 @media (max-width: 420px) {
-  .fellowship-search > div {
-    flex-wrap: wrap;
-  }
-  .fellowship-search input {
-    flex-basis: 100%;
-  }
   .fellowship-request {
     flex-direction: column;
   }
