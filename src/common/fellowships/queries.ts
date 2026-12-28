@@ -68,10 +68,11 @@ export function useAdminFellowshipList() {
   );
 }
 
-export function useFellowshipList(area: string) {
+/** Every house fellowship. There are few enough to list without searching. */
+export function useFellowshipList() {
   return usePagedList(
-    ['fellowships', 'list', area],
-    (cursor: string | null) => listFellowships(area, cursor ?? undefined),
+    ['fellowships', 'list', ''],
+    (cursor: string | null) => listFellowships('', cursor ?? undefined),
     (page) => page.nextCursor,
     'House fellowships could not be loaded.',
   );

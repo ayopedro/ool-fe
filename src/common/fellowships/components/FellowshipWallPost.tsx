@@ -6,6 +6,7 @@ import { ReportButton } from '../../safety/components/ReportButton';
 import type { FellowshipPost } from '../api/types';
 import type { FellowshipWallState } from '../useFellowshipWall';
 import { PostComposer } from './PostComposer';
+import { PostImages } from '../../community/photos/PostImages';
 
 /** A post on the wall with its replies (indented by depth) and the way to load more of them. */
 export function FellowshipWallPost({
@@ -58,7 +59,8 @@ export function FellowshipWallPost({
           </button>
         )}
       </div>
-      <p className="fellowship-post-body">{post.content}</p>
+      {post.content && <p className="fellowship-post-body">{post.content}</p>}
+      <PostImages images={post.images} author={authorName || 'a fellowship member'} />
       {canPost && depth === 0 && (
         <button
           className="fellowship-reply-toggle"

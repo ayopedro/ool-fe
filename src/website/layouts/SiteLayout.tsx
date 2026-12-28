@@ -8,6 +8,7 @@ import { useChurchProfile } from '../../common/settings/churchProfile';
 import { churchLogo, churchLogoAlt, oasisLogoWhite } from '../../common/data/homeContent';
 import { useContent } from '../../common/content/ContentContext';
 import { SiteNavigation } from './SiteNavigation';
+import { SocialLinks } from '../components/SocialLinks';
 import { footerSections } from './siteSections';
 import { useSiteMotion } from '../hooks/useSiteMotion';
 import './SiteMotion.css';
@@ -68,6 +69,7 @@ export function SiteLayout() {
               </strong>
               <address>{church.address}</address>
               <ChurchPhoneLink />
+              <SocialLinks />
             </div>
           </div>
           <nav className="footer-links" aria-label="Footer navigation">
@@ -102,7 +104,6 @@ export function SiteLayout() {
             <p>
               A parish of The Redeemed Christian Church of God ·{' '}
               {church.foundedYear ? `Est. ${church.foundedYear} · ` : ''}
-              <Link to="/login">Sign in to Oasis Connect</Link> ·{' '}
               <Link to="/privacy">Privacy policy</Link> · <Link to="/terms">Terms of use</Link>
             </p>
           </div>

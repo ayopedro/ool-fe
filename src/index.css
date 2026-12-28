@@ -275,6 +275,27 @@ ol {
   padding: 0.35rem 0;
   font-weight: 600;
 }
+.footer-social {
+  display: flex;
+  gap: 0.6rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.footer-contact .footer-social a {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 10px;
+  color: #fff;
+}
+.footer-contact .footer-social a:hover {
+  border-color: #fff;
+  background: rgb(255 255 255 / 0.1);
+}
 .footer-bottom {
   display: flex;
   align-items: center;

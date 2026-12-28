@@ -41,3 +41,26 @@ export const fallbackProfile: ChurchProfile = {
     },
   ],
 };
+
+/** The church's social media pages, shown in the website footer. One left empty is not shown. */
+export const socialLinks: {
+  network: 'facebook' | 'instagram' | 'youtube';
+  label: string;
+  url: string;
+}[] = [
+  {
+    network: 'facebook',
+    label: 'Facebook',
+    url: 'https://www.facebook.com/profile.php?id=100064797903705',
+  },
+  {
+    network: 'instagram',
+    label: 'Instagram',
+    url: 'https://www.instagram.com/rccgoasisoflife/',
+  },
+  {
+    network: 'youtube',
+    label: 'YouTube',
+    url: 'https://www.youtube.com/@rccgoasisoflifesouthampton5320',
+  },
+];

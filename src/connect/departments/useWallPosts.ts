@@ -5,6 +5,7 @@ import { usePagedList } from '../../common/hooks/usePagedList';
 import { errorMessage } from '../../common/lib/errors';
 import { createWallPost, deleteWallPost, getWallPosts } from '../../common/departments/wall';
 import type { WallPost, WallTarget, WallThread } from '../../common/departments/wall';
+import { usePostPhotos } from '../../common/community/photos/postPhotos';
 
 /** A team wall's posts, a page at a time, with posting and deleting. */
 export function useWallPosts(target: WallTarget) {
@@ -17,21 +18,23 @@ export function useWallPosts(target: WallTarget) {
   );
   const setThreads = (update: (current: WallThread[]) => WallThread[]) => wall.setItems(update);
   const [draft, setDraft] = useState('');
+  const photos = usePostPhotos();
   // What is being worked on: 'post', 'more', or the id of a post being deleted.
   const [busy, setBusy] = useState<string | null>(null);
 
   async function share(event: FormEvent) {
     event.preventDefault();
     const content = draft.trim();
-    if (!content || busy) return;
+    if ((!content && !photos.urls.length) || !photos.ready || busy) return;
     setBusy('post');
     try {
-      const post = await createWallPost(target, content);
+      const post = await createWallPost(target, content, photos.urls);
       setThreads((current) => [
         { ...post, replies: [], repliesNextCursor: null, replyCount: 0 },
         ...current,
       ]);
       setDraft('');
+      photos.clear();
     } catch (failure) {
       toast.error(errorMessage(failure, 'Your post could not be shared.'));
     } finally {
@@ -91,6 +94,7 @@ export function useWallPosts(target: WallTarget) {
     reload: wall.reload,
     draft,
     setDraft,
+    photos,
     busy,
     share,
     loadMore,

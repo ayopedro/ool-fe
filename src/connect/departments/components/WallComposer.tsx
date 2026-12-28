@@ -1,11 +1,13 @@
 import { Send } from 'lucide-react';
 import type { WallPosts } from '../useWallPosts';
+import { PhotoButton, PickedPhotos } from '../../../common/community/photos/PhotoPicker';
 
 type Props = { posts: WallPosts; isGroup: boolean; noun: string };
 
 /** The box for posting to a team's wall. */
 export function WallComposer({ posts, isGroup, noun }: Props) {
-  const { draft, setDraft, busy } = posts;
+  const { draft, setDraft, busy, photos } = posts;
+  const empty = !draft.trim() && !photos.photos.length;
   return (
     <form
       className="dept-wall-composer"
@@ -27,10 +29,18 @@ export function WallComposer({ posts, isGroup, noun }: Props) {
             : 'Share an update, rota change or encouragement with the team…'
         }
       />
-      <button className="btn btn-small" type="submit" disabled={!draft.trim() || busy === 'post'}>
-        <Send size={15} aria-hidden="true" />
-        {busy === 'post' ? 'Posting…' : 'Post'}
-      </button>
+      <PickedPhotos photos={photos} />
+      <div className="dept-wall-composer-actions">
+        <PhotoButton photos={photos} />
+        <button
+          className="btn btn-small"
+          type="submit"
+          disabled={empty || !photos.ready || busy === 'post'}
+        >
+          <Send size={15} aria-hidden="true" />
+          {busy === 'post' ? 'Posting…' : photos.uploading ? 'Uploading…' : 'Post'}
+        </button>
+      </div>
     </form>
   );
 }

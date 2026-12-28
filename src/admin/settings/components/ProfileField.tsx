@@ -23,7 +23,7 @@ type Props = {
   inputMode?: 'numeric';
 };
 
-/** One labelled text field of the church profile, with its error. */
+/** One labelled text field of the church profile, with any hint beside its label and its error. */
 export function ProfileField({
   form,
   name,
@@ -37,7 +37,9 @@ export function ProfileField({
   const errorId = `church-profile-${name}-error`;
   return (
     <label>
-      {label}
+      <span>
+        {label} {hint && <span className="church-settings-hint">{hint}</span>}
+      </span>
       <input
         type={type}
         inputMode={inputMode}
@@ -46,7 +48,6 @@ export function ProfileField({
         aria-describedby={message ? errorId : undefined}
         {...form.register(name)}
       />
-      {hint && <span className="church-settings-hint">{hint}</span>}
       <FormError id={errorId} message={message} />
     </label>
   );

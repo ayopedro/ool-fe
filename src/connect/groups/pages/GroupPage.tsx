@@ -37,6 +37,8 @@ export function GroupPage() {
         id: group.slug ?? group.id,
         name: group.name,
         tagline: group.tagline,
+        description: group.description,
+        activities: group.activities,
         image: group.image,
         hue: group.hue,
         leaderName: group.leader,

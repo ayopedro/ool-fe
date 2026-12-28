@@ -3,6 +3,7 @@ import { Avatar } from '../../components/Avatar';
 import { ReportButton } from '../../../common/safety/components/ReportButton';
 import type { WallPost } from '../../../common/departments/wall';
 import { when } from '../wallFormat';
+import { PostImages } from '../../../common/community/photos/PostImages';
 
 export function PostBody({
   post,
@@ -29,7 +30,8 @@ export function PostBody({
           <strong>{post.author.name}</strong>
           <time dateTime={post.createdAt}>{when(post.createdAt)}</time>
         </p>
-        <p className="dept-wall-content">{post.content}</p>
+        {post.content && <p className="dept-wall-content">{post.content}</p>}
+        <PostImages images={post.images} author={post.author.name} />
       </div>
       {!post.isOwner && (
         <ReportButton

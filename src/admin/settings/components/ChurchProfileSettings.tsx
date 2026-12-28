@@ -66,7 +66,7 @@ export function ChurchProfileSettings() {
               name="mapUrl"
               type="url"
               label="Map link"
-              hint="Optional. Left empty, one is made from the address."
+              hint="Optional. Defaults to the address."
             />
             <ProfileField
               form={form}
