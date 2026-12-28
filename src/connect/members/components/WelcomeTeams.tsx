@@ -1,87 +1,102 @@
-import { HandHeart, Home } from 'lucide-react';
 import { Loading } from '../../../common/components/Loading';
+import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 import { meetingDay } from '../../../common/fellowships/format';
 import type { WelcomeState } from '../useWelcome';
+import { joinMode } from '../../../common/content/groupAccess';
 import { WelcomeChoice } from './WelcomeChoice';
-import { WelcomeSection } from './WelcomeSection';
-import { EmptyState } from '../../../common/components/StateMessage';
 
 /** Picking the departments they serve in; each leader confirms them. */
 export function WelcomeDepartments({ welcome }: { welcome: WelcomeState }) {
   const { departments, chosen, busy } = welcome;
+  if (welcome.departmentsFailed)
+    return (
+      <ErrorState title="Departments couldn’t be loaded" size="inline">
+        You can ask to join them later from Departments.
+      </ErrorState>
+    );
+  if (!departments) return <Loading>Loading departments…</Loading>;
   return (
-    <WelcomeSection
-      id="welcome-serve-title"
-      icon={HandHeart}
-      title="Do you serve in a department?"
-      intro="Pick every department you serve in at Oasis of Life. Each leader will confirm you, and you&rsquo;ll get a notification when they do."
-    >
-      {welcome.departmentsFailed ? (
-        <p role="alert" className="welcome-serve-wide">
-          Departments couldn&rsquo;t be loaded. You can ask to join them later from Departments.
-        </p>
-      ) : !departments ? (
-        <div className="welcome-serve-wide">
-          <Loading>Loading departments…</Loading>
-        </div>
-      ) : (
-        <ul className="welcome-departments welcome-serve-wide">
-          {departments.map((department) => (
-            <WelcomeChoice
-              key={department.id}
-              team={department}
-              note={department.tagline}
-              on={chosen.includes(department.id)}
-              busy={busy}
-              onToggle={() => welcome.toggle(department.id)}
-            />
-          ))}
-        </ul>
-      )}
-    </WelcomeSection>
+    <ul className="welcome-departments">
+      {departments.map((department) => (
+        <WelcomeChoice
+          key={department.id}
+          team={department}
+          note={department.tagline}
+          on={chosen.includes(department.id)}
+          busy={busy}
+          onToggle={() => welcome.toggle(department.id)}
+        />
+      ))}
+    </ul>
   );
 }
 
 /** Picking one house fellowship to ask to join; its leader confirms them. */
 export function WelcomeFellowships({ welcome }: { welcome: WelcomeState }) {
   const { fellowships, fellowship, busy } = welcome;
+  if (welcome.fellowshipsFailed)
+    return (
+      <ErrorState title="House fellowships couldn’t be loaded" size="inline">
+        You can ask to join one later from House fellowships.
+      </ErrorState>
+    );
+  if (!fellowships) return <Loading>Loading house fellowships…</Loading>;
+  if (fellowships.length === 0)
+    return <EmptyState size="inline">There are no house fellowships to join yet.</EmptyState>;
   return (
-    <WelcomeSection
-      id="welcome-fellowship-title"
-      icon={Home}
-      title="Would you like to join a house fellowship?"
-      intro="House fellowships meet in homes during the week to pray, study the Bible and look out for each other. Pick one near you and its leader will confirm you."
-    >
-      {welcome.fellowshipsFailed ? (
-        <p role="alert" className="welcome-serve-wide">
-          House fellowships couldn&rsquo;t be loaded. You can ask to join one later from House
-          fellowships.
-        </p>
-      ) : !fellowships ? (
-        <div className="welcome-serve-wide">
-          <Loading>Loading house fellowships…</Loading>
-        </div>
-      ) : fellowships.length === 0 ? (
-        <EmptyState size="inline">There are no house fellowships to join yet.</EmptyState>
-      ) : (
-        <ul className="welcome-departments welcome-serve-wide">
-          {fellowships.map((item) => (
-            <WelcomeChoice
-              key={item.id}
-              team={{ id: item.id, name: item.name, tagline: item.area, image: null, hue: null }}
-              note={`${item.area} · ${meetingDay(item.meetingDayOfWeek)}s`}
-              on={fellowship === item.id}
-              busy={busy}
-              onToggle={() => welcome.pickFellowship(item.id)}
-            />
-          ))}
-        </ul>
-      )}
-      {fellowships && fellowships.length > 0 && (
-        <p className="welcome-serve-wide welcome-serve-note">
-          You can belong to one house fellowship. Picking another changes your choice.
-        </p>
-      )}
-    </WelcomeSection>
+    <ul className="welcome-departments">
+      {fellowships.map((item) => (
+        <WelcomeChoice
+          key={item.id}
+          team={{ id: item.id, name: item.name, tagline: item.area, image: null, hue: null }}
+          note={`${item.area} · ${meetingDay(item.meetingDayOfWeek)}s`}
+          on={fellowship === item.id}
+          busy={busy}
+          onToggle={() => welcome.pickFellowship(item.id)}
+        />
+      ))}
+    </ul>
+  );
+}
+
+/** Picking groups to join; open groups take them straight away, others ask a leader. */
+export function WelcomeGroups({
+  welcome,
+  gender,
+}: {
+  welcome: WelcomeState;
+  gender: string | undefined;
+}) {
+  const { chosenGroups, busy } = welcome;
+  if (welcome.groupsStatus === 'error')
+    return (
+      <ErrorState title="Groups couldn’t be loaded" size="inline" onRetry={welcome.retryGroups}>
+        You can join them later from Groups.
+      </ErrorState>
+    );
+  if (welcome.groupsStatus === 'loading') return <Loading>Loading groups…</Loading>;
+  // Groups for men or for women are only offered to them.
+  const groups = welcome.groups.filter((item) => !item.gender || item.gender === gender);
+  if (groups.length === 0)
+    return <EmptyState size="inline">There are no groups to join yet.</EmptyState>;
+  return (
+    <ul className="welcome-departments">
+      {groups.map((item) => (
+        <WelcomeChoice
+          key={item.backendId}
+          team={{
+            id: item.backendId ?? item.id,
+            name: item.name,
+            tagline: item.tagline,
+            image: item.image ?? null,
+            hue: item.hue ?? null,
+          }}
+          note={joinMode(item.access) === 'open' ? `Open to join · ${item.tagline}` : item.tagline}
+          on={chosenGroups.includes(item.backendId ?? '')}
+          busy={busy}
+          onToggle={() => welcome.toggleGroup(item.backendId ?? '')}
+        />
+      ))}
+    </ul>
   );
 }

@@ -1,55 +1,225 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { ArrowLeft, Mail, MailX } from 'lucide-react';
 import { Loading } from '../../../common/components/Loading';
 import { useWelcome } from '../useWelcome';
-import { needsAbout } from '../welcomeAbout';
-import { WelcomeAboutStep } from './WelcomeAboutStep';
-import { WelcomeTabs, type WelcomeTab } from './WelcomeTabs';
-import { WelcomeTeamsStep } from './WelcomeTeamsStep';
+import { type AboutForm, aboutDefaults, aboutSchema, needsAbout } from '../welcomeAbout';
+import {
+  firstStep,
+  savesProfile,
+  stepFields,
+  welcomeSteps,
+  type WelcomeStepId,
+} from '../welcomeSteps';
+import { ProfilePhoto } from './ProfilePhoto';
+import { BirthdayQuestion, GenderQuestion } from './WelcomeQuestions';
+import { WelcomeDepartments, WelcomeFellowships, WelcomeGroups } from './WelcomeTeams';
 import './WelcomeStep.css';
 
+const QUESTIONS: Record<WelcomeStepId, { title: string; intro: string }> = {
+  photo: {
+    title: 'Add a photo of yourself',
+    intro: 'It helps the church family put a name to a face. You can skip this and add one later.',
+  },
+  gender: {
+    title: 'What’s your gender?',
+    intro:
+      'The church uses it for groups and anonymous statistics. Please check it: once saved, only an admin can change it.',
+  },
+  birthday: {
+    title: 'When’s your birthday?',
+    intro:
+      'Your date of birth stays private. It’s used for groups and anonymous statistics, never to show your age.',
+  },
+  emails: {
+    title: 'Would you like emails from us?',
+    intro:
+      'A weekly summary of what’s on, and a reminder the day before events. You can change this any time in your profile.',
+  },
+  departments: {
+    title: 'Do you serve in a department?',
+    intro: 'Pick every department you serve in. Each leader will confirm you. You can skip this.',
+  },
+  fellowship: {
+    title: 'Would you like to join a house fellowship?',
+    intro:
+      'House fellowships meet in homes during the week to pray, study the Bible and look out for each other. Pick one near you, or skip this for now.',
+  },
+  groups: {
+    title: 'Would you like to join any groups?',
+    intro:
+      'Groups bring people together around a shared interest or season of life. Open groups take you straight away; for the others, a leader confirms you.',
+  },
+};
+
 /**
- * Shown the first time someone opens Oasis Connect, as two tabs. Profile first: a photo, gender
- * and date of birth (both required) and emails, saved with its own button. Then the departments
- * they serve in and a house fellowship to join, which they can skip; that tab opens once the
- * profile is saved. The account owner is already in every department, so they only see Profile.
+ * Shown the first time someone opens Oasis Connect: one question at a time. The welcome heading
+ * stays put while each question slides in from the side they're heading towards, and a bar fills
+ * as they go. The profile is saved when they answer the email question; departments and a house
+ * fellowship come after, and can be skipped.
  */
 export function WelcomeStep() {
   const welcome = useWelcome();
-  const { user, me } = welcome;
-  const [tab, setTab] = useState<WelcomeTab | null>(null);
+  const { user, me, busy } = welcome;
+  const owner = user?.isSuperAdmin === true;
+  const steps = welcomeSteps(owner);
+  const [at, setAt] = useState<{ index: number; back: boolean } | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const moved = useRef(false);
+  const form = useForm<AboutForm>({
+    resolver: zodResolver(aboutSchema),
+    defaultValues: aboutDefaults(me),
+  });
+  const { reset, trigger } = form;
+  // Fill in what's already on their profile once it loads.
+  useEffect(() => {
+    if (me !== undefined) reset(aboutDefaults(me));
+  }, [me, reset]);
+  // After moving, put keyboard and screen reader focus on the new question.
+  useEffect(() => {
+    if (moved.current) heading.current?.focus();
+  }, [at]);
+
   if (!user?.profile) return null;
   if (welcome.meLoading) return <Loading>Loading your profile…</Loading>;
-  const owner = user.isSuperAdmin === true;
-  // Someone who saved their profile before leaving carries on from the second tab.
-  const profileSaved = Boolean(me && !needsAbout(me));
-  const current = owner ? 'profile' : (tab ?? (profileSaved ? 'teams' : 'profile'));
+
+  const index = at?.index ?? firstStep(owner, Boolean(me && !needsAbout(me)));
+  const step = steps[index];
+  const question = QUESTIONS[step];
+  const go = (next: number) => {
+    moved.current = true;
+    setAt({ index: next, back: next < index });
+  };
+  const forward = async () => {
+    const fields = stepFields(step);
+    if (fields.length && !(await trigger([...fields]))) return;
+    go(index + 1);
+  };
+  const saveProfile = (emails: boolean) =>
+    form.handleSubmit(async (about) => {
+      if (!(await welcome.saveAbout(about, emails))) return;
+      if (index === steps.length - 1) void welcome.finish(true);
+      else go(index + 1);
+    })();
+  const picked = welcome.chosen.length + (welcome.fellowship ? 1 : 0) + welcome.chosenGroups.length;
+  const last = index === steps.length - 1;
 
   return (
     <div className="welcome-step">
       <header className="welcome-step-head">
-        <p className="welcome-step-eyebrow">Welcome</p>
         <h1>Welcome to Oasis Connect, {user.profile.firstName}!</h1>
-        <p>A few quick things so the church family can find you.</p>
+        <div className="welcome-progress">
+          <span id="welcome-progress-label">
+            Question {index + 1} of {steps.length}
+          </span>
+          <div
+            className="welcome-progress-track"
+            role="progressbar"
+            aria-labelledby="welcome-progress-label"
+            aria-valuemin={1}
+            aria-valuemax={steps.length}
+            aria-valuenow={index + 1}
+          >
+            <span style={{ transform: `scaleX(${(index + 1) / steps.length})` }} />
+          </div>
+        </div>
       </header>
 
-      {!owner && (
-        <WelcomeTabs
-          current={current}
-          teamsOpen={profileSaved}
-          busy={welcome.busy}
-          onPick={setTab}
-        />
-      )}
+      <form
+        key={step}
+        className="welcome-question"
+        data-direction={at?.back ? 'back' : 'forward'}
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!savesProfile(step) && !last) void forward();
+        }}
+      >
+        <h2 id="welcome-question" ref={heading} tabIndex={-1}>
+          {question.title}
+        </h2>
+        <p className="welcome-question-intro">{question.intro}</p>
 
-      {current === 'profile' ? (
-        <WelcomeAboutStep
-          welcome={welcome}
-          owner={owner}
-          onSaved={() => (owner ? void welcome.finish(true) : setTab('teams'))}
-        />
-      ) : (
-        <WelcomeTeamsStep welcome={welcome} />
-      )}
+        <div className="welcome-question-body">
+          {step === 'photo' && <ProfilePhoto bare />}
+          {step === 'gender' && <GenderQuestion form={form} busy={busy} />}
+          {step === 'birthday' && <BirthdayQuestion form={form} busy={busy} member={me} />}
+          {step === 'emails' && (
+            <div className="welcome-answers">
+              <button
+                className="btn"
+                type="button"
+                disabled={busy}
+                onClick={() => void saveProfile(true)}
+              >
+                <Mail size={20} aria-hidden="true" />
+                Yes, email me
+              </button>
+              <button
+                className="btn btn-ghost"
+                type="button"
+                disabled={busy}
+                onClick={() => void saveProfile(false)}
+              >
+                <MailX size={20} aria-hidden="true" />
+                No thanks
+              </button>
+              {busy && <Loading>Saving your profile…</Loading>}
+            </div>
+          )}
+          {step === 'departments' && <WelcomeDepartments welcome={welcome} />}
+          {step === 'fellowship' && <WelcomeFellowships welcome={welcome} />}
+          {step === 'groups' && (
+            <WelcomeGroups welcome={welcome} gender={form.getValues('gender')} />
+          )}
+        </div>
+
+        <footer className="welcome-step-actions">
+          {index > 0 && (
+            <button
+              className="btn btn-ghost welcome-back"
+              type="button"
+              disabled={busy}
+              onClick={() => go(index - 1)}
+            >
+              <ArrowLeft size={20} aria-hidden="true" />
+              Back
+            </button>
+          )}
+          {step === 'emails' ? null : last ? (
+            <>
+              <button
+                className="btn"
+                type="button"
+                disabled={busy}
+                onClick={() => void welcome.finish(false)}
+              >
+                {busy ? 'Saving…' : picked ? 'Send and finish' : 'Finish'}
+              </button>
+              {picked > 0 && (
+                <button
+                  className="btn btn-ghost"
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void welcome.finish(true)}
+                >
+                  Skip for now
+                </button>
+              )}
+            </>
+          ) : (
+            <button className="btn" type="submit" disabled={busy}>
+              {step === 'photo' && !user.profile.photoUrl
+                ? 'Skip for now'
+                : (step === 'departments' && welcome.chosen.length === 0) ||
+                    (step === 'fellowship' && !welcome.fellowship)
+                  ? 'Skip'
+                  : 'Continue'}
+            </button>
+          )}
+        </footer>
+      </form>
     </div>
   );
 }

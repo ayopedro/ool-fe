@@ -9,8 +9,11 @@ import './ProfilePhoto.css';
 
 const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
-/** The signed-in member's photo: add, change or remove it. Other members see it. */
-export function ProfilePhoto() {
+/**
+ * The signed-in member's photo: add, change or remove it. Other members see it. `bare` leaves out
+ * the heading and explanation, for when the page around it already asks the question.
+ */
+export function ProfilePhoto({ bare = false }: { bare?: boolean }) {
   const { user, request, updateProfile } = useAuth();
   const confirm = useConfirmation();
   const input = useRef<HTMLInputElement>(null);
@@ -66,14 +69,21 @@ export function ProfilePhoto() {
   }
 
   return (
-    <section className="profile-photo" aria-labelledby="profile-photo-title">
+    <section
+      className="profile-photo"
+      {...(bare ? { 'aria-label': 'Profile photo' } : { 'aria-labelledby': 'profile-photo-title' })}
+    >
       <Avatar className="profile-photo-avatar" name={name} photoUrl={profile.photoUrl} />
       <div>
-        <h2 id="profile-photo-title">Profile photo</h2>
-        <p>
-          Members see it next to your posts, comments and in People. A clear photo of your face
-          helps people recognise you.
-        </p>
+        {!bare && (
+          <>
+            <h2 id="profile-photo-title">Profile photo</h2>
+            <p>
+              Members see it next to your posts, comments and in People. A clear photo of your face
+              helps people recognise you.
+            </p>
+          </>
+        )}
         <div className="profile-photo-actions">
           <label className={`btn btn-small${busy ? ' is-disabled' : ''}`}>
             <Camera size={16} aria-hidden="true" />
