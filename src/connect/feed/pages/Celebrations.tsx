@@ -72,7 +72,7 @@ export function Celebrations() {
                       className={`celebrations-icon ${item.type === 'BIRTHDAY' ? 'is-birthday' : 'is-wedding'}`}
                       aria-hidden="true"
                     >
-                      {item.type === 'BIRTHDAY' ? <Cake size={18} /> : <Heart size={18} />}
+                      {item.type === 'BIRTHDAY' ? <Cake size={20} /> : <Heart size={20} />}
                     </span>
                     <div>
                       <strong>

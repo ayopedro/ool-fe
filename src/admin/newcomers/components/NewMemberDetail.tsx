@@ -40,19 +40,19 @@ export function NewMemberDetail({
           <div className="new-member-contact">
             {person.email && (
               <a href={`mailto:${person.email}`}>
-                <Mail size={15} aria-hidden="true" />
+                <Mail size={16} aria-hidden="true" />
                 {person.email}
               </a>
             )}
             {person.phone && (
               <a href={`tel:${person.phone.replace(/[^\d+]/g, '')}`}>
-                <Phone size={15} aria-hidden="true" />
+                <Phone size={16} aria-hidden="true" />
                 {person.phone}
               </a>
             )}
             {person.area && (
               <span>
-                <MapPin size={15} aria-hidden="true" />
+                <MapPin size={16} aria-hidden="true" />
                 {person.area}
               </span>
             )}

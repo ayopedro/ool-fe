@@ -12,7 +12,7 @@
   min-height: 2.75rem;
   margin-block: -0.75rem;
   color: var(--gold);
-  font-size: 0.88rem;
+  font-size: var(--text-small);
   font-weight: 700;
 }
 .community-back:hover {
@@ -30,14 +30,14 @@
 }
 .community-header .community-header-title h1 {
   margin: 0;
-  font-size: clamp(1.45rem, 4vw, 2rem);
+  font-size: var(--text-subheading);
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
 .community-header-title p {
   margin: 0.2rem 0 0;
   color: var(--muted, #6e6377);
-  font-size: 0.88rem;
+  font-size: var(--text-small);
 }
 .community-header-actions {
   display: flex;
@@ -103,7 +103,7 @@ button.community-icon-button:hover:not(:disabled) {
 }
 .community-info dt {
   color: var(--muted, #6e6377);
-  font-size: 0.8rem;
+  font-size: var(--text-caption);
   font-weight: 700;
 }
 .community-info dd {

@@ -16,7 +16,7 @@ export function RecoveryEmail({ recovery }: { recovery: RecoveryState }) {
       <label>
         Email address
         <span className="auth-input">
-          <Mail size={18} aria-hidden="true" />
+          <Mail size={20} aria-hidden="true" />
           <input
             {...register('email')}
             aria-invalid={Boolean(errors.email)}

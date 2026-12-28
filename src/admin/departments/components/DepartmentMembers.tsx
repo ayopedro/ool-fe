@@ -82,7 +82,7 @@ export function DepartmentMembers({ department }: { department: Department }) {
                         void lead(isLeader ? null : person.id, person.name);
                       }}
                     >
-                      <Crown size={17} aria-hidden="true" />
+                      <Crown size={16} aria-hidden="true" />
                     </RosterButton>
                     <RosterButton
                       label={`Remove ${person.name}`}
@@ -92,7 +92,7 @@ export function DepartmentMembers({ department }: { department: Department }) {
                         void change(person.id, false, person.name);
                       }}
                     >
-                      <UserMinus size={17} aria-hidden="true" />
+                      <UserMinus size={16} aria-hidden="true" />
                     </RosterButton>
                   </>
                 );
@@ -145,7 +145,7 @@ export function DepartmentMembers({ department }: { department: Department }) {
                       void change(person.id, true, person.name);
                     }}
                   >
-                    <UserPlus size={17} aria-hidden="true" />
+                    <UserPlus size={16} aria-hidden="true" />
                   </RosterButton>
                 );
               }}

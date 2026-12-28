@@ -14,7 +14,7 @@
 }
 .confirmation-dialog h2 {
   margin: 0 0 0.75rem;
-  font: 700 1.25rem var(--sans);
+  font: 700 var(--text-title) var(--sans);
 }
 .confirmation-dialog p {
   margin: 0;
@@ -33,7 +33,7 @@
   padding: 0.5rem 1rem;
   border: 1px solid var(--gold);
   border-radius: var(--radius-badge);
-  font: 700 0.9rem var(--sans);
+  font: 700 var(--text-small) var(--sans);
   cursor: pointer;
 }
 .confirmation-cancel {

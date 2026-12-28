@@ -9,11 +9,11 @@
 .privacy-updated {
   margin: 0;
   color: #6b5d78;
-  font-size: 0.95rem;
+  font-size: var(--text-ui);
 }
 .privacy-lead {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: var(--text-title);
 }
 
 .privacy-contents {
@@ -24,9 +24,7 @@
 }
 .privacy-contents h2 {
   margin: 0 0 0.5rem;
-  font-size: 1rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: var(--text-ui);
   color: #3c1076;
 }
 .privacy-contents ol {
@@ -47,12 +45,12 @@
 .privacy-section h2 {
   margin: 1rem 0 0;
   color: #190e32;
-  font-size: 1.5rem;
+  font-size: var(--text-subheading);
 }
 .privacy-section h3 {
   margin: 0.5rem 0 0;
   color: #190e32;
-  font-size: 1.1rem;
+  font-size: var(--text-body);
 }
 .privacy-section p,
 .privacy-section ul {
@@ -70,7 +68,7 @@
 .privacy-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.98rem;
+  font-size: var(--text-ui);
 }
 .privacy-table th,
 .privacy-table td {
@@ -81,9 +79,7 @@
 }
 .privacy-table th {
   color: #3c1076;
-  font-size: 0.85rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: var(--text-small);
 }
 
 .privacy-contact {

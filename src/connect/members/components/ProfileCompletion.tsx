@@ -83,7 +83,7 @@ export function ProfileCompletion({
           aria-label="Hide this. You can still add these details from your profile page."
           title="Hide"
         >
-          <X size={18} aria-hidden="true" />
+          <X size={20} aria-hidden="true" />
         </button>
       </div>
       <div
@@ -119,7 +119,7 @@ export function ProfileCompletion({
                   </small>
                 )}
               </span>
-              {to && <ChevronRight size={18} aria-hidden="true" />}
+              {to && <ChevronRight size={20} aria-hidden="true" />}
             </>
           );
           return (

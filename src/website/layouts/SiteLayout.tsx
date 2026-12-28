@@ -44,7 +44,7 @@ export function SiteLayout() {
             </p>
           </div>
           <Link className="live-link" to="/live">
-            <Play size={15} fill="currentColor" aria-hidden="true" />
+            <Play size={16} fill="currentColor" aria-hidden="true" />
             Join the service
           </Link>
         </div>
@@ -59,7 +59,7 @@ export function SiteLayout() {
               <strong>There&rsquo;s a place for you here.</strong>
               <p>Come and celebrate Jesus Christ with us.</p>
               <Link className="footer-button" to="/visit">
-                Plan your visit <ArrowRight size={18} aria-hidden="true" />
+                Plan your visit <ArrowRight size={20} aria-hidden="true" />
               </Link>
             </div>
             <div className="footer-contact">

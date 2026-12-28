@@ -30,7 +30,7 @@ export function PhotoButton({ photos }: { photos: PostPhotos }) {
         disabled={photos.full}
         onClick={() => input.current?.click()}
       >
-        <ImagePlus size={19} aria-hidden="true" />
+        <ImagePlus size={20} aria-hidden="true" />
       </button>
     </>
   );
@@ -61,7 +61,7 @@ export function PickedPhotos({ photos }: { photos: PostPhotos }) {
                 aria-label={`Remove photo ${index + 1}`}
                 onClick={() => photos.remove(photo.key)}
               >
-                <X size={14} aria-hidden="true" />
+                <X size={16} aria-hidden="true" />
               </button>
             </li>
           ))}

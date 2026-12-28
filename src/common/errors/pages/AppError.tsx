@@ -24,11 +24,11 @@ export function AppError() {
       </p>
       <div className="not-found-actions">
         <button className="btn" type="button" onClick={() => window.location.reload()}>
-          <RotateCw size={18} aria-hidden="true" />
+          <RotateCw size={20} aria-hidden="true" />
           Try again
         </button>
         <Link className="btn btn-ghost" to="/" reloadDocument>
-          <House size={18} aria-hidden="true" />
+          <House size={20} aria-hidden="true" />
           Return to the website
         </Link>
       </div>

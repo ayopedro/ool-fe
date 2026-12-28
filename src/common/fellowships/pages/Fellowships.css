@@ -15,7 +15,7 @@
   max-width: 48ch;
   margin-top: 1rem;
   color: var(--muted);
-  font-size: 1.2rem;
+  font-size: var(--text-title);
 }
 .fellowships-heading .btn {
   flex-shrink: 0;
@@ -24,7 +24,7 @@
   border: 0;
   background: none;
   color: #3c1076;
-  font: 700 0.95rem var(--sans);
+  font: 700 var(--text-ui) var(--sans);
   text-decoration: underline;
   text-underline-offset: 0.2em;
   cursor: pointer;
@@ -33,7 +33,7 @@
 .fellowship-status {
   margin-top: 0.75rem;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .fellowship-result {
   display: grid;
@@ -47,7 +47,7 @@
 }
 .fellowship-result h2 {
   margin: 0.5rem 0 0.75rem;
-  font-size: clamp(1.45rem, 2.5vw, 2rem);
+  font-size: var(--text-subheading);
 }
 .fellowship-result h2 a:hover {
   color: #3c1076;
@@ -64,14 +64,14 @@
 .fellowship-leader {
   margin-top: 0.75rem;
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: var(--text-ui);
 }
 .fellowship-result-meta {
   display: grid;
   align-content: start;
   gap: 0.5rem;
   color: #564765;
-  font-size: 0.95rem;
+  font-size: var(--text-ui);
 }
 .fellowship-result-meta > span:last-of-type {
   display: flex;
@@ -91,7 +91,7 @@
 }
 .fellowship-empty h2 {
   margin-bottom: 0.75rem;
-  font-size: 1.6rem;
+  font-size: var(--text-subheading);
 }
 .fellowship-empty p {
   color: var(--muted);
@@ -113,12 +113,12 @@
 }
 .fellowship-form h2 {
   margin-bottom: 0.5rem;
-  font-size: 1.5rem;
+  font-size: var(--text-subheading);
 }
 .fellowship-form-heading p,
 .fellowship-field-hint {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-small);
   font-weight: 400;
 }
 .fellowship-form-row {
@@ -141,7 +141,7 @@
   border-radius: var(--radius-control);
   background: #fff;
   color: var(--ink);
-  font: 400 1rem var(--sans);
+  font: 400 var(--text-ui) var(--sans);
 }
 .fellowship-form textarea,
 .fellowship-composer textarea {
@@ -188,7 +188,7 @@
 .fellowship-requests h2,
 .fellowship-wall h2 {
   margin-bottom: 0.5rem;
-  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  font-size: var(--text-subheading);
 }
 .fellowship-request {
   display: flex;
@@ -200,7 +200,7 @@
 .fellowship-request time {
   display: block;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .fellowship-request-actions {
   display: flex;
@@ -254,7 +254,7 @@
 }
 .fellowship-post-byline time {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 .fellowship-post-delete {
   display: inline-grid;
@@ -285,7 +285,7 @@
 .fellowship-reply-toggle {
   margin-top: 0.5rem;
   padding: 0;
-  font-size: 0.88rem;
+  font-size: var(--text-small);
 }
 .fellowship-reply-form {
   margin-top: 0.5rem;
@@ -336,7 +336,7 @@
   max-width: 48ch;
   margin-top: 0.75rem;
   color: var(--muted);
-  font-size: 1.1rem;
+  font-size: var(--text-body);
 }
 .manual-lessons {
   margin-top: 2rem;
@@ -355,7 +355,7 @@
 }
 .manual-year > h2 {
   margin: 0 0 0.25rem;
-  font-size: 1.5rem;
+  font-size: var(--text-subheading);
 }
 .manual-year > p,
 .manual-reading-year {
@@ -366,7 +366,7 @@
 }
 .manual-lesson-row h3 {
   margin: 0;
-  font-size: 1.3rem;
+  font-size: var(--text-title);
 }
 .manual-lesson-row h3 a:hover {
   color: #3c1076;
@@ -375,7 +375,7 @@
 .manual-lesson-row p {
   margin-top: 0.25rem;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .manual-empty,
 .manual-access {
@@ -452,8 +452,8 @@
   border-radius: var(--radius-badge);
   background: #ece8fd;
   color: #4a3a9c;
-  font-size: 0.75rem;
-  font-weight: 800;
+  font-size: var(--text-caption);
+  font-weight: 700;
 }
 .manual-quiz-badge.is-done {
   background: #e4f4e8;
@@ -466,7 +466,7 @@
   gap: 0.25rem;
 }
 .fellowship-leader-label {
-  font-size: 0.88rem;
+  font-size: var(--text-small);
   font-weight: 600;
 }
 .fellowship-leader-search {
@@ -503,7 +503,7 @@
   border-radius: var(--radius-badge);
   background: none;
   color: #281d3d;
-  font: 600 0.92rem var(--sans);
+  font: 600 var(--text-small) var(--sans);
   text-align: left;
   cursor: pointer;
 }
@@ -586,7 +586,7 @@
   border-radius: var(--radius-round);
   background: #f0e8f4;
   color: #3c1076;
-  font: 800 0.8rem var(--sans);
+  font: 700 var(--text-caption) var(--sans);
   letter-spacing: 0;
 }
 .manual-editor-note {
@@ -598,5 +598,5 @@
 }
 .manual-editor-note span {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }

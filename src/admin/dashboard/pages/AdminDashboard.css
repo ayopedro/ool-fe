@@ -10,7 +10,7 @@
 }
 .portal-main .admin-page-heading h1 {
   margin: 0 0 0.25rem;
-  font-size: 2rem;
+  font-size: var(--text-subheading);
 }
 .admin-page-heading p {
   color: #6e6377;
@@ -18,7 +18,7 @@
 .admin-page-heading .admin-overline {
   margin-bottom: 0.75rem;
   color: #543575;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   font-weight: 700;
 }
 .admin-outline-button {
@@ -32,7 +32,7 @@
   border-radius: var(--radius-control);
   background: #fff;
   color: #3e2461;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -90,16 +90,16 @@
 }
 .admin-metric > span {
   color: #5d506a;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
   font-weight: 700;
 }
 .admin-metric strong {
-  font: 700 2rem/1.2 var(--sans);
+  font: 700 var(--text-subheading)/1.2 var(--sans);
   color: #231440;
 }
 .admin-metric small {
   color: #766980;
-  font-size: 0.82rem;
+  font-size: var(--text-caption);
 }
 .admin-overview-grid {
   display: grid;
@@ -119,14 +119,14 @@
 }
 .portal-main .admin-panel h2 {
   margin: 0;
-  font: 700 1.08rem/1.3 var(--sans);
+  font: 700 var(--text-body)/1.3 var(--sans);
   letter-spacing: 0;
 }
 .admin-panel-heading p,
 .admin-settings-section > p {
   margin-top: 0.25rem;
   color: #7b7082;
-  font-size: 0.86rem;
+  font-size: var(--text-small);
 }
 .admin-panel-heading a {
   display: inline-flex;
@@ -134,7 +134,7 @@
   gap: 0.25rem;
   flex-shrink: 0;
   color: #3c1076;
-  font-size: 0.88rem;
+  font-size: var(--text-small);
   font-weight: 700;
 }
 .admin-demographics-overview {
@@ -154,11 +154,11 @@
 }
 .admin-demographics-overview-grid h3 {
   margin: 0 0 0.75rem;
-  font: 700 1rem/1.3 var(--sans);
+  font: 700 var(--text-ui)/1.3 var(--sans);
 }
 .admin-demographics-overview-grid p {
   color: #60516d;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .admin-demographics-overview-grid ul {
   margin: 0;
@@ -172,7 +172,7 @@
   padding: 0.75rem 0;
   border-top: 1px solid var(--line-soft);
   color: #60516d;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
   overflow-wrap: anywhere;
 }
 .admin-demographics-overview-grid li strong {
@@ -187,7 +187,7 @@
   min-width: 35rem;
   border-collapse: collapse;
   text-align: left;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .admin-clamp {
   display: -webkit-box;
@@ -212,7 +212,7 @@
 .admin-table thead .admin-column-label {
   background: #f9f8fa;
   color: #5f5468;
-  font: 700 0.85rem/1.3 var(--sans);
+  font: 700 var(--text-small)/1.3 var(--sans);
   letter-spacing: 0;
   text-transform: none;
 }
@@ -262,7 +262,7 @@
   border-radius: 50%;
   background: #ede6f1;
   color: #492a6d;
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
   font-weight: 700;
 }
 .admin-status {
@@ -271,7 +271,7 @@
   border-radius: var(--radius-badge);
   background: #f1eff2;
   color: #5d5268;
-  font-size: 0.78rem;
+  font-size: var(--text-caption);
   font-weight: 700;
 }
 .admin-status-active {
@@ -289,12 +289,12 @@
   padding: 0.5rem 1.5rem 1rem;
 }
 .admin-insight-total strong {
-  font: 700 2rem var(--sans);
+  font: 700 var(--text-subheading) var(--sans);
   color: #231440;
 }
 .admin-insight-total span {
   color: #7b7082;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 .admin-insight-list {
   padding: 0 1.5rem 1.25rem;
@@ -307,7 +307,7 @@
   padding: 0.75rem 0;
   border-top: 1px solid var(--line-soft);
   color: #60516d;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .admin-insight-list strong {
   color: #2b1f40;
@@ -352,7 +352,7 @@
   border-radius: var(--radius-control);
   background: #f0eaf4;
   color: #3f1f6a;
-  font-size: 1.2rem;
+  font-size: var(--text-title);
 }
 .admin-quick-links a div {
   min-width: 0;
@@ -363,11 +363,11 @@
   display: block;
 }
 .admin-quick-links strong {
-  font-size: 0.92rem;
+  font-size: var(--text-small);
 }
 .admin-quick-links small {
   color: #7b7082;
-  font-size: 0.8rem;
+  font-size: var(--text-caption);
 }
 .admin-quick-links a > svg {
   flex-shrink: 0;
@@ -410,13 +410,13 @@
   border-radius: var(--radius-badge);
   background: #fff;
   color: #2b1f40;
-  font: 400 0.85rem var(--sans);
+  font: 400 var(--text-small) var(--sans);
   letter-spacing: 0;
   text-transform: none;
 }
 .admin-sort-order {
   color: #3c1076;
-  font-size: 0.8rem;
+  font-size: var(--text-caption);
   letter-spacing: 0;
   text-transform: none;
 }
@@ -440,7 +440,7 @@
 }
 .admin-table-tools label {
   width: min(100%, 20rem);
-  font-size: 0.8rem;
+  font-size: var(--text-caption);
 }
 .admin-table-tools label:nth-child(2) {
   width: 10rem;
@@ -454,13 +454,13 @@
   border-radius: var(--radius-badge);
   background: #fff;
   color: #2b1f40;
-  font: 400 0.9rem var(--sans);
+  font: 400 var(--text-small) var(--sans);
 }
 .admin-table-tools > p {
   margin-left: auto;
   padding-bottom: 0.75rem;
   color: #7b7082;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 .admin-empty {
   padding: 1.5rem;
@@ -483,7 +483,7 @@
 }
 .admin-settings-section dt {
   color: #7b7082;
-  font-size: 0.8rem;
+  font-size: var(--text-caption);
 }
 .admin-settings-section dd {
   margin: 0.2rem 0 0;
@@ -513,12 +513,12 @@
 }
 .admin-settings-links small {
   color: #7b7082;
-  font-size: 0.82rem;
+  font-size: var(--text-caption);
 }
 .admin-access-notice {
   margin-bottom: 1.25rem;
   color: #60516d;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .admin-help-offers {
   margin-top: 1rem;
@@ -529,7 +529,7 @@
   border-radius: var(--radius-badge);
   background: #f5f3f6;
   color: #6e6377;
-  font: 700 0.85rem var(--sans);
+  font: 700 var(--text-small) var(--sans);
 }
 .admin-pending-offers {
   display: grid;
@@ -551,12 +551,12 @@
 }
 .admin-pending-details h3 {
   margin: 0 0 0.25rem;
-  font-size: 1rem;
+  font-size: var(--text-ui);
 }
 .admin-pending-details p {
   margin: 0.25rem 0 0;
   color: #60516d;
-  font-size: 0.88rem;
+  font-size: var(--text-small);
 }
 .admin-pending-offers img {
   width: 10rem;
@@ -616,7 +616,7 @@
     content: attr(data-label);
     display: block;
     color: #60516d;
-    font-size: 0.75rem;
+    font-size: var(--text-caption);
     font-weight: 700;
   }
   /* On phones the header row becomes a strip of search, filter and sort controls. */
@@ -645,7 +645,7 @@
 }
 .admin-event-host {
   color: #6e6377;
-  font-weight: 500;
+  font-weight: 400;
 }
 .admin-audit-filters {
   display: flex;
@@ -658,7 +658,7 @@
   display: grid;
   gap: 0.25rem;
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .admin-audit-filters select {
   min-width: 16rem;
@@ -669,12 +669,12 @@
   gap: 0.5rem;
 }
 .dept-leader-label {
-  font-size: 0.9rem;
+  font-size: var(--text-small);
   font-weight: 700;
 }
 .dept-leader-hint {
   color: #6e6377;
-  font-size: 0.82rem;
+  font-size: var(--text-caption);
 }
 .admin-audit-person {
   display: flex;

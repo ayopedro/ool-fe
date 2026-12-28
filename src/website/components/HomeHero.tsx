@@ -85,10 +85,10 @@ export function HomeHero() {
           </p>
           <div className="hero-cta">
             <Link className="btn hero-btn-primary" to="/visit">
-              Plan your visit <ArrowRight size={18} aria-hidden="true" />
+              Plan your visit <ArrowRight size={20} aria-hidden="true" />
             </Link>
             <Link className="btn hero-btn-ghost" to="/live">
-              <PlayCircle size={18} aria-hidden="true" />
+              <PlayCircle size={20} aria-hidden="true" />
               Watch online
             </Link>
           </div>

@@ -14,7 +14,7 @@ export function BiblePager({ previous, next }: { previous: Chapter | null; next:
     <nav className="bible-pager" aria-label="Chapters">
       {previous ? (
         <Link to={bibleReaderPath(previous.passageId)} rel="prev">
-          <ChevronLeft size={18} aria-hidden="true" />
+          <ChevronLeft size={20} aria-hidden="true" />
           <span>
             <small>Previous</small>
             {previous.book.title} {previous.number}
@@ -29,7 +29,7 @@ export function BiblePager({ previous, next }: { previous: Chapter | null; next:
             <small>Next</small>
             {next.book.title} {next.number}
           </span>
-          <ChevronRight size={18} aria-hidden="true" />
+          <ChevronRight size={20} aria-hidden="true" />
         </Link>
       )}
     </nav>

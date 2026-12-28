@@ -63,14 +63,14 @@
   padding: 0.15rem 0.25rem;
   background: rgb(25 14 50 / 0.7);
   color: #fff;
-  font-size: 0.68rem;
+  font-size: var(--text-caption);
   font-weight: 700;
   text-align: center;
 }
 .post-photo-notice {
   margin: 0.5rem 0 0;
   color: #a62232;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 .post-images {
   display: grid;

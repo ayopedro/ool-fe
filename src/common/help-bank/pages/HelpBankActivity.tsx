@@ -52,7 +52,7 @@ export function HelpBankActivity() {
   return (
     <div className="section help-form-page help-activity">
       <Link className="directory-back" to={hb('/help-bank')}>
-        <ArrowLeft size={15} aria-hidden="true" />
+        <ArrowLeft size={16} aria-hidden="true" />
         Help Bank
       </Link>
       <h1>My Help Bank activity</h1>

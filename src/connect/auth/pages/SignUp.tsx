@@ -24,14 +24,14 @@ export function SignUp() {
       />
       <main className="auth-card signup-card">
         <Link to="/login" className="auth-back">
-          <ArrowLeft size={17} aria-hidden="true" /> Back to sign in
+          <ArrowLeft size={16} aria-hidden="true" /> Back to sign in
         </Link>
         <div className="auth-heading">
           <span className="auth-heading-icon">
             {step === 4 ? (
-              <CheckCircle2 size={23} aria-hidden="true" />
+              <CheckCircle2 size={24} aria-hidden="true" />
             ) : (
-              <UserRound size={23} aria-hidden="true" />
+              <UserRound size={24} aria-hidden="true" />
             )}
           </span>
           <h1>
@@ -71,7 +71,7 @@ export function SignUp() {
               </h2>
               <p>Use your email and password to sign in.</p>
               <Link className="btn" to="/login">
-                Sign in <ArrowRight size={17} aria-hidden="true" />
+                Sign in <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
           )}

@@ -31,7 +31,7 @@
   border-radius: var(--radius-control);
   background: #fff;
   color: #493a5c;
-  font: 700 0.85rem var(--sans);
+  font: 700 var(--text-small) var(--sans);
   cursor: pointer;
 }
 .new-members-tabs button[aria-selected='true'] {
@@ -43,7 +43,7 @@
   padding: 0 0.5rem;
   border-radius: var(--radius-badge);
   background: rgb(0 0 0 / 0.08);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 .new-members-tabs button[aria-selected='true'] span {
   background: rgb(255 255 255 / 0.25);
@@ -85,7 +85,7 @@
   border-radius: 50%;
   background: #f4ecd9;
   color: #5b3b07;
-  font-weight: 800;
+  font-weight: 700;
 }
 .new-members-main {
   display: grid;
@@ -112,8 +112,8 @@
   border-radius: var(--radius-badge);
   background: #fff3df;
   color: #8a5a00;
-  font-size: 0.75rem;
-  font-weight: 800;
+  font-size: var(--text-caption);
+  font-weight: 700;
 }
 .new-members-interests {
   display: flex;
@@ -125,7 +125,7 @@
   border-radius: var(--radius-badge);
   background: #f2eef5;
   color: #341168;
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
   font-weight: 700;
 }
 .new-members-meta {
@@ -137,13 +137,13 @@
 }
 .new-members-meta small {
   color: #867a8d;
-  font-size: 0.78rem;
+  font-size: var(--text-caption);
 }
 .newcomer-status {
   padding: 0.15rem 0.5rem;
   border-radius: var(--radius-badge);
-  font-size: 0.75rem;
-  font-weight: 800;
+  font-size: var(--text-caption);
+  font-weight: 700;
 }
 .newcomer-status.is-new {
   background: #fff3df;
@@ -194,7 +194,7 @@
 .new-member-controls label {
   display: grid;
   gap: 0.25rem;
-  font-size: 0.88rem;
+  font-size: var(--text-small);
   font-weight: 600;
 }
 .new-member-account {
@@ -206,7 +206,7 @@
   border-radius: var(--radius-card);
   background: #f6f3f8;
   color: #493a5c;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .new-member-account span {
   flex: 1 1 14rem;
@@ -218,8 +218,8 @@
 }
 .new-member-facts dt {
   color: #6e6377;
-  font-size: 0.85rem;
-  font-weight: 800;
+  font-size: var(--text-small);
+  font-weight: 700;
 }
 .new-member-facts dd {
   margin: 0.2rem 0 0;
@@ -231,7 +231,7 @@
   align-items: center;
   gap: 0.5rem;
   margin: 0 0 0.5rem;
-  font: 800 0.95rem var(--sans);
+  font: 700 var(--text-ui) var(--sans);
 }
 .new-member-notes form {
   display: grid;
@@ -259,11 +259,11 @@
 }
 .new-member-notes li small {
   color: #867a8d;
-  font-size: 0.78rem;
+  font-size: var(--text-caption);
 }
 .new-member-muted {
   color: #6e6377;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 /* Phones: the initials beside the details, with progress and who follows them up underneath. */
 @media (max-width: 640px) {
@@ -304,12 +304,12 @@
 }
 .new-members-board .newcomer-insights h2 {
   margin: 0;
-  font: 700 1.1rem/1.3 var(--sans);
+  font: 700 var(--text-body)/1.3 var(--sans);
   letter-spacing: 0;
 }
 .newcomer-insights > summary span {
   color: #6e6377;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 .newcomer-insight-tiles {
   display: grid;
@@ -326,11 +326,11 @@
 }
 .newcomer-insight-tiles strong {
   color: #1f0f3e;
-  font: 800 1.5rem var(--sans);
+  font: 700 var(--text-subheading) var(--sans);
 }
 .newcomer-insight-tiles span {
   color: #6e6377;
-  font-size: 0.82rem;
+  font-size: var(--text-caption);
   font-weight: 600;
 }
 .newcomer-insight-tiles .is-alert {
@@ -347,7 +347,7 @@
 }
 .new-members-board .newcomer-insight-charts h3 {
   margin: 0 0 0.5rem;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 /* Let each chart shrink to the card; the column chart scrolls sideways inside it on phones. */
 .newcomer-insight-charts > section {

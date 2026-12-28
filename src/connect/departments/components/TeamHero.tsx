@@ -57,15 +57,15 @@ export function TeamHero({ team, backTo }: { team: Team; backTo: string }) {
           {tagline && <p>{tagline}</p>}
           {description && description !== tagline && <p>{description}</p>}
           <dl>
-            <InfoItem icon={<UserRound size={17} />} label="Led by">
+            <InfoItem icon={<UserRound size={16} />} label="Led by">
               {team.leaderName || 'Not yet assigned'}
             </InfoItem>
             {activities && (
-              <InfoItem icon={<Sparkles size={17} />} label="What we do">
+              <InfoItem icon={<Sparkles size={16} />} label="What we do">
                 {activities}
               </InfoItem>
             )}
-            <InfoItem icon={<Users size={17} />} label="Members">
+            <InfoItem icon={<Users size={16} />} label="Members">
               {members}
               {access.isMember ? ', including you' : ''}
             </InfoItem>

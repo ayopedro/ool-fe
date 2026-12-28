@@ -65,7 +65,7 @@ export function GroupMemberSearch({ state }: { state: GroupMembersState }) {
                     void change(() => addGroupMember(group.id, person.id));
                   }}
                 >
-                  <UserPlus size={17} aria-hidden="true" />
+                  <UserPlus size={16} aria-hidden="true" />
                 </RosterButton>
               );
             }}

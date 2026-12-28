@@ -5,7 +5,7 @@
 }
 .bible-copyright {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
   line-height: 1.45;
   white-space: pre-line;
   overflow-wrap: anywhere;
@@ -68,7 +68,7 @@ span.bible-copyright {
   background: #fff;
   box-shadow: var(--shadow-lg);
   color: var(--ink);
-  font: 500 0.75rem/1.45 var(--sans);
+  font: 400 var(--text-caption)/1.45 var(--sans);
   white-space: pre-line;
   text-align: left;
 }
@@ -90,7 +90,7 @@ span.bible-copyright {
   align-items: center;
   gap: 0.5rem;
   margin: 0;
-  font: 700 1rem/1.3 var(--sans);
+  font: 700 var(--text-ui)/1.3 var(--sans);
   letter-spacing: 0;
 }
 .verse-card-heading h2 svg {
@@ -103,12 +103,12 @@ span.bible-copyright {
 .verse-card-quote p {
   margin: 0;
   color: var(--ink);
-  font: 400 1.02rem/1.6 var(--serif);
+  font: 400 var(--text-ui)/1.6 var(--serif);
 }
 .verse-card-quote footer {
   margin-top: 0.5rem;
   color: #6b542b;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   font-weight: 700;
 }
 .verse-card-quote cite {
@@ -121,7 +121,7 @@ span.bible-copyright {
 .verse-card-link {
   justify-self: start;
   color: var(--gold);
-  font-size: 0.88rem;
+  font-size: var(--text-small);
   font-weight: 700;
 }
 
@@ -133,7 +133,7 @@ span.bible-copyright {
 }
 .verse-card-home .verse-card-heading h2 {
   justify-content: center;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   color: #6b542b;
 }
 .verse-card-home .verse-card-quote {
@@ -141,7 +141,7 @@ span.bible-copyright {
   border: 0;
 }
 .verse-card-home .verse-card-quote p {
-  font-size: clamp(1.15rem, 2.4vw, 1.45rem);
+  font-size: var(--text-title);
   line-height: 1.55;
 }
 .verse-card-home .verse-card-link {
@@ -160,7 +160,7 @@ span.bible-copyright {
   gap: 0.5rem;
   margin: 0 0 0.25rem;
   color: #3c1076;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
   font-weight: 700;
 }
 .bible-reader-heading h1 {
@@ -177,7 +177,7 @@ span.bible-copyright {
   background: #fff;
 }
 .bible-picker label {
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   font-weight: 700;
 }
 .bible-picker select {
@@ -191,7 +191,7 @@ span.bible-copyright {
 }
 .bible-chapter-text {
   color: var(--ink);
-  font: 400 1.08rem/1.85 var(--serif);
+  font: 400 var(--text-body)/1.85 var(--serif);
 }
 .bible-passage .bible-copyright {
   margin-top: 1.5rem;
@@ -223,7 +223,7 @@ span.bible-copyright {
 }
 .bible-pager small {
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: var(--text-caption);
   font-weight: 600;
 }
 .bible-pager-next {
@@ -237,7 +237,7 @@ span.bible-copyright {
 }
 .bible-state h2 {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: var(--text-body);
 }
 .bible-state-actions {
   display: flex;
@@ -247,7 +247,7 @@ span.bible-copyright {
 }
 .bible-notice {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .bible-link-button {
   padding: 0;
@@ -273,12 +273,12 @@ span.bible-copyright {
 /* Formatted passage */
 .passage-text {
   color: var(--ink);
-  font: 400 1.1rem/1.9 var(--serif);
+  font: 400 var(--text-body)/1.9 var(--serif);
 }
 .passage-heading {
   margin: 1.75rem 0 0.5rem;
   color: #3c1076;
-  font: 700 1rem/1.4 var(--sans);
+  font: 700 var(--text-ui)/1.4 var(--sans);
   letter-spacing: 0.02em;
 }
 .passage-heading:first-child {
@@ -326,7 +326,7 @@ span.bible-copyright {
   top: -0.1em;
   margin: 0 0.25rem 0 0.15rem;
   color: #8a5a00;
-  font: 800 0.68rem/1 var(--sans);
+  font: 700 var(--text-caption)/1 var(--sans);
   letter-spacing: 0.02em;
   vertical-align: super;
   user-select: none;
@@ -349,7 +349,7 @@ span.bible-copyright {
     grid-column: 2;
   }
   .passage-text {
-    font-size: 1.04rem;
+    font-size: var(--text-body);
     line-height: 1.85;
   }
 }

@@ -66,11 +66,11 @@ export function Welcome() {
         noValidate
       >
         <Link to="/" className="auth-back">
-          <ArrowLeft size={17} aria-hidden="true" /> Back to website
+          <ArrowLeft size={16} aria-hidden="true" /> Back to website
         </Link>
         <div className="auth-heading">
           <span className="auth-heading-icon">
-            <PartyPopper size={23} aria-hidden="true" />
+            <PartyPopper size={24} aria-hidden="true" />
           </span>
           <h1>{current?.firstName ? `Welcome, ${current.firstName}!` : 'Welcome!'}</h1>
           <p>Choose a password to finish setting up your account.</p>
@@ -100,7 +100,7 @@ export function Welcome() {
             <label>
               New password
               <span className="auth-input">
-                <LockKeyhole size={18} aria-hidden="true" />
+                <LockKeyhole size={20} aria-hidden="true" />
                 <input
                   type={show ? 'text' : 'password'}
                   value={password}
@@ -118,9 +118,9 @@ export function Welcome() {
                   onClick={() => setShow((value) => !value)}
                 >
                   {show ? (
-                    <EyeOff size={18} aria-hidden="true" />
+                    <EyeOff size={20} aria-hidden="true" />
                   ) : (
-                    <Eye size={18} aria-hidden="true" />
+                    <Eye size={20} aria-hidden="true" />
                   )}
                 </button>
               </span>
@@ -131,7 +131,7 @@ export function Welcome() {
             <label>
               Confirm password
               <span className="auth-input">
-                <LockKeyhole size={18} aria-hidden="true" />
+                <LockKeyhole size={20} aria-hidden="true" />
                 <input
                   type={show ? 'text' : 'password'}
                   value={confirm}

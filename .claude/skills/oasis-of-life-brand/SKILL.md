@@ -44,6 +44,21 @@ The tokens are in `src/index.css`. `src/designTokens.test.mjs` fails the build w
   - `--shadow-lg` for menus, popovers and dialogs.
   - `--focus-ring` for custom focus states.
   - Cards are flat with a line; don't add both a line and a big shadow.
+- **Type** has eight steps, from `--text-caption` to `--text-display`. Nothing is smaller than 13px.
+  - `--text-caption` (13px) for dates, hints and badges.
+  - `--text-small` (14px) for meta lines and table cells.
+  - `--text-ui` (16px) for buttons, inputs and navigation.
+  - `--text-body` (17px) for reading text.
+  - `--text-title` (20px) for card titles.
+  - `--text-subheading` (24–32px) for portal and panel headings and big numbers.
+  - `--text-heading` (h2) and `--text-display` (h1).
+  - Only the homepage hero headline is bigger.
+- **Weights** are 400 for reading, 600 for Sora headings and labels, and 700 for buttons and emphasis. Labels are sentence case, never all capitals.
+- **Icons** are Lucide at three sizes, all with the standard line:
+  - 16px beside small text and in badges.
+  - 20px in buttons, navigation and icon buttons.
+  - 24px for feature icons and cover tiles.
+  - The one exception: a 12px mark inside a tiny status circle keeps `strokeWidth={3}`, which draws the same visible line.
 - **Tap targets** are at least 44px (2.75rem) in both directions. When a link must look small, give it `min-height: 2.75rem` and a negative block margin so it doesn't push the layout.
 
 ## Allowed exceptions to the unvibe rules

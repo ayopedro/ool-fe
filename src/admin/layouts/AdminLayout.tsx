@@ -71,7 +71,7 @@ export function AdminLayout() {
             onClick={() => setMenuOpen(!menuOpen)}
           >
             {menuOpen ? 'Close menu' : 'Menu'}{' '}
-            {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+            {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
           </button>
         </div>
         <nav
@@ -97,7 +97,7 @@ export function AdminLayout() {
                       end={'end' in link && link.end}
                       onClick={() => setMenuOpen(false)}
                     >
-                      <link.icon className="admin-nav-icon" size={18} aria-hidden="true" />
+                      <link.icon className="admin-nav-icon" size={20} aria-hidden="true" />
                       {link.label}
                     </NavLink>
                   ))}
@@ -111,7 +111,7 @@ export function AdminLayout() {
               <div id="admin-modules" className="admin-module-links">
                 {visibleModules.map((link) => (
                   <NavLink key={link.to} to={link.to} onClick={() => setMenuOpen(false)}>
-                    <link.icon className="admin-nav-icon" size={18} aria-hidden="true" />
+                    <link.icon className="admin-nav-icon" size={20} aria-hidden="true" />
                     {link.label}
                   </NavLink>
                 ))}
@@ -121,16 +121,16 @@ export function AdminLayout() {
           <div className="admin-nav-footer">
             {navigationUser?.role === 'admin' && (
               <Link className="admin-website-link" to="/portal" onClick={() => setMenuOpen(false)}>
-                <CircleUserRound size={18} aria-hidden="true" />
+                <CircleUserRound size={20} aria-hidden="true" />
                 <span>Oasis Connect</span>
               </Link>
             )}
             <Link className="admin-website-link" to="/studio">
-              <ExternalLink size={18} aria-hidden="true" />
+              <ExternalLink size={20} aria-hidden="true" />
               <span>Content editor</span>
             </Link>
             <Link className="admin-website-link" to="/">
-              <ExternalLink size={18} aria-hidden="true" />
+              <ExternalLink size={20} aria-hidden="true" />
               <span>View website</span>
             </Link>
           </div>
@@ -150,7 +150,7 @@ export function AdminLayout() {
                 aria-label="Profile and settings"
                 title="Profile and settings"
               >
-                <CircleUserRound size={21} aria-hidden="true" />
+                <CircleUserRound size={20} aria-hidden="true" />
               </Link>
               <button
                 className="admin-account-icon"

@@ -30,7 +30,7 @@
   outline: none;
   background: transparent;
   color: var(--ink);
-  font: 500 0.95rem var(--sans);
+  font: 400 var(--text-ui) var(--sans);
   box-shadow: none;
 }
 .member-select-control input:disabled {
@@ -70,8 +70,8 @@
   border-radius: 50%;
   background: #ece4f3;
   color: #3c1076;
-  font-size: 0.68rem;
-  font-weight: 800;
+  font-size: var(--text-caption);
+  font-weight: 700;
 }
 .member-select-avatar.is-none {
   background: #f1edf4;
@@ -100,7 +100,7 @@
   padding: 0.5rem 0.5rem;
   border-radius: var(--radius-badge);
   color: var(--ink);
-  font-size: 0.92rem;
+  font-size: var(--text-small);
   font-weight: 600;
   cursor: pointer;
 }
@@ -124,7 +124,7 @@
 .member-select-note {
   padding: 0.5rem 0.5rem;
   color: #766980;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 @media (prefers-reduced-motion: no-preference) {
   .member-select-chevron {

@@ -131,7 +131,7 @@ export function MemberSelect({
             aria-label={`Remove ${value.name}`}
             onClick={() => choose(null)}
           >
-            <X size={15} aria-hidden="true" />
+            <X size={16} aria-hidden="true" />
           </button>
         )}
         <ChevronDown size={16} aria-hidden="true" className="member-select-chevron" />

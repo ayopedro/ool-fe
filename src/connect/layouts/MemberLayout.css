@@ -24,7 +24,7 @@
 .member-sidebar .portal-brand {
   min-width: 0;
   gap: 0.5rem;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .member-navigation {
   min-height: 0;
@@ -33,7 +33,7 @@
 .member-navigation > p {
   padding: 0.5rem 0.75rem;
   color: #71627c;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   font-weight: 700;
 }
 .member-navigation a {
@@ -44,7 +44,7 @@
   padding: 0.5rem 0.75rem;
   border-radius: var(--radius-control);
   color: #544762;
-  font-size: 0.92rem;
+  font-size: var(--text-small);
   font-weight: 700;
 }
 .member-navigation a:hover {
@@ -147,7 +147,7 @@
   border-bottom: 1px solid var(--line);
   background: #fff;
   color: #5f506c;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .member-topbar p span {
   padding: 0 0.5rem;
@@ -244,7 +244,7 @@
     border-radius: var(--radius-control);
     background: #fff;
     color: #3c1076;
-    font: 700 0.9rem var(--sans);
+    font: 700 var(--text-small) var(--sans);
     cursor: pointer;
   }
   .member-navigation {

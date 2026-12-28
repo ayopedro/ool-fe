@@ -23,7 +23,7 @@
   display: grid;
   gap: 0.25rem;
   min-width: 0;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
   font-weight: 600;
 }
 .event-when input {
@@ -36,13 +36,13 @@
 }
 .event-when-optional {
   color: #867a8d;
-  font-size: 0.78rem;
-  font-weight: 500;
+  font-size: var(--text-caption);
+  font-weight: 400;
 }
 .event-when-hint {
   margin: 0;
   color: #6e6377;
-  font-size: 0.82rem;
+  font-size: var(--text-caption);
 }
 .event-when-hint strong {
   color: #281d3d;

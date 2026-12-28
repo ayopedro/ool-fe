@@ -56,7 +56,7 @@ export function NewMembersBoard() {
             setSearch(query.trim());
           }}
         >
-          <Search size={17} aria-hidden="true" />
+          <Search size={16} aria-hidden="true" />
           <label className="sr-only" htmlFor="new-members-search">
             Search new members
           </label>

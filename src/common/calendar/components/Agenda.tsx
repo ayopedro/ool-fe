@@ -12,7 +12,7 @@ export function Agenda({ items, empty }: { items: CalendarItem[]; empty: string 
         return (
           <li key={item.id} className={`is-${categoryOf(item)}`}>
             <span className="calendar-item-icon" aria-hidden="true">
-              <Icon size={15} />
+              <Icon size={16} />
             </span>
             <div>
               {item.path ? (
@@ -26,19 +26,19 @@ export function Agenda({ items, empty }: { items: CalendarItem[]; empty: string 
                 <span>{item.time ?? 'All day'}</span>
                 {item.location && (
                   <span>
-                    <MapPin size={12} aria-hidden="true" />
+                    <MapPin size={16} aria-hidden="true" />
                     {item.location}
                   </span>
                 )}
                 {item.host && (
                   <span>
-                    <Users size={12} aria-hidden="true" />
+                    <Users size={16} aria-hidden="true" />
                     {item.host.name}
                   </span>
                 )}
                 {item.repeats && item.kind === 'event' && (
                   <span>
-                    <Repeat size={12} aria-hidden="true" />
+                    <Repeat size={16} aria-hidden="true" />
                     Regular
                   </span>
                 )}

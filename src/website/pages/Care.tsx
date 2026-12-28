@@ -14,7 +14,7 @@ export function Care() {
       <section className="section care-options">
         <article>
           <span aria-hidden="true">
-            <MessageCircleHeart size={26} />
+            <MessageCircleHeart size={24} />
           </span>
           <h2>Talk to someone</h2>
           <p>Ask the church about counselling and support.</p>
@@ -24,7 +24,7 @@ export function Care() {
         </article>
         <article>
           <span aria-hidden="true">
-            <HandHeart size={26} />
+            <HandHeart size={24} />
           </span>
           <h2>Ask for prayer</h2>
           <p>Find out how to share a request with the prayer team.</p>
@@ -34,7 +34,7 @@ export function Care() {
         </article>
         <article>
           <span aria-hidden="true">
-            <Handshake size={26} />
+            <Handshake size={24} />
           </span>
           <h2>Serve together</h2>
           <p>Discover departments and ask the church how you can help.</p>

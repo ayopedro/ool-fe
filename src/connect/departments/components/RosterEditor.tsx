@@ -208,7 +208,7 @@ export function RosterEditor({
               void remove();
             }}
           >
-            <Trash2 size={14} aria-hidden="true" />
+            <Trash2 size={16} aria-hidden="true" />
             {months.length > 1 ? 'Delete these rotas' : 'Delete rota'}
           </button>
         )}

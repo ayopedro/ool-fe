@@ -18,7 +18,7 @@ export function OfferTypePicker({ value, onChange }: Props) {
             checked={value === option.value}
             onChange={() => onChange(option.value)}
           />
-          <span aria-hidden="true">{createElement(option.icon, { size: 22 })}</span>
+          <span aria-hidden="true">{createElement(option.icon, { size: 24 })}</span>
           <strong>{option.label}</strong>
           <small>{option.hint}</small>
         </label>

@@ -19,15 +19,15 @@ export function HelpBankHero() {
         {user ? (
           <>
             <Link className="btn" to={hb('/help-bank/offer')}>
-              <Plus size={18} aria-hidden="true" />
+              <Plus size={20} aria-hidden="true" />
               Share an offer
             </Link>
             <Link className="btn btn-ghost" to={hb('/help-bank/request')}>
-              <HandHeart size={18} aria-hidden="true" />
+              <HandHeart size={20} aria-hidden="true" />
               Ask for help
             </Link>
             <Link className="help-bank-activity-link" to={hb('/help-bank/activity')}>
-              <ClipboardList size={17} aria-hidden="true" />
+              <ClipboardList size={16} aria-hidden="true" />
               My activity
             </Link>
           </>

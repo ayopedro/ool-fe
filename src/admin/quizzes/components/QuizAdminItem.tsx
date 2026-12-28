@@ -60,7 +60,7 @@ export function QuizAdminItem({
               })();
             }}
           >
-            <Square size={15} aria-hidden="true" />
+            <Square size={16} aria-hidden="true" />
             Close
           </button>
         ) : (
@@ -72,7 +72,7 @@ export function QuizAdminItem({
               void act(quiz.id, () => setQuizOpen(quiz.id, true), 'Quiz open. Share the link.');
             }}
           >
-            <Play size={15} aria-hidden="true" />
+            <Play size={16} aria-hidden="true" />
             {status === 'draft' ? 'Open' : 'Reopen'}
           </button>
         )}
@@ -84,16 +84,16 @@ export function QuizAdminItem({
               void copyLink(quiz.code);
             }}
           >
-            <Copy size={15} aria-hidden="true" />
+            <Copy size={16} aria-hidden="true" />
             Copy link
           </button>
         )}
         <button className="admin-outline-button" type="button" onClick={() => setViewing(quiz.id)}>
-          <BarChart3 size={15} aria-hidden="true" />
+          <BarChart3 size={16} aria-hidden="true" />
           Results
         </button>
         <button className="admin-outline-button" type="button" onClick={() => setEditing(quiz.id)}>
-          <Pencil size={15} aria-hidden="true" />
+          <Pencil size={16} aria-hidden="true" />
           Edit
         </button>
         <button
@@ -125,7 +125,7 @@ export function QuizAdminItem({
             })();
           }}
         >
-          <Trash2 size={15} aria-hidden="true" />
+          <Trash2 size={16} aria-hidden="true" />
         </button>
       </div>
     </article>

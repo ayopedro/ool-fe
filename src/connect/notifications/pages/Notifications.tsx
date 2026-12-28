@@ -117,7 +117,7 @@ export function Notifications() {
                   title={anyUnread ? undefined : 'No unread notifications'}
                   onClick={markAllRead}
                 >
-                  <CheckCheck size={17} aria-hidden="true" />
+                  <CheckCheck size={16} aria-hidden="true" />
                   {busy === 'all' ? 'Marking as read…' : 'Mark all as read'}
                 </button>
               )}

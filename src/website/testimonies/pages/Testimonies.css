@@ -16,7 +16,7 @@
 }
 .testimony-panel h2 {
   margin: 0;
-  font: 700 1.15rem var(--sans);
+  font: 700 var(--text-title) var(--sans);
 }
 .testimony-panel > p {
   margin: 0;
@@ -70,7 +70,7 @@
   border: 0;
   background: none;
   color: #3c1076;
-  font: 700 0.9rem var(--sans);
+  font: 700 var(--text-small) var(--sans);
   text-decoration: underline;
   cursor: pointer;
   justify-self: start;
@@ -86,7 +86,7 @@
   border-radius: var(--radius-badge);
   background: #fff;
   color: #2b1f40;
-  font: 700 0.9rem var(--sans);
+  font: 700 var(--text-small) var(--sans);
   cursor: pointer;
 }
 .testimony-secondary:disabled,

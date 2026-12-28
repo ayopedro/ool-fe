@@ -30,7 +30,7 @@ export function RosterChips({
               aria-label={`Remove ${labelFor(item)}`}
               onClick={() => onRemove(item)}
             >
-              <X size={13} aria-hidden="true" />
+              <X size={16} aria-hidden="true" />
             </button>
           </li>
         ))}

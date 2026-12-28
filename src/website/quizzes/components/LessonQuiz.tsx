@@ -30,7 +30,7 @@ export function LessonQuiz({ lessonId, summary }: { lessonId: string; summary: Q
     <section className="lesson-quiz" ref={top} aria-labelledby="lesson-quiz-title">
       <div className="lesson-quiz-head">
         <span className="lesson-quiz-icon" aria-hidden="true">
-          <CircleHelp size={22} />
+          <CircleHelp size={24} />
         </span>
         <div>
           <h2 id="lesson-quiz-title">Lesson quiz</h2>
@@ -42,7 +42,7 @@ export function LessonQuiz({ lessonId, summary }: { lessonId: string; summary: Q
         </div>
         {best && best.score === best.total && (
           <span className="lesson-quiz-badge">
-            <Trophy size={14} aria-hidden="true" />
+            <Trophy size={16} aria-hidden="true" />
             Full marks
           </span>
         )}
@@ -84,7 +84,7 @@ export function LessonQuiz({ lessonId, summary }: { lessonId: string; summary: Q
                   {quiz.attempts.count > 1 ? ` Attempt ${quiz.attempts.count}.` : ''}
                 </p>
                 <button className="btn btn-ghost btn-small" type="button" onClick={retry}>
-                  <RotateCcw size={15} aria-hidden="true" />
+                  <RotateCcw size={16} aria-hidden="true" />
                   Try again
                 </button>
               </div>

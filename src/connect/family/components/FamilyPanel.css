@@ -14,8 +14,8 @@
 .family-panel h3 {
   margin: 0;
   color: #1f0f3e;
-  font-size: 1rem;
-  font-weight: 800;
+  font-size: var(--text-ui);
+  font-weight: 700;
 }
 .family-parents {
   display: grid;
@@ -39,6 +39,6 @@
   object-fit: cover;
   background: #efe8f7;
   color: #3c1076;
-  font-size: 0.8rem;
-  font-weight: 800;
+  font-size: var(--text-caption);
+  font-weight: 700;
 }

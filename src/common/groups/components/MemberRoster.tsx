@@ -84,7 +84,7 @@ export function RosterSearch({
     >
       <label className="roster-search-field">
         <span className="sr-only">{label}</span>
-        <Search size={17} aria-hidden="true" />
+        <Search size={16} aria-hidden="true" />
         <input
           type="search"
           value={value}

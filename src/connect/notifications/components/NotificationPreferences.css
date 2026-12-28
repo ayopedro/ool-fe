@@ -1,6 +1,6 @@
 .notification-settings > p {
   color: #60516d;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .notification-settings .notifications-error {
   margin: 1rem 0;
@@ -8,7 +8,7 @@
 }
 .notification-settings h3 {
   margin: 1.5rem 0 0.5rem;
-  font: 700 0.95rem var(--sans);
+  font: 700 var(--text-ui) var(--sans);
 }
 .notification-settings button {
   min-height: 2.75rem;
@@ -17,7 +17,7 @@
   border-radius: var(--radius-badge);
   background: #fff;
   color: #3c1076;
-  font: 700 0.88rem var(--sans);
+  font: 700 var(--text-small) var(--sans);
   cursor: pointer;
 }
 .notification-settings button:disabled,
@@ -41,7 +41,7 @@
   gap: 1rem;
   padding: 0.75rem 0;
   border-bottom: 1px solid var(--line);
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .notifications-option strong,
 .notifications-option small {

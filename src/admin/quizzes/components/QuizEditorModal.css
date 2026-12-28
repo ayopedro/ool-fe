@@ -5,12 +5,12 @@
   margin-right: auto;
   align-self: center;
   color: #6e6377;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 .quiz-editor-intro {
   margin-bottom: 1rem;
   color: #60516d;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .quiz-editor {
   display: grid;
@@ -29,13 +29,13 @@
 .quiz-editor-question legend {
   padding: 0 0.25rem;
   color: #3c1076;
-  font-size: 0.85rem;
-  font-weight: 800;
+  font-size: var(--text-small);
+  font-weight: 700;
 }
 .quiz-editor-question label {
   display: grid;
   gap: 0.25rem;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 .quiz-editor-question input:not([type='radio']) {
   width: 100%;
@@ -44,7 +44,7 @@
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-control);
   background: #fff;
-  font: 400 0.95rem var(--sans);
+  font: 400 var(--text-ui) var(--sans);
 }
 .quiz-editor-question input:not([type='radio']):focus-visible {
   border-color: var(--gold);
@@ -143,7 +143,7 @@
   border-radius: var(--radius-control);
   background: none;
   color: #3c1076;
-  font: 700 0.85rem var(--sans);
+  font: 700 var(--text-small) var(--sans);
   cursor: pointer;
 }
 .quiz-editor-add {
@@ -167,7 +167,7 @@
 .quiz-results {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .quiz-results th,
 .quiz-results td {
@@ -178,7 +178,7 @@
 .quiz-results thead th {
   border-top: 0;
   color: #6e6377;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 .quiz-results td {
   font-variant-numeric: tabular-nums;

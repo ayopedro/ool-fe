@@ -19,7 +19,7 @@ export function TeamTabs({ team }: { team: Team }) {
             if (key !== 'rota' && team.action === 'rota') team.setAction(null);
           }}
         >
-          <Icon size={15} aria-hidden="true" />
+          <Icon size={16} aria-hidden="true" />
           <span className="dept-wall-tab-label">{label}</span>
         </button>
       ))}

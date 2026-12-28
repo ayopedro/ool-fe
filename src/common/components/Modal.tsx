@@ -53,7 +53,7 @@ export function Modal({
             {description && <p id={descriptionId}>{description}</p>}
           </div>
           <button className="app-modal-close" type="button" aria-label="Close" onClick={onClose}>
-            <X size={18} aria-hidden="true" />
+            <X size={20} aria-hidden="true" />
           </button>
         </header>
         <div className="app-modal-body">{children}</div>

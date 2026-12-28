@@ -82,7 +82,7 @@ export function LivePeople() {
                           <small>{[person.email, person.phone].filter(Boolean).join(' · ')}</small>
                         )}
                       </span>
-                      <ChevronRight size={18} aria-hidden="true" />
+                      <ChevronRight size={20} aria-hidden="true" />
                     </Link>
                   ))}
                 </div>

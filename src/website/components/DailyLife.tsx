@@ -36,7 +36,7 @@ export function DailyLife() {
     <section className="daily-life">
       <div className="daily-verse">
         <span className="daily-illustration" aria-hidden="true">
-          <BookOpen size={28} />
+          <BookOpen size={24} />
         </span>
         <h2>Take a moment in the Word.</h2>
         <blockquote>

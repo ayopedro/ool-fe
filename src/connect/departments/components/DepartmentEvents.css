@@ -13,7 +13,7 @@
 }
 .portal-main .dept-events-head h2 {
   margin: 0;
-  font: 800 1.05rem var(--sans);
+  font: 700 var(--text-body) var(--sans);
 }
 .dept-events-form {
   display: grid;
@@ -28,7 +28,7 @@
   display: grid;
   gap: 0.25rem;
   min-width: 0;
-  font-size: 0.88rem;
+  font-size: var(--text-small);
   font-weight: 600;
 }
 .dept-events-form .is-wide {
@@ -39,8 +39,8 @@
 }
 .dept-events-optional {
   color: #867a8d;
-  font-size: 0.78rem;
-  font-weight: 500;
+  font-size: var(--text-caption);
+  font-weight: 400;
 }
 .dept-events-form .dept-events-check {
   display: flex;
@@ -79,13 +79,12 @@
   border-radius: var(--radius-control);
   background: #ede4f2;
   color: #341168;
-  font-size: 0.72rem;
-  font-weight: 800;
-  text-transform: uppercase;
+  font-size: var(--text-caption);
+  font-weight: 700;
   line-height: 1.1;
 }
 .dept-events-date strong {
-  font-size: 1.15rem;
+  font-size: var(--text-title);
 }
 .dept-events-list li > div {
   flex: 1;
@@ -101,12 +100,12 @@
   gap: 0.25rem 0.5rem;
   margin-top: 0.15rem;
   color: #6e6377;
-  font-size: 0.82rem;
+  font-size: var(--text-caption);
 }
 .dept-events-list p {
   margin: 0.25rem 0 0;
   color: #4c3e5d;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .dept-events-delete {
   display: grid;
@@ -126,7 +125,7 @@
 .dept-events-empty {
   margin: 0.75rem 0 0;
   color: #6e6377;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 @media (max-width: 520px) {
   .dept-events-form {
@@ -136,7 +135,7 @@
 .dept-events-note {
   margin: 1rem 0 0;
   color: #867a8d;
-  font-size: 0.8rem;
+  font-size: var(--text-caption);
 }
 .dept-events-form select {
   font: inherit;

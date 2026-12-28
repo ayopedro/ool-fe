@@ -69,7 +69,7 @@ export function TeamActions({
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        Actions <ChevronDown size={15} aria-hidden="true" />
+        Actions <ChevronDown size={16} aria-hidden="true" />
       </button>
       {open && (
         <div className="team-actions-menu" role="menu" onKeyDown={move}>
@@ -85,7 +85,7 @@ export function TeamActions({
                   onChoose(action);
                 }}
               >
-                <Icon size={17} aria-hidden="true" />
+                <Icon size={16} aria-hidden="true" />
                 <span>
                   <strong>{label}</strong>
                   <small>{hint}</small>

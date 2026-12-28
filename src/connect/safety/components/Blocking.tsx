@@ -52,7 +52,7 @@ export function BlockButton({ memberId, name }: { memberId: string; name: string
         void toggle();
       }}
     >
-      <Ban size={15} aria-hidden="true" />
+      <Ban size={16} aria-hidden="true" />
       <span>{blocked ? 'Unblock' : 'Block'}</span>
     </button>
   );

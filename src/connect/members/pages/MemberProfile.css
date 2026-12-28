@@ -7,7 +7,7 @@
   gap: 0.25rem;
   margin-top: 1rem;
   color: #3c1076;
-  font: 700 0.88rem var(--sans);
+  font: 700 var(--text-small) var(--sans);
   text-decoration: none;
 }
 .member-profile-back:hover {
@@ -38,7 +38,7 @@
   border-radius: 50%;
   background: #f4ecd9;
   color: #5b3b07;
-  font: 800 1.6rem var(--sans);
+  font: 700 var(--text-subheading) var(--sans);
 }
 .portal-main .member-profile-hero h1 {
   display: flex;
@@ -47,14 +47,14 @@
   gap: 0.5rem;
   margin: 0 0 0.5rem;
   color: #fff;
-  font: 800 clamp(1.5rem, 4vw, 2rem)/1.2 var(--sans);
+  font: 700 var(--text-subheading)/1.2 var(--sans);
 }
 .member-profile-you {
   padding: 0.15rem 0.5rem;
   border-radius: var(--radius-badge);
   background: rgb(255 255 255 / 0.18);
-  font-size: 0.85rem;
-  font-weight: 800;
+  font-size: var(--text-small);
+  font-weight: 700;
 }
 .member-profile-contact,
 .member-profile-days {
@@ -65,7 +65,7 @@
   padding: 0;
   list-style: none;
   color: #e6d9ee;
-  font-size: 0.92rem;
+  font-size: var(--text-small);
 }
 .member-profile-days {
   margin-top: 0.5rem;
@@ -105,7 +105,7 @@
   align-items: center;
   gap: 0.5rem;
   margin: 0 0 1rem;
-  font: 700 1.05rem var(--sans);
+  font: 700 var(--text-body) var(--sans);
 }
 .member-profile-belongs + .member-profile-belongs {
   margin-top: 1rem;
@@ -116,7 +116,7 @@
   gap: 0.5rem;
   margin: 0 0 0.5rem;
   color: #6e6377;
-  font: 800 0.85rem var(--sans);
+  font: 700 var(--text-small) var(--sans);
 }
 .member-profile-belongs ul {
   display: flex;
@@ -132,7 +132,7 @@
   border-radius: var(--radius-control);
   background: #f2eef5;
   color: #341168;
-  font-size: 0.88rem;
+  font-size: var(--text-small);
   font-weight: 700;
   text-decoration: none;
 }
@@ -161,18 +161,18 @@
 .member-profile-posts p {
   margin: 0 0 0.25rem;
   color: #382b4c;
-  font-size: 0.93rem;
+  font-size: var(--text-small);
   line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 .member-profile-posts time {
   color: #867a8d;
-  font-size: 0.78rem;
+  font-size: var(--text-caption);
 }
 .member-profile-muted {
   color: #6e6377;
-  font-size: 0.92rem;
+  font-size: var(--text-small);
 }
 .member-profile-state {
   margin-top: 1.5rem;

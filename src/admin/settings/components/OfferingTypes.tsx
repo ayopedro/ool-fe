@@ -42,7 +42,7 @@ export function OfferingTypes({ reasons, set, setItem, moveItem }: Props) {
             type="button"
             onClick={() => set('givingReasons', [...reasons, suggested(label)])}
           >
-            <Plus size={14} aria-hidden="true" />
+            <Plus size={16} aria-hidden="true" />
             {label}
           </button>
         ))}

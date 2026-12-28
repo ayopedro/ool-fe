@@ -82,7 +82,7 @@ export function FellowshipTools({
               if (key !== 'rota') setEditing(false);
             }}
           >
-            <Icon size={15} aria-hidden="true" />
+            <Icon size={16} aria-hidden="true" />
             <span className="dept-wall-tab-label">{label}</span>
           </button>
         ))}

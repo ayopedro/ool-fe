@@ -3,7 +3,7 @@
   align-items: center;
   gap: 0.5rem;
   color: #60516d;
-  font-size: 0.95rem;
+  font-size: var(--text-ui);
 }
 .loading-spinner {
   flex-shrink: 0;

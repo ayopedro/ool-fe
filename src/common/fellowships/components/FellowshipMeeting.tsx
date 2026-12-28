@@ -48,7 +48,7 @@ export function MeetingButtons({ fellowship }: { fellowship: Fellowship }) {
             aria-label="Join the online meeting (opens in a new tab)"
             title="Join the online meeting"
           >
-            <Video size={19} aria-hidden="true" />
+            <Video size={20} aria-hidden="true" />
           </a>
         ) : (
           <button
@@ -58,7 +58,7 @@ export function MeetingButtons({ fellowship }: { fellowship: Fellowship }) {
             aria-label="No online meeting link yet"
             title="No online meeting link yet"
           >
-            <Video size={19} aria-hidden="true" />
+            <Video size={20} aria-hidden="true" />
           </button>
         ))}
       {inPerson &&
@@ -71,7 +71,7 @@ export function MeetingButtons({ fellowship }: { fellowship: Fellowship }) {
             aria-label="Open the meeting place in maps (opens in a new tab)"
             title="Open in maps"
           >
-            <MapPin size={19} aria-hidden="true" />
+            <MapPin size={20} aria-hidden="true" />
           </a>
         ) : (
           <button
@@ -81,7 +81,7 @@ export function MeetingButtons({ fellowship }: { fellowship: Fellowship }) {
             aria-label={signedIn ? 'No meeting address yet' : 'Sign in to see the address'}
             title={signedIn ? 'No meeting address yet' : 'Sign in to see the address'}
           >
-            <MapPin size={19} aria-hidden="true" />
+            <MapPin size={20} aria-hidden="true" />
           </button>
         ))}
     </>
@@ -98,17 +98,17 @@ export function FellowshipFacts({ fellowship }: { fellowship: Fellowship }) {
     <>
       {fellowship.description && <p>{fellowship.description}</p>}
       <dl>
-        <InfoItem icon={<UserRound size={17} />} label="Led by">
+        <InfoItem icon={<UserRound size={16} />} label="Led by">
           {leaderName(fellowship)}
         </InfoItem>
-        <InfoItem icon={<CalendarClock size={17} />} label="Meets">
+        <InfoItem icon={<CalendarClock size={16} />} label="Meets">
           {meetingLabel(fellowship)}
           <br />
           {modeLabels[fellowship.meetingMode]}
           {fellowship.venueName ? ` · ${fellowship.venueName}` : ''}
         </InfoItem>
         {inPerson && (
-          <InfoItem icon={<MapPin size={17} />} label="Address">
+          <InfoItem icon={<MapPin size={16} />} label="Address">
             {!signedIn ? (
               'Sign in to see the meeting address.'
             ) : address ? (
@@ -127,7 +127,7 @@ export function FellowshipFacts({ fellowship }: { fellowship: Fellowship }) {
           </InfoItem>
         )}
         {online && (
-          <InfoItem icon={<Video size={17} />} label="Online meeting">
+          <InfoItem icon={<Video size={16} />} label="Online meeting">
             {meetingUrl ? (
               <a className="link" href={meetingUrl} target="_blank" rel="noopener noreferrer">
                 Join the online meeting <NewTabIndicator />
@@ -141,7 +141,7 @@ export function FellowshipFacts({ fellowship }: { fellowship: Fellowship }) {
             )}
           </InfoItem>
         )}
-        <InfoItem icon={<UsersRound size={17} />} label="Members">
+        <InfoItem icon={<UsersRound size={16} />} label="Members">
           {fellowship.memberCount} {fellowship.memberCount === 1 ? 'member' : 'members'}
           {status === 'LEADER' ? ', led by you' : status === 'MEMBER' ? ', including you' : ''}
         </InfoItem>

@@ -22,7 +22,7 @@ export function AttentionPanel({ items }: { items: AdminDashboard['attention'] }
                   {item.count}
                 </span>
                 <span>{item.label}</span>
-                <ArrowRight size={15} aria-hidden="true" />
+                <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </li>
           ))}

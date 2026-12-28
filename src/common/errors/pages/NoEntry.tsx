@@ -30,11 +30,11 @@ export function NoEntry({ name }: { name?: string | null }) {
       </p>
       <div className="not-found-actions">
         <Link className="btn" to="/portal">
-          <Users size={18} aria-hidden="true" />
+          <Users size={20} aria-hidden="true" />
           Go to Oasis Connect
         </Link>
         <Link className="btn btn-ghost" to="/">
-          <House size={18} aria-hidden="true" />
+          <House size={20} aria-hidden="true" />
           Return to the website
         </Link>
       </div>

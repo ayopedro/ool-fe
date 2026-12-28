@@ -17,7 +17,7 @@
   padding-top: calc(0.45rem + env(safe-area-inset-top, 0px));
   background: #1c1238;
   color: #fff;
-  font: 600 0.85rem/1.2 var(--sans);
+  font: 600 var(--text-small)/1.2 var(--sans);
 }
 .studio-bar a {
   display: inline-flex;
@@ -36,7 +36,7 @@
 }
 .studio-bar-title {
   color: #cfc2e6;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 .studio-bar-links {
   display: inline-flex;

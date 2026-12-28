@@ -51,7 +51,7 @@
 .auth-brand small {
   max-width: 28ch;
   color: #d1c4d9;
-  font: 600 0.85rem/1.35 var(--sans);
+  font: 600 var(--text-small)/1.35 var(--sans);
 }
 .auth-welcome-copy {
   max-width: 34rem;
@@ -60,14 +60,14 @@
   max-width: 12ch;
   margin: 0 0 1rem;
   color: #fff;
-  font-size: clamp(2.6rem, 4.6vw, 4.5rem);
+  font-size: var(--text-display);
   line-height: 1.04;
   letter-spacing: -0.045em;
 }
 .auth-welcome-copy > p {
   max-width: 38ch;
   color: #e8dcef;
-  font-size: 1.15rem;
+  font-size: var(--text-title);
 }
 .auth-verse {
   max-width: 28rem;
@@ -83,14 +83,14 @@
   border-radius: 0;
   background: none;
   color: #f6f2f8;
-  font: 500 1.15rem/1.45 var(--serif);
+  font: 400 var(--text-title)/1.45 var(--serif);
   letter-spacing: -0.01em;
   text-indent: -0.42em;
 }
 .auth-verse figcaption {
   margin-top: 0.5rem;
   color: #cdbfe0;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
   font-weight: 700;
 }
 
@@ -113,7 +113,7 @@
   width: fit-content;
   min-height: 2.75rem;
   color: #574668;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
   font-weight: 700;
   text-decoration: underline;
   text-decoration-color: #c9b7d3;
@@ -144,7 +144,7 @@
 }
 .auth-heading h1 {
   margin-bottom: 0.5rem;
-  font-size: clamp(1.9rem, 3vw, 2.3rem);
+  font-size: var(--text-subheading);
 }
 .auth-heading p {
   color: #60516d;
@@ -152,7 +152,7 @@
 .auth-card label {
   gap: 0.5rem;
   color: #342846;
-  font-size: 0.88rem;
+  font-size: var(--text-small);
 }
 .auth-role {
   display: grid;
@@ -190,7 +190,7 @@
   border-radius: var(--radius-control);
   background: #fffaf0;
   color: #6b542b;
-  font-size: 0.86rem;
+  font-size: var(--text-small);
 }
 .auth-notice svg {
   flex-shrink: 0;
@@ -232,7 +232,7 @@
   border: 0;
   background: transparent;
   color: #2a1e3f;
-  font-size: 1rem;
+  font-size: var(--text-ui);
 }
 .auth-input input:focus-visible {
   outline: none;
@@ -270,13 +270,13 @@
 }
 .auth-preview-link {
   color: #60516d;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
   text-align: center;
 }
 .auth-forgot {
   margin-top: -0.5rem;
   text-align: right;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 .auth-follow-up {
   margin-top: 0.75rem;
@@ -298,7 +298,7 @@
   align-items: center;
   gap: 0.75rem;
   color: #6e6377;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   font-weight: 600;
 }
 .auth-separator::before,
@@ -320,7 +320,7 @@
   border-radius: var(--radius-card);
   background: #fff;
   color: #342846;
-  font: 700 0.95rem var(--sans);
+  font: 700 var(--text-ui) var(--sans);
   cursor: pointer;
   transition:
     background 0.15s,
@@ -331,8 +331,8 @@
   background: #f9f7fa;
 }
 .auth-google span {
-  font-size: 1.15rem;
-  font-weight: 800;
+  font-size: var(--text-title);
+  font-weight: 700;
 }
 .auth-google:disabled {
   cursor: not-allowed;
@@ -340,7 +340,7 @@
 .auth-method-notice {
   margin-top: -0.5rem;
   color: #60516d;
-  font-size: 0.82rem;
+  font-size: var(--text-caption);
   text-align: center;
 }
 
@@ -357,10 +357,10 @@
   }
   .auth-welcome-copy h2 {
     margin-bottom: 0.5rem;
-    font-size: 2rem;
+    font-size: var(--text-subheading);
   }
   .auth-welcome-copy > p {
-    font-size: 1rem;
+    font-size: var(--text-ui);
   }
   .auth-verse {
     display: none;
@@ -392,7 +392,7 @@
   margin-bottom: 0.5rem;
   padding: 0;
   color: #342846;
-  font-size: 0.88rem;
+  font-size: var(--text-small);
   font-weight: 600;
 }
 .code-input-boxes {
@@ -442,6 +442,6 @@
 }
 .auth-hint {
   color: #6e6377;
-  font-size: 0.82rem;
-  font-weight: 500;
+  font-size: var(--text-caption);
+  font-weight: 400;
 }

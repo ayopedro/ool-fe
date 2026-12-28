@@ -29,7 +29,7 @@ export function ServiceTiles() {
                 </span>
               ) : (
                 <span className="service-tile-day" aria-hidden="true">
-                  <CalendarDays size={26} />
+                  <CalendarDays size={24} />
                 </span>
               )}
             </div>

@@ -43,7 +43,7 @@ export function HelpBankRequestForm() {
       {sent ? (
         <div className="help-form help-sent" role="status">
           <span aria-hidden="true">
-            <CheckCircle2 size={30} />
+            <CheckCircle2 size={24} />
           </span>
           <h2>Your request has been sent</h2>
           <p>The Help Bank team will be in touch. You can follow its progress in your activity.</p>
@@ -101,7 +101,7 @@ export function HelpBankRequestForm() {
             </button>
           </div>
           <p className="prayer-hint help-call">
-            <Phone size={14} aria-hidden="true" />
+            <Phone size={16} aria-hidden="true" />
             Need to talk now? Call <ChurchPhoneLink line="care" className="link" />.
           </p>
         </form>

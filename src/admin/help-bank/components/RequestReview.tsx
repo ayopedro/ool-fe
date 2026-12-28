@@ -92,12 +92,12 @@ export function RequestReview() {
                 <a
                   href={`mailto:${request.requesterEmail}?subject=${encodeURIComponent(`Your request: ${request.title}`)}`}
                 >
-                  <Mail size={15} aria-hidden="true" />
+                  <Mail size={16} aria-hidden="true" />
                   {request.requesterEmail}
                 </a>
                 {request.requesterPhone && (
                   <a href={`tel:${request.requesterPhone}`}>
-                    <Phone size={15} aria-hidden="true" />
+                    <Phone size={16} aria-hidden="true" />
                     {request.requesterPhone}
                   </a>
                 )}

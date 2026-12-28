@@ -18,11 +18,11 @@
 }
 .lesson-quiz-head h2 {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: var(--text-subheading);
 }
 .lesson-quiz-head p {
   color: #60516d;
-  font-size: 0.92rem;
+  font-size: var(--text-small);
 }
 .lesson-quiz-icon {
   display: grid;
@@ -41,8 +41,8 @@
   border-radius: var(--radius-badge);
   background: #fff2d6;
   color: #7a5208;
-  font-size: 0.78rem;
-  font-weight: 800;
+  font-size: var(--text-caption);
+  font-weight: 700;
 }
 .lesson-quiz-cta {
   display: flex;
@@ -77,12 +77,12 @@
 .lesson-quiz-result h3 {
   margin: 0 0 0.25rem;
   color: #fff;
-  font-size: 1.15rem;
+  font-size: var(--text-title);
 }
 .lesson-quiz-result p {
   margin-bottom: 0.75rem;
   color: #dccfe3;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .lesson-quiz-result .btn {
   gap: 0.5rem;
@@ -121,11 +121,11 @@
   display: grid;
   place-items: center;
   color: #dccfe3;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 .quiz-ring strong {
   color: #fff;
-  font-size: 1.5rem;
+  font-size: var(--text-subheading);
 }
 .lesson-quiz-form {
   display: grid;
@@ -153,15 +153,13 @@
   margin-bottom: 0.75rem;
   padding: 0;
   color: #190e32;
-  font-size: 1.02rem;
+  font-size: var(--text-ui);
   font-weight: 700;
 }
 .lesson-quiz-question legend span {
   color: #3c1076;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: var(--text-caption);
+  font-weight: 700;
 }
 .lesson-quiz-options {
   clear: both;
@@ -206,8 +204,8 @@
   border-radius: var(--radius-control);
   background: #f1eef3;
   color: #493a5c;
-  font-size: 0.82rem;
-  font-weight: 800;
+  font-size: var(--text-caption);
+  font-weight: 700;
 }
 .lesson-quiz-option:has(input:checked) .lesson-quiz-letter {
   background: #3c1076;
@@ -240,7 +238,7 @@
   border-radius: var(--radius-control);
   background: #f7f5f8;
   color: #493a5c;
-  font-size: 0.92rem;
+  font-size: var(--text-small);
 }
 .lesson-quiz-actions {
   position: sticky;
@@ -260,7 +258,7 @@
 }
 .lesson-quiz-actions span {
   color: #60516d;
-  font-size: 0.88rem;
+  font-size: var(--text-small);
   font-weight: 700;
 }
 @media (prefers-reduced-motion: reduce) {

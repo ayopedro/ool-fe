@@ -47,7 +47,7 @@ export function AnnouncementDetail() {
             <div className="announcement-detail-meta">
               {(announcement.date || announcement.time) && (
                 <p className="event-detail-date">
-                  <Clock size={18} aria-hidden="true" />
+                  <Clock size={20} aria-hidden="true" />
                   <span>
                     {announcement.date && (
                       <>
@@ -69,7 +69,7 @@ export function AnnouncementDetail() {
               )}
               {announcement.location && (
                 <p>
-                  <MapPin size={18} aria-hidden="true" />
+                  <MapPin size={20} aria-hidden="true" />
                   <span>
                     <span className="sr-only">Location: </span>
                     {announcement.location}

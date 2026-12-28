@@ -23,7 +23,7 @@
 }
 .admin-brand {
   color: #fff;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .admin-brand .brand-logo {
   width: 2.75rem;
@@ -44,7 +44,7 @@
 .admin-nav-section > p {
   padding: 0.5rem 0.75rem;
   color: #c7b7d1;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   font-weight: 700;
 }
 .admin-nav-section a,
@@ -56,7 +56,7 @@
   padding: 0.5rem 0.75rem;
   border-radius: var(--radius-badge);
   color: #dfd3e6;
-  font-size: 0.92rem;
+  font-size: var(--text-small);
   font-weight: 600;
 }
 .admin-nav-section a:hover,
@@ -83,7 +83,7 @@
   border-radius: var(--radius-badge);
   background: transparent;
   color: #dfd3e6;
-  font: 600 0.92rem var(--sans);
+  font: 600 var(--text-small) var(--sans);
   text-align: left;
   cursor: pointer;
 }
@@ -114,7 +114,7 @@
 .admin-website-link {
   min-height: 2.75rem;
   color: #c7b7d1;
-  font-size: 0.86rem;
+  font-size: var(--text-small);
 }
 .admin-menu-toggle {
   display: none;
@@ -132,7 +132,7 @@
   border-bottom: 1px solid var(--line);
   background: #fff;
   color: #6d6176;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .admin-topbar p span {
   padding: 0 0.5rem;
@@ -146,7 +146,7 @@
   border-radius: var(--radius-badge);
   background: #f0eaf3;
   color: #442e60;
-  font-size: 0.8rem;
+  font-size: var(--text-caption);
   font-weight: 700;
 }
 .admin-account-actions {
@@ -194,7 +194,7 @@
   border-radius: var(--radius-control);
   background: #fffaf0;
   color: #6b542b;
-  font-size: 0.88rem;
+  font-size: var(--text-small);
 }
 @media (max-width: 800px) {
   .admin-shell {
@@ -219,7 +219,7 @@
     border-radius: var(--radius-control);
     background: transparent;
     color: #fff;
-    font: 700 0.9rem var(--sans);
+    font: 700 var(--text-small) var(--sans);
     cursor: pointer;
   }
   .admin-navigation {

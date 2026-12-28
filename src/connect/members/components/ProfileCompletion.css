@@ -18,12 +18,12 @@
 }
 .profile-completion h2 {
   margin: 0 0 0.15rem;
-  font-size: 1.1rem;
+  font-size: var(--text-body);
 }
 .profile-completion-head p {
   margin: 0;
   color: #61516f;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .profile-completion-track {
   height: 0.375rem;
@@ -75,11 +75,11 @@
   gap: 0.1rem;
 }
 .profile-completion li strong {
-  font-size: 0.95rem;
+  font-size: var(--text-ui);
 }
 .profile-completion li small {
   color: #61516f;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 .profile-completion li.is-done strong {
   color: #8a7d96;

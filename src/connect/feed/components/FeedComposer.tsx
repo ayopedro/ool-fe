@@ -64,7 +64,7 @@ export function FeedComposer({
         )}
         <div className="member-feed-composer-footer">
           <p id="feed-post-help">
-            <Users size={14} aria-hidden="true" />
+            <Users size={16} aria-hidden="true" />
             Visible to signed-in members · type @ to mention someone
           </p>
           <button
@@ -72,7 +72,7 @@ export function FeedComposer({
             type="submit"
             disabled={unavailable || !draft.trim() || Boolean(busy)}
           >
-            <Send size={15} aria-hidden="true" />
+            <Send size={16} aria-hidden="true" />
             {busy === 'share' ? 'Sharing…' : 'Share post'}
           </button>
         </div>

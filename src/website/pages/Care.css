@@ -29,7 +29,7 @@
 }
 .care-options h2 {
   margin-bottom: 0.75rem;
-  font-size: 1.5rem;
+  font-size: var(--text-subheading);
 }
 .care-options p {
   margin-bottom: 1.25rem;
@@ -42,7 +42,7 @@
   padding-top: 0;
 }
 .care-note h2 {
-  font-size: 1.7rem;
+  font-size: var(--text-subheading);
   margin-bottom: 0.75rem;
 }
 .care-note p {

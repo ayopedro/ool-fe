@@ -125,7 +125,7 @@ export function Groups({ kind = 'groups' }: { kind?: DirectoryKind }) {
                         mine.items?.some((item) => item.pending && item.id === g.backendId) && (
                           <div className="group-card-action">
                             <span className="group-card-pending">
-                              <Clock size={14} aria-hidden="true" />
+                              <Clock size={16} aria-hidden="true" />
                               Request pending
                             </span>
                           </div>

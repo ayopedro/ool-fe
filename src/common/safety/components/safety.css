@@ -12,7 +12,7 @@
   color: var(--muted, #6b6475);
   cursor: pointer;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 .report-button:focus-visible {
   outline: 2px solid var(--gold);
@@ -125,7 +125,7 @@
 .report-meta {
   margin: 0;
   color: var(--muted, #6b6475);
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .report-actions {
   display: flex;

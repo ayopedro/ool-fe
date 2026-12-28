@@ -46,7 +46,7 @@ export function RoleList({
       ) : (
         <div className="access-empty">
           <span className="access-empty-icon" aria-hidden="true">
-            <ShieldCheck size={22} />
+            <ShieldCheck size={24} />
           </span>
           <h3>No roles yet</h3>
           <p>

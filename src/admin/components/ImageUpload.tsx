@@ -73,13 +73,13 @@ export function ImageUpload({
           <img src={value} alt="" onError={() => setBroken(value)} />
         ) : (
           <span className="image-upload-empty">
-            <ImagePlus size={22} aria-hidden="true" />
+            <ImagePlus size={24} aria-hidden="true" />
             {value ? 'The picture couldn’t be shown' : 'No picture yet'}
           </span>
         )}
         <div className="image-upload-actions">
           <label className={`btn btn-small${busy || disabled ? ' is-disabled' : ''}`}>
-            <ImagePlus size={15} aria-hidden="true" />
+            <ImagePlus size={16} aria-hidden="true" />
             {busy ? 'Uploading…' : value ? 'Change' : 'Upload a picture'}
             <input
               ref={input}
@@ -101,7 +101,7 @@ export function ImageUpload({
               disabled={busy || disabled}
               onClick={() => onChange('')}
             >
-              <Trash2 size={15} aria-hidden="true" />
+              <Trash2 size={16} aria-hidden="true" />
               Remove
             </button>
           )}

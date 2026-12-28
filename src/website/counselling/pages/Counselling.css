@@ -1,5 +1,5 @@
 .counselling-layout h2 {
-  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-size: var(--text-subheading);
   margin-bottom: 1rem;
 }
 .counselling-intro {
@@ -15,7 +15,7 @@
 }
 .counselling-hint {
   color: #554665;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
   font-weight: 400;
 }
 .counselling-staff > p {
@@ -45,7 +45,7 @@
 }
 .counselling-request-heading time {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .counselling-message {
   margin-top: 1rem;

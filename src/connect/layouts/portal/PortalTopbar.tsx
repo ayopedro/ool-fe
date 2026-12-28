@@ -80,7 +80,7 @@ export function PortalTopbar({ onNavigate }: { onNavigate: () => void }) {
             {user.profile?.photoUrl ? (
               <img className="member-topbar-photo" src={user.profile.photoUrl} alt="" />
             ) : (
-              <CircleUserRound size={21} aria-hidden="true" />
+              <CircleUserRound size={20} aria-hidden="true" />
             )}
           </NavLink>
         )}

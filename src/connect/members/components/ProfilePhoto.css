@@ -11,12 +11,12 @@
 }
 .profile-photo h2 {
   margin: 0 0 0.25rem;
-  font-size: 1.15rem;
+  font-size: var(--text-title);
 }
 .profile-photo p {
   margin: 0;
   color: #61516f;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .profile-photo > div {
   flex: 1 1 16rem;
@@ -30,7 +30,7 @@
   border-radius: 50%;
   background: #ece4f3;
   color: #3c1076;
-  font: 700 1.6rem var(--serif);
+  font: 700 var(--text-subheading) var(--serif);
 }
 .profile-photo-actions {
   display: flex;

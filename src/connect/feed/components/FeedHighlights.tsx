@@ -19,7 +19,7 @@ function CelebrationIcon({ type }: { type: Celebration['type'] }) {
       className={`feed-celebration-icon ${type === 'BIRTHDAY' ? 'birthday' : 'wedding'}`}
       aria-hidden="true"
     >
-      {type === 'BIRTHDAY' ? <Cake size={18} /> : <Heart size={18} />}
+      {type === 'BIRTHDAY' ? <Cake size={20} /> : <Heart size={20} />}
     </span>
   );
 }
@@ -49,7 +49,7 @@ export function FeedCelebrations({
     <section className="feed-panel feed-celebrations" aria-labelledby="feed-celebrations-title">
       <div className="feed-panel-heading">
         <h2 id="feed-celebrations-title">
-          <PartyPopper size={18} aria-hidden="true" />
+          <PartyPopper size={20} aria-hidden="true" />
           Celebrations
         </h2>
         <Link className="feed-panel-link" to="/portal/celebrations">
@@ -99,7 +99,7 @@ export function FeedCelebrations({
                           disabled
                           aria-label={`You’ve sent wishes to ${item.name}`}
                         >
-                          <Check size={14} aria-hidden="true" />
+                          <Check size={16} aria-hidden="true" />
                           Wishes sent
                         </button>
                       ) : (

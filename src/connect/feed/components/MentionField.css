@@ -40,7 +40,7 @@
   padding: 0.5rem 0.5rem;
   border-radius: var(--radius-badge);
   color: #281d3d;
-  font-size: 0.92rem;
+  font-size: var(--text-small);
   font-weight: 600;
   cursor: pointer;
 }
@@ -56,8 +56,8 @@
   border-radius: 50%;
   background: #ede4f2;
   color: #341168;
-  font-size: 0.75rem;
-  font-weight: 800;
+  font-size: var(--text-caption);
+  font-weight: 700;
 }
 .mention {
   text-decoration: none;

@@ -28,7 +28,7 @@ export function FeedEvents() {
     <section className="feed-panel feed-events" aria-labelledby="feed-events-title">
       <div className="feed-panel-heading">
         <h2 id="feed-events-title">
-          <CalendarDays size={18} aria-hidden="true" />
+          <CalendarDays size={20} aria-hidden="true" />
           Coming up
         </h2>
         <Link className="feed-panel-link" to="/portal/calendar">

@@ -93,9 +93,9 @@ export function ActivityFeed({
         return (
           <li key={item.id} className={kind.mark === 'fail' ? 'is-problem' : undefined}>
             <span className="activity-icon" aria-hidden="true">
-              <Icon size={18} />
+              <Icon size={20} />
               <span className={`activity-mark is-${kind.mark}`}>
-                <Mark size={11} strokeWidth={3} />
+                <Mark size={12} strokeWidth={3} />
               </span>
             </span>
             <div className="activity-body">

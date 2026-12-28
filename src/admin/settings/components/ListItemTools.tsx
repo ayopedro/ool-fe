@@ -13,7 +13,7 @@ export function ListItemTools({ index, count, removeLabel, onMove, onRemove }: P
   return (
     <div className="church-settings-account-tools">
       <button type="button" aria-label="Move up" disabled={index === 0} onClick={() => onMove(-1)}>
-        <ArrowUp size={15} aria-hidden="true" />
+        <ArrowUp size={16} aria-hidden="true" />
       </button>
       <button
         type="button"
@@ -21,10 +21,10 @@ export function ListItemTools({ index, count, removeLabel, onMove, onRemove }: P
         disabled={index === count - 1}
         onClick={() => onMove(1)}
       >
-        <ArrowDown size={15} aria-hidden="true" />
+        <ArrowDown size={16} aria-hidden="true" />
       </button>
       <button type="button" aria-label={removeLabel} className="is-danger" onClick={onRemove}>
-        <Trash2 size={15} aria-hidden="true" />
+        <Trash2 size={16} aria-hidden="true" />
       </button>
     </div>
   );

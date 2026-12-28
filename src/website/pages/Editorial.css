@@ -22,7 +22,7 @@
 }
 .editorial-entry h2 {
   margin: 0.5rem 0;
-  font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+  font-size: var(--text-subheading);
 }
 .editorial-entry h2 a:hover {
   color: var(--gold);
@@ -47,7 +47,7 @@
 }
 .devotional-source h2 {
   margin-bottom: 0.5rem;
-  font-size: 1.5rem;
+  font-size: var(--text-subheading);
 }
 .devotional-source .btn {
   flex-shrink: 0;
@@ -68,7 +68,7 @@
 }
 .editorial-summary {
   margin: 2rem 0;
-  font-size: 1.2rem;
+  font-size: var(--text-title);
   color: var(--muted);
 }
 .editorial-body {
@@ -89,7 +89,7 @@
 }
 .rich-article blockquote {
   text-indent: 0;
-  font-size: 1.3rem;
+  font-size: var(--text-title);
 }
 .rich-article h2,
 .rich-article h3,

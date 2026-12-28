@@ -10,7 +10,7 @@
 }
 .ask-head h1 {
   margin: 0.25rem 0 0.5rem;
-  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-size: var(--text-heading);
 }
 .ask-head p {
   color: var(--muted);
@@ -20,8 +20,8 @@
   align-items: center;
   gap: 0.5rem;
   color: var(--gold) !important;
-  font-size: 0.85rem;
-  font-weight: 800;
+  font-size: var(--text-small);
+  font-weight: 700;
 }
 .ask-body {
   display: grid;
@@ -48,7 +48,7 @@
 }
 .ask-sent h2 {
   margin: 0;
-  font-size: 1.3rem;
+  font-size: var(--text-title);
 }
 .ask-sent p {
   margin: 0;
@@ -64,7 +64,7 @@
 }
 .ask-audience legend {
   margin-bottom: 0.5rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 .ask-audience label {
   position: relative;
@@ -100,7 +100,7 @@
 }
 .ask-audience small {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   line-height: 1.35;
 }
 .ask-field {
@@ -119,8 +119,8 @@
 }
 .ask-optional {
   color: var(--muted);
-  font-size: 0.82rem;
-  font-weight: 500;
+  font-size: var(--text-caption);
+  font-weight: 400;
 }
 .ask-visitor {
   display: grid;
@@ -136,7 +136,7 @@
   gap: 0.25rem;
   margin: 0;
   color: var(--muted);
-  font-size: 0.88rem;
+  font-size: var(--text-small);
 }
 .ask-check {
   display: flex;
@@ -156,7 +156,7 @@
 }
 .ask-check small {
   color: var(--muted);
-  font-size: 0.86rem;
+  font-size: var(--text-small);
 }
 .ask-section {
   display: grid;
@@ -167,7 +167,7 @@
   align-items: center;
   gap: 0.5rem;
   margin: 0;
-  font-size: 1.35rem;
+  font-size: var(--text-title);
 }
 .ask-section-head {
   display: flex;
@@ -200,7 +200,7 @@
   align-items: center;
   gap: 0.25rem 0.75rem;
   color: var(--muted);
-  font-size: 0.82rem;
+  font-size: var(--text-caption);
   font-weight: 600;
 }
 .ask-meta > span {
@@ -221,8 +221,8 @@
 .ask-answer-label {
   margin: 0 0 0.25rem !important;
   color: #1b6b43;
-  font-size: 0.8rem;
-  font-weight: 800;
+  font-size: var(--text-caption);
+  font-weight: 700;
 }
 .ask-waiting {
   margin: 0;
@@ -278,7 +278,7 @@
   padding: 0 0.5rem;
   border-radius: var(--radius-round);
   background: rgb(0 0 0 / 0.08);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 .question-bank-list {
   display: grid;
@@ -315,15 +315,15 @@
 .question-bank-preview {
   overflow: hidden;
   color: #4f4260;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .question-status {
   padding: 0.1rem 0.5rem;
   border-radius: var(--radius-badge);
-  font-size: 0.72rem;
-  font-weight: 800;
+  font-size: var(--text-caption);
+  font-weight: 700;
 }
 .question-status.is-new {
   background: #fff3df;
@@ -346,7 +346,7 @@
   padding: 1rem 1rem;
   border-radius: var(--radius-control);
   background: #f8f5fb;
-  font-size: 1.02rem;
+  font-size: var(--text-ui);
   white-space: pre-line;
 }
 

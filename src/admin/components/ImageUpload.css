@@ -34,7 +34,7 @@
   padding: 0.5rem;
   background: #f1edf4;
   color: #766980;
-  font-size: 0.78rem;
+  font-size: var(--text-caption);
   font-weight: 600;
   text-align: center;
 }
@@ -59,7 +59,7 @@
 }
 .image-upload-hint {
   color: #6e6377;
-  font-size: 0.8rem;
+  font-size: var(--text-caption);
 }
 @media (max-width: 480px) {
   .image-upload-box {
@@ -72,13 +72,13 @@
   }
 }
 .image-upload .image-upload-label {
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .image-upload .image-upload-actions label.btn {
   display: inline-flex;
   margin: 0;
   color: #fff;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   font-weight: 700;
 }
 .image-upload .image-upload-actions .btn-ghost {

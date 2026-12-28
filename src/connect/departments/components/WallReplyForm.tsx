@@ -62,7 +62,7 @@ export function WallReplyForm({
         }}
       />
       <button type="submit" aria-label="Send reply" disabled={!draft.trim() || sending}>
-        <Send size={15} aria-hidden="true" />
+        <Send size={16} aria-hidden="true" />
       </button>
     </form>
   );

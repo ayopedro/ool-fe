@@ -23,19 +23,19 @@
   align-items: center;
   gap: 0.5rem;
   color: #decfe7;
-  font-size: 0.88rem;
+  font-size: var(--text-small);
   font-weight: 700;
   letter-spacing: 0.02em;
 }
 .portal-main .feed-greeting h1 {
   margin: 0.5rem 0 0.25rem;
   color: #fff;
-  font-size: clamp(1.9rem, 4vw, 2.6rem);
+  font-size: var(--text-heading);
 }
 .feed-greeting-text > p:last-child {
   max-width: 52ch;
   color: #e8dcef;
-  font-size: 1.02rem;
+  font-size: var(--text-ui);
 }
 .feed-quick-links {
   display: flex;
@@ -52,7 +52,7 @@
   border-radius: var(--radius-control);
   background: rgb(255 255 255 / 0.08);
   color: #fff;
-  font-size: 0.95rem;
+  font-size: var(--text-ui);
   font-weight: 700;
   transition: background 0.15s;
 }
@@ -136,7 +136,7 @@
   gap: 0.25rem;
   margin: 0;
   color: var(--feed-muted);
-  font-size: 0.82rem;
+  font-size: var(--text-caption);
 }
 .member-feed-composer-footer .btn {
   gap: 0.5rem;
@@ -144,7 +144,7 @@
 .member-feed-composer > .member-feed-composer-body > p {
   margin: 0;
   color: var(--feed-muted);
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .member-feed-composer a,
 .member-feed-actions a,
@@ -165,7 +165,7 @@
 /* Feed list */
 .portal-main .member-feed-updates h2 {
   margin: 0 0 0.75rem;
-  font: 700 1.1rem/1.3 var(--sans);
+  font: 700 var(--text-body)/1.3 var(--sans);
   letter-spacing: 0;
 }
 .member-feed-list {
@@ -200,7 +200,7 @@
   border-radius: 50%;
   background: #ede4f2;
   color: #341168;
-  font-weight: 800;
+  font-weight: 700;
 }
 .member-feed-meta {
   display: grid;
@@ -210,7 +210,7 @@
 }
 .member-feed-meta strong {
   color: var(--feed-ink);
-  font-size: 0.98rem;
+  font-size: var(--text-ui);
 }
 .member-feed-meta-line {
   display: flex;
@@ -218,7 +218,7 @@
   align-items: center;
   gap: 0.15rem 0.5rem;
   color: var(--feed-muted);
-  font-size: 0.8rem;
+  font-size: var(--text-caption);
 }
 .member-feed-meta-line > :last-child::before {
   content: '·';
@@ -246,7 +246,7 @@
 }
 .portal-main .member-feed-item h3 {
   margin: 1rem 0 0.25rem;
-  font: 700 1.05rem/1.35 var(--sans);
+  font: 700 var(--text-body)/1.35 var(--sans);
   letter-spacing: 0;
 }
 .member-feed-recipient {
@@ -278,7 +278,7 @@
   margin-top: 0.75rem;
   padding-top: 0.25rem;
   border-top: 1px solid var(--line-soft);
-  font-size: 0.88rem;
+  font-size: var(--text-small);
 }
 .member-feed-actions:empty {
   display: none;
@@ -289,7 +289,7 @@
   border: 0;
   background: none;
   color: var(--feed-accent);
-  font: 700 0.88rem var(--sans);
+  font: 700 var(--text-small) var(--sans);
   cursor: pointer;
 }
 .member-feed-confirm {
@@ -365,7 +365,7 @@
 }
 .portal-main .member-feed-state h3 {
   margin: 0 0 0.5rem;
-  font: 700 1.05rem var(--sans);
+  font: 700 var(--text-body) var(--sans);
   letter-spacing: 0;
 }
 .member-feed-state p {
@@ -381,7 +381,7 @@
   border-radius: var(--radius-control);
   background: #fff;
   color: var(--feed-accent);
-  font: 700 0.88rem var(--sans);
+  font: 700 var(--text-small) var(--sans);
   cursor: pointer;
 }
 .member-feed-more {
@@ -455,7 +455,7 @@
   align-items: center;
   gap: 0.5rem;
   margin: 0;
-  font: 700 1rem/1.3 var(--sans);
+  font: 700 var(--text-ui)/1.3 var(--sans);
   letter-spacing: 0;
 }
 .feed-panel-heading h2 svg {
@@ -463,24 +463,24 @@
 }
 .feed-panel-heading > span {
   color: var(--feed-muted);
-  font-size: 0.78rem;
+  font-size: var(--text-caption);
   font-weight: 700;
 }
 .portal-main .feed-panel-subheading {
   margin: 1rem 0 0.5rem;
   color: var(--feed-muted);
-  font: 700 0.85rem var(--sans);
+  font: 700 var(--text-small) var(--sans);
 }
 .feed-panel-muted {
   color: var(--feed-muted);
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .feed-panel-footnote {
   margin-top: 1rem;
   padding-top: 0.75rem;
   border-top: 1px solid var(--line-soft);
   color: var(--feed-muted);
-  font-size: 0.8rem;
+  font-size: var(--text-caption);
   line-height: 1.5;
 }
 .feed-celebration-today,
@@ -507,7 +507,7 @@
 .feed-celebration-today strong,
 .feed-celebration-list strong {
   color: var(--feed-ink);
-  font-size: 0.92rem;
+  font-size: var(--text-small);
 }
 /* Taller hit area for names without moving the line below. */
 .feed-celebration-list strong a {
@@ -518,7 +518,7 @@
 .feed-celebration-today span:not(.feed-celebration-icon),
 .feed-celebration-list li > div span {
   color: var(--feed-muted);
-  font-size: 0.8rem;
+  font-size: var(--text-caption);
 }
 .feed-celebration-today button {
   grid-column: 2;
@@ -529,7 +529,7 @@
   border-radius: var(--radius-control);
   background: #8a5a00;
   color: #fff;
-  font: 700 0.8rem var(--sans);
+  font: 700 var(--text-caption) var(--sans);
   cursor: pointer;
 }
 .feed-celebration-today button:hover {
@@ -543,7 +543,7 @@
 }
 .feed-celebration-list time {
   color: var(--feed-muted);
-  font-size: 0.78rem;
+  font-size: var(--text-caption);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -609,8 +609,8 @@
   min-height: 2.75rem;
   margin-block: -0.5rem;
   color: var(--feed-accent, #3c1076);
-  font-size: 0.8rem;
-  font-weight: 800;
+  font-size: var(--text-caption);
+  font-weight: 700;
   text-decoration: none;
 }
 .feed-panel-heading .feed-panel-link:hover {
@@ -656,7 +656,7 @@
   border: 0;
   background: none;
   color: var(--feed-accent, #3c1076);
-  font: 700 0.88rem var(--sans);
+  font: 700 var(--text-small) var(--sans);
 }
 .member-feed-see-more:hover {
   text-decoration: underline;
@@ -671,7 +671,7 @@
   box-shadow: none;
 }
 .app-modal .member-feed-post-detail .member-feed-text {
-  font-size: 1.02rem;
+  font-size: var(--text-ui);
 }
 /* The comment box stays at the bottom of the sheet; negative offsets cover the modal body's padding so nothing shows beneath it. */
 .app-modal .member-feed-post-detail .comment-form {
@@ -716,7 +716,7 @@
   border-bottom: 2px solid transparent;
   background: transparent;
   color: var(--feed-muted, #6a5c76);
-  font: 700 0.92rem var(--sans);
+  font: 700 var(--text-small) var(--sans);
   cursor: pointer;
 }
 .member-feed-tabs button[aria-pressed='true'] {
@@ -749,11 +749,11 @@
 }
 .own-celebration h2 {
   margin: 0 0 0.25rem;
-  font: 800 1.2rem/1.3 var(--sans);
+  font: 700 var(--text-title)/1.3 var(--sans);
 }
 .own-celebration p {
   margin: 0;
-  font-size: 0.93rem;
+  font-size: var(--text-small);
   line-height: 1.55;
 }
 .own-celebration-icon {
@@ -872,11 +872,11 @@
   justify-items: center;
   background: #f0e8f4;
   color: #3c1076;
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
   font-weight: 700;
 }
 .feed-events-date strong {
-  font: 700 1.15rem/1 var(--serif);
+  font: 700 var(--text-title)/1 var(--serif);
 }
 .feed-events-text {
   display: grid;
@@ -885,13 +885,13 @@
 .feed-events-text strong {
   overflow: hidden;
   color: #281d3d;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .feed-events-text small {
   color: #766980;
-  font-size: 0.78rem;
+  font-size: var(--text-caption);
 }
 .member-feed-image {
   display: block;
@@ -904,17 +904,17 @@
 }
 .member-feed-reaction-done {
   font-weight: 700;
-  font-size: 0.92rem;
+  font-size: var(--text-small);
 }
 .member-feed-actions .member-feed-reaction-trigger > span:not(.member-feed-reaction-done) {
-  font-size: 0.92rem;
+  font-size: var(--text-small);
 }
 .member-feed-reaction-summary {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   color: var(--feed-muted);
-  font-size: 0.88rem;
+  font-size: var(--text-small);
 }
 .member-feed-reaction-bubbles {
   display: inline-flex;
@@ -928,7 +928,7 @@
   border: 2px solid #fff;
   border-radius: 50%;
   background: #f2eef5;
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 .member-feed-reaction-bubbles span:first-child {
   margin-left: 0;

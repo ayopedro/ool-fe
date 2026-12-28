@@ -10,7 +10,7 @@
   max-width: 55ch;
   margin-top: 1rem;
   color: var(--muted);
-  font-size: 1.15rem;
+  font-size: var(--text-title);
 }
 .newsletter-form {
   display: grid;
@@ -21,7 +21,7 @@
 .newsletter-form > p,
 .newsletter-hint {
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: var(--text-ui);
   font-weight: 400;
 }
 .newsletter-form > .error {
@@ -37,7 +37,7 @@
   border-radius: var(--radius-control);
   background: #fff;
   color: var(--ink);
-  font: 400 1rem var(--sans);
+  font: 400 var(--text-ui) var(--sans);
 }
 .newsletter-form .btn {
   justify-self: start;
@@ -49,7 +49,7 @@
 }
 .newsletter-result h2 {
   margin-bottom: 0.5rem;
-  font-size: 1.5rem;
+  font-size: var(--text-subheading);
 }
 .newsletter-result p {
   max-width: 55ch;
@@ -61,7 +61,7 @@
   border: 0;
   background: none;
   color: #3c1076;
-  font: 700 1rem var(--sans);
+  font: 700 var(--text-ui) var(--sans);
   text-decoration: underline;
   cursor: pointer;
 }
@@ -82,7 +82,7 @@
 }
 .newsletter-preview h2 {
   margin: 0 0 0.5rem;
-  font-size: 1.5rem;
+  font-size: var(--text-subheading);
 }
 .newsletter-preview .rich-article {
   margin-top: 1rem;
@@ -113,7 +113,7 @@
 }
 .newsletter-campaign h2 {
   margin-bottom: 0.75rem;
-  font-size: 1.3rem;
+  font-size: var(--text-title);
 }
 .newsletter-campaign p {
   margin-bottom: 0.75rem;

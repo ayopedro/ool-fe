@@ -7,7 +7,7 @@
 }
 .team-helpers h2 {
   margin: 0 0 0.5rem;
-  font: 800 1.05rem var(--sans);
+  font: 700 var(--text-body) var(--sans);
   color: #1f0f3e;
 }
 .team-helpers-key {
@@ -15,10 +15,10 @@
   grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
   gap: 0.5rem 1rem;
   margin: 1rem 0;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 .team-helpers-key dt {
-  font-weight: 800;
+  font-weight: 700;
   color: #3c1076;
 }
 .team-helpers-key dd {
@@ -51,7 +51,7 @@
   align-items: center;
   gap: 0.25rem;
   min-height: 2.75rem;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
   cursor: pointer;
 }
 .team-helper-options input {

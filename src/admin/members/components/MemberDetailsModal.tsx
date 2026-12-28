@@ -46,13 +46,13 @@ export function MemberDetailsModal({ member, busy, onClose, onEdit, onEditDates 
           </Link>
           {onEditDates && (
             <button className="btn btn-small" type="button" disabled={busy} onClick={onEditDates}>
-              <CalendarDays size={15} aria-hidden="true" />
+              <CalendarDays size={16} aria-hidden="true" />
               Correct dates
             </button>
           )}
           {onEdit && (
             <button className="btn btn-small" type="button" disabled={busy} onClick={onEdit}>
-              <Pencil size={15} aria-hidden="true" />
+              <Pencil size={16} aria-hidden="true" />
               Edit
             </button>
           )}

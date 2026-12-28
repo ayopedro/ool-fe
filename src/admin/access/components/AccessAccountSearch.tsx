@@ -66,7 +66,7 @@ export function AccessAccountSearch({
       >
         <label className="access-search-field">
           <span className="sr-only">Search accounts by name or email</span>
-          <Search size={18} aria-hidden="true" />
+          <Search size={20} aria-hidden="true" />
           <input
             type="search"
             maxLength={100}
@@ -118,7 +118,7 @@ export function AccessAccountSearch({
                         : account.role}
                     </span>
                   )}
-                  <ChevronRight size={18} aria-hidden="true" />
+                  <ChevronRight size={20} aria-hidden="true" />
                 </button>
               </li>
             ))}

@@ -25,13 +25,13 @@
 }
 .daily-verse h2,
 .daily-actions h2 {
-  font-size: clamp(1.8rem, 3vw, 2.8rem);
+  font-size: var(--text-heading);
 }
 .daily-verse blockquote {
   background: none;
   padding: 0;
   border-radius: 0;
-  font-size: clamp(1.3rem, 2vw, 1.8rem);
+  font-size: var(--text-subheading);
 }
 .daily-verse blockquote::before {
   display: none;

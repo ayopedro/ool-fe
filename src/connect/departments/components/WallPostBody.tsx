@@ -50,7 +50,7 @@ export function PostBody({
           disabled={busy === post.id}
           onClick={() => onDelete(post)}
         >
-          <Trash2 size={15} aria-hidden="true" />
+          <Trash2 size={16} aria-hidden="true" />
         </button>
       )}
     </>

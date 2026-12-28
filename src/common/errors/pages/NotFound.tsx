@@ -23,16 +23,16 @@ export function NotFound() {
       </figure>
       <div className="not-found-actions">
         <Link className="btn" to="/">
-          <House size={18} aria-hidden="true" />
+          <House size={20} aria-hidden="true" />
           Return to the website
         </Link>
         <button className="btn btn-ghost" type="button" onClick={() => navigate(-1)}>
-          <ArrowLeft size={18} aria-hidden="true" />
+          <ArrowLeft size={20} aria-hidden="true" />
           Go back
         </button>
       </div>
       <p className="not-found-help">
-        <MapPin size={15} aria-hidden="true" />
+        <MapPin size={16} aria-hidden="true" />
         Looking for us in person? <Link to="/visit">Plan your visit</Link>
       </p>
     </ErrorShell>

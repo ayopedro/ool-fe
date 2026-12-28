@@ -78,7 +78,7 @@
   max-width: 28rem;
   margin-top: 0.2rem;
   color: #72647c;
-  font-size: 0.82rem;
+  font-size: var(--text-caption);
   font-weight: 400;
   overflow-wrap: anywhere;
 }

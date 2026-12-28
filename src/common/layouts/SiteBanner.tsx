@@ -29,7 +29,7 @@ export function SiteBanner() {
   return (
     <div className={`site-banner is-${banner.tone}`} role="region" aria-label="Church announcement">
       <span className="site-banner-icon" aria-hidden="true">
-        <Icon size={18} />
+        <Icon size={20} />
       </span>
       <p>{banner.message}</p>
       {banner.linkUrl &&

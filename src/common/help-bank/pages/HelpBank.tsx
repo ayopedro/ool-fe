@@ -68,7 +68,7 @@ export function HelpBank() {
 
         <aside className="help-bank-care">
           <span aria-hidden="true">
-            <HandHeart size={26} />
+            <HandHeart size={24} />
           </span>
           <div>
             <h2>Need a helping hand?</h2>

@@ -92,3 +92,70 @@ test('lines come from the line tokens', () => {
     .map(({ where, property, value }) => `${where} { ${property}: ${value} }`);
   assert.deepEqual(off, [], 'Use --line-soft, --line, --line-strong or --line-input');
 });
+
+test('text sizes come from the type scale', () => {
+  const allowed = /^(var\(--text-[a-z]+\)|inherit|[\d.]+em|100%|smaller|larger)( !important)?$/;
+  const off = [];
+  for (const { where, property, value } of all) {
+    // The homepage hero wordmark is the brand's one oversized headline.
+    if (where.endsWith(' .hero h1')) continue;
+    if (property === 'font-size' && !allowed.test(value)) off.push(`${where} { ${value} }`);
+    if (property === 'font') {
+      const size = /^(?:\d00\s+)?(\S+?)(?:\s*\/|\s)/.exec(value)?.[1];
+      if (size && /^[\d.]+(rem|px)$/.test(size)) off.push(`${where} { font: ${value} }`);
+    }
+  }
+  assert.deepEqual(
+    off,
+    [],
+    'Use --text-caption, -small, -ui, -body, -title, -subheading, -heading or -display',
+  );
+});
+
+test('three weights: 400, 600 and 700', () => {
+  const off = all
+    .filter(({ property, value }) =>
+      property === 'font-weight'
+        ? !/^(400|600|700|normal|bold|inherit)$/.test(value)
+        : property === 'font' &&
+          /^(?:italic\s+)?(\d00)\s/.test(value) &&
+          !/^(?:italic\s+)?(400|600|700)\s/.test(value),
+    )
+    .map(({ where, property, value }) => `${where} { ${property}: ${value} }`);
+  assert.deepEqual(off, []);
+});
+
+test('labels are sentence case', () => {
+  const off = all
+    .filter(({ property, value }) => property === 'text-transform' && value === 'uppercase')
+    .map(({ where }) => where);
+  assert.deepEqual(off, []);
+});
+
+function sourceFiles(dir) {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) return sourceFiles(path);
+    return name.endsWith('.tsx') ? [path] : [];
+  });
+}
+
+test('icons come in three sizes with one line', () => {
+  // 16 beside small text and in badges, 20 in buttons and navigation, 24 for
+  // feature icons. A 12px mark inside a tiny status circle keeps stroke 3,
+  // which draws the same visible line as a 20px icon.
+  const off = [];
+  for (const file of sourceFiles(root)) {
+    const source = readFileSync(file, 'utf8');
+    if (!source.includes("'lucide-react'")) continue;
+    for (const match of source.matchAll(
+      /<[A-Z]\w*[^>]*?\bsize=\{(\d+)\}[^>]*>|\{ size: (\d+)\b[^}]*\}/g,
+    )) {
+      const size = Number(match[1] ?? match[2]);
+      const mark = size === 12 && match[0].includes('strokeWidth={3}');
+      if (![16, 20, 24].includes(size) && !mark) off.push(`${relative(root, file)}: ${match[0]}`);
+      if (/strokeWidth/.test(match[0]) && !mark) off.push(`${relative(root, file)}: ${match[0]}`);
+    }
+  }
+  assert.deepEqual(off, []);
+});

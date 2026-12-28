@@ -14,7 +14,7 @@ export function LoginFields({ register, errors }: Props) {
       <label>
         Email address
         <span className="auth-input">
-          <Mail size={18} aria-hidden="true" />
+          <Mail size={20} aria-hidden="true" />
           <input
             {...register('email')}
             type="email"
@@ -31,7 +31,7 @@ export function LoginFields({ register, errors }: Props) {
       <label>
         Password
         <span className="auth-input">
-          <LockKeyhole size={18} aria-hidden="true" />
+          <LockKeyhole size={20} aria-hidden="true" />
           <input
             {...register('password')}
             type={showPassword ? 'text' : 'password'}
@@ -50,9 +50,9 @@ export function LoginFields({ register, errors }: Props) {
             onClick={() => setShowPassword((value) => !value)}
           >
             {showPassword ? (
-              <EyeOff size={18} aria-hidden="true" />
+              <EyeOff size={20} aria-hidden="true" />
             ) : (
-              <Eye size={18} aria-hidden="true" />
+              <Eye size={20} aria-hidden="true" />
             )}
           </button>
         </span>

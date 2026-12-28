@@ -25,7 +25,7 @@ export function CopyDetail({ label, value }: { label: string; value: string }) {
               .catch(() => undefined);
           }}
         >
-          {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+          {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
           <span className="sr-only">{copied ? 'Copied' : ''}</span>
         </button>
       </dd>

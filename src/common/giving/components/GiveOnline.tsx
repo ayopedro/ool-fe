@@ -124,7 +124,7 @@ export function GiveOnline({
         </div>
       )}
       <button className="give-online-button" type="submit" disabled={busy || !pence}>
-        <CreditCard size={19} aria-hidden="true" />
+        <CreditCard size={20} aria-hidden="true" />
         {busy
           ? 'Opening secure payment…'
           : pence
@@ -132,7 +132,7 @@ export function GiveOnline({
             : 'Enter an amount'}
       </button>
       <p className="give-online-note">
-        <Lock size={13} aria-hidden="true" /> Secure payment by card, Apple Pay or Google Pay. Card
+        <Lock size={16} aria-hidden="true" /> Secure payment by card, Apple Pay or Google Pay. Card
         details never touch our website.
       </p>
     </form>

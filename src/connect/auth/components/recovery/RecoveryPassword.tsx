@@ -17,7 +17,7 @@ export function RecoveryPassword({ recovery }: { recovery: RecoveryState }) {
       <label>
         New password
         <span className="auth-input">
-          <LockKeyhole size={18} aria-hidden="true" />
+          <LockKeyhole size={20} aria-hidden="true" />
           <input
             {...register('password')}
             aria-invalid={Boolean(errors.password)}

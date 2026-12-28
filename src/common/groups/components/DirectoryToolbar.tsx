@@ -27,7 +27,7 @@ export function DirectoryToolbar({
     <div className="directory-toolbar">
       <label className="directory-search">
         <span className="sr-only">Search {kind}</span>
-        <Search size={18} aria-hidden="true" />
+        <Search size={20} aria-hidden="true" />
         <input
           type="search"
           value={query}

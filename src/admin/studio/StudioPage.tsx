@@ -56,13 +56,13 @@ function StudioBar() {
       <span className="studio-bar-links">
         {user && (
           <Link to="/portal" aria-label="Oasis Connect" title="Oasis Connect">
-            <Users size={15} aria-hidden="true" />
+            <Users size={16} aria-hidden="true" />
             <span>Oasis Connect</span>
           </Link>
         )}
         {workspace && (
           <Link to={workspace} aria-label="Church workspace" title="Church workspace">
-            <LayoutDashboard size={15} aria-hidden="true" />
+            <LayoutDashboard size={16} aria-hidden="true" />
             <span>Church workspace</span>
           </Link>
         )}

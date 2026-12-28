@@ -12,7 +12,7 @@
 }
 .admin-groups .cms-row h2 {
   margin: 0 0 0.25rem;
-  font-size: 1.1rem;
+  font-size: var(--text-body);
   overflow-wrap: anywhere;
 }
 .admin-groups .cms-row p {
@@ -24,7 +24,7 @@
   border-radius: var(--radius-control);
 }
 .admin-group-members h2 {
-  font-size: 1.25rem;
+  font-size: var(--text-title);
   overflow-wrap: anywhere;
 }
 .admin-group-members section {
@@ -32,7 +32,7 @@
 }
 .admin-group-members h3 {
   margin-bottom: 0.5rem;
-  font-size: 1.05rem;
+  font-size: var(--text-body);
 }
 .admin-group-search {
   display: flex;
@@ -50,7 +50,7 @@
   border-collapse: collapse;
   table-layout: fixed;
   text-align: left;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .admin-group-table th,
 .admin-group-table td {
@@ -61,7 +61,7 @@
 .admin-group-table thead th {
   background: #f9f8fa;
   color: #72647c;
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 .admin-group-table tbody th {
   color: #2b1f40;
@@ -115,7 +115,7 @@
   float: left;
   margin-right: 0.5rem;
   padding: 0;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   font-weight: 700;
 }
 .group-gender label {

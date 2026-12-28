@@ -11,7 +11,7 @@
 .repeat-fields-hint {
   margin: 0;
   color: #6e6377;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 .repeat-fields-row {
   display: grid;
@@ -22,12 +22,12 @@
   display: grid;
   gap: 0.25rem;
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .repeat-fields-row label > span:not(.repeat-fields-skip) {
   color: #867a8d;
-  font-size: 0.78rem;
-  font-weight: 500;
+  font-size: var(--text-caption);
+  font-weight: 400;
 }
 .repeat-fields-skip {
   display: flex;
@@ -53,7 +53,7 @@
   border-radius: var(--radius-badge);
   background: #f3ecf8;
   color: #3c1076;
-  font-size: 0.82rem;
+  font-size: var(--text-caption);
   font-weight: 700;
 }
 .repeat-fields-skipped button {

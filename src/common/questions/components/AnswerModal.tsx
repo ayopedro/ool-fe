@@ -79,12 +79,12 @@ export function AnswerModal({
           >
             {question.status === 'ARCHIVED' ? (
               <>
-                <ArchiveRestore size={15} aria-hidden="true" />
+                <ArchiveRestore size={16} aria-hidden="true" />
                 Bring back
               </>
             ) : (
               <>
-                <Archive size={15} aria-hidden="true" />
+                <Archive size={16} aria-hidden="true" />
                 Archive
               </>
             )}
@@ -126,7 +126,7 @@ export function AnswerModal({
               );
             }}
           >
-            <Send size={15} aria-hidden="true" />
+            <Send size={16} aria-hidden="true" />
             {busy ? 'Saving…' : question.answer ? 'Update answer' : 'Send answer'}
           </button>
         </>
@@ -136,7 +136,7 @@ export function AnswerModal({
         <blockquote className="answer-question">{question.question}</blockquote>
         {question.asker.email && (
           <p className="ask-note">
-            <Mail size={14} aria-hidden="true" /> {question.asker.email}
+            <Mail size={16} aria-hidden="true" /> {question.asker.email}
           </p>
         )}
         <label className="ask-field">

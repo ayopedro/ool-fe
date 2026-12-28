@@ -48,7 +48,7 @@ export function ReportButton({
         title={label}
         onClick={() => setOpen(true)}
       >
-        <Flag size={15} aria-hidden="true" />
+        <Flag size={16} aria-hidden="true" />
         {kind === 'MEMBER' && <span>Report</span>}
       </button>
       {open && (

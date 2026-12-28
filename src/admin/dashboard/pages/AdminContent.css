@@ -23,7 +23,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-badge);
   padding: 0.5rem 0.75rem;
-  font: 500 0.9rem var(--sans);
+  font: 400 var(--text-small) var(--sans);
   cursor: pointer;
 }
 .cms-sections button[aria-current] {
@@ -51,7 +51,7 @@
 .cms-header h2,
 .cms-editor h2 {
   margin: 0;
-  font: 600 1.4rem var(--sans);
+  font: 600 var(--text-title) var(--sans);
 }
 .cms-status {
   min-height: 1.6rem;

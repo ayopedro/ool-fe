@@ -17,7 +17,7 @@ export function NewcomerRow({ person, onOpen }: { person: Newcomer; onOpen: () =
             {person.name}
             {person.wantsVisit && (
               <span className="new-members-flag">
-                <HandHeart size={13} aria-hidden="true" />
+                <HandHeart size={16} aria-hidden="true" />
                 Wants a call or visit
               </span>
             )}

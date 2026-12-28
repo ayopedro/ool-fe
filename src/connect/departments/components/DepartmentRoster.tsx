@@ -44,7 +44,7 @@ export function DepartmentRoster({
     <section className="dept-roster" ref={section} aria-labelledby="dept-roster-title">
       <div className="dept-roster-head">
         <h2 id="dept-roster-title">
-          <ClipboardList size={18} aria-hidden="true" />
+          <ClipboardList size={20} aria-hidden="true" />
           {team.kind === 'fellowships' ? 'Hosting rota' : 'Rota'}
         </h2>
         <div className="dept-roster-month">

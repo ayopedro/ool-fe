@@ -48,7 +48,7 @@ export function BibleCopyright({
           title="Copyright and licence"
           onClick={() => setOpen(!open)}
         >
-          <Info size={14} aria-hidden="true" />
+          <Info size={16} aria-hidden="true" />
           <span className="sr-only">Copyright and licence for {version.title}</span>
         </button>
         <span id={id} className="bible-licence-text" role="note" hidden={!open}>

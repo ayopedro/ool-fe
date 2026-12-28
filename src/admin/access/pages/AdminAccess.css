@@ -31,7 +31,7 @@
 }
 .portal-main .access-section-heading h2 {
   margin: 0;
-  font: 700 1.1rem/1.3 var(--sans);
+  font: 700 var(--text-body)/1.3 var(--sans);
   letter-spacing: 0;
 }
 .access-count {
@@ -43,7 +43,7 @@
   border-radius: var(--radius-round);
   background: var(--access-soft);
   color: var(--access-accent);
-  font-size: 0.8rem;
+  font-size: var(--text-caption);
   font-weight: 700;
 }
 
@@ -90,13 +90,13 @@
 }
 .portal-main .access-empty h3 {
   margin: 0.5rem 0 0;
-  font: 700 1.05rem var(--sans);
+  font: 700 var(--text-body) var(--sans);
   letter-spacing: 0;
 }
 .access-empty p {
   max-width: 40ch;
   color: #6e6377;
-  font-size: 0.92rem;
+  font-size: var(--text-small);
 }
 .access-empty .btn {
   margin-top: 0.75rem;
@@ -109,7 +109,7 @@
   border: 0;
   background: none;
   color: #3c1076;
-  font: 700 0.85rem var(--sans);
+  font: 700 var(--text-small) var(--sans);
   cursor: pointer;
 }
 .access-link-button:hover {
@@ -117,19 +117,19 @@
 }
 .access-muted {
   color: #6e6377;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   font-weight: 400;
 }
 .access-optional {
   color: #958a9b;
-  font-size: 0.78rem;
+  font-size: var(--text-caption);
   font-weight: 600;
 }
 .access-footer-note {
   margin-right: auto;
   align-self: center;
   color: #6e6377;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 
 /* Forms inside modals */
@@ -146,7 +146,7 @@
   padding: 0.75rem 1rem;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-control);
-  font: 400 1rem var(--sans);
+  font: 400 var(--text-ui) var(--sans);
   resize: vertical;
 }
 .access-form fieldset {
@@ -157,7 +157,7 @@
 .access-form legend {
   margin-bottom: 0.75rem;
   padding: 0;
-  font-size: 0.95rem;
+  font-size: var(--text-ui);
   font-weight: 700;
 }
 
@@ -182,11 +182,11 @@
   align-items: center;
   gap: 0.5rem;
   margin-bottom: 0.75rem;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .access-permission-group-heading .access-link-button {
   margin-left: auto;
-  font-size: 0.8rem;
+  font-size: var(--text-caption);
 }
 .access-scope-list {
   display: grid;
@@ -266,12 +266,12 @@
   align-items: center;
   gap: 0.5rem;
   color: #2b1f40;
-  font-size: 0.86rem;
+  font-size: var(--text-small);
   font-weight: 700;
 }
 .access-scope-description {
   color: #6e6377;
-  font-size: 0.78rem;
+  font-size: var(--text-caption);
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -283,7 +283,7 @@
   border-radius: var(--radius-badge);
   background: #fff3df;
   color: #8a5a00;
-  font-size: 0.68rem;
+  font-size: var(--text-caption);
   font-weight: 700;
 }
 
@@ -314,11 +314,11 @@
 .access-filter input {
   min-height: 2.5rem;
   padding-block: 0.5rem;
-  font-size: 0.92rem;
+  font-size: var(--text-small);
 }
 .access-search-status {
   color: #6e6377;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .access-account-list {
   display: grid;
@@ -363,13 +363,13 @@
   border-radius: 50%;
   background: #e7dcee;
   color: #35185f;
-  font-size: 0.85rem;
-  font-weight: 800;
+  font-size: var(--text-small);
+  font-weight: 700;
 }
 .access-avatar.large {
   width: 3rem;
   height: 3rem;
-  font-size: 1rem;
+  font-size: var(--text-ui);
 }
 .access-account-text {
   display: grid;
@@ -378,12 +378,12 @@
   gap: 0.1rem;
 }
 .access-account-text strong {
-  font-size: 0.95rem;
+  font-size: var(--text-ui);
   overflow-wrap: anywhere;
 }
 .access-account-text > span:not(.access-badges) {
   color: #6e6377;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   overflow-wrap: anywhere;
 }
 .access-pagination {
@@ -392,7 +392,7 @@
   justify-content: space-between;
   gap: 1rem;
   color: #6e6377;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 .access-pagination .admin-outline-button {
   gap: 0.25rem;
@@ -431,7 +431,7 @@
   border-radius: var(--radius-badge);
   background: #fff;
   color: #493a5c;
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
   font-weight: 700;
 }
 .access-badge.admin {
@@ -500,11 +500,11 @@
   gap: 0.15rem;
 }
 .access-option strong {
-  font-size: 0.92rem;
+  font-size: var(--text-small);
 }
 .access-option small {
   color: #6e6377;
-  font-size: 0.82rem;
+  font-size: var(--text-caption);
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -517,7 +517,7 @@
   border-radius: var(--radius-round);
   background: var(--access-soft, #f3eef6);
   color: #3c1076;
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
   font-weight: 700;
 }
 
@@ -539,8 +539,8 @@
 .access-search-caption {
   margin: 0.25rem 0 -0.25rem;
   color: #6e6377;
-  font-size: 0.85rem;
-  font-weight: 800;
+  font-size: var(--text-small);
+  font-weight: 700;
 }
 .access-account-list {
   max-height: min(22rem, 50vh);
@@ -637,7 +637,7 @@
 }
 .portal-main .access-role-title h3 {
   margin: 0;
-  font: 700 1.1rem/1.3 var(--sans);
+  font: 700 var(--text-body)/1.3 var(--sans);
   letter-spacing: 0;
   overflow-wrap: anywhere;
 }
@@ -649,12 +649,12 @@
   border-radius: var(--radius-badge);
   background: #fbeef0;
   color: #a62232;
-  font-size: 0.72rem;
-  font-weight: 800;
+  font-size: var(--text-caption);
+  font-weight: 700;
 }
 .access-role-description {
   color: #60516d;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -676,7 +676,7 @@
 }
 .access-role-meta {
   color: #6e6377;
-  font-size: 0.8rem;
+  font-size: var(--text-caption);
 }
 .access-role-meta strong {
   color: #281d3d;
@@ -699,7 +699,7 @@
   border-radius: var(--radius-badge);
   background: #faf8fb;
   color: #382b4c;
-  font-size: 0.78rem;
+  font-size: var(--text-caption);
   font-weight: 700;
 }
 .access-role-chips li span {
@@ -711,14 +711,14 @@
   border-radius: var(--radius-badge);
   background: #fff;
   color: #60516d;
-  font-size: 0.7rem;
+  font-size: var(--text-caption);
 }
 .access-role-empty {
   margin-top: auto;
   padding-top: 0.75rem;
   border-top: 1px solid var(--line-soft);
   color: #6e6377;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 @media (prefers-reduced-motion: reduce) {
   .access-role-card,
@@ -738,7 +738,7 @@
 .app-modal .access-role-view h3 {
   margin: 0 0 0.5rem;
   color: #6e6377;
-  font: 800 0.85rem var(--sans);
+  font: 700 var(--text-small) var(--sans);
 }
 .access-role-view ul {
   display: grid;
@@ -761,11 +761,11 @@
   align-items: center;
   gap: 0.5rem;
   color: #281d3d;
-  font-size: 0.92rem;
+  font-size: var(--text-small);
 }
 .access-role-view li > span:last-child {
   color: #6e6377;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 .access-role-view li .access-role-flag {
   width: fit-content;
@@ -839,28 +839,28 @@
   grid-area: count;
   justify-self: end;
   color: #1c162b;
-  font: 800 2rem/1 var(--sans);
+  font: 700 var(--text-subheading)/1 var(--sans);
   font-variant-numeric: tabular-nums;
 }
 .access-account-card-label {
   grid-area: label;
   margin-top: 0.5rem;
   color: #1c162b;
-  font-weight: 800;
-  font-size: 1.05rem;
+  font-weight: 700;
+  font-size: var(--text-body);
 }
 .access-account-card-text {
   grid-area: text;
   align-self: start;
   color: #6b5d78;
-  font-size: 0.88rem;
+  font-size: var(--text-small);
   line-height: 1.45;
 }
 .access-account-card-more {
   grid-area: more;
   margin-top: 0.25rem;
   color: var(--card-accent);
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   font-weight: 700;
 }
 .access-account-table .access-account-person {
@@ -877,8 +877,8 @@
   border-radius: 50%;
   background: #efe7f6;
   color: #3c1076;
-  font-size: 0.75rem;
-  font-weight: 800;
+  font-size: var(--text-caption);
+  font-weight: 700;
 }
 .access-account-pages {
   display: flex;
@@ -887,7 +887,7 @@
   justify-content: space-between;
   gap: 0.75rem;
   color: #6e6377;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 @media (prefers-reduced-motion: reduce) {
   .access-account-card {
@@ -926,7 +926,7 @@
 .access-account-matches {
   margin: -0.5rem 0 0.75rem;
   color: #6b5d78;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 .access-account-email {
   color: #6b5d78;

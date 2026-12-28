@@ -66,7 +66,7 @@ export function ResultsModal({ id, onClose }: { id: string; onClose: () => void 
             disabled={!results?.entries.length}
             onClick={download}
           >
-            <Download size={15} aria-hidden="true" />
+            <Download size={16} aria-hidden="true" />
             Download CSV
           </button>
         </>

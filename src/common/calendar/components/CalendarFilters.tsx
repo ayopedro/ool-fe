@@ -24,7 +24,7 @@ export function CalendarFilters({ calendar }: { calendar: ChurchCalendarState })
           onClick={() => calendar.toggle(key)}
         >
           <span className="calendar-swatch" aria-hidden="true">
-            <Icon size={13} />
+            <Icon size={16} />
           </span>
           {label}
           {counts.get(key) ? <span className="calendar-count">{counts.get(key)}</span> : null}

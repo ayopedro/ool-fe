@@ -147,7 +147,7 @@ export function PrayerForm({
         </p>
       )}
       <button className="btn" type="submit" disabled={busy}>
-        <Send size={17} aria-hidden="true" />
+        <Send size={16} aria-hidden="true" />
         {busy ? 'Sending…' : 'Send prayer request'}
       </button>
       <p className="prayer-hint">

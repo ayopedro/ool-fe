@@ -142,7 +142,7 @@ export function QuestionBank({
                         <span>{when(item.createdAt)}</span>
                         {item.published && (
                           <span>
-                            <Globe size={12} aria-hidden="true" />
+                            <Globe size={16} aria-hidden="true" />
                             Published
                           </span>
                         )}

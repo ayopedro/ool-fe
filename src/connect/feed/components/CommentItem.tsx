@@ -57,7 +57,7 @@ export function CommentItem({ comment, deleting, onChange, onBlocked, onDelete }
           disabled={deleting}
           onClick={onDelete}
         >
-          <Trash2 size={15} aria-hidden="true" />
+          <Trash2 size={16} aria-hidden="true" />
         </button>
       )}
     </li>

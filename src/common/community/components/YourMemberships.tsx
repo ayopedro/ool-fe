@@ -73,14 +73,14 @@ export function YourMemberships({
                   <strong>{item.name}</strong>
                   {item.pending ? (
                     <span className="your-memberships-pending">
-                      <Clock size={13} aria-hidden="true" />
+                      <Clock size={16} aria-hidden="true" />
                       Request pending
                     </span>
                   ) : (
                     item.subtitle && <span>{item.subtitle}</span>
                   )}
                 </span>
-                <ArrowRight size={17} aria-hidden="true" />
+                <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </li>
           ))}

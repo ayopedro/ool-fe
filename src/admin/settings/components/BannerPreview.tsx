@@ -11,7 +11,7 @@ export function BannerPreview({ form }: { form: ChurchSettings }) {
       <p className="church-settings-hint">Preview</p>
       <div className={`site-banner is-${form.bannerTone}`}>
         <span className="site-banner-icon" aria-hidden="true">
-          <Icon size={18} />
+          <Icon size={20} />
         </span>
         <p>{form.bannerMessage}</p>
         {form.bannerLinkUrl && (

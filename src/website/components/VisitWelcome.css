@@ -15,7 +15,7 @@
   max-width: 38ch;
   margin-bottom: 1.5rem;
   color: #554665;
-  font-size: 1.15rem;
+  font-size: var(--text-title);
 }
 .visit-questions {
   border-top: 1px solid var(--line);

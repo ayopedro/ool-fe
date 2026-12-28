@@ -37,7 +37,7 @@ export function WelcomeTabs({
             onClick={() => onPick(tab.id)}
           >
             <span className="welcome-tab-number" aria-hidden="true">
-              {done ? <Check size={14} strokeWidth={3} /> : index + 1}
+              {done ? <Check size={12} strokeWidth={3} /> : index + 1}
             </span>
             {tab.label}
           </button>

@@ -38,12 +38,12 @@ export function MemberSelectOption({
       ) : (
         <>
           <span className="member-select-avatar is-none" aria-hidden="true">
-            <UserX size={14} />
+            <UserX size={16} />
           </span>
           <span>{clearLabel}</span>
         </>
       )}
-      {selected && <Check size={15} aria-hidden="true" className="member-select-tick" />}
+      {selected && <Check size={16} aria-hidden="true" className="member-select-tick" />}
     </li>
   );
 }

@@ -30,12 +30,12 @@
 }
 .portal-main .profile-panel h2 {
   margin: 0;
-  font: 700 1.15rem var(--sans);
+  font: 700 var(--text-title) var(--sans);
 }
 .profile-panel p,
 .profile-panel label span {
   color: #61516f;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .profile-panel label .form-field-error {
   color: #a62232;
@@ -63,7 +63,7 @@
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-control);
   color: var(--ink);
-  font: 400 1rem var(--sans);
+  font: 400 var(--text-ui) var(--sans);
 }
 .profile-example-button {
   justify-self: start;
@@ -71,7 +71,7 @@
   border: 0;
   background: transparent;
   color: #3c1076;
-  font: 700 0.9rem var(--sans);
+  font: 700 var(--text-small) var(--sans);
   text-decoration: underline;
   text-underline-offset: 0.2em;
   cursor: pointer;
@@ -94,11 +94,11 @@
 }
 .profile-option strong {
   color: #2b1f40;
-  font-size: 0.95rem;
+  font-size: var(--text-ui);
 }
 .profile-option small {
   color: #61516f;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   font-weight: 400;
 }
 .profile-panel .profile-option input {
@@ -136,7 +136,7 @@
   border-radius: var(--radius-badge);
   background: #f9f7fa;
   color: #60516d;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
   cursor: not-allowed;
 }
 .profile-photo-label input {
@@ -204,11 +204,11 @@
 }
 .profile-accordion-title strong {
   color: #281d3d;
-  font-size: 1.02rem;
+  font-size: var(--text-ui);
 }
 .profile-panel .profile-accordion-title small {
   color: #6e6377;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 .profile-accordion-chevron {
   flex-shrink: 0;
@@ -268,5 +268,5 @@
 }
 .profile-fixed-field small {
   color: #61516f;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }

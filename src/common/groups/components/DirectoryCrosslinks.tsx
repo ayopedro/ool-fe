@@ -16,36 +16,36 @@ export function DirectoryCrosslinks({
       {departments ? (
         <Link to={portalPath('/groups')} className="directory-crosslink">
           <span aria-hidden="true">
-            <Users size={22} />
+            <Users size={24} />
           </span>
           <span>
             <p className="directory-switch">Looking for fellowship?</p>
             <strong>Explore groups</strong>
           </span>
-          <ArrowRight size={18} aria-hidden="true" />
+          <ArrowRight size={20} aria-hidden="true" />
         </Link>
       ) : (
         <Link to="/departments" className="directory-crosslink">
           <span aria-hidden="true">
-            <HandHelping size={22} />
+            <HandHelping size={24} />
           </span>
           <span>
             <p className="directory-switch">Looking for a place to serve?</p>
             <strong>Explore departments</strong>
           </span>
-          <ArrowRight size={18} aria-hidden="true" />
+          <ArrowRight size={20} aria-hidden="true" />
         </Link>
       )}
       {!departments && isPublicSite && (
         <Link to={portalPath('/fellowships')} className="directory-crosslink">
           <span aria-hidden="true">
-            <House size={22} />
+            <House size={24} />
           </span>
           <span>
             <p className="directory-switch">Looking for a local gathering?</p>
             <strong>Explore house fellowships</strong>
           </span>
-          <ArrowRight size={18} aria-hidden="true" />
+          <ArrowRight size={20} aria-hidden="true" />
         </Link>
       )}
     </div>

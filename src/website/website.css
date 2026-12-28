@@ -116,7 +116,7 @@
   max-width: 44ch;
   margin: 1.5rem 0 2.25rem;
   color: #e8dcef;
-  font-size: 1.15rem;
+  font-size: var(--text-title);
 }
 .hero-cta {
   display: flex;
@@ -187,9 +187,7 @@
   border-radius: var(--radius-card);
   background: #f0e8f4;
   color: #180d32;
-  font: 800 1.25rem/1 var(--serif);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  font: 700 var(--text-title)/1 var(--serif);
 }
 .service-tile-featured .service-tile-day {
   background: #fff;
@@ -198,14 +196,14 @@
 .service-tile-note {
   margin: -0.5rem 0 1rem;
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: var(--text-ui);
 }
 .service-tile-featured .service-tile-note {
   color: #d1c4d9;
 }
 .service-tile h3 {
   margin: 0 0 1rem;
-  font-size: 1.45rem;
+  font-size: var(--text-title);
 }
 .service-tile .service-day {
   margin-bottom: 0.5rem;
@@ -224,7 +222,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 1.02rem;
+  font-size: var(--text-ui);
   font-weight: 700;
 }
 .service-tile-times svg {
@@ -240,7 +238,7 @@
   padding-top: 1rem;
   border-top: 1px dashed var(--line);
   color: #60516d;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
   font-weight: 600;
 }
 .service-tile-where p {
@@ -264,7 +262,7 @@
   width: fit-content;
   margin-bottom: 0.25rem;
   color: var(--gold);
-  font-size: 1rem;
+  font-size: var(--text-ui);
   font-weight: 700;
 }
 .service-card:nth-child(3n + 1) .service-day {
@@ -322,7 +320,7 @@
   margin-bottom: 1.5rem;
   border-radius: var(--radius-panel);
   background: #decce8;
-  font-size: 2rem;
+  font-size: var(--text-subheading);
   line-height: 1;
 }
 .service-card:nth-child(3n + 1) .service-mark {
@@ -331,7 +329,7 @@
 }
 .service-card h3 {
   margin-bottom: 1rem;
-  font-size: 1.45rem;
+  font-size: var(--text-title);
 }
 .service-times {
   display: grid;
@@ -339,7 +337,7 @@
   padding-bottom: 1.5rem;
 }
 .time {
-  font-size: 1.05rem;
+  font-size: var(--text-body);
   font-weight: 600;
 }
 .service-attendance {
@@ -347,7 +345,7 @@
   padding-top: 1rem;
   border-top: 1px solid var(--line-strong);
   color: #554665;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
   font-weight: 700;
 }
 .service-card:nth-child(3n + 1) .service-attendance {
@@ -355,7 +353,7 @@
   color: #e2d5ea;
 }
 .mission {
-  font: 500 1.2rem/1.5 var(--serif);
+  font: 400 var(--text-title)/1.5 var(--serif);
   display: grid;
   gap: 1rem;
 }
@@ -363,7 +361,7 @@
 blockquote {
   margin: 0;
   padding: 0;
-  font: 500 clamp(1.3rem, 2vw, 1.8rem)/1.45 var(--serif);
+  font: 400 var(--text-subheading)/1.45 var(--serif);
   text-indent: -0.42em;
   text-wrap: pretty;
 }
@@ -372,7 +370,7 @@ blockquote cite {
 }
 cite {
   display: block;
-  font: 700 0.9rem var(--sans);
+  font: 700 var(--text-small) var(--sans);
   color: #3c1076;
   margin-top: 1rem;
 }
@@ -426,7 +424,7 @@ cite {
   align-items: center;
   gap: 0.5rem;
   color: #a8322d;
-  font-weight: 800;
+  font-weight: 700;
 }
 .event-today-label::before {
   content: '';
@@ -444,10 +442,8 @@ cite {
   border-radius: var(--radius-badge);
   background: #fbeeed;
   color: #a8322d;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  font-size: var(--text-caption);
+  font-weight: 700;
 }
 @keyframes event-today-pulse {
   50% {
@@ -468,10 +464,8 @@ cite {
   border-radius: var(--radius-badge);
   background: #efe7f6;
   color: #4a1a85;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: var(--text-caption);
+  font-weight: 700;
 }
 p > .event-level {
   margin: 0 0 0 0.5rem;
@@ -490,7 +484,7 @@ p > .event-level {
   border-radius: var(--radius-control);
   background: #fff;
   color: #493a5c;
-  font: 700 0.85rem var(--sans);
+  font: 700 var(--text-small) var(--sans);
   cursor: pointer;
 }
 .event-scope button:hover {

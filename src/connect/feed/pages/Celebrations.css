@@ -43,7 +43,7 @@
 .portal-main .celebrations-days h2 {
   margin: 0 0 0.75rem;
   color: #60516d;
-  font: 700 0.95rem var(--sans);
+  font: 700 var(--text-ui) var(--sans);
 }
 .celebrations-days > li.is-today h2 {
   color: #8a5a00;
@@ -65,7 +65,7 @@
 }
 .celebrations-days ul li span:not(.celebrations-icon) {
   color: #6e6377;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 .celebrations-icon {
   display: grid;
@@ -93,13 +93,13 @@
 }
 .portal-main .celebrations-empty h2 {
   margin: 0 0 0.25rem;
-  font: 700 1.1rem var(--sans);
+  font: 700 var(--text-body) var(--sans);
   letter-spacing: 0;
 }
 .celebrations-note {
   margin-top: 1.5rem;
   color: #6e6377;
-  font-size: 0.88rem;
+  font-size: var(--text-small);
 }
 /* Taller hit area without moving the line below. */
 .celebrations-days strong a {

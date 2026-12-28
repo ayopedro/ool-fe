@@ -20,7 +20,7 @@ export function OfferPhotos({ photos, uploading, onAdd, onRemove }: Props) {
           <figure key={photo}>
             <img src={photo} alt="" />
             <button type="button" aria-label="Remove photo" onClick={() => onRemove(photo)}>
-              <X size={14} />
+              <X size={16} />
             </button>
           </figure>
         ))}
@@ -37,7 +37,7 @@ export function OfferPhotos({ photos, uploading, onAdd, onRemove }: Props) {
                 event.target.value = '';
               }}
             />
-            <ImagePlus size={22} aria-hidden="true" />
+            <ImagePlus size={24} aria-hidden="true" />
             <span>{uploading ? 'Uploading…' : 'Add photos'}</span>
           </label>
         )}

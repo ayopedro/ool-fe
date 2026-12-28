@@ -43,7 +43,7 @@ export function FellowshipDetail({
   const loading = authLoading || detail.query.isPending || (detail.query.isFetching && !fellowship);
   const back = (
     <Link className="fellowship-back" to={portalPath('/fellowships')}>
-      <ArrowLeft size={17} aria-hidden="true" /> All house fellowships
+      <ArrowLeft size={16} aria-hidden="true" /> All house fellowships
     </Link>
   );
 

@@ -54,7 +54,7 @@ export function FellowshipWallPost({
               void wall.deletePost(post);
             }}
           >
-            <Trash2 size={15} aria-hidden="true" />
+            <Trash2 size={16} aria-hidden="true" />
             {wall.deletingPostId === post.id && <span className="sr-only">Deleting…</span>}
           </button>
         )}

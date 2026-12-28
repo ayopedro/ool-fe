@@ -61,7 +61,7 @@ export function RosterSetup({ months, roles, onRoles, dates, onDates }: Props) {
           }}
         />
         <button type="button" className="btn btn-small btn-ghost" onClick={addRole}>
-          <Plus size={14} aria-hidden="true" />
+          <Plus size={16} aria-hidden="true" />
           Add role
         </button>
       </RosterChips>
@@ -80,7 +80,7 @@ export function RosterSetup({ months, roles, onRoles, dates, onDates }: Props) {
           onChange={(event) => setNewDate(event.target.value)}
         />
         <button type="button" className="btn btn-small btn-ghost" onClick={addDate}>
-          <Plus size={14} aria-hidden="true" />
+          <Plus size={16} aria-hidden="true" />
           Add date
         </button>
       </RosterChips>

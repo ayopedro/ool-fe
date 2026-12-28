@@ -51,7 +51,7 @@ export function MyOfferItem({
                   <a
                     href={`mailto:${interest.email}?subject=${encodeURIComponent(`Your interest in “${offer.title}”`)}`}
                   >
-                    <Mail size={14} aria-hidden="true" />
+                    <Mail size={16} aria-hidden="true" />
                     {interest.email}
                   </a>
                 </li>
@@ -65,7 +65,7 @@ export function MyOfferItem({
               className="admin-outline-button"
               to={hb(`/help-bank/offer?edit=${encodeURIComponent(offer.id)}`)}
             >
-              <Pencil size={15} aria-hidden="true" />
+              <Pencil size={16} aria-hidden="true" />
               Edit
             </Link>
             <button
@@ -74,7 +74,7 @@ export function MyOfferItem({
               disabled={busy}
               onClick={onClose}
             >
-              <XCircle size={15} aria-hidden="true" />
+              <XCircle size={16} aria-hidden="true" />
               Close offer
             </button>
           </div>

@@ -51,7 +51,7 @@ export function PublishedAnswers() {
               <details key={item.id}>
                 <summary>
                   <span>{item.question}</span>
-                  <ChevronDown size={18} aria-hidden="true" />
+                  <ChevronDown size={20} aria-hidden="true" />
                 </summary>
                 <div className="ask-faq-answer">
                   <p className="ask-answer-label">{AUDIENCE_LABELS[item.audience]} answered</p>

@@ -12,7 +12,7 @@ export function MyQuizzes() {
     <section className="trivia-summary" aria-labelledby="my-quizzes-title">
       <div className="trivia-summary-head">
         <h2 id="my-quizzes-title">
-          <ListChecks size={19} aria-hidden="true" />
+          <ListChecks size={20} aria-hidden="true" />
           Quizzes you&rsquo;ve taken
         </h2>
       </div>

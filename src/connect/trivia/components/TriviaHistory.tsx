@@ -24,7 +24,7 @@ export function TriviaHistory() {
             {data.data.map((item) => (
               <li key={item.date} className={item.correct ? 'is-correct' : 'is-wrong'}>
                 <span className="trivia-history-mark" aria-hidden="true">
-                  {item.correct ? <Check size={15} /> : <X size={15} />}
+                  {item.correct ? <Check size={16} /> : <X size={16} />}
                 </span>
                 <div>
                   <p className="trivia-history-date">

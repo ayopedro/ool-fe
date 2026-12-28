@@ -61,7 +61,7 @@
   padding: 0 1rem;
   color: #4e415d;
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: var(--text-ui);
   text-decoration: underline 2px transparent;
   text-underline-offset: 0.55em;
   transition:
@@ -89,7 +89,7 @@
   border: 0;
   background: transparent;
   color: var(--ink);
-  font: 700 0.95rem var(--sans);
+  font: 700 var(--text-ui) var(--sans);
   cursor: pointer;
 }
 .site-nav-toggle:hover {
@@ -127,7 +127,7 @@
   background: #21123f;
   color: #fff;
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: var(--text-ui);
   white-space: nowrap;
 }
 .site-nav-portal:hover {
@@ -164,7 +164,7 @@
 }
 .site-explore-welcome p {
   max-width: 12ch;
-  font: 600 clamp(1.7rem, 2.6vw, 2.5rem)/1.15 var(--serif);
+  font: 600 var(--text-subheading)/1.15 var(--serif);
   letter-spacing: -0.035em;
 }
 .site-explore-welcome a {
@@ -179,7 +179,7 @@
 .site-explore-section h2 {
   margin: 0 0 0.5rem;
   color: var(--muted);
-  font: 700 0.85rem var(--sans);
+  font: 700 var(--text-small) var(--sans);
 }
 .site-explore-link {
   display: flex;
@@ -194,11 +194,11 @@
   display: block;
 }
 .site-explore-link strong {
-  font-size: 1rem;
+  font-size: var(--text-ui);
 }
 .site-explore-link small {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 .site-explore-link:hover strong {
   color: var(--gold);
@@ -235,7 +235,7 @@
     order: -1;
     min-height: 44px;
     padding: 0.75rem 1rem;
-    font-size: 0.9rem;
+    font-size: var(--text-small);
   }
   .site-nav-portal-full {
     display: none;
@@ -266,7 +266,7 @@
   }
   .site-explore-welcome p {
     max-width: none;
-    font-size: 1.45rem;
+    font-size: var(--text-title);
   }
   .site-explore-welcome a {
     flex-shrink: 0;
@@ -282,7 +282,7 @@
     padding: 0.5rem 0.75rem;
     border-radius: var(--radius-control);
     background: #f8f7f9;
-    font-size: 0.9rem;
+    font-size: var(--text-small);
     font-weight: 700;
   }
   .site-explore-mobile-links a.active {

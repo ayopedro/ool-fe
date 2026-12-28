@@ -72,14 +72,14 @@ export function PermissionPicker({ scopes, editor }: { scopes: Scope[]; editor: 
                           }}
                         />
                         <span className="access-scope-box" aria-hidden="true">
-                          {grantedBy ? <Lock size={11} /> : <Check size={13} />}
+                          {grantedBy ? <Lock size={16} /> : <Check size={16} />}
                         </span>
                         <span className="access-scope-text">
                           <span className="access-scope-label">
                             {scope.label}
                             {scope.sensitive && (
                               <span className="access-sensitive">
-                                <ShieldAlert size={12} aria-hidden="true" />
+                                <ShieldAlert size={16} aria-hidden="true" />
                                 Private data
                               </span>
                             )}

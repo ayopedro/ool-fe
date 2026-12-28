@@ -41,7 +41,7 @@ export function RepeatFields({
   return (
     <div className="repeat-fields">
       <label htmlFor={`${idPrefix}-repeat`}>
-        <RepeatIcon size={15} aria-hidden="true" /> Repeats
+        <RepeatIcon size={16} aria-hidden="true" /> Repeats
       </label>
       <select
         id={`${idPrefix}-repeat`}
@@ -105,7 +105,7 @@ export function RepeatFields({
                       })
                     }
                   >
-                    <X size={13} aria-hidden="true" />
+                    <X size={16} aria-hidden="true" />
                   </button>
                 </li>
               ))}

@@ -128,7 +128,7 @@ export function RowActions({
         disabled={disabled}
         onClick={() => setOpen((value) => !value)}
       >
-        <MoreHorizontal size={18} aria-hidden="true" />
+        <MoreHorizontal size={20} aria-hidden="true" />
       </button>
       {open &&
         place &&

@@ -12,22 +12,22 @@
   box-shadow: var(--shadow-lg);
 }
 .quiz-message h1 {
-  font-size: 1.8rem;
+  font-size: var(--text-subheading);
 }
 .quiz-message p {
   color: var(--muted);
 }
 .quiz-heading h1 {
   margin: 0.25rem 0 0;
-  font-size: clamp(1.9rem, 5vw, 2.6rem);
+  font-size: var(--text-heading);
 }
 .quiz-eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   color: var(--gold);
-  font-size: 0.85rem;
-  font-weight: 800;
+  font-size: var(--text-small);
+  font-weight: 700;
 }
 .quiz-description {
   margin-top: 0.5rem;
@@ -50,7 +50,7 @@
   border-radius: var(--radius-badge);
   background: #f4f0f7;
   color: #4b3a5e;
-  font-size: 0.88rem;
+  font-size: var(--text-small);
   font-weight: 600;
 }
 .quiz-closed {
@@ -92,7 +92,7 @@
 .quiz-small {
   margin: 0;
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 .quiz-start .btn {
   display: inline-flex;
@@ -128,7 +128,7 @@
   padding: 0.25rem 0.75rem;
   border-radius: var(--radius-badge);
   background: #f4f0f7;
-  font-weight: 800;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .quiz-clock.is-low {
@@ -150,7 +150,7 @@
 }
 .quiz-runner h2 {
   margin: 0.5rem 0 0;
-  font-size: clamp(1.3rem, 3vw, 1.6rem);
+  font-size: var(--text-title);
   line-height: 1.3;
   letter-spacing: -0.02em;
 }
@@ -169,7 +169,7 @@
   border-radius: var(--radius-card);
   background: #fff;
   color: var(--ink);
-  font: 600 1rem/1.35 var(--sans);
+  font: 600 var(--text-ui)/1.35 var(--sans);
   text-align: left;
   cursor: pointer;
 }
@@ -191,8 +191,8 @@
   border-radius: 50%;
   background: #f1edf4;
   color: #4b3a5e;
-  font-size: 0.85rem;
-  font-weight: 800;
+  font-size: var(--text-small);
+  font-weight: 700;
 }
 .quiz-option.is-chosen .quiz-letter {
   background: var(--gold);
@@ -210,7 +210,7 @@
   border-radius: var(--radius-badge);
   background: #fff;
   color: var(--muted);
-  font: 700 0.82rem var(--sans);
+  font: 700 var(--text-caption) var(--sans);
   cursor: pointer;
 }
 .quiz-dots button.is-answered {
@@ -258,8 +258,8 @@
   margin: 0;
 }
 .quiz-score-verdict {
-  font-size: 1.15rem;
-  font-weight: 800;
+  font-size: var(--text-title);
+  font-weight: 700;
 }
 .quiz-review {
   display: grid;
@@ -310,11 +310,11 @@
 }
 .quiz-review-answer {
   color: #4f4260;
-  font-size: 0.92rem;
+  font-size: var(--text-small);
 }
 .quiz-review-explanation {
   color: var(--muted);
-  font-size: 0.88rem;
+  font-size: var(--text-small);
 }
 
 /* Admin */
@@ -332,7 +332,7 @@
 }
 .quiz-admin-item h2 {
   margin: 0 0 0.25rem;
-  font-size: 1.1rem;
+  font-size: var(--text-body);
   letter-spacing: -0.01em;
 }
 .quiz-admin-meta {
@@ -342,7 +342,7 @@
   gap: 0.25rem 0.75rem;
   margin: 0;
   color: #6e6377;
-  font-size: 0.86rem;
+  font-size: var(--text-small);
 }
 .quiz-admin-actions {
   display: flex;
@@ -352,8 +352,8 @@
 .quiz-status {
   padding: 0.15rem 0.5rem;
   border-radius: var(--radius-badge);
-  font-size: 0.75rem;
-  font-weight: 800;
+  font-size: var(--text-caption);
+  font-weight: 700;
 }
 .quiz-status.is-open {
   background: #e3f5ea;
@@ -375,7 +375,7 @@
   flex: 1;
   min-width: 0;
   font-family: ui-monospace, monospace;
-  font-size: 0.88rem;
+  font-size: var(--text-small);
 }
 .quiz-settings {
   display: grid;
@@ -390,7 +390,7 @@
 }
 .quiz-settings label small {
   color: var(--muted);
-  font-weight: 500;
+  font-weight: 400;
 }
 .quiz-settings .is-wide {
   grid-column: 1 / -1;
@@ -409,7 +409,7 @@
   border-radius: var(--radius-control);
   background: #fff7e8;
   color: #6b4708;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .quiz-stats {
   display: grid;
@@ -423,7 +423,7 @@
   grid-template-columns: minmax(0, 1fr) 7rem;
   align-items: center;
   gap: 0.75rem;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .quiz-stats-bar {
   position: relative;
@@ -455,8 +455,8 @@
   border-radius: var(--radius-badge);
   background: #fff3df;
   color: #8a4b05;
-  font-size: 0.72rem;
-  font-weight: 800;
+  font-size: var(--text-caption);
+  font-weight: 700;
 }
 
 @media (max-width: 560px) {
@@ -483,7 +483,7 @@
 }
 .quiz-stats small {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: var(--text-caption);
 }
 .quiz-stats .quiz-admin-meta {
   display: block;

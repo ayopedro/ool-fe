@@ -25,7 +25,7 @@ export function OfferCover({ offer }: { offer: Pick<Offer, 'type' | 'photos' | '
       className={`help-offer-cover help-offer-cover-${offer.type.toLowerCase()}`}
       aria-hidden="true"
     >
-      <span>{createElement(typeIcons[offer.type], { size: 30, strokeWidth: 1.6 })}</span>
+      <span>{createElement(typeIcons[offer.type], { size: 24 })}</span>
     </div>
   );
 }

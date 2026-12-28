@@ -21,7 +21,7 @@
 .media-count {
   margin: 1rem 0;
   color: #554665;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 .media-list article {
   display: grid;
@@ -52,7 +52,7 @@
 }
 .media-meta {
   color: #3c1076;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
   font-weight: 700;
 }
 .media-section-title {
@@ -102,7 +102,7 @@
 .media-filters label {
   display: grid;
   gap: 0.25rem;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
   font-weight: 600;
 }
 .media-filters select {
@@ -125,7 +125,7 @@
   border-radius: var(--radius-badge);
   background: transparent;
   color: #554665;
-  font: 700 0.88rem var(--sans);
+  font: 700 var(--text-small) var(--sans);
   cursor: pointer;
 }
 .media-format button[aria-pressed='true'] {
@@ -137,14 +137,14 @@
   border: 0;
   background: none;
   color: #3c1076;
-  font: 700 0.88rem var(--sans);
+  font: 700 var(--text-small) var(--sans);
   text-decoration: underline;
   cursor: pointer;
 }
 .media-series {
   margin: -0.2rem 0 0.5rem;
   color: #8a5a00;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   font-weight: 700;
 }
 .media-audio {

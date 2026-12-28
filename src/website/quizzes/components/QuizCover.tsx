@@ -115,7 +115,7 @@ export function QuizCover({
           )}
           <button className="btn" type="submit" disabled={busy}>
             {busy ? 'Starting…' : 'Start the quiz'}
-            <ArrowRight size={17} aria-hidden="true" />
+            <ArrowRight size={16} aria-hidden="true" />
           </button>
         </form>
       )}
