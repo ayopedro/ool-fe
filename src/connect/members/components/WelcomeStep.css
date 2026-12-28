@@ -12,42 +12,6 @@
   margin: 0;
   color: var(--muted);
 }
-.welcome-step-eyebrow {
-  margin: 0;
-  color: #6d28a5;
-  font: 700 var(--text-small) var(--sans);
-}
-.welcome-serve {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 1rem 1.25rem;
-  margin-top: 1.25rem;
-  padding: 1.25rem 1.5rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: #fff;
-}
-.welcome-serve-icon {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: var(--radius-control);
-  background: #ece4f3;
-  color: #3c1076;
-}
-.welcome-serve h2 {
-  margin: 0 0 0.25rem;
-  font-size: var(--text-title);
-}
-.welcome-serve p {
-  margin: 0;
-  color: #61516f;
-  font-size: var(--text-small);
-}
-.welcome-serve-wide {
-  grid-column: 1 / -1;
-}
 .welcome-departments {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
@@ -132,13 +96,12 @@
   margin-top: 1.5rem;
 }
 @media (max-width: 30rem) {
-  .welcome-serve {
-    grid-template-columns: 1fr;
-    padding: 1rem;
-  }
   .welcome-step-actions .btn {
-    flex: 1 1 100%;
+    flex: 1 1 auto;
     justify-content: center;
+  }
+  .welcome-step-actions .welcome-back {
+    flex: none;
   }
 }
 .welcome-emails {
@@ -168,10 +131,6 @@
   color: #61516f;
   font-size: var(--text-small);
   line-height: 1.45;
-}
-.welcome-serve p.welcome-serve-note {
-  color: #7a6c86;
-  font-size: var(--text-caption);
 }
 .terms-step-rules {
   display: grid;
@@ -279,50 +238,135 @@
   padding: 0.75rem 1rem;
   background: #fbf9fc;
 }
-/* Profile, then departments and fellowship */
-.welcome-tabs {
+/* Profile {
   display: flex;
   gap: 0.25rem;
   margin-top: 1.5rem;
   border-bottom: 1px solid var(--line);
 }
-.welcome-tabs button {
-  display: inline-flex;
-  align-items: center;
+
+/* One question at a time. The welcome heading and progress stay put; each question slides in
+   from the side they're heading towards. */
+.welcome-step-head {
+  display: grid;
+  gap: 1rem;
+}
+.welcome-progress {
+  display: grid;
   gap: 0.5rem;
-  min-height: 2.75rem;
-  padding: 0.5rem 1rem;
-  border: 0;
-  border-bottom: 3px solid transparent;
-  margin-bottom: -1px;
-  background: transparent;
-  color: #61516f;
-  font: 700 var(--text-ui) var(--sans);
-  cursor: pointer;
-}
-.welcome-tabs button[aria-selected='true'] {
-  border-bottom-color: var(--gold);
-  color: #281d3d;
-}
-.welcome-tabs button:disabled {
-  color: #9a8fa3;
-  cursor: not-allowed;
-}
-.welcome-tabs button:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 2px;
-}
-.welcome-tab-number {
-  display: inline-grid;
-  place-items: center;
-  width: 1.4rem;
-  height: 1.4rem;
-  border-radius: 50%;
-  background: #ece4f3;
-  color: #3c1076;
-  font-size: var(--text-caption);
-}
-.welcome-tab-intro {
-  margin: 1.25rem 0 0;
   color: var(--muted);
+  font-size: var(--text-small);
+}
+.welcome-progress-track {
+  height: 0.375rem;
+  overflow: hidden;
+  border-radius: var(--radius-round);
+  background: var(--line-soft);
+}
+.welcome-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gold);
+  transform-origin: left;
+  transition: transform var(--dur-panel) var(--ease-settle);
+}
+.welcome-question {
+  margin-top: 2rem;
+  animation: welcome-in var(--dur-panel) var(--ease-settle) both;
+}
+.welcome-question[data-direction='back'] {
+  animation-name: welcome-in-back;
+}
+.welcome-question h2 {
+  margin: 0;
+  font-size: var(--text-subheading);
+  line-height: 1.15;
+}
+.welcome-question h2:focus {
+  outline: none;
+}
+.welcome-question-intro {
+  max-width: 38rem;
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+}
+.welcome-question-body {
+  margin-top: 1.5rem;
+}
+.welcome-question-body > .welcome-emails:first-child {
+  margin-top: 0;
+}
+@keyframes welcome-in {
+  from {
+    opacity: 0;
+    transform: translateX(2rem);
+  }
+}
+@keyframes welcome-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(-2rem);
+  }
+}
+
+/* Big answers: the whole row is the target. */
+.welcome-choices {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 26rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.welcome-choices label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-quick) var(--ease-swap),
+    background var(--dur-quick) var(--ease-swap),
+    box-shadow var(--dur-quick) var(--ease-swap);
+}
+.welcome-choices label:hover {
+  border-color: var(--line-input);
+}
+.welcome-choices input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--gold);
+}
+.welcome-choices label:has(input:checked) {
+  border-color: var(--gold);
+  background: #f6f1fa;
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+.welcome-choices label:has(input:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+.welcome-answers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.welcome-back {
+  margin-right: auto;
+}
+.welcome-step-actions {
+  justify-content: flex-end;
+}
+.welcome-departments button {
+  transition:
+    border-color var(--dur-quick) var(--ease-swap),
+    background var(--dur-quick) var(--ease-swap),
+    box-shadow var(--dur-quick) var(--ease-swap);
 }

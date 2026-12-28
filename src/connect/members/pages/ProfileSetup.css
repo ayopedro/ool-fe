@@ -213,7 +213,7 @@
 .profile-accordion-chevron {
   flex-shrink: 0;
   color: #6e6377;
-  transition: transform 0.2s;
+  transition: transform var(--dur-move) var(--ease-settle);
 }
 .profile-accordion[open] .profile-accordion-chevron {
   transform: rotate(180deg);
