@@ -16,7 +16,7 @@
   stroke: #fff;
   stroke-width: 2;
   stroke-linejoin: round;
-  transition: opacity 120ms ease;
+  transition: opacity var(--dur-quick) var(--ease-swap);
 }
 .pie-chart:hover .pie-slice path,
 .pie-chart:hover .pie-slice circle {

@@ -128,6 +128,6 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .member-select-chevron {
-    transition: transform 0.15s ease;
+    transition: transform var(--dur-move) var(--ease-settle);
   }
 }

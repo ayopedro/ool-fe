@@ -113,7 +113,7 @@
 .quiz-ring-fill {
   stroke: #cdbfe0;
   stroke-linecap: round;
-  transition: stroke-dasharray 0.8s ease;
+  transition: stroke-dasharray var(--dur-panel) var(--ease-settle);
 }
 .quiz-ring > span {
   position: absolute;
@@ -177,8 +177,8 @@
   background: #fcfbfd;
   cursor: pointer;
   transition:
-    border-color 0.15s,
-    background 0.15s;
+    border-color var(--dur-quick) var(--ease-swap),
+    background var(--dur-quick) var(--ease-swap);
 }
 .lesson-quiz-option:hover {
   border-color: var(--line-input);

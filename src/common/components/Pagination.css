@@ -48,8 +48,8 @@
   font-variant-numeric: tabular-nums;
   cursor: pointer;
   transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
+    background-color var(--dur-quick) var(--ease-swap),
+    color var(--dur-quick) var(--ease-swap);
 }
 .pagination-page {
   padding: 0 0.5rem;

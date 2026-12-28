@@ -394,7 +394,7 @@
 }
 .admin-members-panel .admin-table-detailed[aria-busy='true'] tbody {
   opacity: 0.6;
-  transition: opacity 0.2s;
+  transition: opacity var(--dur-quick) var(--ease-swap);
 }
 .admin-column-label {
   display: block;

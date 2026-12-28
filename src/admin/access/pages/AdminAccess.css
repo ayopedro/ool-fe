@@ -179,7 +179,7 @@
   border-radius: var(--radius-control);
   font-weight: 400;
   cursor: pointer;
-  transition: background 0.12s;
+  transition: background var(--dur-quick) var(--ease-swap);
 }
 .access-scope:hover {
   background: #f5f1f7;
@@ -205,8 +205,8 @@
   background: #fff;
   color: transparent;
   transition:
-    background 0.12s,
-    border-color 0.12s;
+    background var(--dur-quick) var(--ease-swap),
+    border-color var(--dur-quick) var(--ease-swap);
 }
 .access-scope:has(input:checked) .access-scope-box {
   border-color: var(--gold);
@@ -442,9 +442,9 @@
   font-weight: 400;
   cursor: pointer;
   transition:
-    border-color 0.12s,
-    background 0.12s,
-    box-shadow 0.12s;
+    border-color var(--dur-quick) var(--ease-swap),
+    background var(--dur-quick) var(--ease-swap),
+    box-shadow var(--dur-quick) var(--ease-swap);
 }
 .access-option.compact {
   align-items: center;
@@ -550,9 +550,9 @@
   border-radius: var(--radius-card);
   background: #fff;
   transition:
-    transform 0.2s,
-    border-color 0.2s,
-    box-shadow 0.2s;
+    transform var(--dur-move) var(--ease-settle),
+    border-color var(--dur-quick) var(--ease-swap),
+    box-shadow var(--dur-quick) var(--ease-swap);
 }
 .access-role-card:hover {
   transform: translateY(-2px);
@@ -768,9 +768,9 @@
   text-align: left;
   cursor: pointer;
   transition:
-    border-color 0.15s,
-    box-shadow 0.15s,
-    transform 0.15s;
+    border-color var(--dur-quick) var(--ease-swap),
+    box-shadow var(--dur-quick) var(--ease-swap),
+    transform var(--dur-move) var(--ease-settle);
 }
 .access-account-card.is-worker {
   --card-accent: #b5376b;

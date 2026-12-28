@@ -29,8 +29,8 @@
   font-size: var(--text-small);
   font-weight: 700;
   transition:
-    background 0.2s,
-    color 0.2s;
+    background var(--dur-quick) var(--ease-swap),
+    color var(--dur-quick) var(--ease-swap);
 }
 .directory-tabs a:hover {
   background: #efe7f3;
@@ -90,9 +90,9 @@
   font: 700 var(--text-small) var(--sans);
   cursor: pointer;
   transition:
-    background 0.15s,
-    border-color 0.15s,
-    color 0.15s;
+    background var(--dur-quick) var(--ease-swap),
+    border-color var(--dur-quick) var(--ease-swap),
+    color var(--dur-quick) var(--ease-swap);
 }
 .directory-filters button:hover {
   border-color: var(--line-input);
@@ -124,9 +124,9 @@
   background: #fff;
   color: var(--ink);
   transition:
-    border-color 0.2s,
-    transform 0.2s,
-    box-shadow 0.2s;
+    border-color var(--dur-quick) var(--ease-swap),
+    transform var(--dur-move) var(--ease-settle),
+    box-shadow var(--dur-quick) var(--ease-swap);
 }
 .directory-crosslink:hover {
   border-color: var(--line-strong);
@@ -157,7 +157,7 @@
 }
 .directory-crosslink > svg {
   color: #3c1076;
-  transition: transform 0.2s;
+  transition: transform var(--dur-move) var(--ease-settle);
 }
 .directory-crosslink:hover > svg {
   transform: translateX(3px);
@@ -178,9 +178,9 @@
   background: #fff;
   color: var(--ink);
   transition:
-    transform 0.25s,
-    box-shadow 0.25s,
-    border-color 0.25s;
+    transform var(--dur-move) var(--ease-settle),
+    box-shadow var(--dur-quick) var(--ease-swap),
+    border-color var(--dur-quick) var(--ease-swap);
 }
 .group-card:hover {
   transform: translateY(-4px);
@@ -221,13 +221,13 @@
   background: #ffffff1f;
   color: #fff;
   backdrop-filter: blur(4px);
-  transition: transform 0.35s;
+  transition: transform var(--dur-move) var(--ease-settle);
 }
 .group-card:hover .group-cover-icon {
   transform: scale(1.06) rotate(-4deg);
 }
 .group-card img.group-card-image {
-  transition: transform 0.5s;
+  transition: transform var(--dur-move) var(--ease-settle);
 }
 .group-card:hover img.group-card-image {
   transform: scale(1.04);
@@ -290,7 +290,7 @@
   font-weight: 700;
 }
 .group-card-view svg {
-  transition: transform 0.2s;
+  transition: transform var(--dur-move) var(--ease-settle);
 }
 .group-card:hover .group-card-view svg {
   transform: translateX(3px);
@@ -334,7 +334,7 @@
   color: #3c1076;
   font-size: var(--text-small);
   font-weight: 700;
-  transition: background 0.2s;
+  transition: background var(--dur-quick) var(--ease-swap);
 }
 .directory-back:hover {
   background: #fff;

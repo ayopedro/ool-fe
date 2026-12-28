@@ -176,8 +176,8 @@
   background: repeating-linear-gradient(135deg, #f1eef3 0 6px, #fff 6px 12px);
   box-shadow: 0 0 0 1px #dcd3e2;
   transition:
-    transform 0.15s,
-    box-shadow 0.15s;
+    transform var(--dur-move) var(--ease-settle),
+    box-shadow var(--dur-quick) var(--ease-swap);
 }
 .dept-swatch input:checked + span {
   box-shadow: 0 0 0 2px #190e32;
@@ -216,8 +216,8 @@
   border-radius: var(--radius-card);
   cursor: pointer;
   transition:
-    border-color 0.15s,
-    background 0.15s;
+    border-color var(--dur-quick) var(--ease-swap),
+    background var(--dur-quick) var(--ease-swap);
 }
 .dept-visibility input {
   position: absolute;
@@ -262,7 +262,7 @@
   height: 1.5rem;
   border-radius: var(--radius-round);
   background: #d8cfdd;
-  transition: background 0.2s;
+  transition: background var(--dur-quick) var(--ease-swap);
 }
 .dept-switch::after {
   content: '';
@@ -274,7 +274,7 @@
   border-radius: 50%;
   background: #fff;
   box-shadow: var(--shadow-sm);
-  transition: transform 0.2s;
+  transition: transform var(--dur-move) var(--ease-settle);
 }
 .dept-visibility:has(input:checked) .dept-switch {
   background: #3c1076;

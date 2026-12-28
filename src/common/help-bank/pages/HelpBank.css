@@ -51,9 +51,9 @@
   border-radius: var(--radius-panel);
   background: #fff;
   transition:
-    transform 0.25s,
-    box-shadow 0.25s,
-    border-color 0.25s;
+    transform var(--dur-move) var(--ease-settle),
+    box-shadow var(--dur-quick) var(--ease-swap),
+    border-color var(--dur-quick) var(--ease-swap);
 }
 .help-offer:hover {
   transform: translateY(-3px);
@@ -197,9 +197,9 @@
   font: 700 var(--text-small) var(--sans);
   cursor: pointer;
   transition:
-    background 0.15s,
-    color 0.15s,
-    border-color 0.15s;
+    background var(--dur-quick) var(--ease-swap),
+    color var(--dur-quick) var(--ease-swap),
+    border-color var(--dur-quick) var(--ease-swap);
 }
 .help-offer-action:hover {
   border-color: var(--gold);
@@ -337,9 +337,9 @@
   background: #fff;
   cursor: pointer;
   transition:
-    border-color 0.15s,
-    background 0.15s,
-    box-shadow 0.15s;
+    border-color var(--dur-quick) var(--ease-swap),
+    background var(--dur-quick) var(--ease-swap),
+    box-shadow var(--dur-quick) var(--ease-swap);
 }
 .help-type-option input {
   position: absolute;

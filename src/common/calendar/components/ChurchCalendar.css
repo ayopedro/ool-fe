@@ -151,7 +151,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   background: #fff;
-  transition: opacity 0.2s;
+  transition: opacity var(--dur-quick) var(--ease-swap);
 }
 .calendar-grid.is-loading {
   opacity: 0.55;

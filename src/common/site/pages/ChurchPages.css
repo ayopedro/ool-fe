@@ -490,8 +490,8 @@
   color: #1f0f3e;
   text-decoration: none;
   transition:
-    transform 0.15s,
-    box-shadow 0.15s;
+    transform var(--dur-move) var(--ease-settle),
+    box-shadow var(--dur-quick) var(--ease-swap);
 }
 .give-online-link:hover {
   transform: translateY(-2px);
@@ -576,8 +576,8 @@
   font: 700 var(--text-body) var(--sans);
   text-decoration: none;
   transition:
-    transform 0.15s,
-    box-shadow 0.15s;
+    transform var(--dur-move) var(--ease-settle),
+    box-shadow var(--dur-quick) var(--ease-swap);
 }
 .give-online-button:hover {
   transform: translateY(-2px);

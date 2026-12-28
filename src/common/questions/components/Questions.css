@@ -254,7 +254,7 @@
 .ask-faq summary svg {
   flex: none;
   color: var(--muted);
-  transition: transform 0.15s ease;
+  transition: transform var(--dur-move) var(--ease-settle);
 }
 .ask-faq details[open] summary svg {
   transform: rotate(180deg);

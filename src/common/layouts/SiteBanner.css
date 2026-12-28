@@ -7,7 +7,7 @@
   background: #21123f;
   color: #fff;
   font-size: var(--text-ui);
-  animation: site-banner-in 0.3s ease-out;
+  animation: site-banner-in var(--dur-move) var(--ease-settle);
 }
 .site-banner.is-celebration {
   background: #a3203a;

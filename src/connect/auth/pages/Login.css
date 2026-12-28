@@ -215,9 +215,9 @@
   background: #f9f7fa;
   color: #887a90;
   transition:
-    border-color 0.15s,
-    background 0.15s,
-    box-shadow 0.15s;
+    border-color var(--dur-quick) var(--ease-swap),
+    background var(--dur-quick) var(--ease-swap),
+    box-shadow var(--dur-quick) var(--ease-swap);
 }
 .auth-input:focus-within {
   border-color: var(--gold);
@@ -323,8 +323,8 @@
   font: 700 var(--text-ui) var(--sans);
   cursor: pointer;
   transition:
-    background 0.15s,
-    border-color 0.15s;
+    background var(--dur-quick) var(--ease-swap),
+    border-color var(--dur-quick) var(--ease-swap);
 }
 .auth-google:hover:not(:disabled) {
   border-color: var(--line-strong);
@@ -413,10 +413,10 @@
   text-align: center;
   caret-color: #3c1076;
   transition:
-    border-color 0.15s,
-    background 0.15s,
-    box-shadow 0.15s,
-    transform 0.15s;
+    border-color var(--dur-quick) var(--ease-swap),
+    background var(--dur-quick) var(--ease-swap),
+    box-shadow var(--dur-quick) var(--ease-swap),
+    transform var(--dur-move) var(--ease-settle);
 }
 .code-input-boxes input:focus {
   border-color: var(--gold);
