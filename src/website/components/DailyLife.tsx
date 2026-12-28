@@ -1,5 +1,12 @@
 import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
+import {
+  bibleReaderPath,
+  chapterOf,
+  getVerseOfTheDay,
+  type VerseOfTheDay,
+} from '../../common/bible/api/bible';
+import { BibleCopyright } from '../../common/bible/components/BibleCopyright';
 import './DailyLife.css';
 import { BookOpen, Gift, HandHeart, MessageSquareQuote } from 'lucide-react';
 
@@ -19,8 +26,25 @@ const verses = [
   ],
 ];
 
+/**
+ * The verse of the day the church set (the same one members see in Oasis
+ * Connect), with ways to reach out beside it. Until it loads, or if the
+ * Bible isn't set up, a verse from a short list stands in, one per day.
+ */
 export function DailyLife() {
   const [day, setDay] = useState<number | null>(null);
+  const [today, setToday] = useState<VerseOfTheDay | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    getVerseOfTheDay(controller.signal)
+      .then((value) => {
+        if (!controller.signal.aborted) setToday(value);
+      })
+      .catch(() => {
+        /* Unavailable or not set up: keep the stand-in verse. */
+      });
+    return () => controller.abort();
+  }, []);
   useEffect(() => {
     const update = () => {
       const now = new Date();
@@ -39,10 +63,24 @@ export function DailyLife() {
           <BookOpen size={24} />
         </span>
         <h2>Take a moment in the Word.</h2>
-        <blockquote>
-          “{verse}”<cite>{reference} · KJV</cite>
-        </blockquote>
-        <Link to="/resources">Read hymns and declarations</Link>
+        {today ? (
+          <>
+            <blockquote>
+              “{today.text.trim()}”
+              <cite>
+                {today.reference} <BibleCopyright version={today.version} inline />
+              </cite>
+            </blockquote>
+            <Link to={bibleReaderPath(chapterOf(today.passageId))}>Read the chapter</Link>
+          </>
+        ) : (
+          <>
+            <blockquote>
+              “{verse}”<cite>{reference} · KJV</cite>
+            </blockquote>
+            <Link to="/resources">Read hymns and declarations</Link>
+          </>
+        )}
       </div>
       <div className="daily-actions">
         <h2>We&rsquo;re here for you.</h2>

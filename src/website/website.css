@@ -484,3 +484,60 @@ p > .event-level {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
+
+/*
+ * On phones the service cards stack: each sticks a little below the one
+ * before, so scrolling slides the next card over it like a deck. Where the
+ * browser supports scroll-driven animation, the card underneath settles
+ * back (smaller, dimmer) as the next one covers it. Each card's view
+ * timeline is named so the card before it can follow it.
+ */
+@media (max-width: 760px) {
+  .service-grid {
+    gap: 1rem;
+    timeline-scope: --service-1, --service-2, --service-3, --service-4;
+  }
+  .service-tile {
+    position: sticky;
+    top: calc(5.5rem + var(--i, 0) * 0.75rem);
+    transform-origin: 50% 0;
+  }
+  .service-tile:nth-child(2) {
+    view-timeline-name: --service-1;
+  }
+  .service-tile:nth-child(3) {
+    view-timeline-name: --service-2;
+  }
+  .service-tile:nth-child(4) {
+    view-timeline-name: --service-3;
+  }
+  .service-tile:nth-child(5) {
+    view-timeline-name: --service-4;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+    .service-tile:not(:last-child) {
+      animation: service-recede linear both;
+      animation-range: contain 25% contain 95%;
+    }
+    .service-tile:nth-child(1) {
+      animation-timeline: --service-1;
+    }
+    .service-tile:nth-child(2) {
+      animation-timeline: --service-2;
+    }
+    .service-tile:nth-child(3) {
+      animation-timeline: --service-3;
+    }
+    .service-tile:nth-child(4) {
+      animation-timeline: --service-4;
+    }
+  }
+}
+@keyframes service-recede {
+  to {
+    scale: 0.92;
+    filter: brightness(0.92);
+  }
+}
