@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Loading } from '../../../common/components/Loading';
 import type { AnnouncementAdmin } from '../useAnnouncementAdmin';
 import { AnnouncementDraftRow } from './AnnouncementDraftRow';
+import { EmptyState } from '../../../common/components/StateMessage';
 
 type Queue = 'all' | 'DRAFT' | 'PENDING_APPROVAL';
 
@@ -37,9 +38,9 @@ export function AnnouncementDrafts({ admin }: { admin: AnnouncementAdmin }) {
       {draftsLoading ? (
         <Loading className="admin-empty">Loading drafts…</Loading>
       ) : draftsError ? null : shown.length === 0 ? (
-        <p className="admin-empty">
+        <EmptyState size="inline">
           {queue === 'PENDING_APPROVAL' ? 'Nothing is waiting for approval.' : 'No drafts yet.'}
-        </p>
+        </EmptyState>
       ) : (
         <div
           className="admin-table-scroll"

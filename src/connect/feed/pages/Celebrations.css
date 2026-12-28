@@ -83,19 +83,6 @@
   background: #ece8fd;
   color: #5a46b5;
 }
-.celebrations-empty {
-  padding: 2.5rem 1.5rem;
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--radius-card);
-  background: #fff;
-  text-align: center;
-  color: #6e6377;
-}
-.portal-main .celebrations-empty h2 {
-  margin: 0 0 0.25rem;
-  font: 700 var(--text-body) var(--sans);
-  letter-spacing: 0;
-}
 .celebrations-note {
   margin-top: 1.5rem;
   color: #6e6377;

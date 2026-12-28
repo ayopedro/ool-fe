@@ -5,6 +5,7 @@ import type { ChurchSettingsForm } from '../useChurchSettingsForm';
 import { GivingAccountFields } from './GivingAccountFields';
 import { ListItemTools } from './ListItemTools';
 import { SettingsCard } from './SettingsCard';
+import { EmptyState } from '../../../common/components/StateMessage';
 
 type Props = Pick<ChurchSettingsForm, 'set' | 'setItem' | 'moveItem'> & {
   accounts: GivingAccount[];
@@ -20,9 +21,9 @@ export function GivingAccounts({ accounts, set, setItem, moveItem }: Props) {
       description="The church&rsquo;s Barclays details for bank transfers. The first account is shown with each offering type and its reference; add more only if a fund has its own account."
     >
       {accounts.length === 0 && (
-        <p className="church-settings-hint">
+        <EmptyState size="inline">
           No accounts yet. The Give page asks people to contact the church instead.
-        </p>
+        </EmptyState>
       )}
       {accounts.map((account, index) => (
         <fieldset className="church-settings-account" key={index}>

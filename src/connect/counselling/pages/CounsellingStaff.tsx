@@ -6,6 +6,7 @@ import { ApiError } from '../../../common/auth/api/auth';
 import { formatDateTime } from '../../../common/lib/dates';
 import { Pagination } from '../../../common/components/Pagination';
 import { useCounsellingRequests } from '../queries';
+import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 
 export function CounsellingStaff() {
   const { user, loading, error } = useAuth();
@@ -51,16 +52,11 @@ export function CounsellingList() {
   return (
     <div className="counselling-requests">
       {error ? (
-        <div role="alert">
-          <p>{error}</p>
-          <button className="btn btn-ghost btn-small" type="button" onClick={loaded.reload}>
-            Try again
-          </button>
-        </div>
+        <ErrorState onRetry={loaded.reload}>{error}</ErrorState>
       ) : !page ? (
         <Loading>Loading requests…</Loading>
       ) : page.items.length === 0 ? (
-        <p>No requests to show.</p>
+        <EmptyState size="inline">No requests to show.</EmptyState>
       ) : (
         <ul>
           {page.items.map((item) => (

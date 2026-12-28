@@ -16,6 +16,7 @@ import { BiblePager } from '../components/BiblePager';
 import { BiblePicker } from '../components/BiblePicker';
 import { PassageText } from '../components/PassageText';
 import '../../../common/bible/components/Bible.css';
+import { ErrorState } from '../../../common/components/StateMessage';
 
 const DEFAULT_PASSAGE = 'JHN.1';
 
@@ -65,20 +66,15 @@ export function BibleReader() {
       </header>
 
       {unavailable ? (
-        <div className="bible-state" role="status">
-          <h2>The Bible isn&rsquo;t available right now</h2>
-          <p>{bibleErrorMessage(booksError, 'Please try again later.')}</p>
-          <button
-            className="btn btn-small"
-            type="button"
-            onClick={() => {
-              void booksQuery.refetch();
-              void passageQuery.refetch();
-            }}
-          >
-            Try again
-          </button>
-        </div>
+        <ErrorState
+          title="The Bible isn’t available right now"
+          onRetry={() => {
+            void booksQuery.refetch();
+            void passageQuery.refetch();
+          }}
+        >
+          {bibleErrorMessage(booksError, 'Please try again later.')}
+        </ErrorState>
       ) : (
         <>
           {books && (
@@ -92,18 +88,15 @@ export function BibleReader() {
             />
           )}
           {booksError !== null && !books && (
-            <p className="bible-notice" role="alert">
-              {bibleErrorMessage(booksError, 'The list of books couldn’t be loaded.')}{' '}
-              <button
-                className="bible-link-button"
-                type="button"
-                onClick={() => {
-                  void booksQuery.refetch();
-                }}
-              >
-                Try again
-              </button>
-            </p>
+            <ErrorState
+              title="The list of books couldn’t be loaded"
+              size="inline"
+              onRetry={() => {
+                void booksQuery.refetch();
+              }}
+            >
+              {bibleErrorMessage(booksError, '')}
+            </ErrorState>
           )}
 
           <article
@@ -120,25 +113,21 @@ export function BibleReader() {
                 <BibleCopyright version={current.version} />
               </>
             ) : failure ? (
-              <div className="bible-state" role="alert">
-                <p>{bibleErrorMessage(failure, 'This chapter couldn’t be loaded.')}</p>
-                <div className="bible-state-actions">
-                  <button
-                    className="btn btn-small"
-                    type="button"
-                    onClick={() => {
-                      void passageQuery.refetch();
-                    }}
-                  >
-                    Try again
-                  </button>
-                  {passageId !== DEFAULT_PASSAGE && (
-                    <Link className="link" to={bibleReaderPath(DEFAULT_PASSAGE)}>
+              <ErrorState
+                title="This chapter couldn’t be loaded"
+                onRetry={() => {
+                  void passageQuery.refetch();
+                }}
+                action={
+                  passageId !== DEFAULT_PASSAGE && (
+                    <Link className="btn btn-small btn-ghost" to={bibleReaderPath(DEFAULT_PASSAGE)}>
                       Go to John 1
                     </Link>
-                  )}
-                </div>
-              </div>
+                  )
+                }
+              >
+                {bibleErrorMessage(failure, '')}
+              </ErrorState>
             ) : (
               <Loading>Loading…</Loading>
             )}

@@ -159,10 +159,6 @@
   color: #6e6377;
   font-size: var(--text-caption);
 }
-.chart-empty {
-  color: #6e6377;
-  font-size: var(--text-small);
-}
 
 .bar-list {
   display: grid;

@@ -1,4 +1,5 @@
 import './PieChart.css';
+import { EmptyState } from '../../common/components/StateMessage';
 
 export type PieSlice = {
   label: string;
@@ -36,7 +37,7 @@ export function PieChart({
   emptyText: string;
 }) {
   const total = slices.reduce((sum, slice) => sum + slice.value, 0);
-  if (total === 0) return <p className="chart-empty">{emptyText}</p>;
+  if (total === 0) return <EmptyState size="inline">{emptyText}</EmptyState>;
   let angle = 0;
   const drawn = slices
     .filter((slice) => slice.value > 0)

@@ -159,3 +159,13 @@ test('icons come in three sizes with one line', () => {
   }
   assert.deepEqual(off, []);
 });
+
+test('load errors use the shared ErrorState', () => {
+  // A hand-made "Try again" button means a hand-made error state; use
+  // <ErrorState onRetry> from common/components/StateMessage instead.
+  const off = sourceFiles(root)
+    .filter((file) => !/(StateMessage|AppError|QuizPage)\.tsx$/.test(file)) // full-page screens
+    .filter((file) => />\s*Try again\s*<\/button>/.test(readFileSync(file, 'utf8')))
+    .map((file) => relative(root, file));
+  assert.deepEqual(off, []);
+});

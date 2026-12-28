@@ -10,6 +10,7 @@ import '../../../common/trivia/components/Trivia.css';
 import { QuestionCard } from '../components/QuestionCard';
 import { TriviaHistory } from '../components/TriviaHistory';
 import { useTriviaToday } from '../../../common/trivia/queries';
+import { ErrorState } from '../../../common/components/StateMessage';
 
 /** Daily Bible trivia: the same question for the whole church, one go each. */
 export function Trivia() {
@@ -54,12 +55,9 @@ export function Trivia() {
       </header>
 
       {error ? (
-        <p className="trivia-error" role="alert">
-          {error}{' '}
-          <button type="button" className="btn btn-small btn-ghost" onClick={reload}>
-            Try again
-          </button>
-        </p>
+        <ErrorState size="inline" onRetry={reload}>
+          {error}
+        </ErrorState>
       ) : !today ? (
         <Loading>Loading today&rsquo;s question…</Loading>
       ) : (

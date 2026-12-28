@@ -404,10 +404,6 @@ a.calendar-item-title:hover {
   color: #4a1a85;
   font-weight: 700;
 }
-.calendar-empty {
-  margin: 0;
-  color: #6e6377;
-}
 .calendar-error {
   display: flex;
   flex-wrap: wrap;

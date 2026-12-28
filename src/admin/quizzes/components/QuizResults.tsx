@@ -1,5 +1,6 @@
 import { Loading } from '../../../common/components/Loading';
 import type { getQuizResults } from '../../../common/sunday-school/quizApi';
+import { EmptyState } from '../../../common/components/StateMessage';
 
 type Row = Awaited<ReturnType<typeof getQuizResults>>[number];
 
@@ -9,7 +10,7 @@ export function QuizResults({ rows, error }: { rows: Row[] | null; error: string
   ) : !rows ? (
     <Loading>Loading results…</Loading>
   ) : rows.length === 0 ? (
-    <p className="quiz-editor-empty">No one has taken this quiz yet.</p>
+    <EmptyState size="inline">No one has taken this quiz yet.</EmptyState>
   ) : (
     <div className="quiz-results-wrap">
       <table className="quiz-results">

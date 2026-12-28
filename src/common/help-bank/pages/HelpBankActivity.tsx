@@ -12,6 +12,7 @@ import { dayDate as date } from '../reviewFormat';
 import { errorMessage } from '../../lib/errors';
 import './HelpBank.css';
 import { useMyActivity } from '../queries';
+import { EmptyState, ErrorState } from '../../components/StateMessage';
 
 export function HelpBankActivity() {
   const hb = usePortalPath();
@@ -60,12 +61,7 @@ export function HelpBankActivity() {
         Your offers, the things you&rsquo;re interested in and your requests for help.
       </p>
       {error ? (
-        <div className="directory-empty" role="alert">
-          <p>{error}</p>
-          <button className="btn btn-small" type="button" onClick={reload}>
-            Try again
-          </button>
-        </div>
+        <ErrorState onRetry={reload}>{error}</ErrorState>
       ) : !activity ? (
         <Loading>Loading your activity…</Loading>
       ) : (
@@ -79,7 +75,7 @@ export function HelpBankActivity() {
               </Link>
             </div>
             {activity.offers.length === 0 ? (
-              <p className="help-activity-empty">You haven&rsquo;t shared anything yet.</p>
+              <EmptyState size="inline">You haven&rsquo;t shared anything yet.</EmptyState>
             ) : (
               <ul className="help-activity-list">
                 {activity.offers.map((offer) => (
@@ -100,9 +96,9 @@ export function HelpBankActivity() {
               <h2 id="my-interests">Things I&rsquo;m interested in</h2>
             </div>
             {activity.interests.length === 0 ? (
-              <p className="help-activity-empty">
+              <EmptyState size="inline">
                 When you show interest in an offer, it appears here.
-              </p>
+              </EmptyState>
             ) : (
               <ul className="help-activity-simple">
                 {activity.interests.map((item) => (
@@ -126,9 +122,9 @@ export function HelpBankActivity() {
               </Link>
             </div>
             {activity.requests.length === 0 ? (
-              <p className="help-activity-empty">
+              <EmptyState size="inline">
                 Requests are private to the Help Bank team and the pastor.
-              </p>
+              </EmptyState>
             ) : (
               <ul className="help-activity-simple">
                 {activity.requests.map((request) => (

@@ -4,6 +4,7 @@ import { ArrowRight, Clock } from 'lucide-react';
 import type { MembershipItem, MembershipKind } from '../memberships';
 import { GroupCover } from '../../groups/components/GroupCard';
 import './YourMemberships.css';
+import { EmptyState, ErrorState } from '../../components/StateMessage';
 
 const copy: Record<MembershipKind, { title: string; empty: string; noun: string }> = {
   groups: {
@@ -44,16 +45,13 @@ export function YourMemberships({
         {items && items.length > 0 && <span>{items.filter((item) => !item.pending).length}</span>}
       </div>
       {error ? (
-        <p className="your-memberships-empty" role="alert">
-          {error}{' '}
-          <button type="button" onClick={onRetry}>
-            Try again
-          </button>
-        </p>
+        <ErrorState title={`${text.title} could not be loaded`} size="inline" onRetry={onRetry}>
+          {error}
+        </ErrorState>
       ) : !items ? (
         <Loading className="your-memberships-empty">Loading…</Loading>
       ) : items.length === 0 ? (
-        <p className="your-memberships-empty">{text.empty}</p>
+        <EmptyState size="inline">{text.empty}</EmptyState>
       ) : (
         <ul className="your-memberships-list">
           {items.map((item) => (

@@ -85,7 +85,7 @@ export function LessonQuiz({ lessonId, summary }: { lessonId: string; summary: Q
                 </p>
                 <button className="btn btn-ghost btn-small" type="button" onClick={retry}>
                   <RotateCcw size={16} aria-hidden="true" />
-                  Try again
+                  Retake quiz
                 </button>
               </div>
             </div>

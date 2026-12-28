@@ -503,14 +503,6 @@
 .help-activity-heading .btn {
   gap: 0.5rem;
 }
-.help-activity-empty {
-  padding: 1.5rem;
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--radius-card);
-  background: #fff;
-  color: #6e6377;
-  text-align: center;
-}
 .help-activity-list {
   display: grid;
   gap: 1rem;

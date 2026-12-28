@@ -6,6 +6,7 @@ import { Clock, MapPin } from 'lucide-react';
 import { formatEventDate } from '../../common/content/events';
 import { isStreamUrl } from '../../common/content/livestream';
 import '../../common/site/pages/ChurchPages.css';
+import { ErrorState } from '../../common/components/StateMessage';
 
 export function AnnouncementDetail() {
   const { id } = useParams();
@@ -25,12 +26,11 @@ export function AnnouncementDetail() {
       {announcementsStatus === 'loading' ? (
         <Loading>Loading announcement…</Loading>
       ) : announcementsStatus === 'error' ? (
-        <p role="alert">
-          Could not load this announcement.{' '}
-          <button className="btn btn-small" type="button" onClick={retryCommunity}>
-            Try again
-          </button>
-        </p>
+        <ErrorState
+          title="Could not load this announcement"
+          size="inline"
+          onRetry={retryCommunity}
+        />
       ) : !announcement ? (
         <>
           <h1>Announcement unavailable</h1>

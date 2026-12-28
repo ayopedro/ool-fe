@@ -19,6 +19,7 @@ import { ReportButton } from '../../../common/safety/components/ReportButton';
 import { BlockButton } from '../../safety/components/Blocking';
 import { type Link_, dayMonth, postDate } from '../../../common/members/publicProfile';
 import { useMemberProfile } from '../../../common/members/queries';
+import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 
 /** What members can see about each other. */
 export function MemberProfile() {
@@ -52,12 +53,7 @@ export function MemberProfile() {
         People
       </Link>
       {error ? (
-        <div className="member-profile-state" role="alert">
-          <p>{error}</p>
-          <button className="btn btn-small" type="button" onClick={reload}>
-            Try again
-          </button>
-        </div>
+        <ErrorState onRetry={reload}>{error}</ErrorState>
       ) : !profile ? (
         <Loading>Loading profile…</Loading>
       ) : (
@@ -162,7 +158,7 @@ export function MemberProfile() {
                 Recent posts
               </h2>
               {profile.recentPosts.length === 0 ? (
-                <p className="member-profile-muted">No posts yet.</p>
+                <EmptyState size="inline">No posts yet.</EmptyState>
               ) : (
                 <ul className="member-profile-posts">
                   {profile.recentPosts.map((post) => (

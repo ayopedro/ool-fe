@@ -1,21 +1,15 @@
 import { Loading } from '../../../common/components/Loading';
 import { formatSunday } from '../../../common/bulletins/api/bulletins';
 import type { BulletinManagerState } from '../useBulletinManager';
+import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 
 /** Choosing which bulletin's PDF to replace. */
 export function BulletinReplaceFields({ manager }: { manager: BulletinManagerState }) {
   const { list, selectedId, setSelectedId, busy } = manager;
   if (list.loading) return <Loading>Loading bulletins…</Loading>;
-  if (list.error)
-    return (
-      <div role="alert">
-        <p className="error">{list.error}</p>
-        <button className="btn btn-ghost" type="button" onClick={list.refresh}>
-          Try again
-        </button>
-      </div>
-    );
-  if (list.bulletins.length === 0) return <p>No bulletins are available to replace.</p>;
+  if (list.error) return <ErrorState onRetry={list.refresh}>{list.error}</ErrorState>;
+  if (list.bulletins.length === 0)
+    return <EmptyState size="inline">No bulletins are available to replace.</EmptyState>;
   return (
     <>
       <label htmlFor="bulletin-existing">Sunday bulletin</label>

@@ -5,6 +5,7 @@ import { Loading } from '../../../../common/components/Loading';
 import { useLoad } from '../../../../common/hooks/useLoad';
 import { errorMessage } from '../../../../common/lib/errors';
 import { listSuppressions, suppressionReason, unblockAddress } from '../../emailSuppressions';
+import { ErrorState } from '../../../../common/components/StateMessage';
 
 /**
  * Addresses Amazon SES reported as bouncing or complaining. Email skips them; an admin can let
@@ -59,12 +60,9 @@ export function EmailSuppressions() {
         </button>
       </form>
       {list.error && (
-        <p className="error" role="alert">
-          {list.error}{' '}
-          <button className="newsletter-text-button" type="button" onClick={list.reload}>
-            Try again
-          </button>
-        </p>
+        <ErrorState size="inline" onRetry={list.reload}>
+          {list.error}
+        </ErrorState>
       )}
       {!page && !list.error && <Loading>Loading blocked addresses…</Loading>}
       {page && page.data.length === 0 && (

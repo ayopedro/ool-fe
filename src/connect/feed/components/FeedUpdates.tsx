@@ -5,6 +5,7 @@ import type { FeedActions } from '../useFeedActions';
 import type { MemberFeedState } from '../useMemberFeed';
 import { FeedPost } from './FeedPost';
 import { FeedSkeleton } from './FeedSkeleton';
+import { ErrorState } from '../../../common/components/StateMessage';
 
 /** The list of posts, everyone's or only the member's own, with its empty and error states. */
 export function FeedUpdates({
@@ -54,12 +55,7 @@ export function FeedUpdates({
       ) : loading ? (
         <FeedSkeleton />
       ) : error ? (
-        <div className="member-feed-state" role="alert">
-          <p>{error}</p>
-          <button type="button" onClick={feed.reload}>
-            Try again
-          </button>
-        </div>
+        <ErrorState onRetry={feed.reload}>{error}</ErrorState>
       ) : items.length === 0 ? (
         mine ? (
           <div className="member-feed-state">

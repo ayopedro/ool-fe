@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Pagination } from '../../components/Pagination';
 import { Search } from 'lucide-react';
 import './MemberRoster.css';
+import { EmptyState } from '../../components/StateMessage';
 
 /** A titled block in a member-management modal, with an optional count badge. */
 export function RosterSection({
@@ -36,7 +37,7 @@ export function RosterList({
   actions?: (person: { id: string; name: string }) => ReactNode;
   empty: string;
 }) {
-  if (!people.length) return <p className="roster-empty">{empty}</p>;
+  if (!people.length) return <EmptyState size="inline">{empty}</EmptyState>;
   return (
     <ul className="roster-list" aria-label={label}>
       {people.map((person) => (

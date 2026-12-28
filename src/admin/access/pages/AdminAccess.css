@@ -78,31 +78,6 @@
   cursor: not-allowed;
 }
 
-.access-empty {
-  display: grid;
-  justify-items: center;
-  gap: 0.5rem;
-  padding: 3rem 1.5rem;
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--radius-card);
-  background: #fff;
-  text-align: center;
-}
-.portal-main .access-empty h3 {
-  margin: 0.5rem 0 0;
-  font: 700 var(--text-body) var(--sans);
-  letter-spacing: 0;
-}
-.access-empty p {
-  max-width: 40ch;
-  color: #6e6377;
-  font-size: var(--text-small);
-}
-.access-empty .btn {
-  margin-top: 0.75rem;
-  gap: 0.5rem;
-}
-
 .access-link-button {
   min-height: 2.75rem;
   padding: 0;
@@ -556,8 +531,7 @@
 
 /* Role cards */
 .access-role-icon,
-.access-option-icon,
-.access-empty-icon {
+.access-option-icon {
   display: inline-grid;
   place-items: center;
   flex-shrink: 0;
@@ -712,13 +686,6 @@
   background: #fff;
   color: #60516d;
   font-size: var(--text-caption);
-}
-.access-role-empty {
-  margin-top: auto;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--line-soft);
-  color: #6e6377;
-  font-size: var(--text-small);
 }
 @media (prefers-reduced-motion: reduce) {
   .access-role-card,

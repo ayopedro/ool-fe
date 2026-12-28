@@ -1,0 +1,67 @@
+/* Empty and error states: one look everywhere. */
+.state {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 2rem 1.5rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-card);
+  background: #fff;
+  color: var(--ink);
+  text-align: center;
+}
+.state-icon {
+  color: var(--muted);
+}
+.state-error .state-icon {
+  color: #a62232;
+}
+.state-text {
+  display: grid;
+  gap: 0.25rem;
+  max-width: 44ch;
+}
+.state .state-title {
+  margin: 0;
+  font: 600 var(--text-ui) / 1.4 var(--sans);
+}
+.state .state-body,
+.state .state-body p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+.state-action {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+/* Inline: one line inside a panel or a list, without the frame. */
+.state.state-inline {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: start;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.state-inline .state-text {
+  max-width: none;
+}
+.state-inline .state-action {
+  justify-content: end;
+}
+@media (max-width: 520px) {
+  .state.state-inline {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .state-inline .state-action {
+    grid-column: 2;
+    justify-content: start;
+  }
+}

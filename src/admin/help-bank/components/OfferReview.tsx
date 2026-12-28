@@ -6,6 +6,7 @@ import { Loading } from '../../../common/components/Loading';
 import { OfferDecisionModal } from './OfferDecisionModal';
 import { ReviewOfferCard } from './ReviewOfferCard';
 import { useReviewOffers } from '../../../common/help-bank/queries';
+import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 
 export function OfferReview() {
   const [status, setStatus] = useState<OfferStatus>('PENDING');
@@ -31,23 +32,15 @@ export function OfferReview() {
         ))}
       </div>
       {error ? (
-        <div className="admin-empty-state" role="alert">
-          <p>{error}</p>
-          <button className="btn btn-small" type="button" onClick={reload}>
-            Try again
-          </button>
-        </div>
+        <ErrorState onRetry={reload}>{error}</ErrorState>
       ) : !offers ? (
         <Loading>Loading offers…</Loading>
       ) : offers.length === 0 ? (
-        <div className="admin-empty-state">
-          <h2>{status === 'PENDING' ? 'All caught up' : 'Nothing here'}</h2>
-          <p>
-            {status === 'PENDING'
-              ? 'New offers will appear here for review.'
-              : `No offers are ${offerStatusLabels[status].toLowerCase()}.`}
-          </p>
-        </div>
+        <EmptyState title={status === 'PENDING' ? 'All caught up' : 'Nothing here'}>
+          {status === 'PENDING'
+            ? 'New offers will appear here for review.'
+            : `No offers are ${offerStatusLabels[status].toLowerCase()}.`}
+        </EmptyState>
       ) : (
         <ul className="help-review-list">
           {offers.map((offer) => (

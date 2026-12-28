@@ -1,6 +1,7 @@
 import type { RecipientType } from '../../../common/recognition-feedback/api/recognition-feedback';
 import { recipientLabels } from '../format';
 import type { RecipientSearchState } from '../useRecipientSearch';
+import { EmptyState } from '../../../common/components/StateMessage';
 
 type Props = {
   search: RecipientSearchState;
@@ -78,7 +79,11 @@ export function RecipientSearch({ search, recipientType, recipientId, invalid, o
         !searching &&
         searchedQuery === query.trim() &&
         searchedQuery.length >= 2 &&
-        !search.error && <p>Nothing matches “{searchedQuery}”. Try another name.</p>}
+        !search.error && (
+          <EmptyState size="inline">
+            Nothing matches “{searchedQuery}”. Try another name.
+          </EmptyState>
+        )}
       {nextOffset !== null && (
         <button
           className="recognition-text-button"

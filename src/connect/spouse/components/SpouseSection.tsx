@@ -12,6 +12,7 @@ import {
 } from '../../../common/spouse/api';
 import { SpouseAsk } from './SpouseAsk';
 import './SpouseSection.css';
+import { ErrorState } from '../../../common/components/StateMessage';
 
 /** Who they're married to: asking, confirming or declining, and removing the link. */
 export function SpouseSection() {
@@ -34,12 +35,9 @@ export function SpouseSection() {
 
   if (spouse.error)
     return (
-      <p className="profile-notice" role="alert">
-        {spouse.error}{' '}
-        <button className="btn btn-small" type="button" onClick={spouse.reload}>
-          Try again
-        </button>
-      </p>
+      <ErrorState size="inline" onRetry={spouse.reload}>
+        {spouse.error}
+      </ErrorState>
     );
   if (!state) return <Loading>Loading…</Loading>;
 

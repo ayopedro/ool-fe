@@ -4,21 +4,14 @@ import { Loading } from '../../../common/components/Loading';
 import { useHeroPhoto } from '../useHeroPhoto';
 import { HeroPreview } from './HeroPreview';
 import { HeroPhotoFields } from './HeroPhotoFields';
+import { ErrorState } from '../../../common/components/StateMessage';
 
 export function HeroPhotoForm() {
   const id = useId();
   const hero = useHeroPhoto();
   const { file, custom, dirty, busy } = hero;
 
-  if (hero.loadError)
-    return (
-      <div role="alert">
-        <p>{hero.loadError}</p>
-        <button className="btn" type="button" onClick={hero.retry}>
-          Try again
-        </button>
-      </div>
-    );
+  if (hero.loadError) return <ErrorState onRetry={hero.retry}>{hero.loadError}</ErrorState>;
   if (!hero.settings) return <Loading>Loading homepage settings…</Loading>;
 
   return (

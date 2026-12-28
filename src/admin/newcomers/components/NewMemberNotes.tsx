@@ -3,6 +3,7 @@ import { MessageSquare } from 'lucide-react';
 import { formatDateTime } from '../../../common/lib/dates';
 import { addNewcomerNote, type NewcomerDetail } from '../../../common/newcomers/api/newcomers';
 import type { NewcomerDetailState } from '../useNewcomerDetail';
+import { EmptyState } from '../../../common/components/StateMessage';
 
 type Props = { id: string; person: NewcomerDetail; state: NewcomerDetailState };
 
@@ -50,7 +51,7 @@ export function NewMemberNotes({ id, person, state }: Props) {
         </button>
       </form>
       {person.notes.length === 0 ? (
-        <p className="new-member-muted">No notes yet.</p>
+        <EmptyState size="inline">No notes yet.</EmptyState>
       ) : (
         <ol>
           {person.notes.map((item) => (

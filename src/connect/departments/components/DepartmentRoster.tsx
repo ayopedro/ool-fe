@@ -10,6 +10,7 @@ import type { Member } from '../rosterFormat';
 import { RosterTable } from './RosterTable';
 import { RosterPlanner } from './RosterPlanner';
 import { useRoster } from '../../../common/departments/queries';
+import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 
 /**
  * A department's, group's or house fellowship's duty rota, shown a month at a time: dates down the side, roles
@@ -68,32 +69,36 @@ export function DepartmentRoster({
         </div>
       </div>
       {error ? (
-        <p className="dept-roster-empty" role="alert">
-          {error}{' '}
-          <button type="button" className="dept-roster-link" onClick={reload}>
-            Try again
-          </button>
-        </p>
+        <ErrorState size="inline" onRetry={reload}>
+          {error}
+        </ErrorState>
       ) : loading || !roster ? (
         <Loading>Loading the rota…</Loading>
       ) : roster.exists ? (
         <RosterTable roster={roster} myMemberId={myMemberId} />
       ) : (
-        <div className="dept-wall-empty">
-          <h3>No rota for {monthTitle(month)} yet</h3>
-          <p>
-            {canManage
-              ? team.kind === 'fellowships'
-                ? 'Plan who hosts on each meeting day, for this month or the next few.'
-                : 'Plan who serves when, for this month or the next few.'
-              : 'The rota will appear here once it has been planned.'}
-          </p>
-          {canManage && (
-            <button className="btn btn-small" type="button" onClick={() => onEditingChange(true)}>
-              Plan it now
-            </button>
-          )}
-        </div>
+        <EmptyState
+          title={<>No rota for {monthTitle(month)} yet</>}
+          action={
+            <>
+              {canManage && (
+                <button
+                  className="btn btn-small"
+                  type="button"
+                  onClick={() => onEditingChange(true)}
+                >
+                  Plan it now
+                </button>
+              )}
+            </>
+          }
+        >
+          {canManage
+            ? team.kind === 'fellowships'
+              ? 'Plan who hosts on each meeting day, for this month or the next few.'
+              : 'Plan who serves when, for this month or the next few.'
+            : 'The rota will appear here once it has been planned.'}
+        </EmptyState>
       )}
       <Modal
         open={editing}

@@ -11,6 +11,7 @@ import {
 } from '../../../common/groups/components/MemberRoster';
 import { Loading } from '../../../common/components/Loading';
 import { Crown, UserMinus, UserPlus } from 'lucide-react';
+import { ErrorState } from '../../../common/components/StateMessage';
 
 export function DepartmentMembers({ department }: { department: Department }) {
   const {
@@ -112,12 +113,9 @@ export function DepartmentMembers({ department }: { department: Department }) {
           }}
         />
         {searchError && (
-          <p className="roster-status" role="alert">
+          <ErrorState size="inline" onRetry={found.reload}>
             {searchError}
-            <button type="button" onClick={found.reload}>
-              Try again
-            </button>
-          </p>
+          </ErrorState>
         )}
         {search !== null && !results && !searchError && (
           <Loading className="roster-status">Searching…</Loading>

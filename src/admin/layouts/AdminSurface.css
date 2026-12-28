@@ -158,26 +158,6 @@
   font-size: var(--text-small);
 }
 
-/* Empty states */
-.admin-empty-state {
-  display: grid;
-  justify-items: center;
-  gap: 0.25rem;
-  padding: 2.5rem 1.5rem;
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--radius-card);
-  background: #fff;
-  text-align: center;
-}
-.admin-main .admin-empty-state h2 {
-  margin: 0;
-}
-.admin-empty-state p {
-  max-width: 44ch;
-  color: var(--admin-muted);
-  font-size: var(--text-small);
-}
-
 /* Editors: inline forms become cards; forms inside modals stay flat */
 .admin-main .cms-editor {
   max-width: 48rem;
@@ -395,7 +375,7 @@
 }
 
 /* Load errors: a clear notice with its retry button, not loose body text. */
-.admin-main div[role='alert']:not(.admin-empty-state) {
+.admin-main div[role='alert']:not(.state) {
   display: grid;
   justify-items: start;
   gap: 0.75rem;
@@ -406,11 +386,11 @@
   background: #fdf3f4;
   color: #5c1a24;
 }
-.admin-main div[role='alert']:not(.admin-empty-state) p {
+.admin-main div[role='alert']:not(.state) p {
   margin: 0;
   color: inherit;
 }
-.admin-main div[role='alert']:not(.admin-empty-state) button:not(.btn) {
+.admin-main div[role='alert']:not(.state) button:not(.btn) {
   min-height: 2.75rem;
   margin: 0;
   padding: 0.5rem 1rem;

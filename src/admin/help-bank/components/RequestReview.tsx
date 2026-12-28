@@ -8,6 +8,7 @@ import { Loading } from '../../../common/components/Loading';
 import { date } from '../../../common/help-bank/reviewFormat';
 import { Mail, Phone } from 'lucide-react';
 import { useReviewRequests } from '../../../common/help-bank/queries';
+import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 
 export function RequestReview() {
   const [status, setStatus] = useState<RequestStatus | undefined>(undefined);
@@ -61,19 +62,13 @@ export function RequestReview() {
         ))}
       </div>
       {error ? (
-        <div className="admin-empty-state" role="alert">
-          <p>{error}</p>
-          <button className="btn btn-small" type="button" onClick={reload}>
-            Try again
-          </button>
-        </div>
+        <ErrorState onRetry={reload}>{error}</ErrorState>
       ) : !requests ? (
         <Loading>Loading requests…</Loading>
       ) : requests.length === 0 ? (
-        <div className="admin-empty-state">
-          <h2>No requests here</h2>
-          <p>Requests for help from members will appear here.</p>
-        </div>
+        <EmptyState title="No requests here">
+          Requests for help from members will appear here.
+        </EmptyState>
       ) : (
         <ul className="help-request-list">
           {requests.map((request) => (

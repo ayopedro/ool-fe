@@ -129,13 +129,6 @@
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
-.roster-empty {
-  padding: 1rem 1rem;
-  border: 1px dashed var(--line);
-  border-radius: var(--radius-card);
-  color: #766980;
-  font-size: var(--text-small);
-}
 .roster-search {
   display: flex;
   gap: 0.5rem;

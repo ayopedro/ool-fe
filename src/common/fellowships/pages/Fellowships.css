@@ -85,20 +85,6 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
-.fellowship-empty {
-  padding: 3rem 0;
-  border-top: 1px solid var(--line);
-}
-.fellowship-empty h2 {
-  margin-bottom: 0.75rem;
-  font-size: var(--text-subheading);
-}
-.fellowship-empty p {
-  color: var(--muted);
-}
-.fellowship-empty .btn {
-  margin-top: 1.25rem;
-}
 .fellowship-form {
   display: grid;
   gap: 1rem;
@@ -208,8 +194,7 @@
   align-items: center;
   gap: 0.5rem;
 }
-.fellowship-posting-note,
-.fellowship-empty-wall {
+.fellowship-posting-note {
   color: var(--muted);
 }
 .fellowship-main-composer {
@@ -306,13 +291,6 @@
 .fellowship-reply-pagination .fellowship-error {
   margin-bottom: 0.5rem;
 }
-.fellowship-empty-wall {
-  margin-top: 1.5rem;
-  padding: 1.5rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: #fff;
-}
 .fellowship-message {
   display: flex;
   align-items: center;
@@ -377,7 +355,6 @@
   color: var(--muted);
   font-size: var(--text-small);
 }
-.manual-empty,
 .manual-access {
   margin-top: 1.5rem;
   color: var(--muted);

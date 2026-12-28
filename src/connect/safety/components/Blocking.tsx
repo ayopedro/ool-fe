@@ -7,6 +7,7 @@ import type { BlockedPerson } from '../../../common/safety/api/safety';
 import { errorMessage } from '../../../common/lib/errors';
 import '../../../common/safety/components/safety.css';
 import { useBlocked } from '../../../common/safety/queries';
+import { EmptyState } from '../../../common/components/StateMessage';
 
 /** Block or unblock someone from their profile. */
 export function BlockButton({ memberId, name }: { memberId: string; name: string }) {
@@ -86,7 +87,7 @@ export function BlockedPeople() {
         told. Block someone from their profile or when you report something they wrote.
       </p>
       {people.length === 0 ? (
-        <p className="profile-hint">You haven&rsquo;t blocked anyone.</p>
+        <EmptyState size="inline">You haven&rsquo;t blocked anyone.</EmptyState>
       ) : (
         <ul className="blocked-list">
           {people.map((person) => (

@@ -154,13 +154,6 @@
 .quiz-editor-add:hover {
   background: #f3eef6;
 }
-.quiz-editor-empty {
-  padding: 2rem;
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--radius-card);
-  color: #6e6377;
-  text-align: center;
-}
 .quiz-results-wrap {
   overflow-x: auto;
 }

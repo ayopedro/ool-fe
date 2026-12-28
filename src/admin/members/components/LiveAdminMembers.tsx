@@ -12,6 +12,7 @@ import type { MemberFilters } from '../../../common/members/types';
 import { DEFAULT_SORT } from '../memberSort';
 import { MemberTable } from './MemberTable';
 import { useAdminMembers } from '../../../common/members/queries';
+import { ErrorState } from '../../../common/components/StateMessage';
 
 export function LiveAdminDirectory() {
   const { user, loading } = useAuth();
@@ -37,12 +38,9 @@ export function LiveAdminDirectory() {
     void queryClient.invalidateQueries({ queryKey: ['members', 'admin'] });
   };
   const notice = members.error ? (
-    <p className="admin-empty" role="alert">
-      {members.error}{' '}
-      <button className="admin-outline-button" type="button" onClick={members.reload}>
-        Try again
-      </button>
-    </p>
+    <ErrorState size="inline" onRetry={members.reload}>
+      {members.error}
+    </ErrorState>
   ) : !data ? (
     <Loading className="admin-empty">Loading member data…</Loading>
   ) : null;

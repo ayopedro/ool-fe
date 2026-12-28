@@ -230,34 +230,6 @@ span.bible-copyright {
   margin-left: auto;
   text-align: right;
 }
-.bible-state {
-  display: grid;
-  gap: 0.75rem;
-  justify-items: start;
-}
-.bible-state h2 {
-  margin: 0;
-  font-size: var(--text-body);
-}
-.bible-state-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem;
-}
-.bible-notice {
-  color: var(--muted);
-  font-size: var(--text-small);
-}
-.bible-link-button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--gold);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
 
 @media (max-width: 560px) {
   .bible-picker {

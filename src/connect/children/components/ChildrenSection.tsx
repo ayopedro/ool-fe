@@ -7,6 +7,7 @@ import { useSpouse } from '../../../common/spouse/api';
 import { ChildCard } from './ChildCard';
 import { ChildEditor } from './ChildEditor';
 import './Children.css';
+import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 
 /** The children a parent has added: their birthdays, and adding or changing them. */
 export function ChildrenSection({
@@ -33,12 +34,9 @@ export function ChildrenSection({
         their own account, and they stay in your family.
       </p>
       {children.error && (
-        <p className="profile-notice" role="alert">
-          {children.error}{' '}
-          <button className="btn btn-small" type="button" onClick={children.reload}>
-            Try again
-          </button>
-        </p>
+        <ErrorState size="inline" onRetry={children.reload}>
+          {children.error}
+        </ErrorState>
       )}
       {!children.data && !children.error && <Loading>Loading your children…</Loading>}
       {list.length > 0 && (
@@ -49,7 +47,7 @@ export function ChildrenSection({
         </ul>
       )}
       {children.data && list.length === 0 && !adding && (
-        <p className="profile-hint">You haven’t added any children yet.</p>
+        <EmptyState size="inline">You haven’t added any children yet.</EmptyState>
       )}
       {adding ? (
         <div className="child-card">

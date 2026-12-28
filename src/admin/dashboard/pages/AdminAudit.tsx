@@ -10,6 +10,7 @@ import { ActivityFeed } from '../components/ActivityFeed';
 import { actionName } from '../activityActions';
 import '../components/ActivityFeed.css';
 import { useAuditEvents, useAuditActions } from '../queries';
+import { ErrorState } from '../../../common/components/StateMessage';
 
 const limit = PAGE_SIZE;
 
@@ -93,12 +94,9 @@ export function AdminAudit() {
             )}
           </div>
           {error && (
-            <p role="alert">
-              {error}{' '}
-              <button type="button" onClick={reload}>
-                Try again
-              </button>
-            </p>
+            <ErrorState size="inline" onRetry={reload}>
+              {error}
+            </ErrorState>
           )}
           {!events && !error && <Loading>Loading audit events…</Loading>}
           {events && (

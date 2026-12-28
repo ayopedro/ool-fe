@@ -3,6 +3,7 @@ import { useLoad } from '../../hooks/useLoad';
 import { getTeamHelpers, PERMISSION_LABELS, type HelperTeamKind } from '../helpers';
 import { TeamHelperRow } from './TeamHelperRow';
 import './TeamHelpersPanel.css';
+import { EmptyState, ErrorState } from '../../components/StateMessage';
 
 /**
  * For the leader (or an admin who runs the team): choose which members can help with events, the
@@ -42,16 +43,13 @@ export function TeamHelpersPanel({
         </dl>
       )}
       {helpers.error ? (
-        <p className="dept-wall-note" role="alert">
-          {helpers.error}{' '}
-          <button type="button" className="dept-roster-link" onClick={helpers.reload}>
-            Try again
-          </button>
-        </p>
+        <ErrorState size="inline" onRetry={helpers.reload}>
+          {helpers.error}
+        </ErrorState>
       ) : !data ? (
         <Loading>Loading helpers…</Loading>
       ) : data.members.length === 0 ? (
-        <p className="dept-wall-note">No one else is in this {noun} yet.</p>
+        <EmptyState size="inline">No one else is in this {noun} yet.</EmptyState>
       ) : (
         <ul className="team-helpers-list">
           {data.members.map((helper) => (

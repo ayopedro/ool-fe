@@ -4,6 +4,7 @@ import { roleAccent } from '../accessOptions';
 import { useState } from 'react';
 import { Modal } from '../../../common/components/Modal';
 import { Pencil, ShieldAlert, ShieldCheck, Eye, Trash2 } from 'lucide-react';
+import { EmptyState } from '../../../common/components/StateMessage';
 
 export function RoleCard({
   profile,
@@ -68,7 +69,7 @@ export function RoleCard({
           }
         >
           {included.length === 0 ? (
-            <p className="access-role-empty">This role has no permissions yet.</p>
+            <EmptyState size="inline">This role has no permissions yet.</EmptyState>
           ) : (
             <div className="access-role-view">
               {included.map((group) => (
@@ -171,7 +172,7 @@ export function RoleCard({
             ))}
           </ul>
         ) : (
-          <p className="access-role-empty">No permissions yet. Edit the role to add some.</p>
+          <EmptyState size="inline">No permissions yet. Edit the role to add some.</EmptyState>
         )}
       </div>
     </li>

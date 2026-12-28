@@ -4,6 +4,7 @@ import { AnnouncementDrafts } from './AnnouncementDrafts';
 import { PublishedAnnouncements } from './PublishedAnnouncements';
 import { AnnouncementReview } from './AnnouncementReview';
 import './LiveAnnouncements.css';
+import { ErrorState } from '../../../common/components/StateMessage';
 
 export function LiveAnnouncements() {
   const admin = useAnnouncementAdmin();
@@ -34,12 +35,9 @@ export function LiveAnnouncements() {
       )}
       {canWrite && <AnnouncementEditorModal admin={admin} />}
       {!editing && draftsError && (
-        <p role="alert">
-          {draftsError}{' '}
-          <button className="admin-outline-button" type="button" onClick={admin.reloadDrafts}>
-            Try again
-          </button>
-        </p>
+        <ErrorState size="inline" onRetry={admin.reloadDrafts}>
+          {draftsError}
+        </ErrorState>
       )}
       <div className="admin-announcement-sections">
         {(canWrite || canPublish) && <AnnouncementDrafts admin={admin} />}

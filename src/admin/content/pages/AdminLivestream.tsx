@@ -13,6 +13,7 @@ import type { Livestream } from '../../../common/content/schema';
 import './AdminLivestream.css';
 import { AdminPageHeader } from '../../layouts/AdminPageHeader';
 import { errorMessage } from '../../../common/lib/errors';
+import { ErrorState } from '../../../common/components/StateMessage';
 
 export function AdminLivestream() {
   const { user, loading, error } = useAuth();
@@ -93,20 +94,16 @@ function LivestreamForm() {
   if (loading) return <Loading>Loading livestream settings…</Loading>;
   if (!values)
     return (
-      <div role="alert">
-        <p>{error}</p>
-        <button
-          className="btn"
-          type="button"
-          onClick={() => {
-            setError(null);
-            setLoading(true);
-            setAttempt((n) => n + 1);
-          }}
-        >
-          Try again
-        </button>
-      </div>
+      <ErrorState
+        title="Livestream settings could not be loaded"
+        onRetry={() => {
+          setError(null);
+          setLoading(true);
+          setAttempt((n) => n + 1);
+        }}
+      >
+        {error}
+      </ErrorState>
     );
   return (
     <form

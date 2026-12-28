@@ -4,6 +4,7 @@ import { meetingDay } from '../../../common/fellowships/format';
 import type { WelcomeState } from '../useWelcome';
 import { WelcomeChoice } from './WelcomeChoice';
 import { WelcomeSection } from './WelcomeSection';
+import { EmptyState } from '../../../common/components/StateMessage';
 
 /** Picking the departments they serve in; each leader confirms them. */
 export function WelcomeDepartments({ welcome }: { welcome: WelcomeState }) {
@@ -61,7 +62,7 @@ export function WelcomeFellowships({ welcome }: { welcome: WelcomeState }) {
           <Loading>Loading house fellowships…</Loading>
         </div>
       ) : fellowships.length === 0 ? (
-        <p className="welcome-serve-wide">There are no house fellowships to join yet.</p>
+        <EmptyState size="inline">There are no house fellowships to join yet.</EmptyState>
       ) : (
         <ul className="welcome-departments welcome-serve-wide">
           {fellowships.map((item) => (

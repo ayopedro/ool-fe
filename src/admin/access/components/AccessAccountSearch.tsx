@@ -4,6 +4,7 @@ import { Loading } from '../../../common/components/Loading';
 import { ChevronRight, Search } from 'lucide-react';
 import { initials } from '../initials';
 import { useLoad } from '../../../common/hooks/useLoad';
+import { ErrorState } from '../../../common/components/StateMessage';
 
 export type AccessAccount = {
   id: string;
@@ -82,12 +83,9 @@ export function AccessAccountSearch({
       </p>
       {!results && !error && <Loading className="access-search-status">Loading accounts…</Loading>}
       {error && (
-        <p className="access-search-status error" role="alert">
-          {error}{' '}
-          <button className="access-link-button" type="button" onClick={reload}>
-            Try again
-          </button>
-        </p>
+        <ErrorState size="inline" onRetry={reload}>
+          {error}
+        </ErrorState>
       )}
       {results &&
         (results.accounts.length === 0 ? (

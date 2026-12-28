@@ -2,6 +2,7 @@ import type { Fellowship } from '../../../common/fellowships/api/types';
 import { Loading } from '../../../common/components/Loading';
 import { CreateFellowshipForm } from './CreateFellowshipForm';
 import { useMeetingLocationDetails } from '../../../common/fellowships/queries';
+import { ErrorState } from '../../../common/components/StateMessage';
 
 export function EditFellowship({
   fellowship,
@@ -13,15 +14,7 @@ export function EditFellowship({
   onSaved: (fellowship: Fellowship) => void;
 }) {
   const { data: location, error, reload } = useMeetingLocationDetails(fellowship.id);
-  if (error)
-    return (
-      <div role="alert">
-        <p>{error}</p>
-        <button type="button" onClick={reload}>
-          Try again
-        </button>
-      </div>
-    );
+  if (error) return <ErrorState onRetry={reload}>{error}</ErrorState>;
   if (!location) return <Loading>Loading fellowship details…</Loading>;
   return (
     <CreateFellowshipForm

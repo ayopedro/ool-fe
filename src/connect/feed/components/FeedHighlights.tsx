@@ -12,6 +12,7 @@ import {
 import type { Celebration } from '../../../common/feed/celebrations';
 import type { Mention } from '../mentions';
 import { useWeekCelebrations } from '../queries';
+import { EmptyState } from '../../../common/components/StateMessage';
 
 function CelebrationIcon({ type }: { type: Celebration['type'] }) {
   return (
@@ -59,7 +60,7 @@ export function FeedCelebrations({
       {!items ? (
         <Loading className="feed-panel-muted">Loading celebrations…</Loading>
       ) : items.length === 0 ? (
-        <p className="feed-panel-muted">No birthdays or anniversaries this week.</p>
+        <EmptyState size="inline">No birthdays or anniversaries this week.</EmptyState>
       ) : (
         <>
           {today.length > 0 && (

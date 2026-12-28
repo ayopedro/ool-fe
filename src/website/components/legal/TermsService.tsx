@@ -1,6 +1,7 @@
 import { fallbackProfile } from '../../../common/data/site';
 import { useChurchProfile } from '../../../common/settings/churchProfile';
 import { Section } from '../../pages/LegalPage';
+import { EmptyState } from '../../../common/components/StateMessage';
 
 /** Posts, giving, church content and the service itself. */
 export function TermsService() {
@@ -46,10 +47,10 @@ export function TermsService() {
           Please don&rsquo;t try to break, overload or get round the security of the website or app,
           or collect information about other members.
         </p>
-        <p>
+        <EmptyState size="inline">
           Nothing in these terms takes away rights you have by law. These terms are governed by the
           law of England and Wales.
-        </p>
+        </EmptyState>
       </Section>
 
       <Section id="ending" title="Leaving, and suspended accounts">

@@ -5,6 +5,7 @@ import { DepartmentRequests } from '../../../common/departments/components/Depar
 import { PrivateGroupMemberAdder } from './PrivateGroupMemberAdder';
 import { WallComposer } from './WallComposer';
 import { WallThreadItem } from './WallThreadItem';
+import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 
 /** The wall tab: join requests for leaders, the composer and the posts. */
 export function TeamWallFeed({ team, posts }: { team: Team; posts: WallPosts }) {
@@ -48,23 +49,15 @@ export function TeamWallFeed({ team, posts }: { team: Team; posts: WallPosts }) 
       )}
 
       {error ? (
-        <div className="dept-wall-empty" role="alert">
-          <p>{error}</p>
-          <button className="btn btn-small" type="button" onClick={posts.reload}>
-            Try again
-          </button>
-        </div>
+        <ErrorState onRetry={posts.reload}>{error}</ErrorState>
       ) : !threads ? (
         <Loading>Loading posts…</Loading>
       ) : threads.length === 0 ? (
-        <div className="dept-wall-empty">
-          <h3>No posts yet</h3>
-          <p>
-            {access.canPost
-              ? 'Start the conversation with your team.'
-              : 'Posts from the team will appear here.'}
-          </p>
-        </div>
+        <EmptyState title="No posts yet">
+          {access.canPost
+            ? 'Start the conversation with your team.'
+            : 'Posts from the team will appear here.'}
+        </EmptyState>
       ) : (
         <ol className="dept-wall-list">
           {threads.map((thread) => (

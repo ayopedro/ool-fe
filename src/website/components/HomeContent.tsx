@@ -8,6 +8,7 @@ import { eventTiming, homepageEvent } from '../../common/content/events';
 import { levelLabel, spanLabel } from '../../common/content/eventSpan';
 import './HomeContent.css';
 import { ImagePreview } from '../../common/components/ImagePreview';
+import { EmptyState, ErrorState } from '../../common/components/StateMessage';
 
 export function HomeContent() {
   const {
@@ -56,16 +57,17 @@ export function HomeContent() {
                   {eventsStatus === 'loading' ? (
                     <Loading>Loading events…</Loading>
                   ) : eventsStatus === 'error' ? (
-                    <p role="alert">
-                      Could not load events.{' '}
-                      <button type="button" onClick={retryCommunity}>
-                        Try again
-                      </button>
-                    </p>
+                    <ErrorState
+                      title="Could not load events"
+                      size="inline"
+                      onRetry={retryCommunity}
+                    />
                   ) : eventsStatus === 'unavailable' ? (
                     <p>Events are not currently available. Contact the church for details.</p>
                   ) : (
-                    <p>There are no upcoming events listed yet. Please check back soon.</p>
+                    <EmptyState size="inline">
+                      There are no upcoming events listed yet. Please check back soon.
+                    </EmptyState>
                   )}
                   <Link className="link" to="/events">
                     Explore events
@@ -118,7 +120,7 @@ export function HomeContent() {
               (editorialStatus === 'loading' || editorialStatus === 'error' ? (
                 <EditorialStatus />
               ) : (
-                <p className="muted">No monthly message at the moment.</p>
+                <EmptyState size="inline">No monthly message at the moment.</EmptyState>
               ))}
             {messages.map((message) => (
               <article className="message-feature" data-reveal key={message.id}>
@@ -169,7 +171,7 @@ export function HomeContent() {
           })}
         </div>
         {posts.length === 0 && editorialStatus !== 'loading' && editorialStatus !== 'error' && (
-          <p className="muted">No articles at the moment.</p>
+          <EmptyState size="inline">No articles at the moment.</EmptyState>
         )}
         <p className="center">
           <Link className="link" to="/messages">

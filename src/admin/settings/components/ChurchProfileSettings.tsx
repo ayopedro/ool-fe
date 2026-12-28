@@ -6,6 +6,7 @@ import { useChurchProfileForm } from '../useChurchProfileForm';
 import { ProfileField } from './ProfileField';
 import { ServiceTimeFields } from './ServiceTimeFields';
 import { SettingsCard } from './SettingsCard';
+import { ErrorState } from '../../../common/components/StateMessage';
 
 /** The church's name, address, contacts and service times, for the website, the app and emails. */
 export function ChurchProfileSettings() {
@@ -21,12 +22,9 @@ export function ChurchProfileSettings() {
       description="Where and when the church meets. The website, the app and every email use these details."
     >
       {loaded.error ? (
-        <p role="alert">
-          {loaded.error}{' '}
-          <button type="button" onClick={loaded.reload}>
-            Try again
-          </button>
-        </p>
+        <ErrorState size="inline" onRetry={loaded.reload}>
+          {loaded.error}
+        </ErrorState>
       ) : !loaded.data ? (
         <Loading>Loading the church profile…</Loading>
       ) : (

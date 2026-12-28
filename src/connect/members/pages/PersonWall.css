@@ -101,12 +101,8 @@
 .people-list small {
   display: block;
 }
-.people-list small,
-.people-empty {
+.people-list small {
   color: #61516f;
-}
-.people-empty {
-  margin-top: 1.5rem;
 }
 @media (max-width: 480px) {
   .people-directory form label {

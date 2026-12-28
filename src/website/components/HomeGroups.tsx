@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Loading } from '../../common/components/Loading';
 import { useContent } from '../../common/content/ContentContext';
+import { EmptyState, ErrorState } from '../../common/components/StateMessage';
 
 /** Chips linking to every group. */
 export function HomeGroups() {
@@ -19,15 +20,12 @@ export function HomeGroups() {
       </div>
       {directoryStatus.groups === 'loading' && <Loading>Loading groups…</Loading>}
       {directoryStatus.groups === 'error' && (
-        <div role="alert">
-          <p>Unable to load groups. Please try again.</p>
-          <button className="btn" type="button" onClick={() => retryDirectory('groups')}>
-            Try again
-          </button>
-        </div>
+        <ErrorState title="Groups could not be loaded" onRetry={() => retryDirectory('groups')}>
+          Check your connection, then try again.
+        </ErrorState>
       )}
       {directoryStatus.groups === 'ready' && groups.length === 0 && (
-        <p className="muted">No groups are listed yet.</p>
+        <EmptyState size="inline">No groups are listed yet.</EmptyState>
       )}
       <div className="chips" data-stagger>
         {groups.map((g) => (

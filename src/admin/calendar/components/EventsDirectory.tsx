@@ -7,6 +7,7 @@ import { LEVEL_LABELS, spanLabel, type EventLevel } from '../../../common/conten
 import type { Entry } from '../../../common/content/schema';
 import { type EventView, VIEWS, isPast, localToday } from '../../../common/calendar/eventForm';
 import { repeatLabel } from '../../../common/calendar/repeat';
+import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 
 /** Every event, filtered to upcoming, past or all. */
 export function EventsDirectory({
@@ -64,20 +65,15 @@ export function EventsDirectory({
       {status === 'loading' ? (
         <Loading className="admin-empty">Loading events…</Loading>
       ) : status === 'error' ? (
-        <p className="admin-empty" role="alert">
-          Could not load events.{' '}
-          <button className="admin-outline-button" type="button" onClick={onRetry}>
-            Try again
-          </button>
-        </p>
+        <ErrorState title="Could not load events" size="inline" onRetry={onRetry} />
       ) : events.length === 0 ? (
-        <p className="admin-empty">No events yet.</p>
+        <EmptyState size="inline">No events yet.</EmptyState>
       ) : shown.length === 0 ? (
-        <p className="admin-empty">
+        <EmptyState size="inline">
           {view === 'past'
             ? 'No past events.'
             : 'Nothing coming up. Add an event, or look at past ones.'}
-        </p>
+        </EmptyState>
       ) : (
         <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Events table">
           <table className="admin-table">

@@ -5,6 +5,7 @@ import { errorMessage } from '../../lib/errors';
 import { approveMembershipRequest, rejectMembershipRequest } from '../api/fellowships';
 import type { Fellowship } from '../api/types';
 import { useMembershipRequests } from '../queries';
+import { EmptyState } from '../../components/StateMessage';
 
 /** People asking to join, for the leader (or a helper or fellowship manager) to approve or decline. */
 export function MembershipRequests({
@@ -43,7 +44,9 @@ export function MembershipRequests({
   }
 
   if (requests.length === 0 && !loading && !pending.error)
-    return showEmpty ? <p className="muted">No one is waiting to join right now.</p> : null;
+    return showEmpty ? (
+      <EmptyState size="inline">No one is waiting to join right now.</EmptyState>
+    ) : null;
   return (
     <section className="fellowship-requests" aria-labelledby="fellowship-requests-title">
       <h2 id="fellowship-requests-title">

@@ -2,9 +2,10 @@ import type { CalendarItem } from '../api/calendar';
 import { iconFor, categoryOf } from '../categories';
 import { Link } from 'react-router-dom';
 import { MapPin, Users, Repeat } from 'lucide-react';
+import { EmptyState } from '../../components/StateMessage';
 
 export function Agenda({ items, empty }: { items: CalendarItem[]; empty: string }) {
-  if (!items.length) return empty ? <p className="calendar-empty">{empty}</p> : null;
+  if (!items.length) return empty ? <EmptyState size="inline">{empty}</EmptyState> : null;
   return (
     <ul className="calendar-items">
       {items.map((item) => {

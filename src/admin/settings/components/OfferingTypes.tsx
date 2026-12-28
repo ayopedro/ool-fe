@@ -5,6 +5,7 @@ import type { ChurchSettingsForm } from '../useChurchSettingsForm';
 import { ListItemTools } from './ListItemTools';
 import { OfferingTypeFields } from './OfferingTypeFields';
 import { SettingsCard } from './SettingsCard';
+import { EmptyState } from '../../../common/components/StateMessage';
 
 type Props = Pick<ChurchSettingsForm, 'set' | 'setItem' | 'moveItem'> & { reasons: GivingReason[] };
 
@@ -48,9 +49,9 @@ export function OfferingTypes({ reasons, set, setItem, moveItem }: Props) {
         ))}
       </div>
       {reasons.length === 0 && (
-        <p className="church-settings-hint">
+        <EmptyState size="inline">
           No offering types yet. Add the common ones above, or create your own below.
-        </p>
+        </EmptyState>
       )}
       {reasons.map((reason, index) => (
         <fieldset className="church-settings-account" key={index}>
