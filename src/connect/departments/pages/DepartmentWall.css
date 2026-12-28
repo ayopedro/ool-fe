@@ -15,8 +15,8 @@
 .dept-wall-composer {
   display: grid;
   gap: 0.6rem;
-  margin: 0.9rem 0 1.25rem;
-  padding: 1rem;
+  margin: 0.75rem 0 1rem;
+  padding: 0.85rem;
   border: 1px solid #e5e0e8;
   border-radius: 1rem;
   background: #fff;
@@ -41,8 +41,13 @@
   box-shadow: 0 0 0 3px rgb(60 16 118 / 0.4);
 }
 .dept-wall-composer .btn {
-  justify-self: end;
   gap: 0.4rem;
+}
+.dept-wall-composer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
 }
 .dept-wall-list {
   display: grid;

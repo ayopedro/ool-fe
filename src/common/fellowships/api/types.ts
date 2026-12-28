@@ -29,6 +29,8 @@ export type FellowshipPost = {
   id: string;
   parentId: string | null;
   content: string;
+  /** Photos added to the post, in order. */
+  images?: string[];
   createdAt: string;
   author: { id: string; memberId: string; displayName: string };
   replies?: FellowshipPost[];

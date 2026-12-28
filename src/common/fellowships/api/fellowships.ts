@@ -75,11 +75,19 @@ export function getFellowshipReplies(id: string, postId: string, cursor: string)
   );
 }
 
-export function createFellowshipPost(id: string, content: string, parentId?: string) {
+export function createFellowshipPost(
+  id: string,
+  content: string,
+  parentId?: string,
+  images: string[] = [],
+) {
   const path = parentId
     ? `fellowships/${encodeURIComponent(id)}/posts/${encodeURIComponent(parentId)}/replies`
     : `fellowships/${encodeURIComponent(id)}/posts`;
-  return request<FellowshipPost>(path, 'POST', { content });
+  return request<FellowshipPost>(path, 'POST', {
+    content,
+    ...(images.length ? { images } : {}),
+  });
 }
 
 /** Allowed for the author, the fellowship leader, or an admin with fellowships:manage. Replies are deleted with their post. */

@@ -30,12 +30,12 @@ export function useFellowshipWall(fellowshipId: string) {
   const [replyPages, setReplyPages] = useState<Record<string, ReplyPage>>({});
   const replyRequests = useRef(new Set<string>());
 
-  async function submitPost(body: string, parentId?: string) {
+  async function submitPost(body: string, parentId?: string, images: string[] = []) {
     if (postBusy) return;
     setPostBusy(true);
     setActionError(null);
     try {
-      const post = await createFellowshipPost(fellowshipId, body, parentId);
+      const post = await createFellowshipPost(fellowshipId, body, parentId, images);
       setPosts((current) =>
         parentId
           ? current.map((item) =>

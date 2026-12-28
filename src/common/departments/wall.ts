@@ -24,6 +24,8 @@ export type WallPost = {
   id: string;
   parentId: string | null;
   content: string;
+  /** Photos added to the post, in order. */
+  images?: string[];
   createdAt: string;
   author: { id: string; name: string; photoUrl?: string | null };
   isOwner: boolean;
@@ -78,8 +80,11 @@ export const getWallReplies = (target: WallTarget, postId: string, cursor?: stri
   authenticatedRequest<{ items: WallPost[]; nextCursor: string | null }>(
     `${base(target)}/posts/${encodeURIComponent(postId)}/replies${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`,
   );
-export const createWallPost = (target: WallTarget, content: string) =>
-  authenticatedRequest<WallPost>(`${base(target)}/posts`, 'POST', { content });
+export const createWallPost = (target: WallTarget, content: string, images: string[] = []) =>
+  authenticatedRequest<WallPost>(`${base(target)}/posts`, 'POST', {
+    content,
+    ...(images.length ? { images } : {}),
+  });
 export const replyToWallPost = (target: WallTarget, postId: string, content: string) =>
   authenticatedRequest<WallPost>(
     `${base(target)}/posts/${encodeURIComponent(postId)}/replies`,

@@ -4,6 +4,7 @@ import type { FellowshipPost } from '../api/types';
 import { useFellowshipWall } from '../useFellowshipWall';
 import { FellowshipWallPost } from './FellowshipWallPost';
 import { PostComposer } from './PostComposer';
+import { usePostPhotos } from '../../community/photos/postPhotos';
 
 /** The fellowship's public wall. Approved members post and reply; the author, leader and managers can delete. */
 export function FellowshipWall({
@@ -17,25 +18,21 @@ export function FellowshipWall({
 }) {
   const { user } = useAuth();
   const wall = useFellowshipWall(fellowshipId);
+  const photos = usePostPhotos();
   const { posts, loading, error } = wall;
   const canDelete = (post: FellowshipPost) =>
     Boolean(user && (post.author.id === user.id || canModerate));
 
   return (
-    <section className="fellowship-wall" aria-labelledby="fellowship-wall-title">
-      <div className="fellowship-wall-heading">
-        <div>
-          <h2 id="fellowship-wall-title">Community wall</h2>
-          <p>Public updates and conversations from this fellowship.</p>
-        </div>
-      </div>
+    <section className="fellowship-wall" aria-label="Fellowship wall">
       {canPost ? (
         <PostComposer
           id="fellowship-post"
           draft={wall.postBody}
           onDraftChange={wall.setPostBody}
-          onShare={wall.submitPost}
+          onShare={(content, images) => wall.submitPost(content, undefined, images)}
           busy={wall.postBusy}
+          photos={photos}
         />
       ) : (
         <p className="fellowship-posting-note">

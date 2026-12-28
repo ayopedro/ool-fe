@@ -183,7 +183,7 @@
 .fellowship-requests,
 .fellowship-wall {
   max-width: 56rem;
-  padding-top: 3rem;
+  padding-top: 1rem;
 }
 .fellowship-requests h2,
 .fellowship-wall h2 {
@@ -208,32 +208,39 @@
   align-items: center;
   gap: 0.5rem;
 }
-.fellowship-wall-heading p,
 .fellowship-posting-note,
 .fellowship-empty-wall {
   color: var(--muted);
 }
 .fellowship-main-composer {
-  margin-top: 1.5rem;
-  padding: 1.4rem;
+  padding: 0.85rem;
   border: 1px solid #ddd5e2;
   border-radius: 1rem;
   background: #fff;
 }
 .fellowship-composer {
   display: grid;
-  gap: 0.7rem;
+  gap: 0.6rem;
+}
+.fellowship-composer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.fellowship-reply-form .fellowship-composer-actions {
+  justify-content: end;
 }
 .fellowship-posting-note {
   margin: 1.25rem 0;
 }
 .fellowship-post-list {
   display: grid;
-  gap: 0.8rem;
-  margin-top: 1.5rem;
+  gap: 0.75rem;
+  margin-top: 1rem;
 }
 .fellowship-post {
-  padding: 1.4rem;
+  padding: 0.9rem 1rem;
   border: 1px solid #ddd5e2;
   border-radius: 1rem;
   background: #fff;
@@ -272,22 +279,24 @@
   cursor: not-allowed;
 }
 .fellowship-post-body {
-  margin: 0.75rem 0;
+  margin: 0.4rem 0 0;
   white-space: pre-wrap;
 }
 .fellowship-reply-toggle {
+  margin-top: 0.5rem;
   padding: 0;
+  font-size: 0.88rem;
 }
 .fellowship-reply-form {
-  margin-top: 1rem;
+  margin-top: 0.6rem;
 }
 .fellowship-replies {
-  margin: 1.25rem 0 0 clamp(0.5rem, 2vw, 1.5rem);
-  padding-left: clamp(0.75rem, 2vw, 1.5rem);
+  margin: 0.75rem 0 0 0.25rem;
+  padding-left: 0.85rem;
   border-left: 1px solid #c6b7cf;
 }
 .fellowship-replies .fellowship-post {
-  padding: 1rem 0 0;
+  padding: 0.6rem 0 0;
   border: 0;
   border-radius: 0;
 }
