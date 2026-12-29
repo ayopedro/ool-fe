@@ -31,67 +31,9 @@
 }
 .fellowship-result-count,
 .fellowship-status {
-  margin-top: 0.75rem;
+  margin: 0.75rem 0 1rem;
   color: var(--muted);
   font-size: var(--text-small);
-}
-.fellowship-list {
-  display: grid;
-  gap: 1rem;
-  margin-top: 1rem;
-}
-.fellowship-result {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(13rem, 18rem);
-  gap: 1.5rem 2rem;
-  padding: clamp(1.25rem, 3vw, 2rem);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-panel);
-  background: #fff;
-  box-shadow: var(--shadow-sm);
-}
-.fellowship-result-main {
-  max-width: 60ch;
-}
-.fellowship-result h2 {
-  margin: 0.5rem 0 0.75rem;
-  font-size: var(--text-subheading);
-}
-.fellowship-result h2 a:hover {
-  color: #3c1076;
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
-}
-.fellowship-area {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: #3c1076;
-  font-weight: 700;
-}
-.fellowship-leader {
-  margin-top: 0.75rem;
-  color: var(--muted);
-  font-size: var(--text-ui);
-}
-.fellowship-result-meta {
-  display: grid;
-  align-content: start;
-  gap: 0.5rem;
-  color: #564765;
-  font-size: var(--text-ui);
-}
-.fellowship-result-meta > span:last-of-type {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-.fellowship-open-link {
-  margin-top: 0.75rem;
-  color: #3c1076;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
 }
 .fellowship-form {
   display: grid;
@@ -409,10 +351,6 @@
     align-items: start;
     flex-direction: column;
   }
-  .fellowship-result {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
   .fellowship-form-row {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -584,4 +522,29 @@
 .manual-editor-note span {
   color: var(--muted);
   font-size: var(--text-small);
+}
+
+.group-card .fellowship-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+.group-card .fellowship-card-meta svg {
+  flex-shrink: 0;
+  color: #3c1076;
+}
+/* When and where on the website's fellowship page. */
+.fellowship-website-copy dl {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+.group-join-card .fellowship-membership {
+  padding: 0;
+  border: 0;
+}
+.fellowship-website-copy h3 {
+  margin-top: 2rem;
 }

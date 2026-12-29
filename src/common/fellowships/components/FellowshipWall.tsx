@@ -36,11 +36,7 @@ export function FellowshipWall({
           photos={photos}
         />
       ) : (
-        <p className="fellowship-posting-note">
-          {user
-            ? 'Only approved members can post or reply.'
-            : 'Posts are public. Sign in and request membership to join the conversation.'}
-        </p>
+        <p className="fellowship-posting-note">Only approved members can post or reply.</p>
       )}
       {wall.actionError && (
         <p className="fellowship-error" role="alert">

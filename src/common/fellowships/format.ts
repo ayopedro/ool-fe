@@ -50,3 +50,23 @@ export function safeMeetingUrl(value: string | null | undefined) {
     return null;
   }
 }
+
+export const MODE_LABELS = {
+  ONLINE: 'Online',
+  HYBRID: 'Online and in person',
+  IN_PERSON: 'In person',
+} as const;
+
+/** Purples, blues, teals, greens and pinks that sit well with the brand. */
+const COVER_HUES = [268, 250, 222, 200, 176, 150, 322, 292];
+
+/**
+ * What GroupCover needs to draw a fellowship's cover: a shade of its own, the same every time,
+ * so neighbouring cards differ.
+ */
+export function fellowshipCover(fellowship: Pick<Fellowship, 'id' | 'name'>) {
+  let hash = 0;
+  for (const character of fellowship.id) hash = (hash * 31 + character.charCodeAt(0)) | 0;
+  const hue = String(COVER_HUES[Math.abs(hash) % COVER_HUES.length]);
+  return { id: fellowship.id, name: fellowship.name, image: '', hue };
+}

@@ -4,10 +4,8 @@ import { Loading } from '../../components/Loading';
 import { NewTabIndicator } from '../../components/NewTabIndicator';
 import { InfoItem } from '../../community/components/CommunityHeader';
 import type { Fellowship } from '../api/types';
-import { leaderName, meetingLabel, safeMeetingUrl } from '../format';
+import { leaderName, meetingLabel, MODE_LABELS, safeMeetingUrl } from '../format';
 import { useMeetingLocation } from '../queries';
-
-const modeLabels = { ONLINE: 'Online', HYBRID: 'Online and in person', IN_PERSON: 'In person' };
 
 /** The meeting address, for signed-in people when the fellowship meets in person. */
 function useAddress(fellowship: Fellowship) {
@@ -24,6 +22,12 @@ function useAddress(fellowship: Fellowship) {
   };
 }
 
+/** Whether they belong to the fellowship, so may have its online meeting link. */
+function isInside(fellowship: Fellowship) {
+  const status = fellowship.currentUserMembershipState;
+  return status === 'MEMBER' || status === 'LEADER';
+}
+
 function mapLink(address: string) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 }
@@ -32,8 +36,15 @@ function mapLink(address: string) {
  * Icon buttons for getting to the meeting: the online meeting link, and the address on a map.
  * Each is greyed out until there is somewhere to go.
  */
-export function MeetingButtons({ fellowship }: { fellowship: Fellowship }) {
-  const online = fellowship.meetingMode !== 'IN_PERSON';
+export function MeetingButtons({
+  fellowship,
+  inPortal,
+}: {
+  fellowship: Fellowship;
+  /** The online meeting link is only for members, in Oasis Connect. */
+  inPortal: boolean;
+}) {
+  const online = inPortal && isInside(fellowship) && fellowship.meetingMode !== 'IN_PERSON';
   const meetingUrl = safeMeetingUrl(fellowship.onlineMeetingUrl);
   const { inPerson, signedIn, address } = useAddress(fellowship);
   return (
@@ -89,22 +100,34 @@ export function MeetingButtons({ fellowship }: { fellowship: Fellowship }) {
 }
 
 /** Everything about the fellowship, for its info dialog. */
-export function FellowshipFacts({ fellowship }: { fellowship: Fellowship }) {
-  const online = fellowship.meetingMode !== 'IN_PERSON';
+export function FellowshipFacts({
+  fellowship,
+  inPortal,
+  brief = false,
+}: {
+  fellowship: Fellowship;
+  /** The online meeting link and member count are only shown in Oasis Connect. */
+  inPortal: boolean;
+  /** Only when and where, for a page that shows the description and leader itself. */
+  brief?: boolean;
+}) {
+  const online = inPortal && isInside(fellowship) && fellowship.meetingMode !== 'IN_PERSON';
   const meetingUrl = safeMeetingUrl(fellowship.onlineMeetingUrl);
   const { inPerson, signedIn, address, error, loading } = useAddress(fellowship);
   const status = fellowship.currentUserMembershipState;
   return (
     <>
-      {fellowship.description && <p>{fellowship.description}</p>}
+      {!brief && fellowship.description && <p>{fellowship.description}</p>}
       <dl>
-        <InfoItem icon={<UserRound size={16} />} label="Led by">
-          {leaderName(fellowship)}
-        </InfoItem>
+        {!brief && (
+          <InfoItem icon={<UserRound size={16} />} label="Led by">
+            {leaderName(fellowship)}
+          </InfoItem>
+        )}
         <InfoItem icon={<CalendarClock size={16} />} label="Meets">
           {meetingLabel(fellowship)}
           <br />
-          {modeLabels[fellowship.meetingMode]}
+          {MODE_LABELS[fellowship.meetingMode]}
           {fellowship.venueName ? ` · ${fellowship.venueName}` : ''}
         </InfoItem>
         {inPerson && (
@@ -141,10 +164,12 @@ export function FellowshipFacts({ fellowship }: { fellowship: Fellowship }) {
             )}
           </InfoItem>
         )}
-        <InfoItem icon={<UsersRound size={16} />} label="Members">
-          {fellowship.memberCount} {fellowship.memberCount === 1 ? 'member' : 'members'}
-          {status === 'LEADER' ? ', led by you' : status === 'MEMBER' ? ', including you' : ''}
-        </InfoItem>
+        {inPortal && fellowship.memberCount !== null && (
+          <InfoItem icon={<UsersRound size={16} />} label="Members">
+            {fellowship.memberCount} {fellowship.memberCount === 1 ? 'member' : 'members'}
+            {status === 'LEADER' ? ', led by you' : status === 'MEMBER' ? ', including you' : ''}
+          </InfoItem>
+        )}
       </dl>
     </>
   );

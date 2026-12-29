@@ -54,7 +54,7 @@ export function FellowshipMembership({
           >
             Sign in
           </Link>{' '}
-          to request membership and join the conversation.
+          to ask to join.
         </p>
       )}
       {!loading && user && status === 'NONE' && (

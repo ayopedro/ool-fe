@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, House } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { hasAdminScope } from '../../auth/permissions';
 import { useAuth } from '../../auth/useAuth';
@@ -8,9 +8,10 @@ import type { Fellowship } from '../api/types';
 import { FellowshipFacts, MeetingButtons } from '../components/FellowshipMeeting';
 import { CommunityHeader } from '../../community/components/CommunityHeader';
 import { FellowshipMembership } from '../components/FellowshipMembership';
-import { FellowshipWall } from '../components/FellowshipWall';
-import { MembershipRequests } from '../components/MembershipRequests';
-import { meetingLabel } from '../format';
+import { fellowshipCover, meetingLabel, MODE_LABELS } from '../format';
+import { GroupCover } from '../../groups/components/GroupCard';
+import { OpenInConnect } from '../../community/components/OpenInConnect';
+import '../../groups/pages/Groups.css';
 import { useFellowship } from '../queries';
 import { hasPermission } from '../../teams/helpers';
 import type { ComponentType } from 'react';
@@ -28,8 +29,8 @@ export type FellowshipBodyProps = {
 };
 
 /**
- * A house fellowship. The website shows its join requests and wall in one page; the portal passes
- * a body that puts them in tabs with the hosting rota, members and helpers.
+ * A house fellowship. Oasis Connect passes a body with its tabs (wall, hosting rota, members and
+ * helpers); without one, the website's page is shown.
  */
 export function FellowshipDetail({
   body: Body,
@@ -37,6 +38,7 @@ export function FellowshipDetail({
   body?: ComponentType<FellowshipBodyProps>;
 } = {}) {
   const portalPath = usePortalPath();
+  const inPortal = Boolean(Body);
   const { id = '' } = useParams();
   const { user, loading: authLoading } = useAuth();
   const detail = useFellowship(id, user?.id, !authLoading);
@@ -81,39 +83,94 @@ export function FellowshipDetail({
 
   const joined = membership === 'MEMBER' || membership === 'LEADER';
 
+  if (!Body) return <WebsiteFellowship routeId={id} fellowship={fellowship} onChange={update} />;
+
   return (
     <div className="fellowships fellowship-detail page-top">
       <CommunityHeader
         backTo={portalPath('/fellowships')}
         backLabel="All house fellowships"
         title={fellowship.name}
-        summary={`${fellowship.area} · ${meetingLabel(fellowship)} · ${fellowship.memberCount} ${fellowship.memberCount === 1 ? 'member' : 'members'}`}
-        actions={<MeetingButtons fellowship={fellowship} />}
-        info={<FellowshipFacts fellowship={fellowship} />}
+        summary={[
+          fellowship.area,
+          meetingLabel(fellowship),
+          ...(inPortal && fellowship.memberCount !== null
+            ? [`${fellowship.memberCount} ${fellowship.memberCount === 1 ? 'member' : 'members'}`]
+            : []),
+        ].join(' · ')}
+        actions={<MeetingButtons fellowship={fellowship} inPortal={inPortal} />}
+        info={<FellowshipFacts fellowship={fellowship} inPortal={inPortal} />}
       >
         {!joined && <FellowshipMembership routeId={id} fellowship={fellowship} onChange={update} />}
       </CommunityHeader>
-      {Body ? (
-        <Body
-          fellowship={fellowship}
-          canPost={canPost}
-          canModerate={canModerate}
-          canReview={canReview}
-          reviewNote={reviewNote}
-          onChange={update}
-        />
-      ) : (
-        <>
-          {canReview && (
-            <MembershipRequests fellowshipId={fellowship.id} note={reviewNote} onChange={update} />
+      <Body
+        fellowship={fellowship}
+        canPost={canPost}
+        canModerate={canModerate}
+        canReview={canReview}
+        reviewNote={reviewNote}
+        onChange={update}
+      />
+    </div>
+  );
+}
+
+/**
+ * A fellowship on the public website, laid out like a group or department: who it's for and
+ * when it meets, and a way to ask to join. Posts, members and the meeting link are in Oasis
+ * Connect, which signed-in people can open from here.
+ */
+function WebsiteFellowship({
+  routeId,
+  fellowship,
+  onChange,
+}: {
+  routeId: string;
+  fellowship: Fellowship;
+  onChange: (change: (current: Fellowship) => Fellowship) => void;
+}) {
+  const cover = fellowshipCover(fellowship);
+  const leader = fellowship.leader?.displayName;
+  return (
+    <div style={{ '--hue': cover.hue } as React.CSSProperties}>
+      <section className="group-hero">
+        <div className="group-hero-copy">
+          <Link to="/fellowships" className="directory-back">
+            <ArrowLeft size={16} aria-hidden="true" />
+            All house fellowships
+          </Link>
+          <h1>{fellowship.name}</h1>
+          <div className="group-card-tags">
+            {fellowship.area && <span className="group-tag">{fellowship.area}</span>}
+            <span className="group-tag">{MODE_LABELS[fellowship.meetingMode]}</span>
+          </div>
+          <p className="lead">{meetingLabel(fellowship)}</p>
+        </div>
+        <GroupCover group={cover} icon={House} className="group-hero-image" />
+      </section>
+      <section className="section split group-detail">
+        <div className="group-detail-copy fellowship-website-copy">
+          <h2>About</h2>
+          {fellowship.description && <p>{fellowship.description}</p>}
+          <h3>When and where</h3>
+          <FellowshipFacts fellowship={fellowship} inPortal={false} brief />
+        </div>
+        <aside className="group-join-card">
+          <h3>Get involved</h3>
+          {leader && (
+            <p className="group-leader">
+              <span aria-hidden="true">{leader.trim().charAt(0).toUpperCase()}</span>
+              <span>
+                <small>Led by</small>
+                {leader}
+              </span>
+            </p>
           )}
-          <FellowshipWall
-            fellowshipId={fellowship.id}
-            canPost={canPost}
-            canModerate={canModerate}
-          />
-        </>
-      )}
+          <p>Ask to join and the fellowship leader will be in touch.</p>
+          <FellowshipMembership routeId={routeId} fellowship={fellowship} onChange={onChange} />
+          <OpenInConnect to={`/fellowships/${encodeURIComponent(routeId)}`} />
+        </aside>
+      </section>
     </div>
   );
 }

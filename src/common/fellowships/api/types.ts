@@ -18,7 +18,8 @@ export type Fellowship = {
   onlineMeetingUrl?: string | null;
   venueName: string | null;
   leader: { id: string; memberId: string; displayName: string } | null;
-  memberCount: number;
+  /** Null for visitors: only signed-in members see how many belong. */
+  memberCount: number | null;
   pendingRequests?: number;
   currentUserMembershipState: MembershipStatus | null;
   /** What the leader has handed the viewer; only on a single fellowship. */

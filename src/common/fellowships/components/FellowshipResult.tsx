@@ -1,48 +1,48 @@
 import { Link } from 'react-router-dom';
-import { Clock, MapPin, MonitorPlay, UsersRound } from 'lucide-react';
+import { ArrowRight, Clock, House, UsersRound } from 'lucide-react';
 import type { Fellowship } from '../api/types';
-import { leaderName, meetingLabel } from '../format';
+import { fellowshipCover, meetingLabel, MODE_LABELS } from '../format';
+import { GroupCover } from '../../groups/components/GroupCard';
+import '../../groups/pages/Groups.css';
 
-export function FellowshipResult({ fellowship, href }: { fellowship: Fellowship; href: string }) {
+/**
+ * A house fellowship in the directory, as a card like the groups' and
+ * departments'. How many belong shows only in Oasis Connect.
+ */
+export function FellowshipResult({
+  fellowship,
+  href,
+  inPortal = false,
+}: {
+  fellowship: Fellowship;
+  href: string;
+  inPortal?: boolean;
+}) {
   return (
-    <article className="fellowship-result">
-      <div className="fellowship-result-main">
-        <p className="fellowship-area">
-          <MapPin size={16} aria-hidden="true" />
-          {fellowship.area}
-        </p>
-        <h2>
-          <Link to={href}>{fellowship.name}</Link>
-        </h2>
-        <p>{fellowship.description}</p>
-        {fellowship.leader && <p className="fellowship-leader">Led by {leaderName(fellowship)}</p>}
-      </div>
-      <div className="fellowship-result-meta">
-        <span className="fellowship-fact">
+    <Link to={href} className="group-card fellowship-card">
+      <GroupCover group={fellowshipCover(fellowship)} icon={House} className="group-card-image" />
+      <div className="group-card-body">
+        <div className="group-card-tags">
+          {fellowship.area && <span className="group-tag">{fellowship.area}</span>}
+          <span className="group-tag">{MODE_LABELS[fellowship.meetingMode]}</span>
+        </div>
+        <h3>{fellowship.name}</h3>
+        {fellowship.description && <p>{fellowship.description}</p>}
+        <p className="fellowship-card-meta">
           <Clock size={16} aria-hidden="true" />
-          <span className="sr-only">Meets </span>
           {meetingLabel(fellowship)}
-        </span>
-        {fellowship.meetingMode !== 'IN_PERSON' && (
-          <span className="fellowship-fact">
-            <MonitorPlay size={16} aria-hidden="true" />
-            {fellowship.meetingMode === 'HYBRID' ? 'Also online' : 'Online'}
-          </span>
+        </p>
+        {inPortal && fellowship.memberCount !== null && (
+          <p className="fellowship-card-meta">
+            <UsersRound size={16} aria-hidden="true" />
+            {fellowship.memberCount} {fellowship.memberCount === 1 ? 'member' : 'members'}
+          </p>
         )}
-        {fellowship.meetingMode !== 'ONLINE' && (
-          <span className="fellowship-fact">
-            <MapPin size={16} aria-hidden="true" />
-            {fellowship.venueName ? `${fellowship.venueName}, ${fellowship.area}` : fellowship.area}
-          </span>
-        )}
-        <span className="fellowship-fact">
-          <UsersRound size={16} aria-hidden="true" />
-          {fellowship.memberCount} {fellowship.memberCount === 1 ? 'member' : 'members'}
+        <span className="group-card-view">
+          View fellowship
+          <ArrowRight size={16} aria-hidden="true" />
         </span>
-        <Link className="fellowship-open-link" to={href}>
-          Visit fellowship <span aria-hidden="true">→</span>
-        </Link>
       </div>
-    </article>
+    </Link>
   );
 }

@@ -545,3 +545,8 @@
 .group-join-card {
   min-width: 0;
 }
+
+/* On the website, for signed-in people: the same page in Oasis Connect. */
+.open-in-connect {
+  margin-top: 0.75rem;
+}

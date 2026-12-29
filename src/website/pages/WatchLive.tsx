@@ -3,17 +3,25 @@ import { Loading } from '../../common/components/Loading';
 import { useContent } from '../../common/content/ContentContext';
 import { youtubeEmbedUrl } from '../../common/content/livestream';
 import { NewTabIndicator } from '../../common/components/NewTabIndicator';
+import { NotStreaming } from '../components/NotStreaming';
 import './WatchLive.css';
 import { ErrorState } from '../../common/components/StateMessage';
 
 export function WatchLive() {
   const {
-    content: { livestream },
+    content: { livestream, recordings },
     livestreamStatus,
     retryLivestream,
   } = useContent();
   const embed =
     livestreamStatus === 'ready' && livestream.enabled ? youtubeEmbedUrl(livestream.url) : null;
+  // The most recent recording with something to watch, to catch up on between services.
+  const latest = recordings
+    .filter((item) => item.url || item.videoUrl)
+    .reduce<(typeof recordings)[number] | undefined>(
+      (best, item) => (!best || (item.date ?? '') > (best.date ?? '') ? item : best),
+      undefined,
+    );
   return (
     <>
       <section className="watch-hero">
@@ -44,29 +52,21 @@ export function WatchLive() {
                 referrerPolicy="strict-origin-when-cross-origin"
               />
             </div>
-          ) : (
+          ) : livestream.enabled ? (
             <div className="watch-offline">
-              <h2>
-                {livestream.enabled
-                  ? 'This stream can’t be played here.'
-                  : 'We’re not streaming right now.'}
-              </h2>
-              <p>
-                {livestream.enabled
-                  ? 'The stream link is not a supported YouTube video link.'
-                  : 'Please check back when the next service begins.'}
-              </p>
-              {livestream.enabled && (
-                <a
-                  className="watch-external"
-                  href={livestream.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Open the saved stream <NewTabIndicator />
-                </a>
-              )}
+              <h2>This stream can&rsquo;t be played here.</h2>
+              <p>The stream link is not a supported YouTube video link.</p>
+              <a
+                className="watch-external"
+                href={livestream.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open the saved stream <NewTabIndicator />
+              </a>
             </div>
+          ) : (
+            <NotStreaming latest={latest} />
           )}
           {embed && (
             <p className="watch-help">
@@ -78,23 +78,26 @@ export function WatchLive() {
           )}
         </div>
       </section>
-      <section className="section watch-next">
-        <div>
-          <h2>Stay connected throughout the week.</h2>
-          <p>Find service times, share a prayer request or explore messages.</p>
-        </div>
-        <div className="watch-actions">
-          <Link className="btn" to="/visit">
-            Service times &amp; visiting
-          </Link>
-          <Link className="link" to="/prayer">
-            Send a prayer request
-          </Link>
-          <Link className="link" to="/messages">
-            Watch past sermons
-          </Link>
-        </div>
-      </section>
+      {/* Between services the off-air panel has these links already. */}
+      {embed && (
+        <section className="section watch-next">
+          <div>
+            <h2>Stay connected throughout the week.</h2>
+            <p>Find service times, share a prayer request or explore messages.</p>
+          </div>
+          <div className="watch-actions">
+            <Link className="btn" to="/visit">
+              Service times &amp; visiting
+            </Link>
+            <Link className="link" to="/prayer">
+              Send a prayer request
+            </Link>
+            <Link className="link" to="/messages">
+              Watch past sermons
+            </Link>
+          </div>
+        </section>
+      )}
     </>
   );
 }

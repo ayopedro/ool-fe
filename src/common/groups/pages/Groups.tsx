@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useContent } from '../../content/ContentContext';
 import { useReveal } from '../../hooks/useReveal';
 import { usePortalPath } from '../../hooks/usePortalPath';
 import { GroupCard } from '../components/GroupCard';
+import { DirectoryTabs } from '../components/DirectoryTabs';
 import { ExploreHeading, YourMemberships } from '../../community/components/YourMemberships';
 import { useMyMemberships } from '../../community/memberships';
-import { Clock, HandHelping, House, Users } from 'lucide-react';
+import { Clock } from 'lucide-react';
 import type { DirectoryKind } from '../../content/directory';
 import '../../site/pages/ChurchPages.css';
 import './Groups.css';
@@ -61,22 +61,7 @@ export function Groups({ kind = 'groups' }: { kind?: DirectoryKind }) {
             ? 'Find a place to serve alongside others in the life of the church.'
             : 'Find fellowship and a place to grow together.'}
         </p>
-        {isPublicSite && (
-          <nav className="directory-tabs" aria-label="Ways to connect">
-            <Link to="/groups" aria-current={!departments ? 'page' : undefined}>
-              <Users size={16} aria-hidden="true" />
-              Groups
-            </Link>
-            <Link to="/departments" aria-current={departments ? 'page' : undefined}>
-              <HandHelping size={16} aria-hidden="true" />
-              Departments
-            </Link>
-            <Link to="/fellowships">
-              <House size={16} aria-hidden="true" />
-              House fellowships
-            </Link>
-          </nav>
-        )}
+        {isPublicSite && <DirectoryTabs current={departments ? 'departments' : 'groups'} />}
       </header>
       <section className="section directory-body">
         {!isPublicSite && (

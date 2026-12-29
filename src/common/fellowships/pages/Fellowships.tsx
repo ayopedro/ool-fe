@@ -5,6 +5,7 @@ import './Fellowships.css';
 import { ExploreHeading, YourMemberships } from '../../community/components/YourMemberships';
 import { useMyMemberships } from '../../community/memberships';
 import { FellowshipResult } from '../components/FellowshipResult';
+import { DirectoryTabs } from '../../groups/components/DirectoryTabs';
 import { useFellowshipList } from '../queries';
 import { EmptyState, ErrorState } from '../../components/StateMessage';
 
@@ -27,15 +28,9 @@ export function FellowshipDirectory() {
     if (failure) setMoreError(failure);
   }
 
-  return (
-    <div className="fellowships page-top">
-      <header className="fellowships-heading">
-        <div>
-          <h1>House fellowships</h1>
-          <p>Find a nearby group to share faith, friendship and the week ahead.</p>
-        </div>
-      </header>
-
+  const intro = 'Find a nearby group to share faith, friendship and the week ahead.';
+  const results = (
+    <>
       {isPortal && (
         <>
           <YourMemberships
@@ -66,7 +61,10 @@ export function FellowshipDirectory() {
               : 'fellowships'}{' '}
             shown
           </p>
-          <div className="fellowship-list" data-stack>
+          <div
+            className="group-grid"
+            {...(isPortal ? { 'data-stagger': '' } : { 'data-stack': '' })}
+          >
             {fellowships
               .filter((fellowship) => !mineIds.has(fellowship.id))
               .map((fellowship) => (
@@ -74,6 +72,7 @@ export function FellowshipDirectory() {
                   key={fellowship.id}
                   fellowship={fellowship}
                   href={portalPath(`/fellowships/${encodeURIComponent(fellowship.id)}`)}
+                  inPortal={isPortal}
                 />
               ))}
           </div>
@@ -96,6 +95,30 @@ export function FellowshipDirectory() {
           )}
         </div>
       )}
+    </>
+  );
+
+  // The website shows the same header and tabs as groups and departments.
+  if (!isPortal)
+    return (
+      <div className="directory-page">
+        <header className="church-page-hero directory-hero">
+          <h1>House fellowships</h1>
+          <p>{intro}</p>
+          <DirectoryTabs current="fellowships" />
+        </header>
+        <section className="section directory-body fellowships-directory">{results}</section>
+      </div>
+    );
+  return (
+    <div className="fellowships page-top">
+      <header className="fellowships-heading">
+        <div>
+          <h1>House fellowships</h1>
+          <p>{intro}</p>
+        </div>
+      </header>
+      {results}
     </div>
   );
 }
