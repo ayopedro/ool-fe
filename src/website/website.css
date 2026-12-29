@@ -352,11 +352,6 @@
   border-color: #ffffff59;
   color: #e2d5ea;
 }
-.mission {
-  font: 400 var(--text-title)/1.5 var(--serif);
-  display: grid;
-  gap: 1rem;
-}
 /* Quotes get type, not a box: large serif text with the opening quote mark hanging in the margin. */
 blockquote {
   margin: 0;
@@ -486,58 +481,22 @@ p > .event-level {
 }
 
 /*
- * On phones the service cards stack: each sticks a little below the one
- * before, so scrolling slides the next card over it like a deck. Where the
- * browser supports scroll-driven animation, the card underneath settles
- * back (smaller, dimmer) as the next one covers it. Each card's view
- * timeline is named so the card before it can follow it.
+ * Sets of cards ([data-stack], moved by useCardStacks). On phones each card
+ * sticks a little below the one before, the first few peeking out, so
+ * scrolling slides the next over it like a deck; the hook sets --covered as
+ * it does, and the card underneath settles back.
  */
 @media (max-width: 760px) {
-  .service-grid {
+  .site-main [data-stack] {
+    --stack-top: 88px;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
-    timeline-scope: --service-1, --service-2, --service-3, --service-4;
   }
-  .service-tile {
+  .site-main [data-stack] > * {
     position: sticky;
-    top: calc(5.5rem + var(--i, 0) * 0.75rem);
+    top: calc(var(--stack-top) + min(var(--i, 0), 3) * 12px);
     transform-origin: 50% 0;
-  }
-  .service-tile:nth-child(2) {
-    view-timeline-name: --service-1;
-  }
-  .service-tile:nth-child(3) {
-    view-timeline-name: --service-2;
-  }
-  .service-tile:nth-child(4) {
-    view-timeline-name: --service-3;
-  }
-  .service-tile:nth-child(5) {
-    view-timeline-name: --service-4;
-  }
-}
-@supports (animation-timeline: view()) {
-  @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
-    .service-tile:not(:last-child) {
-      animation: service-recede linear both;
-      animation-range: contain 25% contain 95%;
-    }
-    .service-tile:nth-child(1) {
-      animation-timeline: --service-1;
-    }
-    .service-tile:nth-child(2) {
-      animation-timeline: --service-2;
-    }
-    .service-tile:nth-child(3) {
-      animation-timeline: --service-3;
-    }
-    .service-tile:nth-child(4) {
-      animation-timeline: --service-4;
-    }
-  }
-}
-@keyframes service-recede {
-  to {
-    scale: 0.92;
-    filter: brightness(0.92);
+    scale: calc(1 - 0.08 * var(--covered, 0));
+    filter: brightness(calc(1 - 0.08 * var(--covered, 0)));
   }
 }

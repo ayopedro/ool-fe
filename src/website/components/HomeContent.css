@@ -108,15 +108,6 @@
   }
 }
 
-.church-story-mission {
-  margin: 1.5rem 0 0.25rem;
-  font-size: var(--text-title);
-}
-.church-story .mission {
-  gap: 0.25rem;
-  margin-bottom: 1.25rem;
-  font-size: var(--text-body);
-}
 .home-latest {
   display: grid;
   gap: 1.25rem;
@@ -143,8 +134,47 @@
   margin-top: 0.75rem;
 }
 
-.church-story .church-story-source {
-  margin: 0 0 0.75rem;
-  color: var(--muted);
-  font-size: var(--text-small);
+.church-story .link {
+  display: inline-block;
+  margin-top: 1.25rem;
+}
+.mission-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mission-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+}
+.mission-card:first-child {
+  border-color: #21123f;
+  background: #21123f;
+  color: #fff;
+}
+.mission-number {
+  color: var(--gold);
+  font: 600 var(--text-heading)/1 var(--serif);
+  letter-spacing: -0.03em;
+}
+.mission-card:first-child .mission-number {
+  color: #cdbfe0;
+}
+.mission-card p {
+  font: 400 var(--text-body)/1.5 var(--serif);
+  text-wrap: pretty;
+}
+@media (max-width: 1100px) {
+  .mission-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

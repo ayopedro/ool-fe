@@ -11,7 +11,7 @@ const TARGETS = [
   'article',
 ].join(', ');
 const SKIP =
-  '[data-reveal], [data-stagger], .church-page-hero, .site-nav, footer, dialog, [role="status"], [role="alert"]';
+  '[data-reveal], [data-stagger], [data-stack], .church-page-hero, .site-nav, footer, dialog, [role="status"], [role="alert"]';
 const MAX_STAGGER = 4;
 
 function prefersReducedMotion() {

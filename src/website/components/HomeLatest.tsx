@@ -103,7 +103,7 @@ export function HomeLatest() {
       )}
 
       {(pastor || devotional) && (
-        <div className={`editorial-features${pastor && devotional ? '' : ' is-single'}`}>
+        <div className={`editorial-features${pastor && devotional ? '' : ' is-single'}`} data-stack>
           {pastor && (
             <article className="editorial-feature editorial-feature-pastor">
               <span className="editorial-illustration" aria-hidden="true">
@@ -132,7 +132,7 @@ export function HomeLatest() {
       )}
 
       {posts.length > 0 && (
-        <div className="post-grid" data-stagger>
+        <div className="post-grid" data-stack>
           {posts.map((post) => {
             const target =
               post.body || richBodies[`posts/${post.id}`] || !post.url

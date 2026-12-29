@@ -15,12 +15,11 @@ export function ServiceTiles() {
           Join us in person or online for every service, unless stated otherwise.
         </p>
       </div>
-      <div className="service-grid" data-stagger>
+      <div className="service-grid" data-stack>
         {services.map((s, index) => (
           <article
             className={`service-tile${index === 0 ? ' service-tile-featured' : ''}`}
             key={s.id}
-            style={{ '--i': index } as React.CSSProperties}
           >
             <div className="service-tile-top">
               {s.day ? (

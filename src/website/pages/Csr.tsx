@@ -38,7 +38,7 @@ export function Csr() {
       </section>
       <section className="section csr-initiatives" aria-labelledby="csr-initiatives">
         <h2 id="csr-initiatives">Our initiatives</h2>
-        <div className="csr-grid">
+        <div className="csr-grid" data-stack>
           {initiatives.map((item) => {
             const Icon = iconFor(item.title);
             return (

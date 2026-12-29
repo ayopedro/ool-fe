@@ -106,7 +106,11 @@ export function Groups({ kind = 'groups' }: { kind?: DirectoryKind }) {
               />
             )}
             {visible.length > 0 && (
-              <div className="group-grid" data-stagger key={`${term}|${access}`}>
+              <div
+                className="group-grid"
+                {...(isPublicSite ? { 'data-stack': '' } : { 'data-stagger': '' })}
+                key={`${term}|${access}`}
+              >
                 {visible.map((g) =>
                   isPublicSite ? (
                     <GroupCard

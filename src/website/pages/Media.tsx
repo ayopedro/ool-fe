@@ -58,7 +58,7 @@ export function Media() {
         </p>
         <h3>Recordings</h3>
         {videos.length ? (
-          <div className="media-list">
+          <div className="media-list" data-stack>
             {videos.map((video) => (
               <RecordingCard key={video.id} video={video} />
             ))}
@@ -72,7 +72,7 @@ export function Media() {
         )}
         <h3 className="media-section-title">Articles</h3>
         <EditorialStatus />
-        <div className="media-list">
+        <div className="media-list" data-stack>
           {results.map((post) => (
             <article key={post.id}>
               {post.image && <img src={post.image} alt={post.imageAlt || ''} loading="lazy" />}
