@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal } from '../../../common/components/Modal';
+import { Modal, ModalActions } from '../../../common/components/Modal';
 import type { AdminMember, Member } from '../../../common/members/types';
 import type { MemberDetails } from '../useMemberActions';
 import { StatusBadge } from './StatusBadge';
@@ -31,19 +31,9 @@ export function MemberEditModal({ member, busy, error, onSave, onClose }: Props)
         if (!busy) onClose();
       }}
       footer={
-        <>
-          <button
-            className="btn btn-ghost btn-small"
-            type="button"
-            disabled={busy}
-            onClick={onClose}
-          >
-            Cancel
-          </button>
-          <button className="btn btn-small" type="submit" form="admin-member-form" disabled={busy}>
-            {busy ? 'Saving…' : 'Save member'}
-          </button>
-        </>
+        <ModalActions onCancel={onClose} form="admin-member-form" busy={busy}>
+          Save member
+        </ModalActions>
       }
     >
       <form

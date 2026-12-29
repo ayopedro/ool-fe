@@ -1,6 +1,6 @@
 import { Globe } from 'lucide-react';
 import { GroupCover } from '../../../common/groups/components/GroupCard';
-import { Modal } from '../../../common/components/Modal';
+import { Modal, ModalActions } from '../../../common/components/Modal';
 import { useDepartmentCreate } from '../useDepartmentCreate';
 import { DepartmentAboutFields } from './DepartmentAboutFields';
 import { DepartmentLookFields } from './DepartmentLookFields';
@@ -30,24 +30,14 @@ export function DepartmentCreateModal({ onClose, onCreated }: Props) {
         if (!busy) onClose();
       }}
       footer={
-        <>
-          <button
-            className="btn btn-ghost btn-small"
-            type="button"
-            disabled={busy}
-            onClick={onClose}
-          >
-            Cancel
-          </button>
-          <button
-            className="btn btn-small"
-            type="submit"
-            form="department-create-form"
-            disabled={busy}
-          >
-            {busy ? 'Creating…' : 'Create department'}
-          </button>
-        </>
+        <ModalActions
+          onCancel={onClose}
+          form="department-create-form"
+          busy={busy}
+          busyLabel="Creating…"
+        >
+          Create department
+        </ModalActions>
       }
     >
       <form id="department-create-form" className="dept-form" onSubmit={create.submit} noValidate>

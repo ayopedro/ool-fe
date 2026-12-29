@@ -74,17 +74,33 @@
   position: relative;
   isolation: isolate;
 }
-#main-content:not(.portal-main) > .page-top::before {
+/*
+ * The backdrop runs from the top of the page to the bottom of the block that
+ * holds the page's title (or the line just under a bare title), however many
+ * lines they wrap to, so it never cuts through what follows. It reaches up
+ * behind the page's top padding.
+ */
+#main-content:not(.portal-main) > .page-top > :is(h1:not(:has(+ p)), h1 + p, :has(h1)) {
+  position: relative;
+}
+#main-content:not(.portal-main) > .page-top > :is(h1:not(:has(+ p)), h1 + p, :has(h1))::before {
   content: '';
   position: absolute;
-  top: 0;
-  left: 50%;
+  top: -40rem;
+  right: 0;
+  bottom: var(--backdrop-below, 0px);
+  left: 0;
   z-index: -1;
-  width: 100vw;
-  height: min(26rem, 100%);
   background: var(--hero-wash);
-  transform: translateX(-50%);
+  /* Bleeds to both edges of the window, wherever the block sits in it. */
+  box-shadow: 0 0 0 100vmax var(--hero-wash);
+  clip-path: inset(0 -100vmax);
   pointer-events: none;
+}
+/* A bare title, or the line under it, gets some room before the backdrop ends. */
+#main-content:not(.portal-main) > .page-top > :is(h1:not(:has(+ p)), h1 + p) {
+  --backdrop-below: -1.5rem;
+  margin-bottom: 2.5rem;
 }
 #main-content:not(.portal-main) > .page-top h1 {
   color: #190e32;

@@ -1,48 +1,18 @@
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ApiError } from '../../../common/auth/api/auth';
 import { unsubscribeFromEmail } from '../../../common/notifications/api/emails';
-import { errorMessage } from '../../../common/lib/errors';
+import { useEmailLink } from '../../../common/lib/useEmailLink';
 import '../../../common/newsletter/pages/Newsletter.css';
 
 const NAMES = { summary: 'the weekly summary', reminders: 'event reminder emails' } as const;
 
 /** Turns off one kind of member email from the link at the bottom of it, without signing in. */
 export function EmailUnsubscribe() {
-  // Read once, then take the token out of the address bar so it isn't shared by accident.
-  const [token] = useState(() => new URLSearchParams(window.location.search).get('token'));
-  const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState<keyof typeof NAMES | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const url = new URL(window.location.href);
-    if (url.searchParams.has('token')) {
-      url.searchParams.delete('token');
-      window.history.replaceState(
-        window.history.state,
-        '',
-        `${url.pathname}${url.search}${url.hash}`,
-      );
-    }
-  }, []);
-
-  async function submit() {
-    if (!token || busy) return;
-    setBusy(true);
-    setError(null);
-    try {
-      setDone((await unsubscribeFromEmail(token)).unsubscribed);
-    } catch (failure) {
-      setError(
-        failure instanceof ApiError && failure.status === 400
-          ? 'This link doesn’t work. Use the link in a recent email, or change your email settings in your profile.'
-          : errorMessage(failure, 'That didn’t work. Please try again.'),
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
+  const link = useEmailLink(async (token) => (await unsubscribeFromEmail(token)).unsubscribed, {
+    invalid:
+      'This link doesn’t work. Use the link in a recent email, or change your email settings in your profile.',
+    failed: 'That didn’t work. Please try again.',
+  });
+  const done = link.result?.value;
 
   return (
     <div className="newsletter-page page-top">
@@ -60,26 +30,26 @@ export function EmailUnsubscribe() {
             , under Notifications.
           </p>
         </>
-      ) : token ? (
+      ) : link.token ? (
         <>
           <p className="newsletter-intro">
             Stop getting this kind of email from Oasis of Life? Other emails, like sign-in codes,
             aren&apos;t affected.
           </p>
-          {error && (
+          {link.error && (
             <p className="error newsletter-feedback" role="alert">
-              {error}
+              {link.error}
             </p>
           )}
           <button
             className="btn newsletter-action"
             type="button"
             onClick={() => {
-              void submit();
+              void link.run();
             }}
-            disabled={busy}
+            disabled={link.busy}
           >
-            {busy ? 'Please wait…' : 'Unsubscribe'}
+            {link.busy ? 'Please wait…' : 'Unsubscribe'}
           </button>
         </>
       ) : (

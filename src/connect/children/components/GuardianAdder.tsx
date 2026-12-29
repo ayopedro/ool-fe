@@ -1,7 +1,6 @@
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
-import { type MemberOption, MemberSelect } from '../../../common/components/MemberSelect';
-import { FormError } from '../../../common/components/FormError';
+import { type MemberOption, RequiredMemberField } from '../../../common/components/MemberSelect';
 import type { Child } from '../../../common/children/types';
 import { errorMessage } from '../../../common/lib/errors';
 
@@ -18,9 +17,8 @@ export function GuardianAdder({
   onDone: () => void;
 }) {
   const form = useForm<Form>({ defaultValues: { member: null } });
-  const { errors, isSubmitting } = form.formState;
+  const { isSubmitting } = form.formState;
   const labelId = `child-${child.id}-guardian-label`;
-  const errorId = `child-${child.id}-guardian-error`;
 
   const submit = form.handleSubmit(async ({ member }) => {
     if (!member) return;
@@ -40,22 +38,7 @@ export function GuardianAdder({
           They’ll see {child.firstName}’s details and birthday, and can change or remove them.
         </small>
       </p>
-      <Controller
-        control={form.control}
-        name="member"
-        rules={{ validate: (value) => Boolean(value) || 'Choose a member.' }}
-        render={({ field }) => (
-          <MemberSelect
-            value={field.value}
-            onChange={field.onChange}
-            labelledBy={labelId}
-            disabled={isSubmitting}
-            invalid={Boolean(errors.member)}
-            describedBy={errors.member ? errorId : undefined}
-          />
-        )}
-      />
-      <FormError id={errorId} message={errors.member?.message} />
+      <RequiredMemberField control={form.control} labelledBy={labelId} disabled={isSubmitting} />
       <div className="child-actions">
         <button className="btn btn-small" type="submit" disabled={isSubmitting}>
           {isSubmitting ? 'Adding…' : 'Add'}

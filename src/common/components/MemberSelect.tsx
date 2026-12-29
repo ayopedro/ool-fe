@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { ChevronDown, Search, X } from 'lucide-react';
+import { type Control, useController } from 'react-hook-form';
+import { FormError } from './FormError';
 import { MemberSelectOption } from './MemberSelectOption';
 import { MEMBER_PAGE, type MemberOption, initials, useMemberSearch } from './useMemberSearch';
 import './MemberSelect.css';
@@ -173,5 +175,39 @@ export function MemberSelect({
         </ul>
       )}
     </div>
+  );
+}
+
+/**
+ * A MemberSelect for a form whose `member` must be chosen, with the message
+ * shown when it isn't. `labelledBy` names the element that labels it.
+ */
+export function RequiredMemberField({
+  control,
+  labelledBy,
+  disabled,
+}: {
+  control: Control<{ member: MemberOption | null }>;
+  labelledBy: string;
+  disabled?: boolean;
+}) {
+  const errorId = useId();
+  const { field, fieldState } = useController({
+    control,
+    name: 'member',
+    rules: { validate: (value) => Boolean(value) || 'Choose a member.' },
+  });
+  return (
+    <>
+      <MemberSelect
+        value={field.value}
+        onChange={field.onChange}
+        labelledBy={labelledBy}
+        disabled={disabled}
+        invalid={Boolean(fieldState.error)}
+        describedBy={fieldState.error ? errorId : undefined}
+      />
+      <FormError id={errorId} message={fieldState.error?.message} />
+    </>
   );
 }

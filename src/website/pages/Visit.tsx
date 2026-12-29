@@ -4,7 +4,7 @@ import { VisitWelcome } from '../components/VisitWelcome';
 import { useChurchProfile } from '../../common/settings/churchProfile';
 import { ChurchPhoneLink } from '../../common/settings/components/ChurchPhone';
 import { NewTabIndicator } from '../../common/components/NewTabIndicator';
-import { MapPin, MonitorPlay } from 'lucide-react';
+import { ServiceWhere } from '../components/ServiceTiles';
 import '../../common/site/pages/ChurchPages.css';
 
 export function Visit() {
@@ -64,25 +64,7 @@ export function Visit() {
                   </p>
                 ))}
               {service.exception && <p className="muted">{service.exception}</p>}
-              {(service.where || service.online) && (
-                <div className="service-tile-where">
-                  {service.where && (
-                    <p>
-                      <MapPin size={16} aria-hidden="true" />
-                      {service.where}
-                    </p>
-                  )}
-                  {service.online
-                    ?.split('\n')
-                    .filter((line) => line && !/zoom/i.test(line))
-                    .map((line) => (
-                      <p key={line}>
-                        <MonitorPlay size={16} aria-hidden="true" />
-                        {line}
-                      </p>
-                    ))}
-                </div>
-              )}
+              <ServiceWhere service={service} />
             </article>
           ))}
         </div>

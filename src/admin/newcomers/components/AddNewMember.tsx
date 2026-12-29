@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { newcomerProblem, cleanNewcomer } from '../../../common/newcomers/form';
 import { toast } from 'sonner';
 import { errorMessage } from '../../../common/lib/errors';
-import { Modal } from '../../../common/components/Modal';
+import { Modal, ModalActions } from '../../../common/components/Modal';
 import { NewcomerFields } from '../../../common/newcomers/components/NewcomerFields';
 import { Link } from 'react-router-dom';
 
@@ -68,26 +68,9 @@ export function AddNewMember({
         if (!busy) onClose();
       }}
       footer={
-        <>
-          <button
-            className="btn btn-ghost btn-small"
-            type="button"
-            disabled={busy}
-            onClick={onClose}
-          >
-            Cancel
-          </button>
-          <button
-            className="btn btn-small"
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              void save();
-            }}
-          >
-            {busy ? 'Adding…' : 'Add new member'}
-          </button>
-        </>
+        <ModalActions onCancel={onClose} onConfirm={save} busy={busy} busyLabel="Adding…">
+          Add new member
+        </ModalActions>
       }
     >
       <div className="newcomer-team-form">

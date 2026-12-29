@@ -1,8 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Loading } from '../../../common/components/Loading';
 import { toast } from 'sonner';
-import { useAuth } from '../../../common/auth/useAuth';
-import { hasAdminScope } from '../../../common/auth/permissions';
 import { useContent } from '../../../common/content/ContentContext';
 import {
   getLivestream,
@@ -11,13 +9,12 @@ import {
 } from '../../../common/content/livestreamApi';
 import type { Livestream } from '../../../common/content/schema';
 import './AdminLivestream.css';
+import { AccessGate } from '../../../common/components/AccessGate';
 import { AdminPageHeader } from '../../layouts/AdminPageHeader';
 import { errorMessage } from '../../../common/lib/errors';
 import { ErrorState } from '../../../common/components/StateMessage';
 
 export function AdminLivestream() {
-  const { user, loading, error } = useAuth();
-  const allowed = hasAdminScope(user, 'livestream:manage');
   return (
     <div className="admin-page admin-page-narrow livestream-settings">
       <AdminPageHeader
@@ -25,19 +22,12 @@ export function AdminLivestream() {
         title="Livestream"
         description="Choose the stream link and whether it appears on the public website."
       />
-      {loading && <Loading>Checking your access…</Loading>}
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
-      {!loading && !error && user && !allowed && (
-        <p>
-          An administrator account with the livestream:manage permission is required to manage
-          livestream settings.
-        </p>
-      )}
-      {!loading && !error && user && allowed && <LivestreamForm key={user.id} />}
+      <AccessGate
+        scope="livestream:manage"
+        denied="An administrator account with the livestream:manage permission is required to manage livestream settings."
+      >
+        <LivestreamForm />
+      </AccessGate>
     </div>
   );
 }

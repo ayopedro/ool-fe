@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Modal } from '../../../common/components/Modal';
+import { Modal, ModalActions } from '../../../common/components/Modal';
 import { errorMessage } from '../../../common/lib/errors';
 import { decideOffer } from '../../../common/help-bank/api/help-bank';
 import type { ReviewOffer } from '../../../common/help-bank/api/types';
@@ -59,27 +59,13 @@ export function OfferDecisionModal({
       }
       onClose={onClose}
       footer={
-        <>
-          <button className="btn btn-ghost btn-small" type="button" onClick={onClose}>
-            Cancel
-          </button>
-          <button
-            className="btn btn-small"
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              void submit();
-            }}
-          >
-            {busy
-              ? 'Saving…'
-              : deciding.decision === 'APPROVED'
-                ? 'Approve'
-                : deciding.decision === 'DECLINED'
-                  ? 'Decline offer'
-                  : 'Send note'}
-          </button>
-        </>
+        <ModalActions onCancel={onClose} onConfirm={submit} busy={busy}>
+          {deciding.decision === 'APPROVED'
+            ? 'Approve'
+            : deciding.decision === 'DECLINED'
+              ? 'Decline offer'
+              : 'Send note'}
+        </ModalActions>
       }
     >
       <label className="help-modal-field">

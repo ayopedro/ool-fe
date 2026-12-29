@@ -1,16 +1,13 @@
-import { useAuth } from '../../../common/auth/useAuth';
-import { hasAdminScope } from '../../../common/auth/permissions';
+import { AccessGate } from '../../../common/components/AccessGate';
 import { Loading } from '../../../common/components/Loading';
-import { useState } from 'react';
 import { ApiError } from '../../../common/auth/api/auth';
 import { dateLabel } from '../format';
 import { Pagination } from '../../../common/components/Pagination';
+import { useOffsetPages } from '../../../common/components/useOffsetPages';
 import { useFeedback } from '../queries';
 import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 
 export function FeedbackStaff() {
-  const { user, loading: authLoading, error: authError } = useAuth();
-  const canRead = hasAdminScope(user, 'feedback:read');
   return (
     <div className="feedback-staff">
       <h1>Private feedback</h1>
@@ -18,26 +15,18 @@ export function FeedbackStaff() {
         These messages are visible only to authorised staff. A name is shown only when the submitter
         chose to provide one.
       </p>
-      {authLoading ? (
-        <Loading>Checking your access…</Loading>
-      ) : authError ? (
-        <p className="recognition-error" role="alert">
-          {authError}
-        </p>
-      ) : !canRead ? (
-        <p role="alert" className="recognition-error">
-          You do not have permission to view private feedback.
-        </p>
-      ) : (
-        <FeedbackList key={user?.id ?? 'staff'} />
-      )}
+      <AccessGate
+        scope="feedback:read"
+        denied="You do not have permission to view private feedback."
+      >
+        <FeedbackList />
+      </AccessGate>
     </div>
   );
 }
 
 export function FeedbackList() {
-  const [offset, setOffset] = useState(0);
-  const [history, setHistory] = useState<number[]>([]);
+  const { offset, pagination } = useOffsetPages();
   const feedback = useFeedback(offset);
   const page = feedback.data;
   const forbidden = feedback.query.error instanceof ApiError && feedback.query.error.status === 403;
@@ -45,11 +34,6 @@ export function FeedbackList() {
     feedback.error && forbidden
       ? 'You do not have permission to view private feedback.'
       : feedback.error;
-
-  function navigate(next: number, previous: number[]) {
-    setHistory(previous);
-    setOffset(next);
-  }
 
   return (
     <section className="feedback-list" aria-labelledby="feedback-inbox-heading">
@@ -73,17 +57,7 @@ export function FeedbackList() {
           ))}
         </ul>
       )}
-      {page && (
-        <Pagination
-          page={history.length + 1}
-          hasNext={page.nextOffset !== null}
-          onPage={(next) =>
-            next > history.length + 1
-              ? navigate(page.nextOffset!, [...history, offset])
-              : navigate(history[history.length - 1], history.slice(0, -1))
-          }
-        />
-      )}
+      {page && <Pagination {...pagination(page.nextOffset)} />}
     </section>
   );
 }

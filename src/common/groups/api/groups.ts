@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { optionalUrl } from '../../lib/links';
 import { PAGE_SIZE } from '../../components/pageSize';
 import { authenticatedRequest } from '../../auth/session';
 
@@ -8,18 +9,7 @@ const groupValuesSchema = z.object({
   description: z.string().trim().max(10000),
   leader: z.string().trim().max(200),
   activities: z.string().trim().max(10000),
-  image: z
-    .string()
-    .trim()
-    .max(2048)
-    .refine((value) => {
-      if (!value) return true;
-      try {
-        return ['http:', 'https:'].includes(new URL(value).protocol);
-      } catch {
-        return false;
-      }
-    }, 'Enter a link beginning with http:// or https://.'),
+  image: optionalUrl,
   audience: z.string().trim().max(500),
   hue: z.string().trim().max(20),
   access: z.enum(['', 'open', 'closed', 'information-only']),

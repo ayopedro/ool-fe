@@ -1,5 +1,6 @@
 import type { Entry } from '../content/schema';
 import { z } from 'zod';
+import { optionalUrl } from '../lib/links';
 
 export type EventView = 'upcoming' | 'past' | 'all';
 
@@ -27,18 +28,6 @@ export const empty = {
   calendarUrl: '',
   registrationUrl: '',
 };
-
-export const optionalUrl = z
-  .string()
-  .max(2048)
-  .refine((value) => {
-    if (!value) return true;
-    try {
-      return ['http:', 'https:'].includes(new URL(value).protocol);
-    } catch {
-      return false;
-    }
-  }, 'Enter a link beginning with http:// or https://.');
 
 export const schema = z.object({
   title: z.string().trim().min(1, 'Enter a title.').max(200),

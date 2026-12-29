@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Heart } from 'lucide-react';
-import { Modal } from '../../components/Modal';
+import { Modal, ModalActions } from '../../components/Modal';
 import type { Offer } from '../api/types';
 
 type Props = {
@@ -20,20 +20,15 @@ export function InterestModal({ offer, busy, onSend, onClose }: Props) {
       description={`${offer.sharedBy ?? 'The person sharing it'} will see your name and email so they can get in touch.`}
       onClose={onClose}
       footer={
-        <>
-          <button className="btn btn-ghost btn-small" type="button" onClick={onClose}>
-            Cancel
-          </button>
-          <button
-            className="btn btn-small"
-            type="button"
-            disabled={busy}
-            onClick={() => onSend(note)}
-          >
-            <Heart size={16} aria-hidden="true" />
-            {busy ? 'Sending…' : 'Send my interest'}
-          </button>
-        </>
+        <ModalActions
+          onCancel={onClose}
+          onConfirm={() => onSend(note)}
+          busy={busy}
+          busyLabel="Sending…"
+        >
+          <Heart size={16} aria-hidden="true" />
+          Send my interest
+        </ModalActions>
       }
     >
       <label className="help-modal-field">

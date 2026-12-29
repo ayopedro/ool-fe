@@ -2,7 +2,7 @@ import { type AdminReport, resolveReport, OUTCOME_LABELS } from '../../../common
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { errorMessage } from '../../../common/lib/errors';
-import { Modal } from '../../../common/components/Modal';
+import { Modal, ModalActions } from '../../../common/components/Modal';
 
 export function ResolveDialog({
   report,
@@ -55,21 +55,9 @@ export function ResolveDialog({
       description="Choose what to do. With nothing ticked, the report is dismissed. Every open report of the same thing is closed with it."
       onClose={onClose}
       footer={
-        <>
-          <button className="btn btn-ghost btn-small" type="button" onClick={onClose}>
-            Cancel
-          </button>
-          <button
-            className="btn btn-small"
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              void submit();
-            }}
-          >
-            {busy ? 'Saving…' : action}
-          </button>
-        </>
+        <ModalActions onCancel={onClose} onConfirm={submit} busy={busy}>
+          {action}
+        </ModalActions>
       }
     >
       <blockquote className="report-quote">{report.snapshot}</blockquote>

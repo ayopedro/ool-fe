@@ -1,5 +1,5 @@
 import type { Profile } from '../types';
-import { Modal } from '../../../common/components/Modal';
+import { Modal, ModalActions } from '../../../common/components/Modal';
 import { type AccessStart, useAssignAccess } from '../useAssignAccess';
 import { AccessLookup } from './AccessLookup';
 import { AccessPerson } from './AccessPerson';
@@ -31,19 +31,14 @@ export function AssignAccessModal({ profiles, canManage, onClose, start }: Props
       onClose={onClose}
       footer={
         editing ? (
-          <>
-            <button className="btn btn-ghost btn-small" type="button" onClick={onClose}>
-              Cancel
-            </button>
-            <button
-              className="btn btn-small"
-              type="submit"
-              form="access-assign-form"
-              disabled={state.cannotSave}
-            >
-              {busy ? 'Saving…' : 'Save access'}
-            </button>
-          </>
+          <ModalActions
+            onCancel={onClose}
+            form="access-assign-form"
+            busy={busy}
+            disabled={state.cannotSave}
+          >
+            Save access
+          </ModalActions>
         ) : target ? (
           <button className="btn btn-ghost btn-small" type="button" onClick={onClose}>
             Done
