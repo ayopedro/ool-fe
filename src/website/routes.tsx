@@ -7,6 +7,7 @@ import { Calendar } from '../common/calendar/pages/Calendar';
 import { Care } from './pages/Care';
 import { Counselling } from './counselling/pages/Counselling';
 import { Csr } from './pages/Csr';
+import { DevotionalDay } from './devotionals/pages/DevotionalDay';
 import { Editorial, EditorialDetail } from './pages/Editorial';
 import { EmailUnsubscribe } from './notifications/pages/EmailUnsubscribe';
 import { EventDetail } from './calendar/pages/EventDetail';
@@ -132,6 +133,7 @@ export function siteRoutes() {
       <Route path="pastors-desk" element={<Editorial kind="pastorDesk" />} />
       <Route path="pastors-desk/:id" element={<EditorialDetail kind="pastorDesk" />} />
       <Route path="devotionals" element={<Editorial kind="devotionals" />} />
+      <Route path="devotionals/open-heavens/:date" element={<DevotionalDay />} />
       <Route path="devotionals/:id" element={<EditorialDetail kind="devotionals" />} />
     </Route>
   );

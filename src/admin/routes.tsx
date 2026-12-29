@@ -5,6 +5,7 @@ import { AdminAudit } from './dashboard/pages/AdminAudit';
 import { AdminBulletins } from './bulletins/pages/AdminBulletins';
 import { AdminChurchSettings } from './settings/pages/AdminChurchSettings';
 import { AdminDepartments } from './departments/pages/AdminDepartments';
+import { AdminDevotionals } from './devotionals/pages/AdminDevotionals';
 import { AdminEmailSettings } from './dashboard/pages/AdminEmailSettings';
 import { AdminFellowshipManual } from './fellowships/pages/AdminFellowshipManual';
 import { AdminFellowships } from './fellowships/pages/AdminFellowships';
@@ -54,6 +55,7 @@ export function adminRoutes() {
       <Route path="help-bank" element={<AdminHelpBank />} />
       <Route path="newsletter" element={<AdminNewsletter />} />
       <Route path="bulletins" element={<AdminBulletins />} />
+      <Route path="devotionals" element={<AdminDevotionals />} />
       <Route path="testimonies" element={<AdminTestimonies />} />
       <Route
         path="sunday-school/manual"
