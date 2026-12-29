@@ -115,6 +115,7 @@ Generate scenes with Canva's `generate-image` (`PORTRAIT_3_4`), passing both ref
   - No. 12 Our new website `DAHeoIQdaC4` (Jack; the phone shows the public homepage)
   - No. 13 Celebrations `DAHfAvhBtfk` (Auntie Ama on her birthday; the phone shows her own feed with the birthday banner and members' wishes)
   - No. 14 Recognition `DAHfGIhyzUs` (Wei; the phone shows the Community recognition feed with his made-up thank-you to Tunde Bakare, plus a department and a house fellowship; Wei's scene `MAHfGC-Mk8U`)
+  - No. 15 Ask a question `DAHfHSahAIs` (Marek with Zosia on his shoulders; the phone shows the Ask a question form, pastor chosen, with a made-up question; scene `MAHfHZ94ONY`). Still without a poster: Give (would need bank details, so avoid) and People.
 - **Extras:**
   - Rotas, for the workers group `DAHduiR4FDM`
   - Sunday school quizzes `DAHdvEjsMZM` (the shared-link quizzes, not the manuals)
