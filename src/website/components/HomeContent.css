@@ -140,7 +140,7 @@
 }
 .mission-cards {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.25rem;
   margin: 0;
   padding: 0;
@@ -156,18 +156,10 @@
   background: #fff;
   box-shadow: var(--shadow-sm);
 }
-.mission-card:first-child {
-  border-color: #21123f;
-  background: #21123f;
-  color: #fff;
-}
 .mission-number {
   color: var(--gold);
   font: 600 var(--text-heading)/1 var(--serif);
   letter-spacing: -0.03em;
-}
-.mission-card:first-child .mission-number {
-  color: #cdbfe0;
 }
 .mission-card p {
   font: 400 var(--text-body)/1.5 var(--serif);

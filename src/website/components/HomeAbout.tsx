@@ -2,11 +2,15 @@ import { Link } from 'react-router-dom';
 import { worshipPhoto } from '../../common/data/homeContent';
 import './HomeContent.css';
 
+// Word for word from rccg.org/mission-and-vision. Lines 4 and 5 refer to
+// the others by number, which the cards show.
 const MISSION = [
-  'It is our goal to make heaven.',
-  'It is our goal to take as many people as possible with us.',
-  'In order to take as many people as possible with us, we will plant churches within five minutes walking distance in every city and town of developing countries, and within five minutes driving distance in every city and town of developed countries.',
-  'We will pursue these objectives until every nation in the world is reached for the Lord Jesus Christ.',
+  'To make heaven.',
+  'To take as many people with us.',
+  'To have a member of RCCG in every family of all nations.',
+  'To accomplish No. 1 above, holiness will be our lifestyle.',
+  'To accomplish No. 2 and 3 above, we will plant churches within five minutes walking distance in every city and town of developing countries and within five minutes driving distance in every city and town of developed countries.',
+  'We will pursue these objectives until every Nation in the world is reached for the Lord Jesus Christ',
 ];
 
 /** Who we are, then the RCCG mission and vision as a set of cards. */
