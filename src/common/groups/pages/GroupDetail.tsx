@@ -8,6 +8,7 @@ import { useReveal } from '../../hooks/useReveal';
 import { useAuth } from '../../auth/useAuth';
 import { getGroupAccess, joinMode } from '../../content/groupAccess';
 import { ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { OpenInConnect } from '../../community/components/OpenInConnect';
 import { GroupCover } from '../components/GroupCard';
 import { GroupMembership, DepartmentMembership } from '../components/MembershipActions';
 
@@ -120,6 +121,7 @@ export function DirectoryDetail({ kind, group: g }: { kind: DirectoryKind; group
               returnTo={portalPath(`/departments/${encodeURIComponent(g.id)}`)}
             />
           )}
+          {!isPortal && <OpenInConnect to={`/${kind}/${encodeURIComponent(g.id)}`} />}
         </aside>
       </section>
     </div>

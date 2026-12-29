@@ -535,20 +535,16 @@
   flex-shrink: 0;
   color: #3c1076;
 }
-/* On the website, in place of the wall: where members find the rest. */
-.fellowship-connect-note {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+/* When and where on the website's fellowship page. */
+.fellowship-website-copy dl {
+  display: grid;
   gap: 1rem;
-  margin-top: 2rem;
-  padding: clamp(1.25rem, 3vw, 1.75rem);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-panel);
-  background: #fff;
+  margin-top: 0.75rem;
 }
-.fellowship-connect-note p {
-  max-width: 46ch;
-  color: var(--muted);
+.group-join-card .fellowship-membership {
+  padding: 0;
+  border: 0;
+}
+.fellowship-website-copy h3 {
+  margin-top: 2rem;
 }
