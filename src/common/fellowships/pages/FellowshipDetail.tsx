@@ -87,7 +87,7 @@ export function FellowshipDetail({
         backTo={portalPath('/fellowships')}
         backLabel="All house fellowships"
         title={fellowship.name}
-        summary={`${fellowship.area} · ${meetingLabel(fellowship).replace(/ \(.*\)$/, '')} · ${fellowship.memberCount} ${fellowship.memberCount === 1 ? 'member' : 'members'}`}
+        summary={`${fellowship.area} · ${meetingLabel(fellowship)} · ${fellowship.memberCount} ${fellowship.memberCount === 1 ? 'member' : 'members'}`}
         actions={<MeetingButtons fellowship={fellowship} />}
         info={<FellowshipFacts fellowship={fellowship} />}
       >

@@ -15,7 +15,7 @@ export function FellowshipResult({ fellowship, href }: { fellowship: Fellowship;
           <Link to={href}>{fellowship.name}</Link>
         </h2>
         <p>{fellowship.description}</p>
-        <p className="fellowship-leader">Led by {leaderName(fellowship)}</p>
+        {fellowship.leader && <p className="fellowship-leader">Led by {leaderName(fellowship)}</p>}
       </div>
       <div className="fellowship-result-meta">
         <span className="fellowship-fact">

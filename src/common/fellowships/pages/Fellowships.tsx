@@ -66,15 +66,17 @@ export function FellowshipDirectory() {
               : 'fellowships'}{' '}
             shown
           </p>
-          {fellowships
-            .filter((fellowship) => !mineIds.has(fellowship.id))
-            .map((fellowship) => (
-              <FellowshipResult
-                key={fellowship.id}
-                fellowship={fellowship}
-                href={portalPath(`/fellowships/${encodeURIComponent(fellowship.id)}`)}
-              />
-            ))}
+          <div className="fellowship-list" data-stack>
+            {fellowships
+              .filter((fellowship) => !mineIds.has(fellowship.id))
+              .map((fellowship) => (
+                <FellowshipResult
+                  key={fellowship.id}
+                  fellowship={fellowship}
+                  href={portalPath(`/fellowships/${encodeURIComponent(fellowship.id)}`)}
+                />
+              ))}
+          </div>
           {moreError && (
             <p className="fellowship-error" role="alert">
               {moreError}
