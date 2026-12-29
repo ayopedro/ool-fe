@@ -114,6 +114,7 @@ Generate scenes with Canva's `generate-image` (`PORTRAIT_3_4`), passing both ref
   - No. 11 Groups `DAHeoJnAMAA` (current: Kemi, "It feels like I’ve always been part of it."; the earlier "One tap and I was in." is `DAHeoBw9XDA`; made-up sample groups only, and not "Prayer Warriors", which the church doesn't have as a group)
   - No. 12 Our new website `DAHeoIQdaC4` (Jack; the phone shows the public homepage)
   - No. 13 Celebrations `DAHfAvhBtfk` (Auntie Ama on her birthday; the phone shows her own feed with the birthday banner and members' wishes)
+  - No. 14 Recognition `DAHfGIhyzUs` (Wei; the phone shows the Community recognition feed with his made-up thank-you to Tunde Bakare, plus a department and a house fellowship; Wei's scene `MAHfGC-Mk8U`)
 - **Extras:**
   - Rotas, for the workers group `DAHduiR4FDM`
   - Sunday school quizzes `DAHdvEjsMZM` (the shared-link quizzes, not the manuals)
