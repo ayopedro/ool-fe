@@ -6,6 +6,13 @@ import { oasisLogo, churchLogo } from '../../common/data/homeContent';
 import './SiteNavigation.css';
 import { sections } from './siteSections';
 
+/** The links always in the bar; everything else is under Explore. */
+const primaryLinks = [
+  { to: '/', label: 'Home' },
+  { to: '/about', label: 'About' },
+  { to: '/visit', label: 'Visit' },
+];
+
 export function SiteNavigation() {
   const { user, loading } = useAuth();
   const [open, setOpen] = useState(false);
@@ -56,15 +63,11 @@ export function SiteNavigation() {
           <img className="site-brand-oasis" src={oasisLogo} alt="Oasis of Life, Southampton" />
         </Link>
         <nav className="site-nav-primary" aria-label="Main navigation">
-          <NavLink to="/" end onClick={close}>
-            Home
-          </NavLink>
-          <NavLink to="/visit" onClick={close}>
-            Visit
-          </NavLink>
-          <NavLink to="/groups" onClick={close}>
-            Groups
-          </NavLink>
+          {primaryLinks.map((link) => (
+            <NavLink key={link.to} to={link.to} end={link.to === '/'} onClick={close}>
+              {link.label}
+            </NavLink>
+          ))}
         </nav>
         <div className="site-nav-actions">
           <button
@@ -107,15 +110,11 @@ export function SiteNavigation() {
               </Link>
             </div>
             <div className="site-explore-mobile-links">
-              <NavLink to="/" end onClick={close}>
-                Home
-              </NavLink>
-              <NavLink to="/visit" onClick={close}>
-                Visit
-              </NavLink>
-              <NavLink to="/groups" onClick={close}>
-                Groups
-              </NavLink>
+              {primaryLinks.map((link) => (
+                <NavLink key={link.to} to={link.to} end={link.to === '/'} onClick={close}>
+                  {link.label}
+                </NavLink>
+              ))}
             </div>
             {sections.map((section) => (
               <div className="site-explore-section" key={section.title}>

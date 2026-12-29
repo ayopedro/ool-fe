@@ -428,7 +428,7 @@ test('member toolbar provides a home link to the feed', () => {
 test('public navigation remains available without a session', () => {
   const html = render(SiteNavigation, null);
   assert.match(html, /href="\/visit"/);
-  assert.match(html, /href="\/groups"/);
+  assert.match(html, /href="\/about"/);
   assert.match(html, /href="\/login"/);
 });
 
