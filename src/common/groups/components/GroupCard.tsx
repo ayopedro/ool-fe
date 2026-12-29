@@ -55,7 +55,16 @@ function groupIcon(group: Entry): LucideIcon {
 }
 
 /** A distinctive cover for groups without a photo, so the grid never repeats the same image. */
-export function GroupCover({ group, className = '' }: { group: Entry; className?: string }) {
+export function GroupCover({
+  group,
+  className = '',
+  icon,
+}: {
+  group: Entry;
+  className?: string;
+  /** In place of the icon chosen from the name. */
+  icon?: LucideIcon;
+}) {
   if (group.image)
     return <img className={`group-cover ${className}`} src={group.image} alt="" loading="lazy" />;
   const hue = Number.parseInt(group.hue ?? '', 10);
@@ -69,7 +78,9 @@ export function GroupCover({ group, className = '' }: { group: Entry; className?
       aria-hidden="true"
     >
       <span className="group-cover-pattern" />
-      <span className="group-cover-icon">{createElement(groupIcon(group), { size: 24 })}</span>
+      <span className="group-cover-icon">
+        {createElement(icon ?? groupIcon(group), { size: 24 })}
+      </span>
     </div>
   );
 }

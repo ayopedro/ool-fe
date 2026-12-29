@@ -3,13 +3,11 @@ import { Link, useParams } from 'react-router-dom';
 import { hasAdminScope } from '../../auth/permissions';
 import { useAuth } from '../../auth/useAuth';
 import { Loading } from '../../components/Loading';
-import { usePortalPath } from '../../hooks/usePortalPath';
+import { useInPortal, usePortalPath } from '../../hooks/usePortalPath';
 import type { Fellowship } from '../api/types';
 import { FellowshipFacts, MeetingButtons } from '../components/FellowshipMeeting';
 import { CommunityHeader } from '../../community/components/CommunityHeader';
 import { FellowshipMembership } from '../components/FellowshipMembership';
-import { FellowshipWall } from '../components/FellowshipWall';
-import { MembershipRequests } from '../components/MembershipRequests';
 import { meetingLabel } from '../format';
 import { useFellowship } from '../queries';
 import { hasPermission } from '../../teams/helpers';
@@ -28,8 +26,9 @@ export type FellowshipBodyProps = {
 };
 
 /**
- * A house fellowship. The website shows its join requests and wall in one page; the portal passes
- * a body that puts them in tabs with the hosting rota, members and helpers.
+ * A house fellowship. Oasis Connect passes a body with its tabs (wall, hosting rota, members and
+ * helpers). The website shows only who it's for and when it meets, and points members to Oasis
+ * Connect for posts, the meeting link and who belongs.
  */
 export function FellowshipDetail({
   body: Body,
@@ -37,6 +36,7 @@ export function FellowshipDetail({
   body?: ComponentType<FellowshipBodyProps>;
 } = {}) {
   const portalPath = usePortalPath();
+  const inPortal = useInPortal();
   const { id = '' } = useParams();
   const { user, loading: authLoading } = useAuth();
   const detail = useFellowship(id, user?.id, !authLoading);
@@ -87,9 +87,15 @@ export function FellowshipDetail({
         backTo={portalPath('/fellowships')}
         backLabel="All house fellowships"
         title={fellowship.name}
-        summary={`${fellowship.area} · ${meetingLabel(fellowship)} · ${fellowship.memberCount} ${fellowship.memberCount === 1 ? 'member' : 'members'}`}
-        actions={<MeetingButtons fellowship={fellowship} />}
-        info={<FellowshipFacts fellowship={fellowship} />}
+        summary={[
+          fellowship.area,
+          meetingLabel(fellowship),
+          ...(inPortal && fellowship.memberCount !== null
+            ? [`${fellowship.memberCount} ${fellowship.memberCount === 1 ? 'member' : 'members'}`]
+            : []),
+        ].join(' · ')}
+        actions={<MeetingButtons fellowship={fellowship} inPortal={inPortal} />}
+        info={<FellowshipFacts fellowship={fellowship} inPortal={inPortal} />}
       >
         {!joined && <FellowshipMembership routeId={id} fellowship={fellowship} onChange={update} />}
       </CommunityHeader>
@@ -103,16 +109,12 @@ export function FellowshipDetail({
           onChange={update}
         />
       ) : (
-        <>
-          {canReview && (
-            <MembershipRequests fellowshipId={fellowship.id} note={reviewNote} onChange={update} />
-          )}
-          <FellowshipWall
-            fellowshipId={fellowship.id}
-            canPost={canPost}
-            canModerate={canModerate}
-          />
-        </>
+        <section className="fellowship-connect-note">
+          <p>Members share news, prayer points and the meeting link in Oasis Connect.</p>
+          <Link className="btn btn-small" to={`/portal/fellowships/${encodeURIComponent(id)}`}>
+            Open in Oasis Connect
+          </Link>
+        </section>
       )}
     </div>
   );

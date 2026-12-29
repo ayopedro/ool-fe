@@ -34,7 +34,8 @@ export function MembershipRequests({
       pending.setData((current) =>
         (current ?? []).filter((request) => request.member.id !== memberId),
       );
-      if (approve) onChange((current) => ({ ...current, memberCount: current.memberCount + 1 }));
+      if (approve)
+        onChange((current) => ({ ...current, memberCount: (current.memberCount ?? 0) + 1 }));
       toast.success(approve ? 'Membership approved.' : 'Membership request declined.');
     } catch (failure) {
       toast.error(errorMessage(failure, 'The membership request could not be updated.'));

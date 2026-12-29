@@ -66,7 +66,10 @@ export function FellowshipDirectory() {
               : 'fellowships'}{' '}
             shown
           </p>
-          <div className="fellowship-list" data-stack>
+          <div
+            className="group-grid"
+            {...(isPortal ? { 'data-stagger': '' } : { 'data-stack': '' })}
+          >
             {fellowships
               .filter((fellowship) => !mineIds.has(fellowship.id))
               .map((fellowship) => (
@@ -74,6 +77,7 @@ export function FellowshipDirectory() {
                   key={fellowship.id}
                   fellowship={fellowship}
                   href={portalPath(`/fellowships/${encodeURIComponent(fellowship.id)}`)}
+                  inPortal={isPortal}
                 />
               ))}
           </div>

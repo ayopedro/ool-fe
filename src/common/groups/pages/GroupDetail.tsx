@@ -7,10 +7,9 @@ import type { Entry } from '../../content/schema';
 import { useReveal } from '../../hooks/useReveal';
 import { useAuth } from '../../auth/useAuth';
 import { getGroupAccess, joinMode } from '../../content/groupAccess';
-import { ArrowLeft, CheckCircle2, Phone } from 'lucide-react';
+import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { GroupCover } from '../components/GroupCard';
 import { GroupMembership, DepartmentMembership } from '../components/MembershipActions';
-import { ChurchPhoneLink } from '../../settings/components/ChurchPhone';
 
 export function GroupDetail({ kind = 'groups' }: { kind?: DirectoryKind }) {
   const portalPath = usePortalPath();
@@ -120,12 +119,6 @@ export function DirectoryDetail({ kind, group: g }: { kind: DirectoryKind; group
               id={g.backendId}
               returnTo={portalPath(`/departments/${encodeURIComponent(g.id)}`)}
             />
-          )}
-          {!isPortal && (
-            <ChurchPhoneLink className="btn">
-              <Phone size={16} aria-hidden="true" />
-              Call the church
-            </ChurchPhoneLink>
           )}
         </aside>
       </section>
