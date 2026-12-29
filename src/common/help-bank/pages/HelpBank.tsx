@@ -47,7 +47,7 @@ export function HelpBank() {
               : 'Check back soon, or sign in to share something.'}
           </EmptyState>
         ) : (
-          <div className="help-offer-grid">
+          <div className="help-offer-grid" data-stack>
             {offers.map((offer) => (
               <OfferCard key={offer.id} offer={offer} state={state} />
             ))}

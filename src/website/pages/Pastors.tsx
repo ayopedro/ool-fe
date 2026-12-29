@@ -22,7 +22,7 @@ export function Pastors() {
             Read the pastor&rsquo;s welcome <NewTabIndicator />
           </a>
         </div>
-        <div className="leader-grid">
+        <div className="leader-grid" data-stack>
           {leaders.map(({ name, role, image }) => (
             <article key={name}>
               <img src={image} alt={name} width="800" height="1000" loading="lazy" />

@@ -19,7 +19,7 @@ export function PublicTestimonies() {
       ) : items.length === 0 ? (
         <EmptyState size="inline">No testimonies have been published yet.</EmptyState>
       ) : (
-        <div className="testimony-public-list">
+        <div className="testimony-public-list" data-stack>
           {items.map((item) => (
             <article key={item.id}>
               <p className="testimony-content">{item.content}</p>

@@ -11,6 +11,7 @@ import { SiteNavigation } from './SiteNavigation';
 import { SocialLinks } from '../components/SocialLinks';
 import { footerSections } from './siteSections';
 import { useSiteMotion } from '../hooks/useSiteMotion';
+import { useCardStacks } from '../motion/useCardStacks';
 import './SiteMotion.css';
 
 export function SiteLayout() {
@@ -18,6 +19,7 @@ export function SiteLayout() {
   const { pathname } = useLocation();
   const main = useRef<HTMLElement>(null);
   useSiteMotion(main, pathname);
+  useCardStacks(main, pathname);
   const { content } = useContent();
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -49,7 +51,7 @@ export function SiteLayout() {
           </Link>
         </div>
       )}
-      <main id="main-content" tabIndex={-1} ref={main}>
+      <main id="main-content" className="site-main" tabIndex={-1} ref={main}>
         <Outlet />
       </main>
       <footer className="footer">

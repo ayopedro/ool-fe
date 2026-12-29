@@ -50,7 +50,7 @@ export function Visit() {
       <section className="section visit-services" id="service-times">
         <h2>Worship with us</h2>
         <p>Every service is in person and streamed online, unless stated otherwise.</p>
-        <div className="cards">
+        <div className="cards" data-stack>
           {services.map((service) => (
             <article className="service-card" key={service.id}>
               {service.day && <p className="service-day">{service.day}</p>}
