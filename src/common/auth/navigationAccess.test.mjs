@@ -86,6 +86,8 @@ test('admin links use effective scopes and the backend role and OR requirements'
   assert.equal(canSeeAdminLink('/admin/newsletter', null), false);
   assert.equal(canSeeAdminLink('/admin/bulletins', user('admin', ['bulletins:write'])), true);
   assert.equal(canSeeAdminLink('/admin/bulletins', user('admin')), false);
+  assert.equal(canSeeAdminLink('/admin/devotionals', user('admin', ['devotionals:manage'])), true);
+  assert.equal(canSeeAdminLink('/admin/devotionals', user('admin')), false);
   assert.equal(canSeeAdminLink('/admin/bulletins', user('member', ['bulletins:write'])), false);
 });
 

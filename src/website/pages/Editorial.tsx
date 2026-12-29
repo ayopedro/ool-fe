@@ -6,6 +6,7 @@ import { NewTabIndicator } from '../../common/components/NewTabIndicator';
 import { newestFirst } from '../content/editorial';
 import { formatEventDate } from '../../common/content/events';
 import type { Entry } from '../../common/content/schema';
+import { TodaysDevotional } from '../devotionals/components/TodaysDevotional';
 import './Editorial.css';
 import { EmptyState } from '../../common/components/StateMessage';
 
@@ -54,20 +55,7 @@ export function Editorial({ kind }: { kind: EditorialKind }) {
       <section className="section editorial-list">
         {kind === 'devotionals' && (
           <div className="devotional-sources">
-            <aside className="devotional-source">
-              <div>
-                <h2>RCCG Open Heavens</h2>
-                <p>Find the Open Heavens devotional app, linked from the RCCG website.</p>
-              </div>
-              <a
-                className="btn"
-                href="https://eopenheavens.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Explore the app <NewTabIndicator />
-              </a>
-            </aside>
+            <TodaysDevotional />
             <aside className="devotional-source">
               <div>
                 <h2>UCB Word For Today</h2>
