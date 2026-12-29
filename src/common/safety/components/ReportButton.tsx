@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Flag } from 'lucide-react';
-import { Modal } from '../../components/Modal';
+import { Modal, ModalActions } from '../../components/Modal';
 import { blockMember, REPORT_REASONS, sendReport } from '../api/safety';
 import type { ReportKind, ReportReason } from '../api/safety';
 import { errorMessage } from '../../lib/errors';
@@ -117,21 +117,15 @@ function ReportDialog({
       description="Your report goes to the church team, not to the person. They will look at it within a day."
       onClose={onClose}
       footer={
-        <>
-          <button className="btn btn-ghost btn-small" type="button" onClick={onClose}>
-            Cancel
-          </button>
-          <button
-            className="btn btn-small"
-            type="button"
-            disabled={!reason || busy}
-            onClick={() => {
-              void submit();
-            }}
-          >
-            {busy ? 'Sending…' : 'Send report'}
-          </button>
-        </>
+        <ModalActions
+          onCancel={onClose}
+          onConfirm={submit}
+          busy={busy}
+          busyLabel="Sending…"
+          disabled={!reason}
+        >
+          Send report
+        </ModalActions>
       }
     >
       <fieldset className="report-reasons">

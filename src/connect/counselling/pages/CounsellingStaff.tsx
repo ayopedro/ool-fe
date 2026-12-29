@@ -1,16 +1,13 @@
-import { useAuth } from '../../../common/auth/useAuth';
-import { hasAdminScope } from '../../../common/auth/permissions';
+import { AccessGate } from '../../../common/components/AccessGate';
 import { Loading } from '../../../common/components/Loading';
-import { useState } from 'react';
 import { ApiError } from '../../../common/auth/api/auth';
 import { formatDateTime } from '../../../common/lib/dates';
 import { Pagination } from '../../../common/components/Pagination';
+import { useOffsetPages } from '../../../common/components/useOffsetPages';
 import { useCounsellingRequests } from '../queries';
 import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 
 export function CounsellingStaff() {
-  const { user, loading, error } = useAuth();
-  const canRead = hasAdminScope(user, 'counselling:read');
   return (
     <div className="counselling-staff">
       <h1>Counselling requests</h1>
@@ -18,24 +15,18 @@ export function CounsellingStaff() {
         These requests are for authorised counselling staff. Use the supplied email address to
         follow up.
       </p>
-      {loading ? (
-        <Loading>Checking your access…</Loading>
-      ) : error ? (
-        <p role="alert" className="error">
-          {error}
-        </p>
-      ) : !canRead ? (
-        <p role="alert">You do not have permission to view counselling requests.</p>
-      ) : (
-        <CounsellingList key={user?.id} />
-      )}
+      <AccessGate
+        scope="counselling:read"
+        denied="You do not have permission to view counselling requests."
+      >
+        <CounsellingList />
+      </AccessGate>
     </div>
   );
 }
 
 export function CounsellingList() {
-  const [offset, setOffset] = useState(0);
-  const [history, setHistory] = useState<number[]>([]);
+  const { offset, pagination } = useOffsetPages();
   const loaded = useCounsellingRequests(offset);
   const page = loaded.data;
   const forbidden = loaded.query.error instanceof ApiError && loaded.query.error.status === 403;
@@ -43,11 +34,6 @@ export function CounsellingList() {
     loaded.error && forbidden
       ? 'You do not have permission to view counselling requests.'
       : loaded.error;
-
-  function navigate(next: number, previous: number[]) {
-    setHistory(previous);
-    setOffset(next);
-  }
 
   return (
     <div className="counselling-requests">
@@ -75,17 +61,7 @@ export function CounsellingList() {
           ))}
         </ul>
       )}
-      {page && (
-        <Pagination
-          page={history.length + 1}
-          hasNext={page.nextOffset !== null}
-          onPage={(next) =>
-            next > history.length + 1
-              ? navigate(page.nextOffset!, [...history, offset])
-              : navigate(history[history.length - 1], history.slice(0, -1))
-          }
-        />
-      )}
+      {page && <Pagination {...pagination(page.nextOffset)} />}
     </div>
   );
 }

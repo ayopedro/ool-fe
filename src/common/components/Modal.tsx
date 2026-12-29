@@ -62,3 +62,52 @@ export function Modal({
     </dialog>
   );
 }
+
+/**
+ * A dialog's Cancel and main buttons. The main button submits `form` when
+ * given, and otherwise calls `onConfirm`; while `busy` it shows `busyLabel`
+ * and neither can be pressed.
+ */
+export function ModalActions({
+  onCancel,
+  onConfirm,
+  form,
+  busy = false,
+  busyLabel = 'Saving…',
+  disabled = false,
+  note,
+  children,
+}: {
+  onCancel: () => void;
+  onConfirm?: () => void | Promise<unknown>;
+  form?: string;
+  busy?: boolean;
+  busyLabel?: string;
+  disabled?: boolean;
+  note?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <>
+      {note}
+      <button className="btn btn-ghost btn-small" type="button" disabled={busy} onClick={onCancel}>
+        Cancel
+      </button>
+      <button
+        className="btn btn-small"
+        type={form ? 'submit' : 'button'}
+        form={form}
+        disabled={busy || disabled}
+        onClick={
+          form || !onConfirm
+            ? undefined
+            : () => {
+                void onConfirm();
+              }
+        }
+      >
+        {busy ? busyLabel : children}
+      </button>
+    </>
+  );
+}

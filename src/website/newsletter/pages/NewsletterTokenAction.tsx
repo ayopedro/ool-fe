@@ -1,50 +1,19 @@
-import { useState, useEffect } from 'react';
 import { updateSubscription } from '../../../common/newsletter/api/newsletter';
 import { toast } from 'sonner';
-import { ApiError } from '../../../common/auth/api/auth';
-import { messageFor } from '../../../common/newsletter/messages';
+import { useEmailLink } from '../../../common/lib/useEmailLink';
 import { Link } from 'react-router-dom';
 
 export function NewsletterTokenAction({ action }: { action: 'confirm' | 'unsubscribe' }) {
-  const [token, setToken] = useState(() =>
-    new URLSearchParams(window.location.search).get('token'),
-  );
-  const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const confirm = action === 'confirm';
-
-  useEffect(() => {
-    const url = new URL(window.location.href);
-    if (url.searchParams.has('token')) {
-      url.searchParams.delete('token');
-      window.history.replaceState(
-        window.history.state,
-        '',
-        `${url.pathname}${url.search}${url.hash}`,
-      );
-    }
-  }, []);
+  const link = useEmailLink((token) => updateSubscription(action, token), {
+    invalid: 'This link is invalid or has expired. Please use a recent email or subscribe again.',
+    failed: 'Something went wrong. Please try again.',
+  });
 
   async function submit() {
-    if (!token || busy) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await updateSubscription(action, token);
-      setToken(null);
-      setDone(true);
+    if (await link.run())
       toast.success(confirm ? 'Your subscription is confirmed.' : 'You have been unsubscribed.');
-    } catch (failure) {
-      setError(
-        failure instanceof ApiError && failure.status === 400
-          ? 'This link is invalid or has expired. Please use a recent email or subscribe again.'
-          : messageFor(failure),
-      );
-      toast.error('The request could not be completed. Check the guidance below.');
-    } finally {
-      setBusy(false);
-    }
+    else toast.error('The request could not be completed. Check the guidance below.');
   }
 
   return (
@@ -53,26 +22,33 @@ export function NewsletterTokenAction({ action }: { action: 'confirm' | 'unsubsc
         ← Newsletter
       </Link>
       <h1>{confirm ? 'Confirm your subscription' : 'Unsubscribe from the newsletter'}</h1>
-      {done ? (
+      {link.result ? (
         <p className="newsletter-intro" role="status">
           {confirm
             ? 'Your subscription is confirmed. Thank you for joining us.'
             : 'You have been unsubscribed from the newsletter.'}
         </p>
-      ) : token ? (
+      ) : link.token ? (
         <>
           <p className="newsletter-intro">
             {confirm
               ? 'Choose confirm to receive the Oasis of Life newsletter.'
               : 'Choose unsubscribe to stop receiving the Oasis of Life newsletter.'}
           </p>
-          {error && (
+          {link.error && (
             <p className="error newsletter-feedback" role="alert">
-              {error}
+              {link.error}
             </p>
           )}
-          <button className="btn newsletter-action" type="button" onClick={submit} disabled={busy}>
-            {busy ? 'Please wait…' : confirm ? 'Confirm subscription' : 'Unsubscribe'}
+          <button
+            className="btn newsletter-action"
+            type="button"
+            onClick={() => {
+              void submit();
+            }}
+            disabled={link.busy}
+          >
+            {link.busy ? 'Please wait…' : confirm ? 'Confirm subscription' : 'Unsubscribe'}
           </button>
         </>
       ) : (

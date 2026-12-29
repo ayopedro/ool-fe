@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { optionalUrl } from '../../common/lib/links';
 import { authenticatedRequest } from '../../common/auth/session';
 
 export const departmentSchema = z.object({
@@ -18,18 +19,7 @@ export const departmentSchema = z.object({
       .filter(Boolean);
     return lines.length <= 100 && lines.every((line) => line.length <= 500);
   }, 'Enter at most 100 activities, each no longer than 500 characters.'),
-  image: z
-    .string()
-    .trim()
-    .max(2048)
-    .refine((value) => {
-      if (!value) return true;
-      try {
-        return ['http:', 'https:'].includes(new URL(value).protocol);
-      } catch {
-        return false;
-      }
-    }, 'Enter a link beginning with http:// or https://.'),
+  image: optionalUrl,
   hue: z.string().trim().max(20),
   isPublic: z.boolean(),
 });

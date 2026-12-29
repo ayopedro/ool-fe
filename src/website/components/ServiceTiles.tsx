@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { CalendarDays, Clock, MapPin, MonitorPlay } from 'lucide-react';
 import { useContent } from '../../common/content/ContentContext';
+import type { Entry } from '../../common/content/schema';
 
 /** Each regular service: when, where and how to join online. */
 export function ServiceTiles() {
@@ -46,25 +47,7 @@ export function ServiceTiles() {
                   </li>
                 ))}
             </ul>
-            {(s.where || s.online) && (
-              <div className="service-tile-where">
-                {s.where && (
-                  <p>
-                    <MapPin size={16} aria-hidden="true" />
-                    {s.where}
-                  </p>
-                )}
-                {s.online
-                  ?.split('\n')
-                  .filter((line) => line && !/zoom/i.test(line))
-                  .map((line) => (
-                    <p key={line}>
-                      <MonitorPlay size={16} aria-hidden="true" />
-                      {line}
-                    </p>
-                  ))}
-              </div>
-            )}
+            <ServiceWhere service={s} />
           </article>
         ))}
       </div>
@@ -74,5 +57,27 @@ export function ServiceTiles() {
         </Link>
       </p>
     </section>
+  );
+}
+
+/** Where a service meets, and how to join online (leaving out meeting codes). */
+export function ServiceWhere({ service }: { service: Entry }) {
+  const online = (service.online ?? '').split('\n').filter((line) => line && !/zoom/i.test(line));
+  if (!service.where && online.length === 0) return null;
+  return (
+    <div className="service-tile-where">
+      {service.where && (
+        <p>
+          <MapPin size={16} aria-hidden="true" />
+          {service.where}
+        </p>
+      )}
+      {online.map((line) => (
+        <p key={line}>
+          <MonitorPlay size={16} aria-hidden="true" />
+          {line}
+        </p>
+      ))}
+    </div>
   );
 }

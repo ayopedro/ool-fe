@@ -1,4 +1,4 @@
-import { Modal } from '../../../common/components/Modal';
+import { Modal, ModalActions } from '../../../common/components/Modal';
 import type { Scope } from '../scopes';
 import type { Profile } from '../types';
 import { useRoleEditor } from '../useRoleEditor';
@@ -26,22 +26,19 @@ export function RoleEditorModal({
       description="Name the role and choose what people with it can do."
       onClose={onClose}
       footer={
-        <>
-          <span className="access-footer-note">
-            {effective.size} permission{effective.size === 1 ? '' : 's'} selected
-          </span>
-          <button className="btn btn-ghost btn-small" type="button" onClick={onClose}>
-            Cancel
-          </button>
-          <button
-            className="btn btn-small"
-            type="submit"
-            form="access-role-form"
-            disabled={busy || !name.trim()}
-          >
-            {busy ? 'Saving…' : profile ? 'Save changes' : 'Create role'}
-          </button>
-        </>
+        <ModalActions
+          onCancel={onClose}
+          form="access-role-form"
+          busy={busy}
+          disabled={!name.trim()}
+          note={
+            <span className="access-footer-note">
+              {effective.size} permission{effective.size === 1 ? '' : 's'} selected
+            </span>
+          }
+        >
+          {profile ? 'Save changes' : 'Create role'}
+        </ModalActions>
       }
     >
       <form

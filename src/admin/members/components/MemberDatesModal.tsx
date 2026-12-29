@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal } from '../../../common/components/Modal';
+import { Modal, ModalActions } from '../../../common/components/Modal';
 import type { AdminMember } from '../../../common/members/types';
 import type { MemberDates } from '../useMemberActions';
 
@@ -23,24 +23,9 @@ export function MemberDatesModal({ member, dates: saved, busy, onSave, onClose }
         if (!busy) onClose();
       }}
       footer={
-        <>
-          <button
-            className="btn btn-ghost btn-small"
-            type="button"
-            disabled={busy}
-            onClick={onClose}
-          >
-            Cancel
-          </button>
-          <button
-            className="btn btn-small"
-            type="submit"
-            form="admin-member-dates-form"
-            disabled={busy}
-          >
-            {busy ? 'Saving…' : 'Save dates'}
-          </button>
-        </>
+        <ModalActions onCancel={onClose} form="admin-member-dates-form" busy={busy}>
+          Save dates
+        </ModalActions>
       }
     >
       <form
