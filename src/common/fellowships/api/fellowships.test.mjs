@@ -26,7 +26,7 @@ after(async () => {
   await server?.close();
 });
 
-test('public search and paginated threaded wall use the backend contract', async () => {
+test('public search and the members-only threaded wall use the backend contract', async () => {
   const requests = [];
   globalThis.fetch = async (url, options) => {
     requests.push({ url, ...options });
@@ -40,22 +40,27 @@ test('public search and paginated threaded wall use the backend contract', async
   };
   token = null;
   await api.listFellowships(' North & West ', 'next page');
-  await api.getFellowshipWall('group/id', 'next page');
-  await api.getFellowshipReplies('group/id', 'post/id', 'next page');
   assert.equal(
     requests[0].url,
     'http://localhost:3000/fellowships?area=North+%26+West&cursor=next+page',
   );
   assert.equal(requests[0].headers.Authorization, undefined);
+  // The wall is only for the fellowship's members, so it's always asked for signed in.
+  await assert.rejects(api.getFellowshipWall('group/id'), /sign in/i);
+  token = 'access';
+  await api.getFellowshipWall('group/id', 'next page');
+  await api.getFellowshipReplies('group/id', 'post/id', 'next page');
+  token = null;
   assert.equal(
     requests[1].url,
     'http://localhost:3000/fellowships/group%2Fid/posts?cursor=next%20page',
   );
+  assert.equal(requests[1].headers.Authorization, 'Bearer access');
   assert.equal(
     requests[2].url,
     'http://localhost:3000/fellowships/group%2Fid/posts/post%2Fid/replies?cursor=next%20page',
   );
-  assert.equal(requests[2].headers.Authorization, undefined);
+  assert.equal(requests[2].headers.Authorization, 'Bearer access');
 });
 
 test('the fellowship list is sent signed in when there is a session', async () => {
