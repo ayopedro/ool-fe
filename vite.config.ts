@@ -30,6 +30,7 @@ const SITEMAP_PATHS = [
   '/give',
   '/feedback',
   '/resources',
+  '/hymns',
   '/bulletins',
   '/newsletter',
 ];

@@ -61,7 +61,7 @@ test('community content loads by default while unconfigured editorial content sh
   assert.match(events, /Loading events/);
   assert.match(events, /Loading announcements/);
   const resources = render(React.createElement(Resources));
-  assert.match(resources, /hymnal links will appear here/);
+  assert.match(resources, /Open the hymn book/);
   assert.match(resources, /declarations will appear here/);
   assert.doesNotMatch(resources, /Lorem ipsum|example declaration|Amazing Grace/i);
   for (const kind of ['pastorDesk', 'devotionals']) {
