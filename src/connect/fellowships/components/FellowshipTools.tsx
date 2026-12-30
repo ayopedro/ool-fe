@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ClipboardList, MessageCircle, UserCog, UserPlus, Users } from 'lucide-react';
+import { ClipboardList, Lock, MessageCircle, UserCog, UserPlus, Users } from 'lucide-react';
 import { hasAdminScope } from '../../../common/auth/permissions';
 import { useAuth } from '../../../common/auth/useAuth';
 import { Loading } from '../../../common/components/Loading';
@@ -14,14 +14,15 @@ import { hasPermission } from '../../../common/teams/helpers';
 import { TeamHelpersPanel } from '../../../common/teams/components/TeamHelpersPanel';
 import { DepartmentRoster } from '../../departments/components/DepartmentRoster';
 import { TeamMembers } from '../../departments/components/TeamMembers';
+import { EmptyState } from '../../../common/components/StateMessage';
 import '../../departments/pages/DepartmentWall.css';
 
 type Tab = 'wall' | 'rota' | 'members' | 'requests' | 'helpers';
 
 /**
  * A house fellowship in the portal, in tabs like a department's: its wall, hosting rota and
- * members for those in it, join requests for the leader and those helping, and helpers for the
- * leader. Anyone else sees the wall alone.
+ * members for its members, leader and fellowship admins; join requests for the leader and those
+ * helping; and helpers for the leader. Anyone else sees none of it, only how to ask to join.
  */
 export function FellowshipTools({
   fellowship,
@@ -48,21 +49,23 @@ export function FellowshipTools({
   });
   const tabs: { key: Tab; label: string; icon: typeof Users }[] = [
     { key: 'wall', label: 'Fellowship wall', icon: MessageCircle },
-    ...(canSee
-      ? [
-          { key: 'rota' as const, label: 'Hosting rota', icon: ClipboardList },
-          { key: 'members' as const, label: 'Members', icon: Users },
-        ]
-      : []),
+    { key: 'rota', label: 'Hosting rota', icon: ClipboardList },
+    { key: 'members', label: 'Members', icon: Users },
     ...(canReview ? [{ key: 'requests' as const, label: 'Join requests', icon: UserPlus }] : []),
     ...(canManage ? [{ key: 'helpers' as const, label: 'Helpers', icon: UserCog }] : []),
   ];
   // A link can open a tab the viewer doesn't have (say, a request they already answered).
   const active = tabs.some((item) => item.key === tab) ? tab : 'wall';
+  if (!canSee)
+    return (
+      <EmptyState title="For members of this fellowship" icon={Lock}>
+        Its wall, hosting rota and members are open to people in the fellowship. Ask to join and the
+        leader will let you in.
+      </EmptyState>
+    );
   const wall = (
     <FellowshipWall fellowshipId={fellowship.id} canPost={canPost} canModerate={canModerate} />
   );
-  if (tabs.length === 1) return wall;
 
   return (
     <div className="fellowship-tabs">

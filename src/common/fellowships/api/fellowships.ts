@@ -56,22 +56,15 @@ export function getMeetingLocation(id: string) {
   );
 }
 
+/** Only its members, leader and fellowship admins can read the wall. */
 export function getFellowshipWall(id: string, cursor?: string) {
   const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : '';
-  return request<Page<FellowshipPost>>(
-    `fellowships/${encodeURIComponent(id)}/posts${query}`,
-    'GET',
-    undefined,
-    true,
-  );
+  return request<Page<FellowshipPost>>(`fellowships/${encodeURIComponent(id)}/posts${query}`);
 }
 
 export function getFellowshipReplies(id: string, postId: string, cursor: string) {
   return request<Page<FellowshipPost>>(
     `fellowships/${encodeURIComponent(id)}/posts/${encodeURIComponent(postId)}/replies?cursor=${encodeURIComponent(cursor)}`,
-    'GET',
-    undefined,
-    true,
   );
 }
 

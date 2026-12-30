@@ -34,11 +34,7 @@ export function TeamWallFeed({ team, posts }: { team: Team; posts: WallPosts }) 
       <h2 id="dept-wall-title" className="sr-only">
         {isGroup ? 'Group wall' : 'Department wall'}
       </h2>
-      <p className="dept-wall-note">
-        {isGroup && access.isOpen
-          ? `This is an open group, so anyone in the church can read these posts. Only members can post.`
-          : `Only members of this ${noun} can see these posts.`}
-      </p>
+      <p className="dept-wall-note">Only members of this {noun} can see these posts.</p>
       {access.canPost ? (
         <WallComposer posts={posts} isGroup={isGroup} noun={noun} />
       ) : (
