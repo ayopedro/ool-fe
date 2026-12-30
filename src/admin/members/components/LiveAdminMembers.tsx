@@ -4,7 +4,7 @@ import { PAGE_SIZE } from '../../../common/components/pageSize';
 import { Loading } from '../../../common/components/Loading';
 import { useAuth } from '../../../common/auth/useAuth';
 import { hasAdminScope } from '../../../common/auth/permissions';
-import { useDebouncedValue } from '../../hooks/useDebouncedValue';
+import { useDebouncedValue } from '../../../common/hooks/useDebouncedValue';
 import { queryClient } from '../../../common/lib/queryClient';
 import '../../groups/pages/AdminGroups.css';
 import '../../dashboard/pages/AdminContent.css';

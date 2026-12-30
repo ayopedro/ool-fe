@@ -26,6 +26,8 @@ import { HelpBankOfferForm } from '../common/help-bank/pages/HelpBankOfferForm';
 import { HelpBankRequestForm } from '../common/help-bank/pages/HelpBankRequestForm';
 import { Home } from './pages/Home';
 import { Media } from './pages/Media';
+import { HymnReader } from './hymns/pages/HymnReader';
+import { Hymns } from './hymns/pages/Hymns';
 import { NewHere } from './pages/NewHere';
 import { Newsletter } from './newsletter/pages/Newsletter';
 import { NewsletterTokenAction } from './newsletter/pages/NewsletterTokenAction';
@@ -110,6 +112,8 @@ export function siteRoutes() {
       <Route path="testimony" element={<Testimony />} />
       <Route path="give" element={<Give />} />
       <Route path="resources" element={<Resources />} />
+      <Route path="hymns" element={<Hymns />} />
+      <Route path="hymns/:number" element={<HymnReader />} />
       <Route path="newsletter" element={<Newsletter />} />
       <Route path="bulletins" element={<Bulletins />} />
       <Route
