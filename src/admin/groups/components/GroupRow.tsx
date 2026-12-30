@@ -25,6 +25,8 @@ export function GroupRow({
   onArchive: () => void;
   onDelete: () => void;
 }) {
+  // No members, so no members list, events or rota.
+  const informationOnly = !group.isPrivate && group.access === 'information-only';
   return (
     <tr>
       <th scope="row">
@@ -45,13 +47,13 @@ export function GroupRow({
             {
               label: 'Members',
               icon: Users,
-              hidden: !(can.readMembers || can.writeMembers),
+              hidden: informationOnly || !(can.readMembers || can.writeMembers),
               onSelect: onMembers,
             },
             {
               label: 'Events & rota',
               icon: CalendarDays,
-              hidden: !can.readMembers,
+              hidden: informationOnly || !can.readMembers,
               to: `/portal/groups/${encodeURIComponent(group.slug ?? group.id)}`,
             },
             {
