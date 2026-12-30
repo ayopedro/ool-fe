@@ -54,6 +54,21 @@ test('credits writers and translators', () => {
   assert.equal(api.wordsBy([old]), 'Scottish Psalter');
 });
 
+test('says what is known about the rights', () => {
+  const writers = [{ name: 'A', role: 'author', died: null }];
+  const confirmed = 'Words: A. Out of copyright in the UK.';
+  assert.equal(api.creditLine({ writers }), confirmed);
+  assert.equal(api.creditLine({ writers, rightsConfirmed: true }), confirmed);
+  assert.match(
+    api.creditLine({ writers, rightsConfirmed: false }),
+    /^Words: A\. We could not confirm/,
+  );
+  assert.match(
+    api.creditLine({ writers: [], rightsConfirmed: false }),
+    /^The book does not name the writer\. We could not confirm/,
+  );
+});
+
 test('numbers the verses but not the chorus', () => {
   const part = (refrain) => ({ refrain, lines: ['Sample'] });
   assert.deepEqual(

@@ -1,7 +1,7 @@
 .hymn-section {
   border-top: 1px solid var(--line);
 }
-.hymn-section:last-child {
+.hymn-section:last-of-type {
   border-bottom: 1px solid var(--line);
 }
 .hymn-section summary {
@@ -93,4 +93,8 @@
 }
 .hymn-next {
   margin-left: auto;
+}
+.hymn-rights {
+  max-width: 65ch;
+  margin: 1.5rem 0 0;
 }

@@ -39,6 +39,23 @@ export function wordsBy(writers: Hymn['writers']) {
   return authors ? `${authors}, translated by ${translators}` : `Translated by ${translators}`;
 }
 
+/** Shown under the hymn list. */
+export const RIGHTS_NOTE =
+  'We checked who wrote each hymn, but could not confirm that every one is out of copyright. Those hymns say so at the bottom. If you hold the rights to any of these words, contact us and we will take them down.';
+
+/** The line under a hymn: who wrote it, and what we know about the rights. */
+export function creditLine({
+  writers,
+  rightsConfirmed,
+}: Pick<Hymn, 'writers' | 'rightsConfirmed'>) {
+  const credit = writers.length
+    ? `Words: ${wordsBy(writers)}.`
+    : 'The book does not name the writer.';
+  // Servers from before this field only had hymns that were confirmed.
+  if (rightsConfirmed !== false) return `${credit} Out of copyright in the UK.`;
+  return `${credit} We could not confirm whether these words are still in copyright. If you hold the rights, contact us and we will take them down.`;
+}
+
 /** Each part with its heading: refrains are the chorus, the rest are numbered. */
 export function numbered(verses: Hymn['verses']) {
   let number = 0;
