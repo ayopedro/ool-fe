@@ -4,7 +4,9 @@ import type { GroupEditorState } from '../useGroupEditor';
 /** Who can join: membership, privacy, men or women only, and the rota. */
 export function GroupAccessFields({ editor }: { editor: GroupEditorState }) {
   const { form, group, isPrivate, gender, genderOnly } = editor;
-  const { register, setValue } = form;
+  const { register, setValue, watch } = form;
+  // An information-only group has no members, so nothing to plan a rota for.
+  const informationOnly = !isPrivate && watch('access') === 'information-only';
   const { errors } = form.formState;
   const choose = (value: 'MALE' | 'FEMALE') =>
     setValue('gender', value, { shouldDirty: true, shouldValidate: true });
@@ -80,13 +82,15 @@ export function GroupAccessFields({ editor }: { editor: GroupEditorState }) {
           <FormError id="group-gender-error" message={errors.gender?.message} />
         </fieldset>
       )}
-      <label className="cms-checkbox">
-        <input type="checkbox" {...register('allowRota')} />
-        <span>
-          Allow rota{' '}
-          <span className="small">(lets the group plan a monthly rota of who serves when)</span>
-        </span>
-      </label>
+      {!informationOnly && (
+        <label className="cms-checkbox">
+          <input type="checkbox" {...register('allowRota')} />
+          <span>
+            Allow rota{' '}
+            <span className="small">(lets the group plan a monthly rota of who serves when)</span>
+          </span>
+        </label>
+      )}
     </>
   );
 }
