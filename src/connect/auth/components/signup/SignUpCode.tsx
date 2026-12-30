@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import { FormError } from '../../../../common/components/FormError';
 import type { SignUpState } from '../../useSignUp';
 import { CodeInput } from '../CodeInput';
+import { ResendCode } from '../ResendCode';
 
 /** Step two: the code emailed to them. */
 export function SignUpCode({ signUp }: { signUp: SignUpState }) {
@@ -35,9 +36,7 @@ export function SignUpCode({ signUp }: { signUp: SignUpState }) {
       <button className="btn" disabled={busy}>
         {busy ? 'Verifying…' : 'Verify code'}
       </button>
-      <button className="signup-back" type="button" disabled={busy} onClick={signUp.resend}>
-        Resend code
-      </button>
+      <ResendCode busy={busy} resendIn={signUp.resendIn} onResend={signUp.resend} />
       <button
         className="signup-back"
         type="button"
