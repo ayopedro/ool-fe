@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ApiError } from '../../../common/auth/api/auth';
 import { Loading } from '../../../common/components/Loading';
 import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
-import { numbered, wordsBy } from '../../../common/hymns/api/hymns';
+import { creditLine, numbered } from '../../../common/hymns/api/hymns';
 import { useHymn } from '../../../common/hymns/queries';
 import { errorMessage } from '../../../common/lib/errors';
 import './Hymns.css';
@@ -24,7 +24,7 @@ export function HymnReader() {
           <Loading>Loading the hymn…</Loading>
         ) : missing ? (
           <EmptyState title="That hymn is not in this book">
-            Some numbers from the printed book are not included, because their words may still be in
+            Some numbers from the printed book are not included, because their words are still in
             copyright.
           </EmptyState>
         ) : (
@@ -63,7 +63,7 @@ export function HymnReader() {
         </section>
       ))}
       <footer>
-        <p className="muted small">Words: {wordsBy(hymn.writers)}. Out of copyright in the UK.</p>
+        <p className="muted small">{creditLine(hymn)}</p>
         <nav className="hymn-nav" aria-label="Other hymns">
           {previousNumber && (
             <Link className="btn btn-ghost" to={`/hymns/${previousNumber}`}>

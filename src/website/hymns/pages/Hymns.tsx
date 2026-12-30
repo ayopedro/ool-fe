@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Loading } from '../../../common/components/Loading';
 import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 import { useDebouncedValue } from '../../../common/hooks/useDebouncedValue';
-import { bySection, MAX_HYMN_SEARCH } from '../../../common/hymns/api/hymns';
+import { bySection, MAX_HYMN_SEARCH, RIGHTS_NOTE } from '../../../common/hymns/api/hymns';
 import type { HymnSummary } from '../../../common/hymns/api/types';
 import { useHymns } from '../../../common/hymns/queries';
 import { errorMessage } from '../../../common/lib/errors';
@@ -76,7 +76,7 @@ export function Hymns() {
         ) : !data.length ? (
           <EmptyState title={search ? 'No hymns match your search' : 'There are no hymns yet'}>
             {search
-              ? 'Try fewer words. Some numbers from the printed book are not included, because their words may still be in copyright.'
+              ? 'Try fewer words. Some numbers from the printed book are not included, because their words are still in copyright.'
               : 'The hymn book will appear here once it is added.'}
           </EmptyState>
         ) : search ? (
@@ -94,6 +94,7 @@ export function Hymns() {
             </details>
           ))
         )}
+        {data?.length ? <p className="muted small hymn-rights">{RIGHTS_NOTE}</p> : null}
       </section>
     </>
   );
