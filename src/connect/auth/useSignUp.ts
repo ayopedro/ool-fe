@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { toast } from 'sonner';
 import { useSearchParams } from 'react-router-dom';
 import { authRequest } from '../../common/auth/api/auth';
+import { CODE_RESEND_SECONDS, useCountdown } from '../../common/hooks/useCountdown';
 import {
   codeField,
   emailField,
@@ -59,6 +60,8 @@ export function useSignUp() {
   const email = useWatch({ control: form.control, name: 'email' });
   const [token, setToken] = useState('');
   const [busy, setBusy] = useState(false);
+  // Each request for a code starts a wait before the next, matching the API's.
+  const resendWait = useCountdown();
   const [completion, setCompletion] = useState<'verified' | 'created'>('verified');
   const stepHeading = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
@@ -83,6 +86,7 @@ export function useSignUp() {
         acceptTerms: values.acceptTerms,
       });
     }
+    resendWait.start(CODE_RESEND_SECONDS);
     setStep(2);
   }
 
@@ -134,10 +138,11 @@ export function useSignUp() {
   }
 
   async function resend() {
-    if (busy) return;
+    if (busy || resendWait.remaining) return;
     setBusy(true);
     try {
       await authRequest('email-verification/request', { email: email.trim() });
+      resendWait.start(CODE_RESEND_SECONDS);
       toast.success('If this email is eligible, a verification code will be sent.');
     } catch (failure) {
       toast.error(errorMessage(failure, 'Could not request a code. Please try again.'));
@@ -157,6 +162,7 @@ export function useSignUp() {
     stepHeading,
     submit: form.handleSubmit(submit),
     resend,
+    resendIn: resendWait.remaining,
   };
 }
 

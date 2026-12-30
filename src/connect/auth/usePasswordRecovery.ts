@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import { errorMessage } from '../../common/lib/errors';
 import { authRequest } from '../../common/auth/api/auth';
+import { CODE_RESEND_SECONDS, useCountdown } from '../../common/hooks/useCountdown';
 import { applyServerErrors, formErrorMessage } from '../../common/auth/formErrors';
 import {
   codeField,
@@ -41,6 +42,8 @@ export function usePasswordRecovery() {
   const email = useWatch({ control, name: 'email' });
   const [token, setToken] = useState('');
   const [busy, setBusy] = useState(false);
+  // Each request for a code starts a wait before the next, matching the API's.
+  const resendWait = useCountdown();
   const heading = useRef<HTMLHeadingElement>(null);
   const initial = useRef(true);
 
@@ -58,6 +61,7 @@ export function usePasswordRecovery() {
     try {
       if (step === 1) {
         await authRequest('password/forgot', { email: email.trim() });
+        resendWait.start(CODE_RESEND_SECONDS);
         setStep(2);
       } else if (step === 2) {
         const result = await authRequest<{ token: string }>('password/verify', {
@@ -85,10 +89,11 @@ export function usePasswordRecovery() {
   }
 
   async function resend() {
-    if (busy) return;
+    if (busy || resendWait.remaining) return;
     setBusy(true);
     try {
       await authRequest('password/forgot', { email: email.trim() });
+      resendWait.start(CODE_RESEND_SECONDS);
       toast.success('If this email is eligible, a recovery code will be sent.');
     } catch (failure) {
       toast.error(errorMessage(failure, 'Could not request a code. Please try again.'));
@@ -108,6 +113,7 @@ export function usePasswordRecovery() {
     errors,
     onSubmit: handleSubmit(submit),
     resend,
+    resendIn: resendWait.remaining,
   };
 }
 

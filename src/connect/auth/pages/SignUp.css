@@ -34,6 +34,15 @@
   align-items: center;
   gap: 0.5rem;
 }
+.signup-back:disabled {
+  color: #60516d;
+  text-decoration: none;
+  cursor: default;
+}
+/* Keeps the button the same width as the seconds tick down. */
+.resend-wait {
+  font-variant-numeric: tabular-nums;
+}
 .signup-step > .btn + .signup-back {
   margin-top: 0.5rem;
 }

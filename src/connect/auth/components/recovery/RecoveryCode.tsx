@@ -2,6 +2,7 @@ import { Controller } from 'react-hook-form';
 import { ArrowLeft } from 'lucide-react';
 import { FormError } from '../../../../common/components/FormError';
 import { CodeInput } from '../CodeInput';
+import { ResendCode } from '../ResendCode';
 import type { RecoveryState } from '../../usePasswordRecovery';
 
 /** Step two: the code emailed to them. */
@@ -34,9 +35,7 @@ export function RecoveryCode({ recovery }: { recovery: RecoveryState }) {
       <button className="btn" disabled={busy}>
         {busy ? 'Verifying…' : 'Verify code'}
       </button>
-      <button className="signup-back" type="button" disabled={busy} onClick={resend}>
-        Resend code
-      </button>
+      <ResendCode busy={busy} resendIn={recovery.resendIn} onResend={resend} />
       <button className="signup-back" type="button" disabled={busy} onClick={() => setStep(1)}>
         <ArrowLeft size={16} aria-hidden="true" /> Back to email
       </button>
