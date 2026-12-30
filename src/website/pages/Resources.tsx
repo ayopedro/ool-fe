@@ -22,7 +22,7 @@ export function Resources() {
       </div>
       <div className="section resource-search">
         <label>
-          Search hymns and declarations
+          Search hymn links and declarations
           <input
             type="search"
             value={query}
@@ -31,27 +31,29 @@ export function Resources() {
           />
         </label>
         <p className="muted small" role="status">
-          {matchingHymns.length} hymns and {matchingDeclarations.length} declarations found
+          {matchingHymns.length} hymn links and {matchingDeclarations.length} declarations found
         </p>
       </div>
       <section className="section resource-grid">
         <div>
           <h2>Hymnal</h2>
-          {matchingHymns.length ? (
-            matchingHymns.map((hymn) => (
-              <p className="resource-item" key={hymn.id}>
-                <a className="link" href={hymn.url} target="_blank" rel="noopener noreferrer">
-                  {hymn.title} <NewTabIndicator />
-                </a>
-              </p>
-            ))
-          ) : (
-            <p>
-              {hymns.length
-                ? 'No hymns match your search.'
-                : 'The church’s hymnal links will appear here once they are added.'}
-            </p>
-          )}
+          <p className="resource-item">
+            <Link
+              className="link"
+              to={query.trim() ? `/hymns?q=${encodeURIComponent(query.trim())}` : '/hymns'}
+            >
+              {query.trim() ? `Search the hymn book for “${query.trim()}”` : 'Open the hymn book'}
+            </Link>
+          </p>
+          {matchingHymns.length
+            ? matchingHymns.map((hymn) => (
+                <p className="resource-item" key={hymn.id}>
+                  <a className="link" href={hymn.url} target="_blank" rel="noopener noreferrer">
+                    {hymn.title} <NewTabIndicator />
+                  </a>
+                </p>
+              ))
+            : hymns.length > 0 && <p>None of the church’s hymn links match your search.</p>}
         </div>
         <div>
           <h2>Declarations</h2>

@@ -7,6 +7,7 @@ import { Calendar } from '../common/calendar/pages/Calendar';
 import { Care } from './pages/Care';
 import { Counselling } from './counselling/pages/Counselling';
 import { Csr } from './pages/Csr';
+import { DevotionalDay } from './devotionals/pages/DevotionalDay';
 import { Editorial, EditorialDetail } from './pages/Editorial';
 import { EmailUnsubscribe } from './notifications/pages/EmailUnsubscribe';
 import { EventDetail } from './calendar/pages/EventDetail';
@@ -25,6 +26,8 @@ import { HelpBankOfferForm } from '../common/help-bank/pages/HelpBankOfferForm';
 import { HelpBankRequestForm } from '../common/help-bank/pages/HelpBankRequestForm';
 import { Home } from './pages/Home';
 import { Media } from './pages/Media';
+import { HymnReader } from './hymns/pages/HymnReader';
+import { Hymns } from './hymns/pages/Hymns';
 import { NewHere } from './pages/NewHere';
 import { Newsletter } from './newsletter/pages/Newsletter';
 import { NewsletterTokenAction } from './newsletter/pages/NewsletterTokenAction';
@@ -109,6 +112,8 @@ export function siteRoutes() {
       <Route path="testimony" element={<Testimony />} />
       <Route path="give" element={<Give />} />
       <Route path="resources" element={<Resources />} />
+      <Route path="hymns" element={<Hymns />} />
+      <Route path="hymns/:number" element={<HymnReader />} />
       <Route path="newsletter" element={<Newsletter />} />
       <Route path="bulletins" element={<Bulletins />} />
       <Route
@@ -132,6 +137,7 @@ export function siteRoutes() {
       <Route path="pastors-desk" element={<Editorial kind="pastorDesk" />} />
       <Route path="pastors-desk/:id" element={<EditorialDetail kind="pastorDesk" />} />
       <Route path="devotionals" element={<Editorial kind="devotionals" />} />
+      <Route path="devotionals/open-heavens/:date" element={<DevotionalDay />} />
       <Route path="devotionals/:id" element={<EditorialDetail kind="devotionals" />} />
     </Route>
   );

@@ -51,6 +51,11 @@ export const grow = [
     description: 'Learn and grow together',
   },
   {
+    to: '/hymns',
+    label: 'Hymn book',
+    description: 'Find a hymn and read its verses',
+  },
+  {
     to: '/resources',
     label: 'Hymns & declarations',
     description: 'Worship throughout the week',
@@ -140,6 +145,7 @@ export const footerSections = [
       { to: '/messages', label: 'Messages & media' },
       { to: '/bulletins', label: 'Sunday bulletins' },
       { to: '/devotionals', label: 'Devotionals' },
+      { to: '/hymns', label: 'Hymn book' },
       { to: '/newsletter', label: 'Newsletter' },
     ],
   },

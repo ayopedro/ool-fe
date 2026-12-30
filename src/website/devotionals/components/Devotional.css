@@ -1,0 +1,95 @@
+.devotional-page {
+  max-width: 900px;
+}
+.devotional {
+  overflow-wrap: anywhere;
+}
+.devotional > :is(section, footer) {
+  max-width: 70ch;
+}
+.devotional-sources .devotional {
+  margin-bottom: 2rem;
+}
+.devotional-page > .link + * {
+  margin-top: 1.5rem;
+}
+.devotional-page > header {
+  padding-bottom: 1.5rem;
+}
+.devotional-day {
+  margin-bottom: 0.5rem;
+  color: var(--muted);
+}
+.devotional > section {
+  margin-top: 2rem;
+}
+.devotional section > :is(h2, h3) {
+  margin-bottom: 0.5rem;
+  font-size: var(--text-title);
+}
+.devotional section > p + p {
+  margin-top: 1.25rem;
+}
+.devotional blockquote {
+  margin: 0;
+  font-size: var(--text-title);
+}
+.devotional cite {
+  display: block;
+  margin-top: 0.75rem;
+  font: 600 var(--text-ui) var(--sans);
+}
+.devotional-reference {
+  color: var(--gold);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.devotional-reference:hover {
+  text-decoration-thickness: 2px;
+}
+.devotional .devotional-hint {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: var(--text-ui);
+}
+.devotional-point {
+  padding: 1.5rem;
+  background: var(--hero-wash);
+  border-radius: var(--radius-card);
+}
+.devotional-hymn {
+  white-space: pre-line;
+}
+.devotional-audiences {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.devotional-audiences a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  font-weight: 700;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+}
+.devotional-audiences a[aria-current] {
+  color: #fff;
+  background: var(--gold);
+  border-color: var(--gold);
+}
+.devotional footer {
+  margin-top: 2rem;
+}
+.devotional-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.devotional-next {
+  margin-left: auto;
+}

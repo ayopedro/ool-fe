@@ -36,6 +36,7 @@ export const PAGES: Record<string, string> = {
   homepage: 'the homepage settings',
   newsletter: 'the newsletter',
   bulletins: 'bulletins',
+  devotionals: 'devotionals',
   testimonies: 'testimonies',
   quizzes: 'quizzes',
 };
