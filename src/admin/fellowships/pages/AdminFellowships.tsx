@@ -144,7 +144,7 @@ export function AdminFellowships() {
           open
           size="large"
           title="Start a house fellowship"
-          description="Members ask to join; the leader or a fellowship administrator approves them. Each member belongs to one house fellowship."
+          description="Members ask to join; the leader or a fellowship administrator approves them. Members can belong to more than one house fellowship."
           onClose={() => setCreating(false)}
         >
           <CreateFellowshipForm

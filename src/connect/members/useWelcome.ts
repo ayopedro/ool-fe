@@ -42,7 +42,7 @@ export function useWelcome() {
   const { content, directoryStatus, retryDirectory } = useContent();
   const [chosen, setChosen] = useState<string[]>([]);
   const [groups, setGroups] = useState<string[]>([]);
-  // Members belong to one house fellowship, so it's one choice.
+  // One house fellowship to start with; they can ask to join others later.
   const [fellowship, setFellowship] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   // Asked once: the weekly summary and event reminders by email (off unless ticked).
