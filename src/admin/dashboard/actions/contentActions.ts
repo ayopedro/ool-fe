@@ -93,6 +93,7 @@ export const contentActions = {
   event_reject: action('declined the event', CalendarDays, 'decline', 'declined an event'),
   feed_post_create: action('shared a post', Newspaper, 'add'),
   feed_post_delete: action('deleted a post', Newspaper, 'remove'),
+  recognition_delete: action('deleted a recognition', Newspaper, 'remove'),
   feed_comment_delete: action('deleted a comment', MessageCircle, 'remove'),
   newsletter_send: action('sent the newsletter', Mail, 'add', 'sent a newsletter'),
   newsletter_retry: action('retried the newsletter', Mail, 'edit', 'retried sending a newsletter'),
