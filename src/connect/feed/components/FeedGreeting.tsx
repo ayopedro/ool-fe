@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { greetingFor } from '../../../common/feed/celebrations';
-import { Sunrise, Sun, Moon, HandHeart, MessageSquareQuote, Radio, BookOpen } from 'lucide-react';
+import { Sunrise, Sun, Moon, HandHeart, MessageSquareQuote, Radio } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export function FeedGreeting({ firstName }: { firstName?: string }) {
@@ -42,10 +42,6 @@ export function FeedGreeting({ firstName }: { firstName?: string }) {
         <Link to="/live">
           <Radio size={16} aria-hidden="true" />
           Watch live
-        </Link>
-        <Link to="/bulletins">
-          <BookOpen size={16} aria-hidden="true" />
-          Bulletins
         </Link>
       </nav>
     </header>
