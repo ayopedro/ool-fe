@@ -29,9 +29,12 @@ export function RouteMeta() {
       'robots',
       meta.private ? 'noindex, nofollow' : 'index, follow',
     );
-    const url = `${window.location.origin}${pathname === '/' ? '/' : pathname.replace(/\/+$/, '')}`;
-    setMeta('meta[property="og:url"]', 'property', 'og:url', url);
     const canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    // The build writes the site's own address into the canonical link, so keep that domain even
+    // when the page is opened on another one (such as the Railway address).
+    const origin = canonical ? new URL(canonical.href).origin : window.location.origin;
+    const url = `${origin}${pathname === '/' ? '/' : pathname.replace(/\/+$/, '')}`;
+    setMeta('meta[property="og:url"]', 'property', 'og:url', url);
     if (canonical) canonical.href = url;
   }, [pathname]);
   return null;

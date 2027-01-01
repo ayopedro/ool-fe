@@ -73,7 +73,7 @@ function pageHtml(html: string, base: string, path: string) {
  * and writes robots.txt, sitemap.xml and, for each other page in the sitemap, a copy of index.html
  * with that page's head tags (about/index.html). _redirects has Railway serve /about from that
  * file; its rules apply only when no file matches, and every other path still gets index.html.
- * Set VITE_SITE_URL when the site moves to its own domain.
+ * Defaults to the church's domain, rccgsouthampton.org; set VITE_SITE_URL to use another.
  */
 function seo(siteUrl: string, apiUrl: string | undefined): Plugin {
   const base = siteUrl.replace(/\/+$/, '');
@@ -126,6 +126,6 @@ function seo(siteUrl: string, apiUrl: string | undefined): Plugin {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   return {
-    plugins: [react(), seo(env.VITE_SITE_URL || 'https://ool-fe.up.railway.app', env.VITE_API_URL)],
+    plugins: [react(), seo(env.VITE_SITE_URL || 'https://rccgsouthampton.org', env.VITE_API_URL)],
   };
 });
