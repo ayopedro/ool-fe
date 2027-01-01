@@ -85,8 +85,9 @@ const recognitionSchema = z
     /** Everyone together: the first one's type and id, with all their names. */
     recipient: namedRecipient,
     recipients: z.array(namedRecipient).optional(),
-    /** For whoever gave it, and feed moderators. */
+    /** Only for whoever gave it. */
     canAddRecipients: z.boolean().optional(),
+    /** For whoever gave it, and feed moderators. */
     canDelete: z.boolean().optional(),
     createdAt: z.string(),
   })
