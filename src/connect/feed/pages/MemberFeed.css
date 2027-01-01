@@ -250,12 +250,18 @@
   letter-spacing: 0;
 }
 .member-feed-recipient {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
   margin: 0.75rem 0 0;
   color: #8a5a00;
   font-weight: 700;
+}
+/* Full size, and level with the first line when a long list of names wraps. */
+.member-feed-recipient svg {
+  flex: none;
+  margin-top: 0.3em;
+  margin-top: calc((1lh - 16px) / 2);
 }
 .member-feed-text {
   margin: 0.75rem 0 0;
