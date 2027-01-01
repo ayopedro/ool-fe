@@ -1,6 +1,7 @@
 import { createClient } from '@sanity/client';
 import type { PortableTextProps } from '@portabletext/react';
 import type { Entry } from './schema';
+import { pdfDownload } from './downloads';
 import { pastorDeskEntry } from './monthlyMessages';
 import type { MonthlyMessage } from './monthlyMessages';
 
@@ -17,6 +18,10 @@ type SanityArticle = {
   image: string | null;
   imageAlt: string | null;
   url: string | null;
+  author?: string | null;
+  download?: string | null;
+  downloadName?: string | null;
+  downloadSize?: number | null;
 };
 
 type SanityCsr = {
@@ -53,7 +58,9 @@ export const sanityIncomplete = Boolean(projectId) !== Boolean(dataset);
 const query = `{
   "editorial": *[_type == "editorial" && kind in ["posts", "pastorDesk", "devotionals"] && defined(slug.current)] | order(date desc) {
     kind, "id": slug.current, title, date, excerpt, body,
-    "image": image.asset->url, "imageAlt": image.alt, "url": originalUrl
+    "image": image.asset->url, "imageAlt": image.alt, "url": originalUrl, author,
+    "download": download.asset->url, "downloadName": download.asset->originalFilename,
+    "downloadSize": download.asset->size
   },
   "messages": *[_type == "monthlyMessage"] | order(_createdAt desc) {
     "id": _id, title, body, "date": coalesce(date, _createdAt), excerpt, "image": image.asset->url, "imageAlt": image.alt
@@ -108,6 +115,7 @@ export async function fetchEditorial(signal: AbortSignal) {
       throw new Error('A published Sanity article has an invalid type, slug, title or date.');
     }
     const url = doc.url && /^https?:\/\//i.test(doc.url) ? doc.url : '';
+    const download = pdfDownload(doc.download, doc.downloadName, doc.downloadSize);
     entries[doc.kind].push({
       id: doc.id,
       title: doc.title,
@@ -117,6 +125,9 @@ export async function fetchEditorial(signal: AbortSignal) {
       image: doc.image || '',
       imageAlt: doc.imageAlt || '',
       url,
+      author: doc.author?.trim() || '',
+      download: download?.url ?? '',
+      downloadSize: download?.size ?? '',
     });
     if (Array.isArray(doc.body) && doc.body.length) bodies[`${doc.kind}/${doc.id}`] = doc.body;
   }

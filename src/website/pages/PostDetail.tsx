@@ -2,6 +2,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { useContent } from '../../common/content/ContentContext';
 import { EditorialStatus } from '../components/EditorialStatus';
 import { RichArticle } from '../../common/site/components/RichArticle';
+import { ArticleDownload } from '../../common/site/components/ArticleDownload';
 import './Editorial.css';
 
 export function PostDetail() {
@@ -27,6 +28,7 @@ export function PostDetail() {
         Back to home
       </Link>
       <h1>{post.title}</h1>
+      {post.author && <p className="article-byline">By {post.author}</p>}
       <time className="muted" dateTime={post.date}>
         {post.date}
       </time>
@@ -36,6 +38,7 @@ export function PostDetail() {
       <p className="lead" style={{ whiteSpace: 'pre-wrap' }}>
         {body ? post.excerpt : post.body || post.excerpt}
       </p>
+      <ArticleDownload entry={post} />
       {body && <RichArticle value={body} />}
       {post.url && (
         <p>

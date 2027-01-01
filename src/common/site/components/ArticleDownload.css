@@ -1,0 +1,7 @@
+.article-download {
+  margin: 1.5rem 0;
+}
+.article-download-size {
+  color: var(--muted);
+  font-weight: 400;
+}
