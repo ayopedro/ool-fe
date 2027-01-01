@@ -112,7 +112,17 @@ export function RecognitionFeedback() {
               <RecognitionItem
                 item={item}
                 key={item.id}
-                linkToAdd
+                onUpdated={(updated) =>
+                  setRecognitions(
+                    (current) =>
+                      current && {
+                        ...current,
+                        items: current.items.map((entry) =>
+                          entry.id === updated.id ? updated : entry,
+                        ),
+                      },
+                  )
+                }
                 onDeleted={() => removeRecognition(item.id)}
               />
             ))}

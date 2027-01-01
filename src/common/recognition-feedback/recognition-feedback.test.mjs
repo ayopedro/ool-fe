@@ -165,6 +165,7 @@ test('public recognition projections exclude account identity and support deep l
     recipient: record.recipient,
     // Older answers without a list name their one recipient.
     recipients: [record.recipient],
+    canEdit: false,
     canAddRecipients: false,
     canDelete: false,
     createdAt: record.createdAt,
@@ -193,7 +194,13 @@ test('anonymous submissions omit names and account identity; named submissions s
       anonymous: true,
       recipients: [{ type: 'MEMBER', id: memberId }],
     }),
-    { ...record, recipients: [record.recipient], canAddRecipients: false, canDelete: false },
+    {
+      ...record,
+      recipients: [record.recipient],
+      canEdit: false,
+      canAddRecipients: false,
+      canDelete: false,
+    },
   );
   await api.submitFeedback({
     content: 'A suggestion',
@@ -314,7 +321,7 @@ test('portal page presents both submission paths and notification links open the
   assert.match(target, new RegExp(`href="/portal/recognitions/${recognitionId}"`));
 });
 
-test('adding people or groups to a recognition, and deleting one', async () => {
+test('editing a recognition (message and people), and deleting one', async () => {
   const calls = [];
   const record = {
     id: recognitionId,
@@ -333,13 +340,18 @@ test('adding people or groups to a recognition, and deleting one', async () => {
     calls.push({ target: String(target), method: options?.method, body: options?.body });
     return options?.method === 'DELETE' ? response(null) : response(record, 201);
   };
-  const updated = await api.addRecognitionRecipients(recognitionId, [
-    { type: 'GROUP', id: groupId },
-  ]);
+  const updated = await api.updateRecognition(recognitionId, {
+    content: ' Thank you ',
+    recipients: [{ type: 'GROUP', id: groupId }],
+  });
   assert.equal(updated.recipients.length, 2);
-  assert.equal(calls[0].target, `http://localhost:3000/recognitions/${recognitionId}/recipients`);
-  assert.deepEqual(JSON.parse(calls[0].body), { recipients: [{ type: 'GROUP', id: groupId }] });
-  await assert.rejects(api.addRecognitionRecipients(recognitionId, []));
+  assert.equal(calls[0].method, 'PATCH');
+  assert.equal(calls[0].target, `http://localhost:3000/recognitions/${recognitionId}`);
+  assert.deepEqual(JSON.parse(calls[0].body), {
+    content: 'Thank you',
+    recipients: [{ type: 'GROUP', id: groupId }],
+  });
+  await assert.rejects(api.updateRecognition(recognitionId, { content: '  ', recipients: [] }));
   await api.deleteRecognition(recognitionId);
   assert.equal(calls.at(-1).method, 'DELETE');
   assert.equal(calls.at(-1).target, `http://localhost:3000/recognitions/${recognitionId}`);

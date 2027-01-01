@@ -1,7 +1,6 @@
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Loading } from '../../../common/components/Loading';
 import { RecognitionItem } from '../components/RecognitionItem';
-import { AddRecipients } from '../components/AddRecipients';
 import { useRecognition } from '../queries';
 import { ErrorState } from '../../../common/components/StateMessage';
 import './RecognitionFeedback.css';
@@ -24,17 +23,13 @@ export function RecognitionDetail() {
       ) : !recognition ? (
         <Loading>Loading recognition…</Loading>
       ) : (
-        <>
-          <ul className="recognition-list">
-            <RecognitionItem
-              item={recognition}
-              onDeleted={() => navigate('/portal/recognition-feedback', { replace: true })}
-            />
-          </ul>
-          {recognition.canAddRecipients && (
-            <AddRecipients recognition={recognition} onAdded={(updated) => setData(updated)} />
-          )}
-        </>
+        <ul className="recognition-list">
+          <RecognitionItem
+            item={recognition}
+            onUpdated={(updated) => setData(updated)}
+            onDeleted={() => navigate('/portal/recognition-feedback', { replace: true })}
+          />
+        </ul>
       )}
     </div>
   );
