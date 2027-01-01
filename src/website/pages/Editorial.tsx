@@ -2,6 +2,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { useContent } from '../../common/content/ContentContext';
 import { EditorialStatus } from '../components/EditorialStatus';
 import { RichArticle } from '../../common/site/components/RichArticle';
+import { ArticleDownload } from '../../common/site/components/ArticleDownload';
 import { NewTabIndicator } from '../../common/components/NewTabIndicator';
 import { newestFirst } from '../content/editorial';
 import { formatEventDate } from '../../common/content/events';
@@ -109,12 +110,14 @@ export function EditorialDetail({ kind }: { kind: EditorialKind }) {
         Back to {title}
       </Link>
       <h1>{entry.title}</h1>
+      {entry.author && <p className="article-byline">By {entry.author}</p>}
       <time className="muted" dateTime={entry.date}>
         {formatEventDate(entry.date)}
       </time>
       {entry.image && <img src={entry.image} alt={entry.imageAlt || ''} />}
       {/* A summary made from the opening would just repeat the first paragraph. */}
       {entry.excerpt && !entry.autoExcerpt && <p className="editorial-summary">{entry.excerpt}</p>}
+      <ArticleDownload entry={entry} />
       {entry.body && <div className="editorial-body">{entry.body}</div>}
       {body && <RichArticle value={body} />}
       {entry.url && (

@@ -25,6 +25,12 @@ export const editorialSchema = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: 'author',
+      title: 'Author',
+      type: 'string',
+      description: 'Optional. As it should appear, such as “Pastor Temi Oloruntuyi”.',
+    }),
+    defineField({
       name: 'slug',
       title: 'URL slug',
       type: 'slug',
@@ -58,6 +64,15 @@ export const editorialSchema = defineType({
           description: 'Describe meaningful images; leave empty only if decorative.',
         },
       ],
+    }),
+    defineField({
+      name: 'download',
+      title: 'PDF download',
+      type: 'file',
+      description:
+        'Optional. A PDF readers can download, such as the slides or the printed version.',
+      // The upload picker offers PDFs only; the website ignores any other file.
+      options: { accept: 'application/pdf,.pdf' },
     }),
     defineField({
       name: 'originalUrl',
