@@ -426,3 +426,54 @@
 .recognition-delete-confirm:hover {
   background: #861b28;
 }
+
+/* All, Given and Received. */
+.recognition-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0.25rem 0 1rem;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: #fff;
+}
+.recognition-tabs button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: #60516d;
+  font: 700 var(--text-small) var(--sans);
+  cursor: pointer;
+}
+.recognition-tabs button[aria-selected='true'] {
+  background: #3c1076;
+  color: #fff;
+}
+.recognition-tabs button:not([aria-selected='true']):hover {
+  background: #ece3f2;
+  color: #3c1076;
+}
+
+/* Long messages are clipped on the wall, as in the feed. */
+.recognition-content.is-clipped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  line-clamp: 6;
+  overflow: hidden;
+}
+.recognition-see-more {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #3c1076;
+  font: 700 var(--text-small) var(--sans);
+  cursor: pointer;
+}
+.recognition-see-more:hover {
+  text-decoration: underline;
+}

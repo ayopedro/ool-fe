@@ -26,6 +26,7 @@ export function RecognitionDetail() {
         <ul className="recognition-list">
           <RecognitionItem
             item={recognition}
+            clamp={false}
             onUpdated={(updated) => setData(updated)}
             onDeleted={() => navigate('/portal/recognition-feedback', { replace: true })}
           />

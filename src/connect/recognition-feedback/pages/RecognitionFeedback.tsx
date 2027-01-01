@@ -4,6 +4,7 @@ import { getRecognitions } from '../../../common/recognition-feedback/api/recogn
 import type {
   Recognition,
   RecognitionPage,
+  RecognitionView,
 } from '../../../common/recognition-feedback/api/recognition-feedback';
 import { errorMessage } from '../../../common/lib/errors';
 import '../../../common/site/pages/ChurchPages.css';
@@ -19,7 +20,23 @@ import { RecognitionItem } from '../components/RecognitionItem';
 import { RecognitionPagination } from '../components/RecognitionPagination';
 import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 
+const TABS: { value: RecognitionView; label: string; empty: string }[] = [
+  { value: 'all', label: 'All', empty: 'No recognitions have been shared yet.' },
+  {
+    value: 'given',
+    label: 'Given',
+    empty: 'You haven’t recognised anyone yet. Use “Recognise someone” to thank someone.',
+  },
+  {
+    value: 'received',
+    label: 'Received',
+    empty:
+      'Nothing yet. Recognitions naming you, or a group, department or fellowship you belong to, will appear here.',
+  },
+];
+
 export function RecognitionFeedback() {
+  const [tab, setTab] = useState<RecognitionView>('all');
   const [recognitions, setRecognitions] = useState<RecognitionPage | null>(null);
   const [feedError, setFeedError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -27,7 +44,7 @@ export function RecognitionFeedback() {
 
   useEffect(() => {
     const controller = new AbortController();
-    getRecognitions(0)
+    getRecognitions(0, tab)
       .then((page) => {
         if (!controller.signal.aborted) setRecognitions(page);
       })
@@ -36,7 +53,14 @@ export function RecognitionFeedback() {
           setFeedError(errorMessage(failure, 'Recognitions could not be loaded.'));
       });
     return () => controller.abort();
-  }, [attempt]);
+  }, [attempt, tab]);
+
+  function chooseTab(value: RecognitionView) {
+    if (value === tab) return;
+    setRecognitions(null);
+    setFeedError(null);
+    setTab(value);
+  }
 
   function retry() {
     setRecognitions(null);
@@ -53,6 +77,8 @@ export function RecognitionFeedback() {
 
   function addRecognition(item: Recognition) {
     setOpen(null);
+    // A new one is yours, so it belongs under All and Given, not Received.
+    if (tab === 'received') return;
     setRecognitions(
       (current) =>
         current && {
@@ -98,6 +124,19 @@ export function RecognitionFeedback() {
       <section className="section recognition-feed" aria-labelledby="recognition-feed-heading">
         <h2 id="recognition-feed-heading">Community recognition</h2>
         <p>Thank-yous from across the church family.</p>
+        <div className="recognition-tabs" role="tablist" aria-label="Show recognitions">
+          {TABS.map(({ value, label }) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={tab === value}
+              onClick={() => chooseTab(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
         {feedError ? (
           <ErrorState title="Recognitions could not be loaded" onRetry={retry}>
             {feedError}
@@ -105,7 +144,7 @@ export function RecognitionFeedback() {
         ) : !recognitions ? (
           <Loading>Loading recognitions…</Loading>
         ) : recognitions.items.length === 0 ? (
-          <EmptyState size="inline">No recognitions have been shared yet.</EmptyState>
+          <EmptyState size="inline">{TABS.find(({ value }) => value === tab)?.empty}</EmptyState>
         ) : (
           <ul className="recognition-list">
             {recognitions.items.map((item) => (
@@ -131,6 +170,7 @@ export function RecognitionFeedback() {
         {recognitions?.nextOffset !== null && recognitions?.nextOffset !== undefined && (
           <RecognitionPagination
             offset={recognitions.nextOffset}
+            view={tab}
             onLoaded={(page) =>
               setRecognitions(
                 (current) =>
