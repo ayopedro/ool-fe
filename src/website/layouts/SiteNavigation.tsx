@@ -86,7 +86,12 @@ export function SiteNavigation() {
             </span>
           </button>
           {!loading && (
-            <Link className="site-nav-portal" to={user ? '/portal' : '/login'} onClick={close}>
+            <Link
+              className="site-nav-portal"
+              to={user ? '/portal' : '/login'}
+              onClick={close}
+              aria-label={user ? 'Oasis Connect' : 'Sign in'}
+            >
               {user ? (
                 <LayoutGrid size={16} aria-hidden="true" />
               ) : (
