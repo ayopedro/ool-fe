@@ -38,7 +38,7 @@ export function MemberProfile() {
           items: profile.departments,
         },
         {
-          label: 'House fellowship',
+          label: 'House fellowships',
           icon: Home,
           base: '/portal/fellowships',
           items: profile.fellowships,
