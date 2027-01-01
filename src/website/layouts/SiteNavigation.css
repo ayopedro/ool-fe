@@ -350,14 +350,11 @@
     padding: 0.5rem 0.75rem;
   }
 }
-@media (max-width: 360px) {
+@media (max-width: 600px) {
+  /* Phones: sign in and the menu are square icon buttons. Both keep their names for screen readers. */
   .site-nav-portal-short {
     display: none;
   }
-  .site-nav-portal {
-    padding: 0.5rem;
-  }
-  /* Small phones: the menu button keeps its name for screen readers but shows only its icon. */
   .site-nav-toggle-mobile {
     position: absolute;
     width: 1px;
@@ -366,8 +363,16 @@
     clip: rect(0 0 0 0);
     white-space: nowrap;
   }
+  .site-nav-portal,
   .site-nav-toggle {
-    padding: 0.5rem 0.75rem;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .site-nav-portal svg {
+    width: 20px;
+    height: 20px;
   }
 }
 
