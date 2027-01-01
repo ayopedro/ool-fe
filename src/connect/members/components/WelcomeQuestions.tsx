@@ -76,8 +76,8 @@ export function BirthdayQuestion({
         <span>
           <strong>Celebrate my birthday with the church</strong>
           <small>
-            Members will see your birthday on the feed, the day and month only. Off unless you tick
-            it, and you can change it any time in your profile.
+            Turned off by default. If you turn it on, members will see your birthday on the feed
+            (the day and month only). You can change this any time in your profile.
           </small>
         </span>
       </label>
