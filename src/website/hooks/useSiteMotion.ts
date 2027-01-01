@@ -45,7 +45,9 @@ export function useSiteMotion(root: React.RefObject<HTMLElement | null>, key: st
           observer.unobserve(entry.target);
         }
       },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+      // Any part in view counts: a share of the element would never be reached by one taller
+      // than the screen (a long article), which would then stay invisible.
+      { rootMargin: '0px 0px -8% 0px', threshold: 0 },
     );
 
     function collect() {
