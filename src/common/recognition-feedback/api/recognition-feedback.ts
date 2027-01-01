@@ -86,6 +86,7 @@ const recognitionSchema = z
     recipient: namedRecipient,
     recipients: z.array(namedRecipient).optional(),
     /** Only for whoever gave it. */
+    canEdit: z.boolean().optional(),
     canAddRecipients: z.boolean().optional(),
     /** For whoever gave it, and feed moderators. */
     canDelete: z.boolean().optional(),
@@ -94,6 +95,7 @@ const recognitionSchema = z
   .transform((item) => ({
     ...item,
     recipients: item.recipients?.length ? item.recipients : [item.recipient],
+    canEdit: item.canEdit ?? false,
     canAddRecipients: item.canAddRecipients ?? false,
     canDelete: item.canDelete ?? false,
   }));
@@ -140,11 +142,20 @@ export async function getRecognition(id: string): Promise<Recognition> {
 }
 
 /** Names more people or groups. Ones already named are skipped. */
-export async function addRecognitionRecipients(id: string, recipients: RecipientRef[]) {
+export const recognitionUpdateSchema = z.object({
+  content: contentField,
+  recipients: z.array(recipientRef).max(MAX_RECOGNISED),
+});
+
+/** Only its author: a new message, and people or groups to add. */
+export async function updateRecognition(
+  id: string,
+  values: z.input<typeof recognitionUpdateSchema>,
+) {
   const result = await optionalAuthRequest<unknown>(
-    `recognitions/${encodeURIComponent(id)}/recipients`,
-    'POST',
-    { recipients: recipientRefs.parse(recipients) },
+    `recognitions/${encodeURIComponent(id)}`,
+    'PATCH',
+    recognitionUpdateSchema.parse(values),
   );
   return recognitionSchema.parse(result);
 }

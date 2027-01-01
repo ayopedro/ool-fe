@@ -1,26 +1,25 @@
-import { Link } from 'react-router-dom';
-import { UserPlus } from 'lucide-react';
 import type { Recognition } from '../../../common/recognition-feedback/api/recognition-feedback';
 import { recipientLabels, dateLabel } from '../format';
 import { DeleteRecognition } from './DeleteRecognition';
+import { EditRecognition } from './EditRecognition';
 
 /**
- * One recognition. `onDeleted` shows a delete button to whoever can delete it; `linkToAdd`
- * links to its page for adding people or groups.
+ * One recognition. Its author sees Edit (when `onUpdated` is given); its author and feed
+ * moderators see Delete (when `onDeleted` is given).
  */
 export function RecognitionItem({
   item,
+  onUpdated,
   onDeleted,
-  linkToAdd = false,
 }: {
   item: Recognition;
+  onUpdated?: (updated: Recognition) => void;
   onDeleted?: () => void;
-  linkToAdd?: boolean;
 }) {
   // One recipient says what it is ("· the group"); several are just named.
   const only = item.recipients.length === 1 ? item.recipients[0] : null;
   const recipientLabel = only ? (recipientLabels[only.type]?.noun ?? 'a church member') : null;
-  const showAdd = linkToAdd && item.canAddRecipients;
+  const showEdit = Boolean(onUpdated) && item.canEdit;
   const showDelete = Boolean(onDeleted) && item.canDelete;
   return (
     <li id={`recognition-${item.id}`}>
@@ -32,17 +31,9 @@ export function RecognitionItem({
         <span>{item.authorName ? `Shared by ${item.authorName}` : 'Shared anonymously'}</span>
         <time dateTime={item.createdAt}>{dateLabel(item.createdAt)}</time>
       </div>
-      {(showAdd || showDelete) && (
+      {(showEdit || showDelete) && (
         <div className="recognition-actions">
-          {showAdd && (
-            <Link
-              className="recognition-text-button"
-              to={`/portal/recognitions/${encodeURIComponent(item.id)}`}
-            >
-              <UserPlus size={16} aria-hidden="true" />
-              Add people or groups
-            </Link>
-          )}
+          {showEdit && onUpdated && <EditRecognition recognition={item} onUpdated={onUpdated} />}
           {showDelete && onDeleted && <DeleteRecognition id={item.id} onDeleted={onDeleted} />}
         </div>
       )}
