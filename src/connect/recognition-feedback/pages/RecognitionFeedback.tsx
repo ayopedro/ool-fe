@@ -8,8 +8,13 @@ import type {
 import { errorMessage } from '../../../common/lib/errors';
 import '../../../common/site/pages/ChurchPages.css';
 import './RecognitionFeedback.css';
-import { RecognitionForm } from '../components/RecognitionForm';
-import { FeedbackForm } from '../../../common/recognition-feedback/components/FeedbackForm';
+import { RECOGNITION_INTRO, RecognitionForm } from '../components/RecognitionForm';
+import {
+  FEEDBACK_INTRO,
+  FeedbackForm,
+} from '../../../common/recognition-feedback/components/FeedbackForm';
+import { Modal } from '../../../common/components/Modal';
+import { Award, MessageSquare } from 'lucide-react';
 import { RecognitionItem } from '../components/RecognitionItem';
 import { RecognitionPagination } from '../components/RecognitionPagination';
 import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
@@ -18,10 +23,11 @@ export function RecognitionFeedback() {
   const [recognitions, setRecognitions] = useState<RecognitionPage | null>(null);
   const [feedError, setFeedError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [open, setOpen] = useState<'recognition' | 'feedback' | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
-    getRecognitions(0, controller.signal)
+    getRecognitions(0)
       .then((page) => {
         if (!controller.signal.aborted) setRecognitions(page);
       })
@@ -38,7 +44,15 @@ export function RecognitionFeedback() {
     setAttempt((value) => value + 1);
   }
 
+  function removeRecognition(id: string) {
+    setRecognitions(
+      (current) =>
+        current && { ...current, items: current.items.filter((entry) => entry.id !== id) },
+    );
+  }
+
   function addRecognition(item: Recognition) {
+    setOpen(null);
     setRecognitions(
       (current) =>
         current && {
@@ -53,14 +67,34 @@ export function RecognitionFeedback() {
       <header className="recognition-feedback-header">
         <h1>Recognition &amp; feedback</h1>
         <p>Celebrate someone in our community or share feedback with the church team.</p>
+        <div className="recognition-feedback-actions">
+          <button className="btn" type="button" onClick={() => setOpen('recognition')}>
+            <Award size={20} aria-hidden="true" />
+            Recognise someone
+          </button>
+          <button className="btn btn-ghost" type="button" onClick={() => setOpen('feedback')}>
+            <MessageSquare size={20} aria-hidden="true" />
+            Share feedback
+          </button>
+        </div>
       </header>
-      <section
-        className="section recognition-feedback-forms"
-        aria-label="Recognition and feedback forms"
+      <Modal
+        open={open === 'recognition'}
+        title="Recognise someone"
+        description={RECOGNITION_INTRO}
+        onClose={() => setOpen(null)}
+        size="large"
       >
-        <RecognitionForm onSubmitted={addRecognition} />
-        <FeedbackForm />
-      </section>
+        <RecognitionForm inModal onSubmitted={addRecognition} />
+      </Modal>
+      <Modal
+        open={open === 'feedback'}
+        title="Share private feedback"
+        description={FEEDBACK_INTRO}
+        onClose={() => setOpen(null)}
+      >
+        <FeedbackForm inModal onSubmitted={() => setOpen(null)} />
+      </Modal>
       <section className="section recognition-feed" aria-labelledby="recognition-feed-heading">
         <h2 id="recognition-feed-heading">Community recognition</h2>
         <p>Thank-yous from across the church family.</p>
@@ -75,7 +109,12 @@ export function RecognitionFeedback() {
         ) : (
           <ul className="recognition-list">
             {recognitions.items.map((item) => (
-              <RecognitionItem item={item} key={item.id} />
+              <RecognitionItem
+                item={item}
+                key={item.id}
+                linkToAdd
+                onDeleted={() => removeRecognition(item.id)}
+              />
             ))}
           </ul>
         )}

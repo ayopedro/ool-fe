@@ -1,4 +1,8 @@
-import type { RecipientType } from '../../../common/recognition-feedback/api/recognition-feedback';
+import { useId } from 'react';
+import type {
+  RecipientType,
+  RecognitionRecipient,
+} from '../../../common/recognition-feedback/api/recognition-feedback';
 import { recipientLabels } from '../format';
 import type { RecipientSearchState } from '../useRecipientSearch';
 import { EmptyState } from '../../../common/components/StateMessage';
@@ -6,21 +10,36 @@ import { EmptyState } from '../../../common/components/StateMessage';
 type Props = {
   search: RecipientSearchState;
   recipientType: RecipientType;
-  recipientId: string;
+  /** Ticked in this picker. */
+  isChosen: (id: string) => boolean;
+  /** Already named in the recognition, so it can't be picked again. */
+  isNamed: (id: string) => boolean;
+  /** False once the recognition names as many as it can. */
+  canChooseMore: boolean;
   invalid: boolean;
-  onChoose: (id: string) => void;
+  errorId: string;
+  onToggle: (recipient: RecognitionRecipient) => void;
 };
 
-/** Finding and choosing who to recognise. */
-export function RecipientSearch({ search, recipientType, recipientId, invalid, onChoose }: Props) {
+/** Finding and ticking who to recognise. */
+export function RecipientSearch({
+  search,
+  recipientType,
+  isChosen,
+  isNamed,
+  canChooseMore,
+  invalid,
+  errorId,
+  onToggle,
+}: Props) {
+  const inputId = useId();
   const { query, recipients, searching, searchedQuery, nextOffset } = search;
-  const chosen = recipients.find((item) => item.id === recipientId);
   return (
     <div className="recognition-recipient-search">
-      <label htmlFor="recognition-recipient-search">{recipientLabels[recipientType].search}</label>
+      <label htmlFor={inputId}>{recipientLabels[recipientType].search}</label>
       <div className="recognition-search-row">
         <input
-          id="recognition-recipient-search"
+          id={inputId}
           type="search"
           value={query}
           maxLength={100}
@@ -54,24 +73,28 @@ export function RecipientSearch({ search, recipientType, recipientId, invalid, o
         <fieldset
           className="recognition-recipient-selection"
           aria-invalid={invalid}
-          aria-describedby={invalid ? 'recognition-recipient-error' : undefined}
+          aria-describedby={invalid ? errorId : undefined}
         >
           <legend className="sr-only">Choose who to recognise</legend>
           <ul className="recognition-recipient-results">
-            {recipients.map((recipient) => (
-              <li key={recipient.id}>
-                <label>
-                  <input
-                    type="radio"
-                    name="recognition-recipient"
-                    value={recipient.id}
-                    checked={recipient.id === recipientId}
-                    onChange={() => onChoose(recipient.id)}
-                  />
-                  {recipient.name}
-                </label>
-              </li>
-            ))}
+            {recipients.map((recipient) => {
+              const named = isNamed(recipient.id);
+              const chosen = named || isChosen(recipient.id);
+              return (
+                <li key={recipient.id}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={chosen}
+                      disabled={named || (!chosen && !canChooseMore)}
+                      onChange={() => onToggle(recipient)}
+                    />
+                    {recipient.name}
+                    {named && <span className="recognition-named">Already named</span>}
+                  </label>
+                </li>
+              );
+            })}
           </ul>
         </fieldset>
       )}
@@ -93,11 +116,6 @@ export function RecipientSearch({ search, recipientType, recipientId, invalid, o
         >
           {searching ? 'Loading…' : 'Show more'}
         </button>
-      )}
-      {chosen && (
-        <p className="recognition-chosen">
-          Recognising <strong>{chosen.name}</strong>
-        </p>
       )}
     </div>
   );

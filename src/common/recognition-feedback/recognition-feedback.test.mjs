@@ -82,8 +82,7 @@ test('submission schemas validate content and self-declared named attribution', 
     api.recognitionSubmissionSchema.safeParse({
       content: '   ',
       anonymous: true,
-      recipientType: 'MEMBER',
-      recipientId: memberId,
+      recipients: [{ type: 'MEMBER', id: memberId }],
     }).success,
     false,
   );
@@ -92,8 +91,7 @@ test('submission schemas validate content and self-declared named attribution', 
     api.recognitionSubmissionSchema.safeParse({
       content: 'Well done',
       anonymous: false,
-      recipientType: 'GROUP',
-      recipientId: groupId,
+      recipients: [{ type: 'GROUP', id: groupId }],
     }).success,
     true,
   );
@@ -101,8 +99,7 @@ test('submission schemas validate content and self-declared named attribution', 
     api.recognitionSubmissionSchema.safeParse({
       content: 'Well done',
       anonymous: false,
-      recipientType: 'DEPARTMENT',
-      recipientId: groupId,
+      recipients: [{ type: 'DEPARTMENT', id: groupId }],
       authorName: '  ',
     }).success,
     false,
@@ -111,11 +108,10 @@ test('submission schemas validate content and self-declared named attribution', 
     api.recognitionSubmissionSchema.parse({
       content: ' Great work ',
       anonymous: true,
-      recipientType: 'MEMBER',
-      recipientId: memberId,
+      recipients: [{ type: 'MEMBER', id: memberId }],
       authorName: 'not sent',
     }),
-    { content: 'Great work', anonymous: true, recipientType: 'MEMBER', recipientId: memberId },
+    { content: 'Great work', anonymous: true, recipients: [{ type: 'MEMBER', id: memberId }] },
   );
   assert.deepEqual(
     api.feedbackSubmissionSchema.parse({
@@ -167,6 +163,10 @@ test('public recognition projections exclude account identity and support deep l
     content: record.content,
     authorName: null,
     recipient: record.recipient,
+    // Older answers without a list name their one recipient.
+    recipients: [record.recipient],
+    canAddRecipients: false,
+    canDelete: false,
     createdAt: record.createdAt,
   });
   assert.deepEqual(await api.getRecognition(recognitionId), page.items[0]);
@@ -191,10 +191,9 @@ test('anonymous submissions omit names and account identity; named submissions s
     await api.submitRecognition({
       content: 'Great work',
       anonymous: true,
-      recipientType: 'MEMBER',
-      recipientId: memberId,
+      recipients: [{ type: 'MEMBER', id: memberId }],
     }),
-    record,
+    { ...record, recipients: [record.recipient], canAddRecipients: false, canDelete: false },
   );
   await api.submitFeedback({
     content: 'A suggestion',
@@ -204,8 +203,7 @@ test('anonymous submissions omit names and account identity; named submissions s
   assert.deepEqual(calls[0], {
     content: 'Great work',
     anonymous: true,
-    recipientType: 'MEMBER',
-    recipientId: memberId,
+    recipients: [{ type: 'MEMBER', id: memberId }],
   });
   assert.deepEqual(calls[1], {
     content: 'A suggestion',
@@ -300,9 +298,10 @@ test('recognition lives in the member portal while protecting the staff inbox an
 test('portal page presents both submission paths and notification links open the recognition', () => {
   const html = render(RecognitionFeedback, null);
   assert.match(html, /Recognition &amp; feedback/);
+  // The forms open in modals from these buttons.
   assert.match(html, /Recognise someone/);
-  assert.match(html, /Share private feedback/);
-  assert.match(html, /Share anonymously/);
+  assert.match(html, /Share feedback/);
+  assert.doesNotMatch(html, /Share anonymously/);
   const target = renderToStaticMarkup(
     React.createElement(
       MemoryRouter,
@@ -313,4 +312,35 @@ test('portal page presents both submission paths and notification links open the
     ),
   );
   assert.match(target, new RegExp(`href="/portal/recognitions/${recognitionId}"`));
+});
+
+test('adding people or groups to a recognition, and deleting one', async () => {
+  const calls = [];
+  const record = {
+    id: recognitionId,
+    content: 'Thank you',
+    authorName: null,
+    recipient: { type: 'MEMBER', id: memberId, name: 'Alex Member and Welcome team' },
+    recipients: [
+      { type: 'MEMBER', id: memberId, name: 'Alex Member' },
+      { type: 'GROUP', id: groupId, name: 'Welcome team' },
+    ],
+    canAddRecipients: true,
+    canDelete: true,
+    createdAt: '2026-11-28T10:00:00.000Z',
+  };
+  globalThis.fetch = async (target, options) => {
+    calls.push({ target: String(target), method: options?.method, body: options?.body });
+    return options?.method === 'DELETE' ? response(null) : response(record, 201);
+  };
+  const updated = await api.addRecognitionRecipients(recognitionId, [
+    { type: 'GROUP', id: groupId },
+  ]);
+  assert.equal(updated.recipients.length, 2);
+  assert.equal(calls[0].target, `http://localhost:3000/recognitions/${recognitionId}/recipients`);
+  assert.deepEqual(JSON.parse(calls[0].body), { recipients: [{ type: 'GROUP', id: groupId }] });
+  await assert.rejects(api.addRecognitionRecipients(recognitionId, []));
+  await api.deleteRecognition(recognitionId);
+  assert.equal(calls.at(-1).method, 'DELETE');
+  assert.equal(calls.at(-1).target, `http://localhost:3000/recognitions/${recognitionId}`);
 });

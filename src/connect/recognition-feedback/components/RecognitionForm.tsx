@@ -1,17 +1,17 @@
+import { useState } from 'react';
 import { z } from 'zod';
 import {
+  MAX_RECOGNISED,
   RECIPIENT_TYPES,
   type Recognition,
   submitRecognition,
 } from '../../../common/recognition-feedback/api/recognition-feedback';
-import { useRecipientSearch } from '../useRecipientSearch';
-import { RecipientSearch } from './RecipientSearch';
+import { RecipientPicker } from './RecipientPicker';
 import { useProfileName } from '../../../common/recognition-feedback/useProfileName';
-import { useForm, useWatch } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { applyServerErrors, formErrorMessage } from '../../../common/auth/formErrors';
-import { recipientLabels } from '../format';
 import { FormError } from '../../../common/components/FormError';
 import { AuthorFields } from '../../../common/recognition-feedback/components/AuthorFields';
 
@@ -23,19 +23,30 @@ const recognitionFormSchema = z.object({
     .max(5000, 'Use 5,000 characters or fewer.'),
   anonymous: z.boolean(),
   authorName: z.string().trim().max(120, 'Use 120 characters or fewer.'),
-  recipientType: z.enum(RECIPIENT_TYPES),
-  recipientId: z.string().min(1, 'Choose who you are recognising.'),
+  recipients: z
+    .array(z.object({ type: z.enum(RECIPIENT_TYPES), id: z.string(), name: z.string() }))
+    .min(1, 'Choose who you are recognising.')
+    .max(MAX_RECOGNISED, `Choose up to ${MAX_RECOGNISED}.`),
 });
 
 export type RecognitionForm = z.infer<typeof recognitionFormSchema>;
 
-export function RecognitionForm({ onSubmitted }: { onSubmitted: (item: Recognition) => void }) {
+export const RECOGNITION_INTRO =
+  'Celebrate people, groups, departments or house fellowships for the difference they make. You can name several in one recognition.';
+
+/** `inModal` leaves the heading to the modal. */
+export function RecognitionForm({
+  onSubmitted,
+  inModal = false,
+}: {
+  onSubmitted: (item: Recognition) => void;
+  inModal?: boolean;
+}) {
   const profileName = useProfileName();
   const {
     register,
     handleSubmit,
     reset,
-    setValue,
     setError: setFieldError,
     control,
     formState: { errors, isSubmitting },
@@ -45,94 +56,71 @@ export function RecognitionForm({ onSubmitted }: { onSubmitted: (item: Recogniti
       content: '',
       anonymous: false,
       authorName: '',
-      recipientType: 'MEMBER',
-      recipientId: '',
+      recipients: [],
     },
   });
-  const recipientType = useWatch({ control, name: 'recipientType' });
   const anonymous = useWatch({ control, name: 'anonymous' });
-  const recipientId = useWatch({ control, name: 'recipientId' });
-  const recipientSearch = useRecipientSearch(recipientType, () =>
-    setValue('recipientId', '', { shouldValidate: false }),
-  );
+  const [pickerKey, setPickerKey] = useState(0);
 
   async function submit(values: RecognitionForm) {
     if (!values.anonymous && !profileName && !values.authorName) {
       setFieldError('authorName', { message: 'Add your name, or share anonymously.' });
       return;
     }
+    const recipients = values.recipients.map(({ type, id }) => ({ type, id }));
     try {
       const item = await submitRecognition(
         values.anonymous
-          ? {
-              content: values.content,
-              anonymous: true,
-              recipientType: values.recipientType,
-              recipientId: values.recipientId,
-            }
+          ? { content: values.content, anonymous: true, recipients }
           : {
               content: values.content,
               anonymous: false,
               ...(profileName ? {} : { authorName: values.authorName }),
-              recipientType: values.recipientType,
-              recipientId: values.recipientId,
+              recipients,
             },
       );
       onSubmitted(item);
-      reset({
-        content: '',
-        anonymous: false,
-        authorName: '',
-        recipientType: values.recipientType,
-        recipientId: '',
-      });
-      recipientSearch.reset();
+      reset({ content: '', anonymous: false, authorName: '', recipients: [] });
+      setPickerKey((key) => key + 1);
       toast.success('Your recognition has been shared.');
     } catch (failure) {
-      applyServerErrors(failure, ['content', 'authorName', 'recipientId'], setFieldError);
+      applyServerErrors(failure, ['content', 'authorName', 'recipients'], setFieldError);
       toast.error(
         formErrorMessage(failure, 'Your recognition could not be shared.', [
           'content',
           'authorName',
-          'recipientId',
+          'recipients',
         ]),
       );
     }
   }
 
   return (
-    <form className="recognition-form recognition-panel" onSubmit={handleSubmit(submit)} noValidate>
-      <div>
-        <h2>Recognise someone</h2>
-        <p>
-          Celebrate a person, group, department or house fellowship for the difference they make.
-        </p>
-      </div>
-      <fieldset className="recognition-type-picker">
-        <legend>Who are you recognising?</legend>
-        {RECIPIENT_TYPES.map((type) => (
-          <label key={type} className={recipientType === type ? 'is-selected' : undefined}>
-            <input
-              type="radio"
-              value={type}
-              {...register('recipientType')}
-              onInput={() => {
-                recipientSearch.setQuery('');
-                recipientSearch.clear();
-              }}
-            />
-            {recipientLabels[type].tab}
-          </label>
-        ))}
-      </fieldset>
-      <RecipientSearch
-        search={recipientSearch}
-        recipientType={recipientType}
-        recipientId={recipientId}
-        invalid={Boolean(errors.recipientId)}
-        onChoose={(id) => setValue('recipientId', id, { shouldValidate: true })}
+    <form
+      className={`recognition-form recognition-panel${inModal ? ' is-in-modal' : ''}`}
+      onSubmit={handleSubmit(submit)}
+      noValidate
+    >
+      {!inModal && (
+        <div>
+          <h2>Recognise someone</h2>
+          <p>{RECOGNITION_INTRO}</p>
+        </div>
+      )}
+      <Controller
+        control={control}
+        name="recipients"
+        render={({ field }) => (
+          <RecipientPicker
+            key={pickerKey}
+            chosen={field.value}
+            onChange={field.onChange}
+            invalid={Boolean(errors.recipients)}
+            errorId="recognition-recipient-error"
+          />
+        )}
       />
-      <FormError id="recognition-recipient-error" message={errors.recipientId?.message} />
+      <FormError id="recognition-recipient-error" message={errors.recipients?.message} />
       <label htmlFor="recognition-content">Your message</label>
       <textarea
         id="recognition-content"

@@ -21,7 +21,14 @@ const feedbackFormSchema = z.object({
 export type FeedbackForm = z.infer<typeof feedbackFormSchema>;
 
 /** Private feedback for the church team. Open to everyone; signed-in members don't need to give their name. */
-export function FeedbackForm() {
+export const FEEDBACK_INTRO =
+  'Tell the church team what’s working and what we could do better. Only authorised staff read it.';
+
+/** `inModal` leaves the heading to the modal; `onSubmitted` runs once it has been sent. */
+export function FeedbackForm({
+  inModal = false,
+  onSubmitted,
+}: { inModal?: boolean; onSubmitted?: () => void } = {}) {
   const profileName = useProfileName();
   const {
     register,
@@ -52,6 +59,7 @@ export function FeedbackForm() {
       );
       reset();
       toast.success('Thank you. Your feedback went privately to the church team.');
+      onSubmitted?.();
     } catch (failure) {
       applyServerErrors(failure, ['content', 'authorName'], setFieldError);
       toast.error(
@@ -61,14 +69,17 @@ export function FeedbackForm() {
   }
 
   return (
-    <form className="feedback-form recognition-panel" onSubmit={handleSubmit(submit)} noValidate>
-      <div>
-        <h2>Share private feedback</h2>
-        <p>
-          Tell the church team what&rsquo;s working and what we could do better. Only authorised
-          staff read it.
-        </p>
-      </div>
+    <form
+      className={`feedback-form recognition-panel${inModal ? ' is-in-modal' : ''}`}
+      onSubmit={handleSubmit(submit)}
+      noValidate
+    >
+      {!inModal && (
+        <div>
+          <h2>Share private feedback</h2>
+          <p>{FEEDBACK_INTRO}</p>
+        </div>
+      )}
       <label htmlFor="feedback-content">Your feedback</label>
       <textarea
         id="feedback-content"

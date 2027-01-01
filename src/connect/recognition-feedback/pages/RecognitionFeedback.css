@@ -14,11 +14,18 @@
 .portal-main .recognition-detail.section h1 {
   margin-top: 1rem;
 }
-.recognition-feedback-forms {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1.25rem, 3vw, 2.5rem);
-  align-items: start;
+/* Recognise someone and Share feedback open their forms in a modal. */
+.recognition-feedback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+/* In a modal, the form drops its card: the modal is the surface. */
+.recognition-panel.is-in-modal {
+  padding: 0;
+  border: 0;
+  background: none;
 }
 .recognition-panel {
   display: grid;
@@ -248,11 +255,6 @@
   gap: 0.75rem;
   margin-top: 1.25rem;
 }
-@media (max-width: 800px) {
-  .recognition-feedback-forms {
-    grid-template-columns: 1fr;
-  }
-}
 @media (max-width: 460px) {
   .recognition-search-row {
     align-items: stretch;
@@ -339,4 +341,91 @@
 .public-feedback {
   display: grid;
   max-width: 44rem;
+}
+
+/* Everyone chosen so far, across the tabs. */
+.recognition-chosen p {
+  margin: 0 0 0.5rem;
+  font-weight: 700;
+}
+.recognition-chosen-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.recognition-chosen-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-badge);
+  background: #fff;
+  color: #3c1076;
+  font-weight: 700;
+}
+.recognition-chosen-list button {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-badge);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.recognition-chosen-list button:hover {
+  background: #efe8f4;
+}
+.recognition-named {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+.recognition-recipient-results label:has(input:disabled) {
+  cursor: default;
+}
+/* Add people or groups, and Delete, under a recognition. */
+.recognition-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.recognition-actions .recognition-text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  text-decoration: none;
+}
+.recognition-actions .recognition-delete {
+  color: #a62232;
+}
+.recognition-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.recognition-confirm p {
+  flex-basis: 100%;
+  margin: 0;
+}
+.recognition-delete-confirm {
+  background: #a62232;
+}
+.recognition-delete-confirm:hover {
+  background: #861b28;
+}
+.recognition-add {
+  margin-top: 1.5rem;
 }

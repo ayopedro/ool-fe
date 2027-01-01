@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { PAGE_SIZE } from '../../components/pageSize';
-import { apiRequest } from '../../auth/api/auth';
 import { optionalAuthRequest } from '../../auth/session';
 
 const contentField = z
@@ -18,10 +17,19 @@ const recipientIdField = z.string().uuid('Choose a valid recipient.');
 export const RECIPIENT_TYPES = ['MEMBER', 'GROUP', 'DEPARTMENT', 'FELLOWSHIP'] as const;
 export type RecipientType = (typeof RECIPIENT_TYPES)[number];
 
+/** The most people and groups one recognition can name. */
+export const MAX_RECOGNISED = 20;
+
+const recipientRef = z.object({ type: z.enum(RECIPIENT_TYPES), id: recipientIdField });
+export type RecipientRef = z.infer<typeof recipientRef>;
+const recipientRefs = z
+  .array(recipientRef)
+  .min(1, 'Choose who you are recognising.')
+  .max(MAX_RECOGNISED, `Choose up to ${MAX_RECOGNISED}.`);
+
 const recognitionFields = {
   content: contentField,
-  recipientType: z.enum(RECIPIENT_TYPES),
-  recipientId: recipientIdField,
+  recipients: recipientRefs,
 };
 
 // Signed-in members are named from their profile, so a named submission may leave authorName out.
@@ -62,17 +70,32 @@ const recipientSchema = z
   }));
 export type RecognitionRecipient = z.infer<typeof recipientSchema>;
 
-const recognitionSchema = z.object({
+const namedRecipient = z.object({
+  type: z.enum(RECIPIENT_TYPES),
   id: z.string().uuid(),
-  content: z.string(),
-  authorName: z.string().nullable(),
-  recipient: z.object({
-    type: z.enum(RECIPIENT_TYPES),
-    id: z.string().uuid(),
-    name: z.string(),
-  }),
-  createdAt: z.string(),
+  name: z.string(),
 });
+export type NamedRecipient = z.infer<typeof namedRecipient>;
+
+const recognitionSchema = z
+  .object({
+    id: z.string().uuid(),
+    content: z.string(),
+    authorName: z.string().nullable(),
+    /** Everyone together: the first one's type and id, with all their names. */
+    recipient: namedRecipient,
+    recipients: z.array(namedRecipient).optional(),
+    /** For whoever gave it, and feed moderators. */
+    canAddRecipients: z.boolean().optional(),
+    canDelete: z.boolean().optional(),
+    createdAt: z.string(),
+  })
+  .transform((item) => ({
+    ...item,
+    recipients: item.recipients?.length ? item.recipients : [item.recipient],
+    canAddRecipients: item.canAddRecipients ?? false,
+    canDelete: item.canDelete ?? false,
+  }));
 export type Recognition = z.infer<typeof recognitionSchema>;
 export type RecognitionPage = z.infer<ReturnType<typeof pageSchema<typeof recognitionSchema>>>;
 
@@ -103,14 +126,25 @@ export async function searchRecognitionRecipients(
   return pageSchema(recipientSchema).parse(result);
 }
 
-export async function getRecognitions(offset = 0, signal?: AbortSignal): Promise<RecognitionPage> {
+// Signed in, these say which recognitions you can add people to.
+export async function getRecognitions(offset = 0): Promise<RecognitionPage> {
   const params = new URLSearchParams({ offset: String(offset), limit: String(PAGE_SIZE) });
-  const result = await apiRequest<unknown>(`recognitions?${params}`, { signal });
+  const result = await optionalAuthRequest<unknown>(`recognitions?${params}`);
   return pageSchema(recognitionSchema).parse(result);
 }
 
-export async function getRecognition(id: string, signal?: AbortSignal): Promise<Recognition> {
-  const result = await apiRequest<unknown>(`recognitions/${encodeURIComponent(id)}`, { signal });
+export async function getRecognition(id: string): Promise<Recognition> {
+  const result = await optionalAuthRequest<unknown>(`recognitions/${encodeURIComponent(id)}`);
+  return recognitionSchema.parse(result);
+}
+
+/** Names more people or groups. Ones already named are skipped. */
+export async function addRecognitionRecipients(id: string, recipients: RecipientRef[]) {
+  const result = await optionalAuthRequest<unknown>(
+    `recognitions/${encodeURIComponent(id)}/recipients`,
+    'POST',
+    { recipients: recipientRefs.parse(recipients) },
+  );
   return recognitionSchema.parse(result);
 }
 
@@ -118,6 +152,11 @@ export async function submitRecognition(values: z.input<typeof recognitionSubmis
   const submission = recognitionSubmissionSchema.parse(values);
   const result = await optionalAuthRequest<unknown>('recognitions', 'POST', submission);
   return recognitionSchema.parse(result);
+}
+
+/** For whoever gave it, and feed moderators. */
+export async function deleteRecognition(id: string) {
+  await optionalAuthRequest<unknown>(`recognitions/${encodeURIComponent(id)}`, 'DELETE');
 }
 
 export async function submitFeedback(values: z.input<typeof feedbackSubmissionSchema>) {
