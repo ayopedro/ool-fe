@@ -1,5 +1,6 @@
 import {
   type RecognitionPage,
+  type RecognitionView,
   getRecognitions,
 } from '../../../common/recognition-feedback/api/recognition-feedback';
 import { useState } from 'react';
@@ -7,9 +8,11 @@ import { errorMessage } from '../../../common/lib/errors';
 
 export function RecognitionPagination({
   offset,
+  view = 'all',
   onLoaded,
 }: {
   offset: number;
+  view?: RecognitionView;
   onLoaded: (page: RecognitionPage) => void;
 }) {
   const [loading, setLoading] = useState(false);
@@ -19,7 +22,7 @@ export function RecognitionPagination({
     setLoading(true);
     setError(null);
     try {
-      onLoaded(await getRecognitions(offset));
+      onLoaded(await getRecognitions(offset, view));
     } catch (failure) {
       setError(errorMessage(failure, 'More recognitions could not be loaded.'));
     } finally {

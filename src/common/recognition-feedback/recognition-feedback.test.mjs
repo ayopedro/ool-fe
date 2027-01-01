@@ -155,7 +155,9 @@ test('public recognition projections exclude account identity and support deep l
   };
   globalThis.fetch = async (target) => {
     calls.push(String(target));
-    return response(calls.length === 1 ? { items: [record], nextOffset: null } : record);
+    return response(
+      String(target).includes('/recognitions?') ? { items: [record], nextOffset: null } : record,
+    );
   };
   const page = await api.getRecognitions();
   assert.deepEqual(page.items[0], {
@@ -172,6 +174,8 @@ test('public recognition projections exclude account identity and support deep l
   });
   assert.deepEqual(await api.getRecognition(recognitionId), page.items[0]);
   assert.equal(calls[0], 'http://localhost:3000/recognitions?offset=0&limit=25');
+  await api.getRecognitions(25, 'received');
+  assert.equal(calls[2], 'http://localhost:3000/recognitions?offset=25&limit=25&view=received');
   assert.equal(calls[1], `http://localhost:3000/recognitions/${recognitionId}`);
 });
 
@@ -308,6 +312,9 @@ test('portal page presents both submission paths and notification links open the
   // The forms open in modals from these buttons.
   assert.match(html, /Recognise someone/);
   assert.match(html, /Share feedback/);
+  assert.match(html, /role="tablist"/);
+  assert.match(html, />Given</);
+  assert.match(html, />Received</);
   assert.doesNotMatch(html, /Share anonymously/);
   const target = renderToStaticMarkup(
     React.createElement(

@@ -130,8 +130,15 @@ export async function searchRecognitionRecipients(
 }
 
 // Signed in, these say which recognitions you can add people to.
-export async function getRecognitions(offset = 0): Promise<RecognitionPage> {
+/** given: ones you wrote. received: ones naming you, or a group you belong to. */
+export type RecognitionView = 'all' | 'given' | 'received';
+
+export async function getRecognitions(
+  offset = 0,
+  view: RecognitionView = 'all',
+): Promise<RecognitionPage> {
   const params = new URLSearchParams({ offset: String(offset), limit: String(PAGE_SIZE) });
+  if (view !== 'all') params.set('view', view);
   const result = await optionalAuthRequest<unknown>(`recognitions?${params}`);
   return pageSchema(recognitionSchema).parse(result);
 }

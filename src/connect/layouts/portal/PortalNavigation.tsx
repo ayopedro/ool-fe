@@ -19,7 +19,6 @@ import {
   LockKeyhole,
   MessageCircleQuestion,
   MessageSquareHeart,
-  Newspaper,
   PartyPopper,
   UsersRound,
 } from 'lucide-react';
@@ -137,14 +136,6 @@ export function PortalNavigation({ open, folded = false, onNavigate }: Props) {
             <HandCoins size={20} aria-hidden="true" />
             <span className="member-nav-label">Help Bank</span>
           </NavLink>
-          <Link
-            title={folded ? 'Sunday bulletins' : undefined}
-            to="/bulletins"
-            onClick={onNavigate}
-          >
-            <Newspaper size={20} aria-hidden="true" />
-            <span className="member-nav-label">Sunday bulletins</span>
-          </Link>
           <p>Account</p>
           <NavLink
             title={folded ? 'Notifications' : undefined}
