@@ -1,5 +1,6 @@
 import { toast } from 'sonner';
 import { Loading } from '../../../common/components/Loading';
+import { Switch } from '../../../common/components/Switch';
 import { errorMessage } from '../../../common/lib/errors';
 import { useMuteNotifications } from '../mutations';
 import { useNotificationFellowships, useNotificationPreferences } from '../queries';
@@ -43,7 +44,8 @@ export function NotificationPreferences() {
       <EmailPreferences />
       <h3>In Oasis Connect</h3>
       <p>
-        Mute future notifications by type or fellowship. Notifications you already have stay put.
+        Choose what you’re notified about, by type or fellowship. Notifications you already have
+        stay put.
       </p>
       {preferencesError && (
         <ErrorState
@@ -57,26 +59,31 @@ export function NotificationPreferences() {
       {!preferences && !preferencesError && <Loading>Loading preferences…</Loading>}
       {preferences && (
         <>
+          <div className="notifications-options">
+            <Switch
+              strong
+              label="Notifications"
+              hint={
+                preferences.notificationsOn
+                  ? 'Choose what you’re notified about below.'
+                  : 'Off: you get no notifications. Your choices below are kept.'
+              }
+              checked={preferences.notificationsOn}
+              disabled={busy}
+              onChange={(on) => change({ kind: 'all', on })}
+            />
+          </div>
           <h3>By type</h3>
           <div className="notifications-options">
             {notificationTypeOptions.map(({ type, label, description }) => (
-              <label className="notifications-option" key={type}>
-                <span>
-                  <strong>{label}</strong>
-                  <small>{description}</small>
-                </span>
-                <span className="notifications-checkbox">
-                  <input
-                    type="checkbox"
-                    checked={preferences.mutedTypes.includes(type)}
-                    disabled={busy}
-                    onChange={(event) =>
-                      change({ kind: 'type', type, muted: event.target.checked })
-                    }
-                  />{' '}
-                  Muted
-                </span>
-              </label>
+              <Switch
+                key={type}
+                label={label}
+                hint={description}
+                checked={!preferences.mutedTypes.includes(type)}
+                disabled={busy || !preferences.notificationsOn}
+                onChange={(on) => change({ kind: 'type', type, muted: !on })}
+              />
             ))}
           </div>
           <h3>By fellowship</h3>
@@ -91,26 +98,13 @@ export function NotificationPreferences() {
           ) : (
             <div className="notifications-options">
               {fellowships.map((fellowship) => (
-                <label className="notifications-option" key={fellowship.id}>
-                  <span>
-                    <strong>{fellowship.name}</strong>
-                  </span>
-                  <span className="notifications-checkbox">
-                    <input
-                      type="checkbox"
-                      checked={preferences.mutedFellowshipIds.includes(fellowship.id)}
-                      disabled={busy}
-                      onChange={(event) =>
-                        change({
-                          kind: 'fellowship',
-                          id: fellowship.id,
-                          muted: event.target.checked,
-                        })
-                      }
-                    />{' '}
-                    Muted
-                  </span>
-                </label>
+                <Switch
+                  key={fellowship.id}
+                  label={fellowship.name}
+                  checked={!preferences.mutedFellowshipIds.includes(fellowship.id)}
+                  disabled={busy || !preferences.notificationsOn}
+                  onChange={(on) => change({ kind: 'fellowship', id: fellowship.id, muted: !on })}
+                />
               ))}
             </div>
           )}

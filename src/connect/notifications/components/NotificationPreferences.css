@@ -34,33 +34,6 @@
 .notifications-options {
   border-top: 1px solid var(--line);
 }
-.notifications-option {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid var(--line);
-  font-size: var(--text-small);
-}
-.notifications-option strong,
-.notifications-option small {
-  display: block;
-}
-.notifications-option small {
-  margin-top: 0.2rem;
-  color: #60516d;
-  line-height: 1.4;
-}
-.notifications-checkbox {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  white-space: nowrap;
-  color: #4c3e5d;
-}
-.notifications-checkbox input {
-  width: 1rem;
-  height: 1rem;
-  accent-color: #3c1076;
+.notifications-options + h3 {
+  margin-top: 1.5rem;
 }
