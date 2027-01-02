@@ -69,6 +69,11 @@ export const getInvolved = [
     description: 'Let us welcome you properly',
   },
   {
+    to: '/connect',
+    label: 'Oasis Connect',
+    description: 'Our members’ space and app',
+  },
+  {
     to: '/fellowships',
     label: 'House fellowships',
     description: 'Find a local gathering',
@@ -156,6 +161,7 @@ export const footerSections = [
       { to: '/fellowships', label: 'House fellowships' },
       { to: '/departments', label: 'Departments' },
       { to: '/events', label: 'Events' },
+      { to: '/connect', label: 'Oasis Connect' },
       { to: '/give', label: 'Give' },
     ],
   },

@@ -9,6 +9,7 @@ const SITEMAP_PATHS = [
   '/about',
   '/visit',
   '/new',
+  '/connect',
   '/live',
   '/events',
   '/calendar',
