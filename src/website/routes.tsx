@@ -5,6 +5,7 @@ import { AskQuestion } from '../common/questions/pages/AskQuestion';
 import { Bulletins } from './bulletins/pages/Bulletins';
 import { Calendar } from '../common/calendar/pages/Calendar';
 import { Care } from './pages/Care';
+import { Connect } from './connect/Connect';
 import { Counselling } from './counselling/pages/Counselling';
 import { Csr } from './pages/Csr';
 import { DevotionalDay } from './devotionals/pages/DevotionalDay';
@@ -82,6 +83,7 @@ export function siteRoutes() {
       <Route path="pastors" element={<Pastors />} />
       <Route path="prayer" element={<PrayerRequest />} />
       <Route path="new" element={<NewHere />} />
+      <Route path="connect" element={<Connect />} />
       <Route path="csr" element={<Csr />} />
       <Route path="feedback" element={<PublicFeedback />} />
       <Route path="help-bank" element={<HelpBank />} />

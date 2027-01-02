@@ -1,0 +1,191 @@
+.connect-hero .connect-actions {
+  margin-top: 1.5rem;
+}
+.connect-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.connect-app-note {
+  margin-top: 1rem;
+  color: #554665;
+  font-size: var(--text-small);
+}
+
+/* Each screenshot in a phone-shaped frame beside what it shows; alternating sides on wide screens. */
+.connect-showcase {
+  display: grid;
+  gap: clamp(3rem, 8vw, 6rem);
+}
+.connect-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+  gap: clamp(1.5rem, 6vw, 5rem);
+  align-items: center;
+}
+.connect-feature:nth-child(even) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+}
+.connect-feature:nth-child(even) .connect-phone {
+  order: 2;
+}
+.connect-feature h2 {
+  margin: 0;
+  font-size: var(--text-heading);
+  text-wrap: balance;
+}
+.connect-feature p {
+  max-width: 34rem;
+  margin-top: 1rem;
+  color: #4c3e5d;
+  font-size: var(--text-title);
+  text-wrap: pretty;
+}
+.connect-phone {
+  margin: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-panel);
+  background: #fff;
+  box-shadow: var(--shadow-lg);
+}
+.connect-phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-card);
+}
+@media (max-width: 720px) {
+  .connect-feature,
+  .connect-feature:nth-child(even) {
+    grid-template-columns: 1fr;
+  }
+  .connect-feature:nth-child(even) .connect-phone {
+    order: 0;
+  }
+  .connect-phone {
+    width: min(100%, 18rem);
+    margin-inline: auto;
+  }
+}
+
+.connect-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+.connect-card {
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: #fff;
+}
+.connect-card-icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-card);
+  background: #ede4f2;
+  color: #3c1076;
+}
+.connect-card h3 {
+  margin: 1rem 0 0;
+}
+.connect-card p {
+  margin: 0.5rem 0 0;
+  color: #4c3e5d;
+}
+
+.connect-privacy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: clamp(1.5rem, 5vw, 4rem);
+  align-items: start;
+}
+.connect-privacy > div p {
+  color: #4c3e5d;
+  font-size: var(--text-title);
+}
+.connect-privacy ul {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.connect-privacy li {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.connect-privacy li svg {
+  flex: none;
+  color: #3c1076;
+}
+@media (max-width: 720px) {
+  .connect-privacy {
+    grid-template-columns: 1fr;
+  }
+}
+
+.connect-faq-list {
+  display: grid;
+  max-width: 48rem;
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+.connect-faq-list details {
+  border-bottom: 1px solid var(--line);
+}
+.connect-faq-list summary {
+  min-height: 2.75rem;
+  padding: 1rem 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+.connect-faq-list details p {
+  margin: 0 0 1.25rem;
+  color: #4c3e5d;
+}
+.connect-faq-more {
+  margin-top: 1.5rem;
+  color: #4c3e5d;
+}
+
+.connect-join {
+  padding: clamp(2rem, 5vw, 3.5rem);
+  border-radius: var(--radius-panel);
+  background: #21123f;
+  color: #fff;
+  text-align: center;
+}
+.connect-join h2 {
+  margin: 0;
+  color: #fff;
+}
+.connect-join p {
+  margin: 0.75rem 0 1.5rem;
+  color: #e6dcf5;
+}
+.connect-join .connect-actions {
+  justify-content: center;
+}
+.connect-btn-light {
+  border-color: #fff;
+  background: #fff;
+  color: #21123f;
+}
+.connect-btn-light:hover {
+  background: #e6dcf5;
+}
+.connect-btn-outline {
+  border-color: currentColor;
+  color: #fff;
+}
+.connect-btn-outline:hover {
+  background: #ffffff1f;
+}

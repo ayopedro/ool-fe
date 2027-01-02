@@ -1,7 +1,7 @@
 import { useContext, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Coffee, HeartHandshake, Users } from 'lucide-react';
+import { CheckCircle2, Coffee, HeartHandshake, Smartphone, Users } from 'lucide-react';
 import { AuthContext } from '../../common/auth/useAuth';
 import { submitNewcomer } from '../../common/newcomers/api/newcomers';
 import type { NewcomerDetails } from '../../common/newcomers/api/newcomers';
@@ -95,6 +95,18 @@ export function NewHere() {
               <div>
                 <strong>Prayer and care</strong>Share anything you&rsquo;d like us to pray about. It
                 stays with our pastoral team.
+              </div>
+            </li>
+            <li>
+              <span aria-hidden="true">
+                <Smartphone size={20} />
+              </span>
+              <div>
+                <strong>Stay connected</strong>Join{' '}
+                <Link className="link" to="/connect">
+                  Oasis Connect
+                </Link>
+                , our members&rsquo; space, to keep up with church life through the week.
               </div>
             </li>
           </ul>

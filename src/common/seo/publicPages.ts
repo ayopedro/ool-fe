@@ -57,6 +57,10 @@ export const publicPages: Record<string, [string, string]> = {
     'I’m new here',
     'New to Oasis of Life? Tell us a little about yourself and our welcome team will help you settle in.',
   ],
+  '/connect': [
+    'Oasis Connect',
+    'Oasis Connect is the members’ space for RCCG Oasis of Life Southampton: announcements, house fellowships, departments, events, the Bible and more. Free for everyone who worships with us.',
+  ],
   '/calendar': [
     'Church calendar',
     'Services, events and community outreach at Oasis of Life, Southampton. Subscribe to add them to your own calendar.',
