@@ -9,13 +9,11 @@ export function ChildList({
   error,
   reload,
   empty,
-  canEdit,
 }: {
   items: Child[] | null;
   error: string | null;
   reload: () => void;
   empty: string;
-  canEdit: boolean;
 }) {
   if (error) return <ErrorState onRetry={reload}>{error}</ErrorState>;
   if (!items) return <Loading>Loading children…</Loading>;
@@ -23,7 +21,7 @@ export function ChildList({
   return (
     <ul className="child-list">
       {items.map((child) => (
-        <AdminChildCard key={child.id} child={child} canEdit={canEdit} />
+        <AdminChildCard key={child.id} child={child} />
       ))}
     </ul>
   );

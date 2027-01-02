@@ -1,6 +1,4 @@
 import { useState } from 'react';
-import { useAuth } from '../../../common/auth/useAuth';
-import { hasAdminScope } from '../../../common/auth/permissions';
 import { useAdminChildren, useChildBirthdays } from '../../../common/children/queries';
 import { Pagination } from '../../../common/components/Pagination';
 import { AdminPageHeader } from '../../layouts/AdminPageHeader';
@@ -15,9 +13,7 @@ const BIRTHDAY_DAYS = 30;
 
 /** Children parents have added, for admins with "View children". */
 export function AdminChildren() {
-  const { user } = useAuth();
-  const canEdit = hasAdminScope(user, 'children:edit');
-  const [view, setView] = useState<'birthdays' | 'all'>('birthdays');
+  const [view, setView] = useState<'birthdays' | 'all'>('all');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const params = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) });
@@ -30,18 +26,18 @@ export function AdminChildren() {
       <AdminPageHeader
         eyebrow="Members"
         title="Children"
-        description="Children parents have added to their profiles. Only parents and admins with this permission can see them."
+        description="Children parents have added to their profiles. Only parents and admins with this permission can see them, and only parents can change or remove them."
       />
       <div className="directory-filters" role="group" aria-label="Which children">
+        <button type="button" aria-pressed={view === 'all'} onClick={() => setView('all')}>
+          All children{all.data ? ` (${all.data.total})` : ''}
+        </button>
         <button
           type="button"
           aria-pressed={view === 'birthdays'}
           onClick={() => setView('birthdays')}
         >
           Birthdays in the next {BIRTHDAY_DAYS} days
-        </button>
-        <button type="button" aria-pressed={view === 'all'} onClick={() => setView('all')}>
-          All children{all.data ? ` (${all.data.total})` : ''}
         </button>
       </div>
       {view === 'birthdays' ? (
@@ -50,7 +46,6 @@ export function AdminChildren() {
           error={birthdays.error}
           reload={birthdays.reload}
           empty={`No birthdays in the next ${BIRTHDAY_DAYS} days.`}
-          canEdit={canEdit}
         />
       ) : (
         <>
@@ -65,7 +60,6 @@ export function AdminChildren() {
             error={all.error}
             reload={all.reload}
             empty={search ? `No children match “${search}”.` : 'No children have been added yet.'}
-            canEdit={canEdit}
           />
           {all.data && all.data.totalPages > 1 && (
             <Pagination
