@@ -20,6 +20,7 @@ const fields: (keyof ChildForm)[] = [
   'birthMonth',
   'birthDay',
   'ageBand',
+  'gender',
   'birthdayShared',
 ];
 
@@ -110,6 +111,19 @@ export function ChildEditor({
             ))}
           </select>
           <FormError id={`child-${id}-age-error`} message={errors.ageBand?.message} />
+        </label>
+        <label>
+          Boy or girl
+          <select
+            {...register('gender')}
+            aria-invalid={Boolean(errors.gender)}
+            aria-describedby={errors.gender ? `child-${id}-gender-error` : undefined}
+          >
+            <option value="">Choose</option>
+            <option value="MALE">Boy</option>
+            <option value="FEMALE">Girl</option>
+          </select>
+          <FormError id={`child-${id}-gender-error`} message={errors.gender?.message} />
         </label>
       </div>
       {(canShare || child?.birthdayShared) && (

@@ -18,10 +18,11 @@ export function birthdayCountdown({ daysAway }: { daysAway: number }) {
   return `In ${daysAway} days`;
 }
 
-/** "5 to 10 · 14 May · In 8 days". */
+/** "Girl · 5 to 10 · 14 May · In 8 days". */
 export function childSummary(child: Child) {
   const age = child.ageBand ? childAgeLabel(child.ageBand) : child.grownUp ? '18 or over' : null;
   return [
+    { MALE: 'Boy', FEMALE: 'Girl', UNSPECIFIED: null }[child.gender],
     age,
     birthdayLabel(child.birthday),
     child.nextBirthday && birthdayCountdown(child.nextBirthday),

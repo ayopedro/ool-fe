@@ -11,6 +11,8 @@ export type Child = {
   birthday: string | null;
   /** Their age range now; null once they're past 15–17. */
   ageBand: ChildAgeBand | null;
+  /** UNSPECIFIED for children added before it was asked. */
+  gender: 'MALE' | 'FEMALE' | 'UNSPECIFIED';
   /** In the 15–17 range with no account yet: a guardian can invite them. */
   canHaveAccount: boolean;
   /**

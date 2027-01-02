@@ -14,6 +14,7 @@ export const childSchema = z
     birthMonth: z.string(),
     birthDay: z.string(),
     ageBand: z.union([z.enum(bandValues), z.literal('')]),
+    gender: z.enum(['MALE', 'FEMALE', '']),
     birthdayShared: z.boolean(),
     /** For a new child: add your spouse as their other parent too. */
     withSpouse: z.boolean(),
@@ -31,6 +32,8 @@ export const childSchema = z
       });
     if (!values.ageBand)
       context.addIssue({ code: 'custom', message: 'Choose their age.', path: ['ageBand'] });
+    if (!values.gender)
+      context.addIssue({ code: 'custom', message: 'Choose boy or girl.', path: ['gender'] });
   });
 
 export type ChildForm = z.infer<typeof childSchema>;
@@ -40,6 +43,7 @@ export type ChildValues = {
   lastName: string;
   birthday: string;
   ageBand: ChildAgeBand;
+  gender: 'MALE' | 'FEMALE';
   birthdayShared: boolean;
   withSpouse?: boolean;
 };
@@ -51,6 +55,7 @@ export function childValues(values: ChildForm) {
     lastName: values.lastName.trim(),
     birthday: joinBirthday(values.birthMonth, values.birthDay) as string,
     ageBand: values.ageBand as ChildAgeBand,
+    gender: values.gender as 'MALE' | 'FEMALE',
     birthdayShared: values.birthdayShared,
   };
 }
@@ -62,6 +67,7 @@ export function childToForm(child: Child | null, lastName = ''): ChildForm {
         lastName: child.lastName,
         ...splitBirthday(child.birthday),
         ageBand: child.ageBand ?? '',
+        gender: child.gender === 'UNSPECIFIED' ? '' : child.gender,
         birthdayShared: child.birthdayShared,
         withSpouse: false,
       }
@@ -71,6 +77,7 @@ export function childToForm(child: Child | null, lastName = ''): ChildForm {
         birthMonth: '',
         birthDay: '',
         ageBand: '',
+        gender: '',
         birthdayShared: false,
         withSpouse: true,
       };
