@@ -45,6 +45,7 @@ export function ChildInviter({
       <label>
         Their email address
         <input
+          placeholder="name@example.com"
           {...form.register('email')}
           type="email"
           autoComplete="off"

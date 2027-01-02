@@ -36,6 +36,7 @@ export function CredentialField({
     <label>
       {label}
       <input
+        placeholder={saved[name] ? 'Leave blank to keep the saved one' : noun}
         {...form.register(name)}
         type="password"
         autoComplete="new-password"

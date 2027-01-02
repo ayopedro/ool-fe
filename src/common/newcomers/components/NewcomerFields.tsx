@@ -44,6 +44,7 @@ export function NewcomerFields({
         <label>
           Email
           <input
+            placeholder="you@example.com"
             type="email"
             value={value.email ?? ''}
             onChange={(event) => set('email', event.target.value)}
@@ -54,6 +55,7 @@ export function NewcomerFields({
         <label>
           Phone
           <input
+            placeholder="e.g. 07700 900123"
             type="tel"
             value={value.phone ?? ''}
             onChange={(event) => set('phone', event.target.value)}
@@ -138,6 +140,7 @@ export function NewcomerFields({
         {team ? 'Prayer request' : 'How can we pray for you?'}{' '}
         <span className="newcomer-optional">Optional</span>
         <textarea
+          placeholder="Anything you’d like us to pray about"
           rows={3}
           value={value.prayerRequest ?? ''}
           onChange={(event) => set('prayerRequest', event.target.value)}
@@ -148,6 +151,7 @@ export function NewcomerFields({
         {team ? 'Anything else' : 'Anything else you’d like us to know?'}{' '}
         <span className="newcomer-optional">Optional</span>
         <textarea
+          placeholder="Anything else you’d like us to know"
           rows={2}
           value={value.message ?? ''}
           onChange={(event) => set('message', event.target.value)}

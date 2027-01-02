@@ -94,6 +94,7 @@ export function PrayerForm({
               Name <span className="prayer-optional">Optional</span>
             </span>
             <input
+              placeholder="e.g. Mary Hart"
               value={name}
               onChange={(event) => setName(event.target.value)}
               maxLength={120}
@@ -105,6 +106,7 @@ export function PrayerForm({
               Email <span className="prayer-optional">Optional</span>
             </span>
             <input
+              placeholder="you@example.com"
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}

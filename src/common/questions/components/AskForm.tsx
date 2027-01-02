@@ -123,6 +123,7 @@ export function AskForm({ signedIn, onSent }: { signedIn: boolean; onSent: () =>
           <label className="ask-field">
             Your name <span className="ask-optional">Optional</span>
             <input
+              placeholder="e.g. Mary Hart"
               value={name}
               maxLength={120}
               autoComplete="name"
@@ -132,6 +133,7 @@ export function AskForm({ signedIn, onSent }: { signedIn: boolean; onSent: () =>
           <label className="ask-field">
             Email for a reply <span className="ask-optional">Optional</span>
             <input
+              placeholder="you@example.com"
               type="email"
               value={email}
               maxLength={254}

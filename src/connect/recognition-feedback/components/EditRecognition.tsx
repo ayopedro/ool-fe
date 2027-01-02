@@ -88,6 +88,7 @@ function EditForm({
     <form className="recognition-panel is-in-modal" onSubmit={save} noValidate>
       <label htmlFor="recognition-edit-content">Message</label>
       <textarea
+        placeholder="Write your message of thanks"
         id="recognition-edit-content"
         rows={5}
         maxLength={5000}

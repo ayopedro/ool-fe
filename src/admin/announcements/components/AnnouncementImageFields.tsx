@@ -58,6 +58,7 @@ export function AnnouncementImageFields({
         <label>
           Image description (optional)
           <input
+            placeholder="e.g. Members singing together at the Sunday service"
             {...register('imageAlt')}
             aria-invalid={Boolean(errors.imageAlt)}
             aria-describedby={errors.imageAlt ? 'announcement-alt-error' : undefined}

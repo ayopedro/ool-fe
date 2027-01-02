@@ -50,6 +50,7 @@ export function TeamEventForm({ team }: { team: TeamEvents }) {
       <label className="is-wide">
         Details <span className="dept-events-optional">Optional</span>
         <textarea
+          placeholder="e.g. Arrive 30 minutes early for a sound check"
           rows={2}
           value={form.description}
           onChange={(event) => setForm({ ...form, description: event.target.value })}

@@ -21,6 +21,7 @@ export function GivingAccountFields({ account, onChange }: Props) {
         <label>
           Account name
           <input
+            placeholder="e.g. RCCG Oasis of Life"
             value={account.accountName}
             onChange={(event) => onChange({ accountName: event.target.value })}
             maxLength={120}
@@ -32,6 +33,7 @@ export function GivingAccountFields({ account, onChange }: Props) {
         <label>
           Bank
           <input
+            placeholder="e.g. Barclays"
             value={account.bank ?? ''}
             onChange={(event) => onChange({ bank: optionalText(event.target.value) })}
             maxLength={80}
@@ -50,6 +52,7 @@ export function GivingAccountFields({ account, onChange }: Props) {
         <label>
           Account number
           <input
+            placeholder="e.g. 12345678"
             value={account.accountNumber ?? ''}
             onChange={(event) => onChange({ accountNumber: optionalText(event.target.value) })}
             maxLength={34}

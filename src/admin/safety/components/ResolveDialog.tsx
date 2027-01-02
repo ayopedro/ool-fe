@@ -103,6 +103,7 @@ export function ResolveDialog({
       <label className="report-note">
         Note for the record <span className="prayer-optional">Optional</span>
         <textarea
+          placeholder="e.g. Removed the post and spoke to the member"
           rows={3}
           maxLength={1000}
           value={note}

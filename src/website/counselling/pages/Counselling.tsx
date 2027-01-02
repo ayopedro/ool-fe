@@ -100,6 +100,7 @@ export function Counselling() {
             <label>
               Email address
               <input
+                placeholder="you@example.com"
                 {...register('email')}
                 type="email"
                 autoComplete="email"
@@ -113,6 +114,7 @@ export function Counselling() {
             <label>
               Name (optional)
               <input
+                placeholder="e.g. Mary Hart"
                 {...register('name')}
                 autoComplete="name"
                 maxLength={120}
@@ -124,6 +126,7 @@ export function Counselling() {
             <label>
               Anything you would like us to know?
               <textarea
+                placeholder="What would you like support with? Share only what you’re comfortable with."
                 {...register('message')}
                 rows={5}
                 maxLength={2000}

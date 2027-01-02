@@ -70,6 +70,7 @@ export function Newsletter() {
           <label>
             Email address
             <input
+              placeholder="you@example.com"
               {...register('email')}
               aria-invalid={Boolean(errors.email)}
               aria-describedby={errors.email ? 'newsletter-email-error' : undefined}

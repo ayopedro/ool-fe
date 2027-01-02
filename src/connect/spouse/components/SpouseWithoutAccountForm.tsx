@@ -66,6 +66,7 @@ export function SpouseWithoutAccountForm({
         <label>
           First name
           <input
+            placeholder="e.g. John"
             {...form.register('firstName')}
             autoComplete="off"
             aria-invalid={Boolean(errors.firstName)}
@@ -76,6 +77,7 @@ export function SpouseWithoutAccountForm({
         <label>
           Last name
           <input
+            placeholder="e.g. Hart"
             {...form.register('lastName')}
             autoComplete="off"
             aria-invalid={Boolean(errors.lastName)}
@@ -86,6 +88,7 @@ export function SpouseWithoutAccountForm({
         <label>
           Their email (optional)
           <input
+            placeholder="name@example.com"
             {...form.register('email')}
             type="email"
             autoComplete="off"

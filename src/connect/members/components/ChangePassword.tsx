@@ -59,6 +59,7 @@ export function ChangePassword() {
         <label>
           Current password
           <input
+            placeholder="Your current password"
             type="password"
             autoComplete="current-password"
             required
@@ -70,6 +71,7 @@ export function ChangePassword() {
         <label>
           New password
           <input
+            placeholder="At least 8 characters, with a letter and a number"
             type="password"
             autoComplete="new-password"
             required
@@ -83,6 +85,7 @@ export function ChangePassword() {
         <label>
           Confirm new password
           <input
+            placeholder="Type it again"
             type="password"
             autoComplete="new-password"
             required

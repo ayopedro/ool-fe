@@ -47,6 +47,7 @@ export function PersonalDetailsFields({
         <label>
           First name
           <input
+            placeholder="e.g. Mary"
             {...register('firstName')}
             aria-invalid={Boolean(errors.firstName)}
             aria-describedby={errors.firstName ? 'profile-first-name-error' : undefined}
@@ -59,6 +60,7 @@ export function PersonalDetailsFields({
         <label>
           Last name
           <input
+            placeholder="e.g. Hart"
             {...register('lastName')}
             aria-invalid={Boolean(errors.lastName)}
             aria-describedby={errors.lastName ? 'profile-last-name-error' : undefined}
@@ -75,6 +77,7 @@ export function PersonalDetailsFields({
         <label>
           Phone number (optional)
           <input
+            placeholder="e.g. 07700 900123"
             {...register('phone')}
             aria-invalid={Boolean(errors.phone)}
             aria-describedby={
@@ -132,6 +135,7 @@ export function PersonalDetailsFields({
       <label className="profile-bio">
         Bio (optional)
         <textarea
+          placeholder="A little about you, e.g. where you serve in church"
           {...register('bio')}
           rows={3}
           maxLength={300}

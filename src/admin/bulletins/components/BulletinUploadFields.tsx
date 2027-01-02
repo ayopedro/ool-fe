@@ -17,6 +17,7 @@ export function BulletinUploadFields({ manager }: { manager: BulletinManagerStat
       />
       <label htmlFor="bulletin-title">Bulletin title</label>
       <input
+        placeholder="e.g. Sunday bulletin, 5 January"
         id="bulletin-title"
         type="text"
         value={title}

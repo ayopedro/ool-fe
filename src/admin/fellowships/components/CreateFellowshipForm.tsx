@@ -52,6 +52,7 @@ export function CreateFellowshipForm({
       <label>
         About this fellowship
         <textarea
+          placeholder="e.g. A friendly group meeting midweek for Bible study and prayer"
           {...register('description')}
           aria-invalid={Boolean(errors.description)}
           aria-describedby={errors.description ? 'fellowship-description-error' : undefined}

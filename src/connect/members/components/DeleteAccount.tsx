@@ -36,6 +36,7 @@ export function DeleteAccount() {
       <label>
         Password <span>(if you sign in with one)</span>
         <input
+          placeholder="Your password"
           type="password"
           autoComplete="current-password"
           maxLength={1024}
@@ -46,6 +47,7 @@ export function DeleteAccount() {
       <label>
         Type DELETE to confirm
         <input
+          placeholder="DELETE"
           value={typed}
           autoComplete="off"
           onChange={(event) => setTyped(event.target.value)}

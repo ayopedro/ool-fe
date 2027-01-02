@@ -146,6 +146,7 @@ function ReportDialog({
       <label className="report-note">
         Anything else the team should know? <span className="prayer-optional">Optional</span>
         <textarea
+          placeholder="Anything that would help us understand what happened"
           rows={3}
           maxLength={1000}
           value={note}

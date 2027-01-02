@@ -20,6 +20,7 @@ export function SignUpPassword({ signUp }: { signUp: SignUpState }) {
         <span className="auth-input">
           <LockKeyhole size={20} aria-hidden="true" />
           <input
+            placeholder="At least 8 characters, with a letter and a number"
             {...form.register('password')}
             aria-invalid={Boolean(errors.password)}
             aria-describedby={errors.password ? 'signup-password-error' : undefined}

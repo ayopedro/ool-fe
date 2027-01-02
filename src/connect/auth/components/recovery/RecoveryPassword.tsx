@@ -19,6 +19,7 @@ export function RecoveryPassword({ recovery }: { recovery: RecoveryState }) {
         <span className="auth-input">
           <LockKeyhole size={20} aria-hidden="true" />
           <input
+            placeholder="At least 8 characters, with a letter and a number"
             {...register('password')}
             aria-invalid={Boolean(errors.password)}
             aria-describedby={errors.password ? 'recovery-password-error' : undefined}

@@ -82,6 +82,7 @@ export function FeedbackForm({
       )}
       <label htmlFor="feedback-content">Your feedback</label>
       <textarea
+        placeholder="What went well, and what could be better?"
         id="feedback-content"
         rows={5}
         maxLength={5000}

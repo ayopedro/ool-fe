@@ -76,6 +76,14 @@ export function DepartmentEditor({
         <label key={field}>
           {{ name: 'Name', slug: 'Slug', tagline: 'Tagline', hue: 'Hue' }[field]}
           <input
+            placeholder={
+              {
+                name: 'e.g. Media',
+                slug: 'e.g. media',
+                tagline: 'e.g. Sound, streaming and visuals for every service',
+                hue: 'e.g. 270',
+              }[field]
+            }
             value={values[field]}
             required={['name', 'slug', 'tagline'].includes(field)}
             onChange={(event) => setValues({ ...values, [field]: event.target.value })}
@@ -129,6 +137,7 @@ export function DepartmentEditor({
       <label>
         Description
         <textarea
+          placeholder="What does this department do, and who is it for?"
           required
           value={values.description}
           onChange={(event) => setValues({ ...values, description: event.target.value })}
@@ -137,6 +146,7 @@ export function DepartmentEditor({
       <label>
         Activities (one per line)
         <textarea
+          placeholder="e.g. Rehearsals on Thursdays, serving at every Sunday service"
           value={values.activities}
           onChange={(event) => setValues({ ...values, activities: event.target.value })}
         />

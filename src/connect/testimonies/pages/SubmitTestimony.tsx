@@ -89,6 +89,7 @@ export function SubmitTestimony() {
             Up to 5,000 characters. Your story will be public if approved.
           </p>
           <textarea
+            placeholder="Share what God has done, in your own words"
             id="testimony-content"
             rows={10}
             maxLength={5000}

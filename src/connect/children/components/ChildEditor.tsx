@@ -70,6 +70,7 @@ export function ChildEditor({
         <label>
           First name
           <input
+            placeholder="e.g. Samuel"
             {...register('firstName')}
             autoComplete="off"
             aria-invalid={Boolean(errors.firstName)}
@@ -80,6 +81,7 @@ export function ChildEditor({
         <label>
           Last name
           <input
+            placeholder="e.g. Hart"
             {...register('lastName')}
             autoComplete="off"
             aria-invalid={Boolean(errors.lastName)}
