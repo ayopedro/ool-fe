@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { RouteMeta } from '../../common/seo/RouteMeta';
 import { toast } from 'sonner';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { CircleUserRound, ExternalLink, LogOut, Menu, X } from 'lucide-react';
+import { CircleUserRound, ExternalLink, House, LogOut, Menu, X } from 'lucide-react';
 import { churchLogo } from '../../common/data/homeContent';
 import { useAuth } from '../../common/auth/useAuth';
 import { canSeeAdminLink } from '../../common/auth/navigationAccess';
@@ -150,7 +150,7 @@ export function AdminLayout() {
                 aria-label="Oasis Connect home"
                 title="Oasis Connect home"
               >
-                <CircleUserRound size={20} aria-hidden="true" />
+                <House size={20} aria-hidden="true" />
               </Link>
               <button
                 className="admin-account-icon"
