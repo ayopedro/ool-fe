@@ -1,6 +1,6 @@
 import type { Child } from '../../../common/children/types';
 
-/** What's next for a child of 15 or over: their own account, or a nudge once they're 18. */
+/** What's next for a child of 15–17: their own account, or a nudge once they're past it. */
 export function ChildNote({ child }: { child: Child }) {
   const { firstName } = child;
   if (child.account?.status === 'joined')
@@ -20,14 +20,14 @@ export function ChildNote({ child }: { child: Child }) {
   if (child.grownUp)
     return (
       <p className="child-account-note is-grown-up">
-        {firstName} is {child.age} now. Give them their own account so they stay in your family, or
+        {firstName} is 18 or over now. Give them their own account so they stay in your family, or
         remove them.
       </p>
     );
   if (child.canHaveAccount)
     return (
       <p className="child-account-note">
-        {firstName} is {child.age} and can now have their own account. They’ll stay in your family.
+        {firstName} is 15 or over and can now have their own account. They’ll stay in your family.
       </p>
     );
   return null;

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Cake } from 'lucide-react';
 import { toast } from 'sonner';
-import { birthdayCountdown, birthdayDate } from '../../../common/children/birthday';
+import { childSummary } from '../../../common/children/birthday';
 import type { Child } from '../../../common/children/types';
 import { errorMessage } from '../../../common/lib/errors';
 import { useChildActions } from '../useChildActions';
@@ -85,9 +85,7 @@ export function ChildCard({
         </span>
         <span>
           <strong>{child.name}</strong>
-          <small>
-            {birthdayDate(child.nextBirthday.date)} · {birthdayCountdown(child)}
-          </small>
+          <small>{childSummary(child)}</small>
           {!child.account && (
             <small>
               {child.birthdayShared

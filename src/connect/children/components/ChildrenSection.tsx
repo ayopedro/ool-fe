@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Loading } from '../../../common/components/Loading';
 import { useMyChildren } from '../../../common/children/queries';
-import { MIN_ACCOUNT_AGE } from '../../../common/children/types';
 import { useChildActions } from '../useChildActions';
 import { useSpouse } from '../../../common/spouse/api';
 import { ChildCard } from './ChildCard';
@@ -27,11 +26,11 @@ export function ChildrenSection({
   return (
     <div className="children-section">
       <p className="profile-hint">
-        Children under {MIN_ACCOUNT_AGE} can’t sign up themselves, so add them here. Only you, any
-        other parent you add and church admins can see their details. Their birthdays show on your
-        calendar, and you can choose to celebrate a child’s birthday with the church: members then
-        see their name and birthday (day and month only). From {MIN_ACCOUNT_AGE} you can give them
-        their own account, and they stay in your family.
+        Children under 15 can’t sign up themselves, so add them here. Only you, any other parent you
+        add and church admins can see their details. Their birthdays show on your calendar, and you
+        can choose to celebrate a child’s birthday with the church: members then see their name and
+        birthday (day and month only). From 15 you can give them their own account, and they stay in
+        your family.
       </p>
       {children.error && (
         <ErrorState size="inline" onRetry={children.reload}>

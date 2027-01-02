@@ -7,16 +7,18 @@ export type Child = {
   firstName: string;
   lastName: string;
   name: string;
-  dateOfBirth: string;
-  age: number;
-  /** Old enough (15) for their own account and not invited yet: a guardian can invite them. */
+  /** "MM-DD": children keep no year of birth. */
+  birthday: string | null;
+  /** Their age range now; null once they're past 15–17. */
+  ageBand: ChildAgeBand | null;
+  /** In the 15–17 range with no account yet: a guardian can invite them. */
   canHaveAccount: boolean;
   /**
    * Their own account, once a guardian invited them: `invited` until they finish signing up.
    * They stay in the family, and their own profile then holds their name and birthday.
    */
   account?: { memberId: string; status: 'invited' | 'joined' } | null;
-  /** 18 or over without an account: invite them or take them out of the family. */
+  /** Past 15–17 without an account: invite them or take them out of the family. */
   grownUp?: boolean;
   /** Members can see their birthday (day and month only) and celebrate it. */
   birthdayShared: boolean;
@@ -25,22 +27,39 @@ export type Child = {
     day: number;
     date: string;
     daysAway: number;
-    /** The age they turn on that day. */
-    turning: number;
-  };
+  } | null;
   guardians: { memberId: string; name: string }[];
 };
 
-export type ChildPage = {
-  data: Child[];
+/** Children's age ranges, as the API has them. */
+export const CHILD_AGE_BANDS = [
+  ['UNDER_5', 'Under 5'],
+  ['AGE_5_10', '5 to 10'],
+  ['AGE_11_14', '11 to 14'],
+  ['AGE_15_17', '15 to 17'],
+] as const;
+
+export type ChildAgeBand = (typeof CHILD_AGE_BANDS)[number][0];
+
+export function childAgeLabel(band: string | null | undefined) {
+  return CHILD_AGE_BANDS.find(([value]) => value === band)?.[1] ?? null;
+}
+
+/** A family as admins see it: parents joined by marriage or a child, with their children. */
+export type Family = {
+  id: string;
+  name: string;
+  parents: { memberId: string; name: string; photoUrl: string | null }[];
+  children: Child[];
+};
+
+export type FamilyPage = {
+  data: Family[];
   total: number;
   page: number;
   pageSize: number;
   totalPages: number;
 };
-
-/** The youngest age someone can have their own account. Mirrors the API. */
-export const MIN_ACCOUNT_AGE = 15;
 
 /** A parent of the signed-in member, when a parent added them as a child. */
 export type Parent = {

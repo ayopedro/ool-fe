@@ -1,0 +1,49 @@
+.family-list {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.family-card {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: #fff;
+}
+.family-card h2 {
+  margin: 0;
+  font: 700 var(--text-ui) var(--serif);
+}
+.family-parents,
+.family-none {
+  margin: 0;
+  color: #60516d;
+  font-size: var(--text-small);
+}
+.family-children {
+  display: grid;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+.family-children li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-small);
+}
+.family-children li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.family-children strong,
+.family-children small {
+  display: block;
+}
+.family-children small {
+  margin-top: 0.15rem;
+  color: #60516d;
+}

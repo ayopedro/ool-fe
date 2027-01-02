@@ -1,5 +1,4 @@
 import {
-  Baby,
   Flag,
   BookOpen,
   BookOpenCheck,
@@ -24,6 +23,7 @@ import {
   UserPlus,
   Users,
   UsersRound,
+  HeartHandshake,
 } from 'lucide-react';
 import type { AuthUser } from '../auth/api/auth';
 import { canSeeAdminLink } from '../auth/navigationAccess';
@@ -43,7 +43,7 @@ export const workspaceLinks = [
     icon: UserPlus,
     section: 'workspace',
   },
-  { to: '/admin/children', label: 'Children', icon: Baby, section: 'workspace' },
+  { to: '/admin/families', label: 'Families', icon: HeartHandshake, section: 'workspace' },
   { to: '/admin/reports', label: 'Reports', icon: Flag, section: 'workspace' },
   {
     to: '/admin/groups',
