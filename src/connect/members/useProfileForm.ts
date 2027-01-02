@@ -32,7 +32,7 @@ const fields: (keyof Form)[] = [
 
 /** Loading and saving the signed-in person's profile details. */
 export function useProfileForm() {
-  const { user, loading, request } = useAuth();
+  const { user, loading, request, updateProfile } = useAuth();
   const form = useForm<Form>({ resolver: zodResolver(schema), defaultValues: empty });
   const { reset } = form;
   const [busy, setBusy] = useState(false);
@@ -78,6 +78,13 @@ export function useProfileForm() {
       });
       reset(toForm(saved));
       setSavedMember(saved);
+      // The greeting and menus use the signed-in details.
+      updateProfile({
+        firstName: saved.firstName,
+        lastName: saved.lastName,
+        title: saved.title,
+        addressByTitle: saved.addressByTitle,
+      });
       // Other cards (celebrations, profile completion) read the same details.
       void queryClient.invalidateQueries({ queryKey: ['members', 'me'] });
       void queryClient.invalidateQueries({ queryKey: ['profile-completion'] });

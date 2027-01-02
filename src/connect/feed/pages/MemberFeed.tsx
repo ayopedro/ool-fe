@@ -15,13 +15,15 @@ import { useOwnCelebrations } from '../ownCelebrations';
 import { useFeedActions } from '../useFeedActions';
 import { useMemberFeed } from '../useMemberFeed';
 import './MemberFeed.css';
+import { greetingName } from '../../../common/members/titles';
 
 export function MemberFeed() {
   const state = useMemberFeed();
   const actions = useFeedActions(state);
   const { user, hasProfile, openPost } = state;
   const composer = useRef<HTMLTextAreaElement>(null);
-  const firstName = user?.profile?.firstName;
+  // "Deacon David" for members who asked to be addressed by their title.
+  const firstName = user?.profile ? greetingName(user.profile) : undefined;
   const ownCelebrations = useOwnCelebrations(hasProfile);
 
   return (

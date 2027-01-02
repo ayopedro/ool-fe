@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft, Mail, MailX } from 'lucide-react';
+import { ArrowLeft, Check, Mail, MailX, X } from 'lucide-react';
 import { Loading } from '../../../common/components/Loading';
 import { useWelcome } from '../useWelcome';
 import { type AboutForm, aboutDefaults, aboutSchema, needsAbout } from '../welcomeAbout';
@@ -42,14 +42,14 @@ const QUESTIONS: Record<WelcomeStepId, { title: string; intro: string }> = {
       'A weekly summary of what’s on, and a reminder the day before events. You can change this any time in your profile.',
   },
   departments: {
-    title: 'Do you serve in a department?',
+    title: 'Are you a worker?',
     intro:
-      'Pick every department you serve in, and each leader will confirm you. Not in one? Choose “I’m not in a department”.',
+      'Workers serve in one or more of the church’s departments, such as the choir, ushering or media.',
   },
   fellowship: {
     title: 'Would you like to join a house fellowship?',
     intro:
-      'House fellowships meet in homes during the week to pray, study the Bible and look out for each other. Pick one near you, or skip this for now.',
+      'House fellowships meet during the week, in a home or online, to pray, study the Bible and look out for each other. Pick one near you, or skip this for now.',
   },
   groups: {
     title: 'Would you like to join any groups?',
@@ -174,7 +174,48 @@ export function WelcomeStep() {
               {busy && <Loading>Saving your profile…</Loading>}
             </div>
           )}
-          {step === 'departments' && <WelcomeDepartments welcome={welcome} />}
+          {step === 'departments' && (
+            <>
+              <div className="welcome-answers">
+                {[
+                  { answer: true, label: 'Yes, I’m a worker', Icon: Check },
+                  { answer: false, label: 'No', Icon: X },
+                ].map(({ answer, label, Icon }) => (
+                  <button
+                    key={label}
+                    className={welcome.worker === answer ? 'btn' : 'btn btn-ghost'}
+                    type="button"
+                    aria-pressed={welcome.worker === answer}
+                    aria-controls={answer ? 'welcome-worker-departments' : undefined}
+                    aria-expanded={answer ? welcome.worker === true : undefined}
+                    disabled={busy}
+                    onClick={() => {
+                      welcome.setWorker(answer);
+                      // Not a worker: straight on to the next question.
+                      if (!answer) go(index + 1);
+                    }}
+                  >
+                    <Icon size={20} aria-hidden="true" />
+                    {label}
+                  </button>
+                ))}
+              </div>
+              {/* Workers pick their departments here, opening below the answer. */}
+              <div
+                id="welcome-worker-departments"
+                className="welcome-reveal"
+                data-open={welcome.worker === true || undefined}
+                inert={welcome.worker !== true}
+              >
+                <div>
+                  <p className="welcome-reveal-lead">
+                    Pick every department you serve in, and each leader will confirm you.
+                  </p>
+                  <WelcomeDepartments welcome={welcome} />
+                </div>
+              </div>
+            </>
+          )}
           {step === 'fellowship' && <WelcomeFellowships welcome={welcome} />}
           {step === 'groups' && (
             <WelcomeGroups welcome={welcome} gender={form.getValues('gender')} />
@@ -193,7 +234,8 @@ export function WelcomeStep() {
               Back
             </button>
           )}
-          {step === 'emails' ? null : last ? (
+          {step === 'emails' ||
+          (step === 'departments' && welcome.worker !== true) ? null : last ? (
             <>
               <button
                 className="btn"
@@ -218,13 +260,12 @@ export function WelcomeStep() {
             <button
               className="btn"
               type="submit"
-              // Departments need an answer, even "I'm not in a department", unless they didn't load.
+              // Workers pick at least one department, unless the list didn't load.
               disabled={
                 busy ||
                 (step === 'departments' &&
                   Boolean(welcome.departments?.length) &&
-                  welcome.chosen.length === 0 &&
-                  !welcome.noDepartment)
+                  welcome.chosen.length === 0)
               }
             >
               {step === 'photo' && !user.profile.photoUrl

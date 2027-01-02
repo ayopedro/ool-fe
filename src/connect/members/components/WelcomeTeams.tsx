@@ -1,4 +1,3 @@
-import { Check, UserRoundX } from 'lucide-react';
 import { Loading } from '../../../common/components/Loading';
 import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 import { meetingDay } from '../../../common/fellowships/format';
@@ -26,27 +25,9 @@ export function WelcomeDepartments({ welcome }: { welcome: WelcomeState }) {
           on={chosen.includes(department.id)}
           busy={busy}
           onToggle={() => welcome.toggle(department.id)}
+          department
         />
       ))}
-      <li>
-        <button
-          type="button"
-          aria-pressed={welcome.noDepartment}
-          disabled={busy}
-          onClick={welcome.toggleNoDepartment}
-        >
-          <span className="welcome-none-icon" aria-hidden="true">
-            <UserRoundX size={20} />
-          </span>
-          <span>
-            <strong>I’m not in a department</strong>
-            <small>You can ask to join one later.</small>
-          </span>
-          <span className="welcome-department-check" aria-hidden="true">
-            {welcome.noDepartment && <Check size={12} strokeWidth={3} />}
-          </span>
-        </button>
-      </li>
     </ul>
   );
 }

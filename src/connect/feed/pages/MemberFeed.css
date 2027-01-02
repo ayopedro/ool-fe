@@ -923,8 +923,21 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
   color: var(--feed-muted);
+  font: inherit;
   font-size: var(--text-small);
+  cursor: pointer;
+  transition: background var(--dur-quick) var(--ease-swap);
+}
+.member-feed-reaction-summary:hover {
+  background: #f2eef5;
+  color: var(--ink);
+  text-decoration: underline;
 }
 .member-feed-reaction-bubbles {
   display: inline-flex;

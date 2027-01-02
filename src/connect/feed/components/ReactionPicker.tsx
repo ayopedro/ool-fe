@@ -1,6 +1,7 @@
 import { type FeedItem, type FeedReaction, reactionSummary } from '../api/feed';
 import { useState, useRef, useEffect } from 'react';
 import { reactions } from '../feedFormat';
+import { ReactionsList } from './ReactionsList';
 import { SmilePlus } from 'lucide-react';
 
 export function ReactionPicker({
@@ -13,6 +14,7 @@ export function ReactionPicker({
   onReact: (reaction: FeedReaction) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
   const container = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const total = reactions.reduce((sum, reaction) => sum + item.reactionCounts[reaction.type], 0);
@@ -67,7 +69,12 @@ export function ReactionPicker({
         )}
       </button>
       {total > 0 && (
-        <span className="member-feed-reaction-summary" aria-hidden="true">
+        <button
+          className="member-feed-reaction-summary"
+          type="button"
+          aria-label={`See who reacted, ${total} ${total === 1 ? 'reaction' : 'reactions'}`}
+          onClick={() => setListOpen(true)}
+        >
           <span className="member-feed-reaction-bubbles">
             {reactions
               .filter(({ type }) => item.reactionCounts[type] > 0)
@@ -78,8 +85,9 @@ export function ReactionPicker({
               ))}
           </span>
           {reactionSummary(total, Boolean(selected))}
-        </span>
+        </button>
       )}
+      <ReactionsList item={item} open={listOpen} onClose={() => setListOpen(false)} />
       {open && (
         <div className="member-feed-reactions" role="group" aria-label="Reactions">
           {reactions.map(({ type, emoji, label }) => (
