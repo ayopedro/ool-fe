@@ -27,5 +27,6 @@ export const empty: OfferFields = {
   location: '',
   roomPrice: '',
   roomAvailability: '',
+  itemPricePence: null,
   photos: [],
 };

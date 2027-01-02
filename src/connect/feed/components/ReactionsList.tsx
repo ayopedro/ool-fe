@@ -5,7 +5,7 @@ import { Modal } from '../../../common/components/Modal';
 import { Loading } from '../../../common/components/Loading';
 import { ErrorState } from '../../../common/components/StateMessage';
 import { Avatar } from '../../components/Avatar';
-import { type FeedItem, type FeedReaction, getFeedReactions } from '../api/feed';
+import { type FeedReaction, type ReactableItem, getFeedReactions } from '../api/feed';
 import { reactions } from '../feedFormat';
 import './ReactionsList.css';
 
@@ -15,7 +15,7 @@ export function ReactionsList({
   open,
   onClose,
 }: {
-  item: FeedItem;
+  item: ReactableItem;
   open: boolean;
   onClose: () => void;
 }) {

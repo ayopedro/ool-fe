@@ -76,6 +76,14 @@
 .portal-main .page-top {
   padding-top: 0;
 }
+/* The portal already pads its pages; the website's section padding would inset them twice. */
+.portal-main .section {
+  padding: 1.5rem 0 0;
+}
+.portal-main > .section:first-child,
+.portal-main > :first-child > .section:first-child {
+  padding-top: 0;
+}
 .portal-main .fellowships {
   width: 100%;
 }

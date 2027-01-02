@@ -10,8 +10,11 @@ export type OfferFields = {
   category: string;
   description: string;
   location: string | null;
+  /** Services and rooms: the price in words, as it can vary ("£15–£25 an hour"). */
   roomPrice: string | null;
   roomAvailability: string | null;
+  /** Items: the price in pence, 0 for free. */
+  itemPricePence: number | null;
   photos: string[];
 };
 

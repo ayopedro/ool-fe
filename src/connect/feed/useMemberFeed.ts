@@ -1,3 +1,4 @@
+import { usePostPhotos } from '../../common/community/photos/postPhotos';
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
@@ -24,6 +25,8 @@ export function useMemberFeed() {
   const [busy, setBusy] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
   const [draftMentions, setDraftMentions] = useState<Mention[]>([]);
+  // Photos for the post being written; each uploads as soon as it's picked.
+  const photos = usePostPhotos();
   // People wished in this visit, so their "Send wishes" turns into "Wishes sent" straight away.
   const [wishedIds, setWishedIds] = useState<ReadonlySet<string>>(() => new Set());
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
@@ -38,6 +41,7 @@ export function useMemberFeed() {
     if (shownScope.userId !== scope.userId) {
       setDraft('');
       setDraftMentions([]);
+      photos.clear();
     }
     setActionError(null);
     setBusy(null);
@@ -119,6 +123,7 @@ export function useMemberFeed() {
     setDraft,
     draftMentions,
     setDraftMentions,
+    photos,
     wishedIds,
     setWishedIds,
     confirmDelete,

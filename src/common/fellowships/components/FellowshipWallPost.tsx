@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Trash2 } from 'lucide-react';
 import { useAuth } from '../../auth/useAuth';
 import { formatDateTime } from '../../lib/dates';
@@ -15,12 +15,15 @@ export function FellowshipWallPost({
   wall,
   canPost,
   canDelete,
+  reactions,
 }: {
   post: FellowshipPost;
   depth?: number;
   wall: FellowshipWallState;
   canPost: boolean;
   canDelete: (post: FellowshipPost) => boolean;
+  /** Reactions for a top-level post (replies don't take them). */
+  reactions?: (post: FellowshipPost) => ReactNode;
 }) {
   const { user } = useAuth();
   const children = post.replies ?? [];
@@ -61,6 +64,7 @@ export function FellowshipWallPost({
       </div>
       {post.content && <p className="fellowship-post-body">{post.content}</p>}
       <PostImages images={post.images} author={authorName || 'a fellowship member'} />
+      {depth === 0 && reactions?.(post)}
       {canPost && depth === 0 && (
         <button
           className="fellowship-reply-toggle"
@@ -95,6 +99,7 @@ export function FellowshipWallPost({
               wall={wall}
               canPost={canPost}
               canDelete={canDelete}
+              reactions={reactions}
             />
           ))}
         </div>

@@ -1,3 +1,4 @@
+import { priceLabel } from '../../../common/help-bank/price';
 import { Check, MessageSquareWarning, X } from 'lucide-react';
 import type { OfferStatus, ReviewOffer } from '../../../common/help-bank/api/types';
 import { offerTypeLabels } from '../../../common/help-bank/labels';
@@ -26,9 +27,11 @@ export function ReviewOfferCard({
         </div>
         <h3>{offer.title}</h3>
         <p>{offer.description}</p>
-        {(offer.location || offer.roomPrice) && (
+        {(offer.location || priceLabel(offer)) && (
           <p className="help-activity-meta">
-            {[offer.roomPrice, offer.roomAvailability, offer.location].filter(Boolean).join(' · ')}
+            {[priceLabel(offer), offer.roomAvailability, offer.location]
+              .filter(Boolean)
+              .join(' · ')}
           </p>
         )}
         <p className="help-activity-meta">

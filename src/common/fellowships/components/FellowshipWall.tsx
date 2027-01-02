@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useAuth } from '../../auth/useAuth';
 import { Loading } from '../../components/Loading';
 import type { FellowshipPost } from '../api/types';
@@ -12,10 +13,13 @@ export function FellowshipWall({
   fellowshipId,
   canPost,
   canModerate,
+  reactions,
 }: {
   fellowshipId: string;
   canPost: boolean;
   canModerate: boolean;
+  /** Reactions under each top-level post, for the fellowship's members. */
+  reactions?: (post: FellowshipPost) => ReactNode;
 }) {
   const { user } = useAuth();
   const wall = useFellowshipWall(fellowshipId);
@@ -59,6 +63,7 @@ export function FellowshipWall({
               wall={wall}
               canPost={canPost}
               canDelete={canDelete}
+              reactions={reactions}
             />
           ))}
         </div>

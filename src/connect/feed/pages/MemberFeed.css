@@ -134,6 +134,16 @@
   justify-content: space-between;
   gap: 0.5rem 1rem;
 }
+.member-feed-composer-send {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+.member-feed .post-images,
+.member-feed-modal .post-images {
+  margin-top: 0.75rem;
+}
 .member-feed-composer-footer p {
   display: inline-flex;
   align-items: center;

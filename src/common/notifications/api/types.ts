@@ -15,7 +15,8 @@ export type NotificationType =
   | 'QUESTION_ASKED'
   | 'QUESTION_ANSWERED'
   | 'REPORT'
-  | 'SPOUSE';
+  | 'SPOUSE'
+  | 'HELP_BANK';
 
 export type Notification = {
   id: string;
@@ -39,7 +40,8 @@ export type Notification = {
       | 'NEWCOMER'
       | 'QUESTION'
       | 'REPORT'
-      | 'SPOUSE';
+      | 'SPOUSE'
+      | 'HELP_BANK';
     id: string;
     fellowshipId?: string;
   };

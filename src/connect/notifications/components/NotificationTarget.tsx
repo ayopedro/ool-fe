@@ -100,6 +100,12 @@ export function NotificationTarget({
         Open your profile →
       </Link>
     );
+  if (target.kind === 'HELP_BANK')
+    return (
+      <Link onClick={onOpen} to="/portal/help-bank/activity">
+        See your offers →
+      </Link>
+    );
   if (target.kind === 'REPORT')
     return (
       <Link onClick={onOpen} to="/admin/reports">
