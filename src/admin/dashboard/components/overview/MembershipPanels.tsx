@@ -69,8 +69,8 @@ export function WhoWeArePanel({ members }: { members: Members }) {
       />
       <h3 className="overview-subhead">Age</h3>
       <PieChart
-        label="Members by age band"
-        emptyText="No dates of birth added yet."
+        label="Members by age range"
+        emptyText="No age ranges given yet."
         slices={ageOrder.map((band, index) => ({
           label: ageLabels[band],
           value: members.ageBands.find((item) => item.ageBand === band)?._count._all ?? 0,

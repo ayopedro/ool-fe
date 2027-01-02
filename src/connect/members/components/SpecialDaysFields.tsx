@@ -1,4 +1,6 @@
+import { BirthdayPicker } from '../../../common/components/BirthdayPicker';
 import { FormError } from '../../../common/components/FormError';
+import { AGE_BANDS } from '../../../common/members/birthday';
 import type { ProfileFormState } from '../useProfileForm';
 
 const lockedTitle = 'Set. Contact an admin to correct it.';
@@ -11,16 +13,32 @@ export function SpecialDaysFields({ profile }: { profile: ProfileFormState }) {
   return (
     <>
       <div className="profile-fields">
+        <BirthdayPicker
+          id="profile-birthday"
+          label={
+            <>
+              Birthday <span>(optional)</span>
+            </>
+          }
+          month={register('birthMonth')}
+          day={register('birthDay')}
+          error={errors.birthMonth?.message ?? errors.birthDay?.message}
+        />
         <label>
-          Date of birth <span>(optional)</span>
-          <input
-            {...register('dateOfBirth', { disabled: lockedDates.dateOfBirth })}
-            title={lockedDates.dateOfBirth ? lockedTitle : undefined}
-            aria-invalid={Boolean(errors.dateOfBirth)}
-            aria-describedby={errors.dateOfBirth ? 'profile-birth-error' : undefined}
-            type="date"
-          />
-          <FormError id="profile-birth-error" message={errors.dateOfBirth?.message} />
+          Age range <span>(optional)</span>
+          <select
+            {...register('ageBand')}
+            aria-invalid={Boolean(errors.ageBand)}
+            aria-describedby={errors.ageBand ? 'profile-age-error' : undefined}
+          >
+            <option value="">Prefer not to say</option>
+            {AGE_BANDS.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+          <FormError id="profile-age-error" message={errors.ageBand?.message} />
         </label>
         <label>
           Wedding date <span>(optional)</span>
@@ -35,11 +53,9 @@ export function SpecialDaysFields({ profile }: { profile: ProfileFormState }) {
         </label>
       </div>
       <p className="profile-hint">
-        Please check these dates before saving. Once set, contact an admin if you need a correction.
-      </p>
-      <p className="profile-hint">
-        Your date of birth is private. The church uses it for birthday celebrations (if you share
-        them below) and anonymous age statistics, never to show your age to other members.
+        We never ask for your year of birth. Your age range is only used for anonymous statistics
+        and other members never see it. Please check your wedding date: once set, contact an admin
+        if you need a correction.
       </p>
       <label className="profile-option">
         <span>

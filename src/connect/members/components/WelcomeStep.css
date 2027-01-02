@@ -195,8 +195,7 @@
   padding: 0;
   border: 0;
 }
-.welcome-gender legend,
-.welcome-birthday {
+.welcome-gender legend {
   color: #2b1f40;
   font-weight: 700;
 }
@@ -219,19 +218,6 @@
 }
 .welcome-gender .form-error {
   flex-basis: 100%;
-}
-.welcome-birthday {
-  display: grid;
-  gap: 0.25rem;
-  max-width: 18rem;
-}
-.welcome-birthday small {
-  color: #61516f;
-  font-size: var(--text-small);
-  font-weight: 400;
-}
-.welcome-birthday-fixed {
-  margin: 0;
 }
 .welcome-about .welcome-emails {
   margin-top: 0;
@@ -369,4 +355,17 @@
     border-color var(--dur-quick) var(--ease-swap),
     background var(--dur-quick) var(--ease-swap),
     box-shadow var(--dur-quick) var(--ease-swap);
+}
+.welcome-ages {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.welcome-ages legend,
+.welcome-ages .form-error {
+  grid-column: 1 / -1;
+}
+.welcome-ages legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  color: #2b1f40;
+  font-weight: 700;
 }

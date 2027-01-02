@@ -1,26 +1,37 @@
 import { z } from 'zod';
 import { firstNameField, lastNameField, optionalPhoneField } from '../../common/auth/formSchemas';
 import type { OwnMember } from '../../common/members/types';
-import { ageFrom } from '../../common/children/birthday';
-import { MIN_ACCOUNT_AGE } from '../../common/children/types';
+import { AGE_BAND_VALUES, birthdayProblem, splitBirthday } from '../../common/members/birthday';
 
-export const schema = z.object({
-  firstName: firstNameField,
-  lastName: lastNameField,
-  phone: optionalPhoneField,
-  // UNSPECIFIED is "prefer not to say". Once female or male is saved, only an admin can change it.
-  gender: z.enum(['UNSPECIFIED', 'FEMALE', 'MALE']),
-  dateOfBirth: z
-    .string()
-    .refine(
-      (value) => (ageFrom(value) ?? MIN_ACCOUNT_AGE) >= MIN_ACCOUNT_AGE,
-      `You need to be ${MIN_ACCOUNT_AGE} or older to have an account.`,
-    ),
-  weddingDate: z.string(),
-  celebrationsVisible: z.boolean(),
-  emailVisible: z.boolean(),
-  phoneVisible: z.boolean(),
-});
+export const schema = z
+  .object({
+    firstName: firstNameField,
+    lastName: lastNameField,
+    phone: optionalPhoneField,
+    // UNSPECIFIED is "prefer not to say". Once female or male is saved, only an admin can change it.
+    gender: z.enum(['UNSPECIFIED', 'FEMALE', 'MALE']),
+    // Day and month only: no year of birth is kept.
+    birthMonth: z.string(),
+    birthDay: z.string(),
+    ageBand: z.union([z.enum(AGE_BAND_VALUES), z.literal('')]),
+    weddingDate: z.string(),
+    celebrationsVisible: z.boolean(),
+    emailVisible: z.boolean(),
+    phoneVisible: z.boolean(),
+  })
+  .superRefine(
+    (values, context) => {
+      const problem = birthdayProblem(values.birthMonth, values.birthDay);
+      if (problem)
+        context.addIssue({
+          code: 'custom',
+          path: [values.birthMonth ? 'birthDay' : 'birthMonth'],
+          message: problem,
+        });
+    },
+    // Checked even while other answers are missing, so the birthday question can't be skipped.
+    { when: ({ value }) => typeof (value as { birthMonth?: unknown })?.birthMonth === 'string' },
+  );
 
 export type Form = z.infer<typeof schema>;
 
@@ -29,7 +40,9 @@ export const empty: Form = {
   lastName: '',
   phone: '',
   gender: 'UNSPECIFIED',
-  dateOfBirth: '',
+  birthMonth: '',
+  birthDay: '',
+  ageBand: '',
   weddingDate: '',
   celebrationsVisible: false,
   emailVisible: true,
@@ -42,7 +55,8 @@ export function toForm(member: OwnMember): Form {
     lastName: member.lastName,
     phone: member.phone ?? '',
     gender: member.gender,
-    dateOfBirth: member.dateOfBirth ?? '',
+    ...splitBirthday(member.birthday),
+    ageBand: (member.ageBand as Form['ageBand'] | null) ?? '',
     weddingDate: member.weddingDate ?? '',
     celebrationsVisible: member.celebrationsVisible ?? false,
     emailVisible: member.emailVisible ?? true,

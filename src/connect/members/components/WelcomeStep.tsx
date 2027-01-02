@@ -13,7 +13,7 @@ import {
   type WelcomeStepId,
 } from '../welcomeSteps';
 import { ProfilePhoto } from './ProfilePhoto';
-import { BirthdayQuestion, GenderQuestion } from './WelcomeQuestions';
+import { AgeQuestion, BirthdayQuestion, GenderQuestion } from './WelcomeQuestions';
 import { WelcomeDepartments, WelcomeFellowships, WelcomeGroups } from './WelcomeTeams';
 import './WelcomeStep.css';
 
@@ -29,8 +29,12 @@ const QUESTIONS: Record<WelcomeStepId, { title: string; intro: string }> = {
   },
   birthday: {
     title: 'When’s your birthday?',
+    intro: 'Just the day and month, so we can celebrate with you if you’d like.',
+  },
+  age: {
+    title: 'Which age range are you in?',
     intro:
-      'Your date of birth stays private. It’s used for groups and anonymous statistics, never to show your age.',
+      'It’s only used for anonymous statistics about the church. Other members never see it, and you can change it in your profile.',
   },
   emails: {
     title: 'Would you like emails from us?',
@@ -144,7 +148,8 @@ export function WelcomeStep() {
         <div className="welcome-question-body">
           {step === 'photo' && <ProfilePhoto bare />}
           {step === 'gender' && <GenderQuestion form={form} busy={busy} />}
-          {step === 'birthday' && <BirthdayQuestion form={form} busy={busy} member={me} />}
+          {step === 'birthday' && <BirthdayQuestion form={form} busy={busy} />}
+          {step === 'age' && <AgeQuestion form={form} busy={busy} />}
           {step === 'emails' && (
             <div className="welcome-answers">
               <button

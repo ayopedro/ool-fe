@@ -14,7 +14,8 @@ export type Member = {
 };
 
 export type OwnMember = Member & {
-  dateOfBirth: string | null;
+  /** Day and month as "MM-DD". No year of birth is kept. */
+  birthday: string | null;
   weddingDate?: string | null;
   celebrationsVisible?: boolean;
   emailVisible?: boolean;

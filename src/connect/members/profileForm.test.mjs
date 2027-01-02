@@ -16,10 +16,32 @@ after(async () => {
   await server?.close();
 });
 
-const filled = { firstName: 'Grace', lastName: 'Eze', phone: '', dateOfBirth: '1990-04-02' };
+const filled = { firstName: 'Grace', lastName: 'Eze', phone: '', birthMonth: '4', birthDay: '2' };
 
 test('the profile form accepts prefer not to say as a gender', () => {
   const values = { ...profile.empty, ...filled };
   assert.equal(profile.schema.safeParse({ ...values, gender: 'UNSPECIFIED' }).success, true);
   assert.equal(profile.schema.safeParse({ ...values, gender: 'FEMALE' }).success, true);
+});
+
+test('the birthday and age range are optional, but a birthday needs both parts', () => {
+  const values = { ...profile.empty, firstName: 'Grace', lastName: 'Eze' };
+  assert.equal(profile.schema.safeParse(values).success, true);
+  assert.equal(profile.schema.safeParse({ ...values, birthMonth: '4' }).success, false);
+  assert.equal(profile.schema.safeParse({ ...values, ageBand: 'AGE_25_34' }).success, true);
+  assert.equal(profile.schema.safeParse({ ...values, ageBand: 'AGE_99' }).success, false);
+});
+
+test('a saved birthday fills the form without a year', () => {
+  const form = profile.toForm({
+    firstName: 'Grace',
+    lastName: 'Eze',
+    phone: null,
+    gender: 'FEMALE',
+    birthday: '12-08',
+    ageBand: 'AGE_35_44',
+  });
+  assert.equal(form.birthMonth, '12');
+  assert.equal(form.birthDay, '8');
+  assert.equal(form.ageBand, 'AGE_35_44');
 });

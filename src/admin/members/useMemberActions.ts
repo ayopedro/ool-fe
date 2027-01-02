@@ -13,7 +13,7 @@ export type MemberDetails = {
   gender: Member['gender'];
 };
 
-export type MemberDates = { dateOfBirth: string; weddingDate: string };
+export type MemberDates = { weddingDate: string };
 
 /** Viewing, editing, suspending and deleting members from the directory. */
 export function useMemberActions(onChanged: () => void) {
@@ -54,14 +54,11 @@ export function useMemberActions(onChanged: () => void) {
     if (busy) return;
     setError(null);
     await run(async () => {
-      const dates = await request<{ dateOfBirth: string | null; weddingDate: string | null }>(
-        path(member, '/dates'),
-        'GET',
-      );
+      const dates = await request<{ weddingDate: string | null }>(path(member, '/dates'), 'GET');
       setViewing(null);
       setEditingDates({
         member,
-        dates: { dateOfBirth: dates.dateOfBirth ?? '', weddingDate: dates.weddingDate ?? '' },
+        dates: { weddingDate: dates.weddingDate ?? '' },
       });
     }, 'Could not load member dates.');
   }
@@ -96,9 +93,6 @@ export function useMemberActions(onChanged: () => void) {
     const { member, dates: saved } = editingDates;
     await run(async () => {
       await request(path(member, '/dates'), 'PATCH', {
-        ...(dates.dateOfBirth !== saved.dateOfBirth
-          ? { dateOfBirth: dates.dateOfBirth || null }
-          : {}),
         ...(dates.weddingDate !== saved.weddingDate
           ? { weddingDate: dates.weddingDate || null }
           : {}),

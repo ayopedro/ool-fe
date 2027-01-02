@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { completionPercent, completionSteps } from './completion.ts';
 
-const empty = { photoUrl: null, phone: '', gender: null, dateOfBirth: null };
+const empty = { photoUrl: null, phone: '', gender: null, birthday: null };
 
 test('an empty profile has four steps to do', () => {
   const steps = completionSteps({ ...empty, fellowship: false });
@@ -17,7 +17,7 @@ test('the about step is done once the birthday is in, even when gender is prefer
   const unset = completionSteps({
     ...empty,
     gender: 'UNSPECIFIED',
-    dateOfBirth: '1990-04-01',
+    birthday: '04-01',
     fellowship: false,
   });
   assert.equal(unset.find((step) => step.key === 'about').done, true);
@@ -26,7 +26,7 @@ test('the about step is done once the birthday is in, even when gender is prefer
   const both = completionSteps({
     ...empty,
     gender: 'MALE',
-    dateOfBirth: '1990-04-01',
+    birthday: '04-01',
     fellowship: false,
   });
   assert.equal(both.find((step) => step.key === 'about').done, true);
@@ -37,7 +37,7 @@ test('a full profile is complete', () => {
     photoUrl: 'https://example.test/me.jpg',
     phone: '07700 900000',
     gender: 'FEMALE',
-    dateOfBirth: '1990-04-01',
+    birthday: '04-01',
     fellowship: true,
   });
   assert.equal(completionPercent(steps), 100);

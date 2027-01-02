@@ -14,7 +14,7 @@ export const ageOrder = [
 ];
 
 export const ageLabels: Record<string, string> = {
-  UNDER_18: 'Under 18',
+  UNDER_18: '15–17',
   AGE_18_24: '18–24',
   AGE_25_34: '25–34',
   AGE_35_44: '35–44',

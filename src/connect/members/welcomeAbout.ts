@@ -1,27 +1,42 @@
 import { z } from 'zod';
-import { ageFrom } from '../../common/children/birthday';
-import { MIN_ACCOUNT_AGE } from '../../common/children/types';
 import type { OwnMember } from '../../common/members/types';
+import {
+  AGE_BAND_VALUES,
+  birthdayProblem,
+  joinBirthday,
+  splitBirthday,
+} from '../../common/members/birthday';
 
 /**
- * What the welcome step asks everyone: gender and date of birth (both required), and whether to
- * share their birthday with the church (off unless they tick it). "Prefer not to say" is saved as
- * UNSPECIFIED, the same as no answer.
+ * What the welcome step asks everyone: gender, their birthday (day and month, no year) and their
+ * age range, all required, and whether to share their birthday with the church (off unless they
+ * tick it). "Prefer not to say" is saved as UNSPECIFIED, the same as no answer.
  */
-export const aboutSchema = z.object({
-  gender: z.enum(['FEMALE', 'MALE', 'UNSPECIFIED'], {
-    message: 'Choose your gender, or prefer not to say.',
-  }),
-  dateOfBirth: z
-    .string()
-    .min(1, 'Enter your date of birth.')
-    .refine((value) => (ageFrom(value) ?? -1) >= 0, 'Enter a date in the past.')
-    .refine(
-      (value) => (ageFrom(value) ?? MIN_ACCOUNT_AGE) >= MIN_ACCOUNT_AGE,
-      `You need to be ${MIN_ACCOUNT_AGE} or older to have an account.`,
-    ),
-  celebrationsVisible: z.boolean(),
-});
+export const aboutSchema = z
+  .object({
+    gender: z.enum(['FEMALE', 'MALE', 'UNSPECIFIED'], {
+      message: 'Choose your gender, or prefer not to say.',
+    }),
+    birthMonth: z.string(),
+    birthDay: z.string(),
+    ageBand: z.enum(AGE_BAND_VALUES, { message: 'Choose your age range.' }),
+    celebrationsVisible: z.boolean(),
+  })
+  .superRefine(
+    (values, context) => {
+      const problem =
+        birthdayProblem(values.birthMonth, values.birthDay) ??
+        (values.birthMonth ? null : 'Choose your birthday.');
+      if (problem)
+        context.addIssue({
+          code: 'custom',
+          path: [values.birthMonth ? 'birthDay' : 'birthMonth'],
+          message: problem,
+        });
+    },
+    // Checked even while other answers are missing, so the birthday question can't be skipped.
+    { when: ({ value }) => typeof (value as { birthMonth?: unknown })?.birthMonth === 'string' },
+  );
 
 export type AboutForm = z.infer<typeof aboutSchema>;
 
@@ -29,35 +44,27 @@ export type AboutForm = z.infer<typeof aboutSchema>;
 export function aboutDefaults(member: OwnMember | null | undefined) {
   return {
     gender: member && member.gender !== 'UNSPECIFIED' ? member.gender : undefined,
-    dateOfBirth: member?.dateOfBirth ?? '',
+    ...splitBirthday(member?.birthday),
+    ageBand: member?.ageBand ?? undefined,
     celebrationsVisible: member?.celebrationsVisible ?? false,
   } as AboutForm;
 }
 
-/**
- * What to save. A date of birth already on the profile can't be changed by the member, so it's
- * only sent when it's new.
- */
-export function aboutChanges(values: AboutForm, member: OwnMember | null | undefined) {
+/** What to save. */
+export function aboutChanges(values: AboutForm) {
   return {
     gender: values.gender,
+    birthday: joinBirthday(values.birthMonth, values.birthDay),
+    ageBand: values.ageBand,
     celebrationsVisible: values.celebrationsVisible,
-    ...(member?.dateOfBirth ? {} : { dateOfBirth: values.dateOfBirth }),
   };
 }
 
-/** The latest date of birth allowed: someone turning 15 today. */
-export function latestBirthDate(today = new Date()) {
-  const date = new Date(today);
-  date.setFullYear(date.getFullYear() - MIN_ACCOUNT_AGE);
-  return date.toLocaleDateString('en-CA');
-}
-
 /**
- * True when a member who's already set up still has no date of birth on file. Gender isn't
- * checked: "prefer not to say" and no answer look the same.
+ * True when a member who's already set up still has no birthday or age range on file. Gender
+ * isn't checked: "prefer not to say" and no answer look the same.
  */
 export function needsAbout(member: OwnMember | null | undefined) {
   if (!member) return false;
-  return !member.dateOfBirth;
+  return !member.birthday || !member.ageBand;
 }

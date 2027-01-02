@@ -13,7 +13,7 @@ export function completionSteps(profile: {
   photoUrl?: string | null;
   phone?: string | null;
   gender?: string | null;
-  dateOfBirth?: string | null;
+  birthday?: string | null;
   /** In a house fellowship, or waiting for its leader to confirm them. */
   fellowship: boolean;
 }): CompletionStep[] {
@@ -35,7 +35,7 @@ export function completionSteps(profile: {
       label: 'Add your gender and birthday',
       why: 'For men’s and women’s groups, and birthday wishes.',
       // Gender can be "prefer not to say", which is saved the same as no answer.
-      done: Boolean(profile.dateOfBirth),
+      done: Boolean(profile.birthday),
     },
     {
       key: 'fellowship',

@@ -7,7 +7,7 @@ import type { OwnMember } from '../../../common/members/types';
 import './ProfileCompletion.css';
 import { useProfileCompletion } from '../../../common/members/queries';
 
-type Details = Pick<OwnMember, 'phone' | 'gender' | 'dateOfBirth'>;
+type Details = Pick<OwnMember, 'phone' | 'gender' | 'birthday'>;
 
 const dismissKey = (userId: string) => `ool-profile-completion-hidden:${userId}`;
 

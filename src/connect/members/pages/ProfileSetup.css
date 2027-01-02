@@ -33,7 +33,8 @@
   font: 700 var(--text-title) var(--sans);
 }
 .profile-panel p,
-.profile-panel label span {
+.profile-panel label span,
+.profile-panel legend span {
   color: #61516f;
   font-size: var(--text-small);
 }
