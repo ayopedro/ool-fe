@@ -40,8 +40,8 @@ export function useWelcome() {
   });
   const { content, directoryStatus, retryDirectory } = useContent();
   const [chosen, setChosen] = useState<string[]>([]);
-  // They said they don't serve in a department (not the same as not answering yet).
-  const [noDepartment, setNoDepartment] = useState(false);
+  // Whether they're a worker (serve in a department); null until they answer.
+  const [worker, setWorkerAnswer] = useState<boolean | null>(null);
   const [groups, setGroups] = useState<string[]>([]);
   // One house fellowship to start with; they can ask to join others later.
   const [fellowship, setFellowship] = useState<string | null>(null);
@@ -155,15 +155,12 @@ export function useWelcome() {
     fellowships: fellowships.data?.items ?? null,
     fellowshipsFailed: fellowships.isError,
     chosen,
-    toggle: (id: string) => {
-      setNoDepartment(false);
-      setChosen((current) => toggled(current, id));
-    },
-    noDepartment,
-    /** "I'm not in a department": clears any departments they picked. */
-    toggleNoDepartment: () => {
-      setChosen([]);
-      setNoDepartment((current) => !current);
+    toggle: (id: string) => setChosen((current) => toggled(current, id)),
+    worker,
+    /** Answers "Are you a worker?". Not a worker: no departments to ask to join. */
+    setWorker: (answer: boolean) => {
+      setWorkerAnswer(answer);
+      if (!answer) setChosen([]);
     },
     /** Every group; those you can't join here are shown but can't be picked. */
     groups: content.groups.filter((item) => item.backendId),
