@@ -15,10 +15,17 @@
 .your-profile .member-profile-you {
   display: none;
 }
+/* The settings button stays in the header's top corner, however the header wraps. */
+.your-profile .member-profile-hero {
+  position: relative;
+  padding-right: calc(44px + 1.5rem);
+}
 .your-profile-settings {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
   display: inline-grid;
   place-items: center;
-  align-self: flex-start;
   width: 44px;
   height: 44px;
   border-radius: var(--radius-control);

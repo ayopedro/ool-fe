@@ -8,6 +8,10 @@
 }
 
 /* Greeting */
+/* Room between the greeting and the card under it. */
+.member-feed > .profile-completion {
+  margin-top: 1.25rem;
+}
 .feed-greeting {
   position: relative;
   display: grid;
