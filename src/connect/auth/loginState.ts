@@ -18,6 +18,7 @@ const returnPaths = [
   '/portal',
   '/portal/notifications',
   '/portal/profile',
+  '/portal/profile/settings',
   '/portal/delete-account',
   '/portal/people',
   '/portal/community',

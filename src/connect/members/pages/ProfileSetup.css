@@ -4,6 +4,27 @@
 .profile-setup > h1 {
   margin: 1.75rem 0 0.5rem;
 }
+/* "Your profile" with the settings icon beside it. */
+.profile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.profile-head h1 {
+  margin: 0;
+}
+.profile-settings-link {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-control);
+  color: var(--gold);
+}
+.profile-settings-link:hover {
+  background: var(--hero-wash);
+}
 .profile-setup > p {
   color: #61516f;
 }

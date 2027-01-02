@@ -1,82 +1,51 @@
 import { Link } from 'react-router-dom';
-import { Cake, UserRound } from 'lucide-react';
+import { Settings } from 'lucide-react';
 import { useAuth } from '../../../common/auth/useAuth';
 import { Loading } from '../../../common/components/Loading';
+import { ErrorState } from '../../../common/components/StateMessage';
 import { TriviaProfileSummary } from '../../trivia/components/TriviaWidgets';
 import { MyQuizzes } from '../../quizzes/components/MyQuizzes';
+import { FamilyPanel } from '../../family/components/FamilyPanel';
 import { useProfileForm } from '../useProfileForm';
 import { ProfilePhoto } from './ProfilePhoto';
 import { ProfileCompletion } from './ProfileCompletion';
-import { ProfileSection } from './ProfileSection';
-import { PersonalDetailsFields } from './PersonalDetailsFields';
-import { SpecialDaysFields } from './SpecialDaysFields';
-import { AccountSettings } from './AccountSettings';
-import { FamilyPanel } from '../../family/components/FamilyPanel';
-import { ErrorState } from '../../../common/components/StateMessage';
 
+/** Their profile: photo, what's left to fill in, family, trivia and quizzes. Details and account settings are behind the settings icon. */
 export function LiveProfile() {
   const { user, loading } = useAuth();
   const profile = useProfileForm();
-  const { savedMember, error, notice, loadFailed } = profile;
+  const { savedMember, error, loadFailed } = profile;
 
   return (
     <div className="profile-setup">
-      <Link to="/portal" className="link">
-        ← Back to the community
-      </Link>
-      <h1>Profile & settings</h1>
-      <p>Manage your account details, privacy and the special days you share.</p>
+      <header className="profile-head">
+        <h1>Your profile</h1>
+        <Link
+          to="/portal/profile/settings"
+          className="profile-settings-link"
+          aria-label="Profile settings"
+          title="Profile settings"
+        >
+          <Settings size={24} aria-hidden="true" />
+        </Link>
+      </header>
       {user?.profile && <ProfilePhoto />}
       {user?.profile && savedMember && <ProfileCompletion details={savedMember} onProfilePage />}
+      {loading || profile.fetching ? (
+        <Loading>Loading your profile…</Loading>
+      ) : loadFailed ? (
+        <ErrorState title="Your profile could not be loaded" size="inline" onRetry={profile.retry}>
+          {error}
+        </ErrorState>
+      ) : (
+        savedMember && (
+          <div className="profile-sections">
+            <FamilyPanel myMemberId={savedMember.id} lastName={savedMember.lastName} />
+          </div>
+        )
+      )}
       {user?.profile && <TriviaProfileSummary />}
       {user?.profile && <MyQuizzes />}
-      {loading ? (
-        <Loading>Loading your profile…</Loading>
-      ) : !user ? null : profile.fetching ? (
-        <Loading>Loading your profile…</Loading>
-      ) : (
-        <>
-          {error && (
-            <ErrorState
-              title={loadFailed ? 'Your profile could not be loaded' : error}
-              size="inline"
-              onRetry={loadFailed ? profile.retry : undefined}
-            >
-              {loadFailed && error}
-            </ErrorState>
-          )}
-          {notice && (
-            <p className="profile-notice" role="status">
-              {notice}
-            </p>
-          )}
-          {!loadFailed && (
-            <form className="profile-sections" onSubmit={profile.save} noValidate>
-              <ProfileSection
-                icon={UserRound}
-                title="Personal details"
-                summary="Your name, phone number and gender"
-                defaultOpen
-              >
-                <PersonalDetailsFields profile={profile} email={user.email} />
-              </ProfileSection>
-              <ProfileSection
-                icon={Cake}
-                title="Special days & privacy"
-                summary="Birthday, wedding anniversary and what you share"
-              >
-                <SpecialDaysFields profile={profile} />
-              </ProfileSection>
-            </form>
-          )}
-          {savedMember && (
-            <div className="profile-sections">
-              <FamilyPanel myMemberId={savedMember.id} lastName={savedMember.lastName} />
-            </div>
-          )}
-          <AccountSettings isSuperAdmin={Boolean(user.isSuperAdmin)} />
-        </>
-      )}
     </div>
   );
 }
