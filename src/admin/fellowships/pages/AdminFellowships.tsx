@@ -48,7 +48,7 @@ export function AdminFellowships() {
       {loading ? (
         <Loading>Checking your access…</Loading>
       ) : (
-        <>
+        <div className="admin-groups">
           <div className="admin-toolbar">
             <span className="admin-toolbar-count">
               {items
@@ -137,7 +137,7 @@ export function AdminFellowships() {
               {busy ? 'Loading…' : 'Load more'}
             </button>
           )}
-        </>
+        </div>
       )}
       {creating && (
         <Modal
