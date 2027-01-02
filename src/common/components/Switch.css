@@ -30,9 +30,11 @@
   font-size: var(--text-small);
   line-height: 1.4;
 }
-.switch-row input {
+/* The real checkbox stays invisible, even where a page fades its disabled inputs. */
+.switch-row input,
+.switch-row input:disabled {
   position: absolute;
-  opacity: 0;
+  opacity: 0 !important;
   width: 1px;
   height: 1px;
 }
