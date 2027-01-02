@@ -1,11 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import {
-  bibleReaderPath,
-  chapterOf,
-  getVerseOfTheDay,
-  type VerseOfTheDay,
-} from '../../common/bible/api/bible';
+import { getVerseOfTheDay, type VerseOfTheDay } from '../../common/bible/api/bible';
 import { BibleCopyright } from '../../common/bible/components/BibleCopyright';
 import './DailyLife.css';
 import { BookOpen, Gift, HandHeart, MessageSquareQuote } from 'lucide-react';
@@ -64,15 +59,12 @@ export function DailyLife() {
         </span>
         <h2>Take a moment in the Word.</h2>
         {today ? (
-          <>
-            <blockquote>
-              “{today.text.trim()}”
-              <cite>
-                {today.reference} <BibleCopyright version={today.version} inline />
-              </cite>
-            </blockquote>
-            <Link to={bibleReaderPath(chapterOf(today.passageId))}>Read the chapter</Link>
-          </>
+          <blockquote>
+            “{today.text.trim()}”
+            <cite>
+              {today.reference} <BibleCopyright version={today.version} inline />
+            </cite>
+          </blockquote>
         ) : (
           <>
             <blockquote>
