@@ -46,6 +46,8 @@ export function usePasswordRecovery() {
   const resendWait = useCountdown();
   const heading = useRef<HTMLHeadingElement>(null);
   const initial = useRef(true);
+  // "I already have a code" (say, one an admin sent): check the email, skip sending another.
+  const haveCode = useRef(false);
 
   useEffect(() => {
     if (initial.current) {
@@ -60,8 +62,11 @@ export function usePasswordRecovery() {
     setBusy(true);
     try {
       if (step === 1) {
-        await authRequest('password/forgot', { email: email.trim() });
-        resendWait.start(CODE_RESEND_SECONDS);
+        if (!haveCode.current) {
+          await authRequest('password/forgot', { email: email.trim() });
+          resendWait.start(CODE_RESEND_SECONDS);
+        }
+        haveCode.current = false;
         setStep(2);
       } else if (step === 2) {
         const result = await authRequest<{ token: string }>('password/verify', {
@@ -112,6 +117,7 @@ export function usePasswordRecovery() {
     control,
     errors,
     onSubmit: handleSubmit(submit),
+    haveCode,
     resend,
     resendIn: resendWait.remaining,
   };

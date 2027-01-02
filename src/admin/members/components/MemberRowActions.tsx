@@ -1,4 +1,4 @@
-import { Ban, CalendarDays, Eye, Pencil, RotateCcw, Trash2 } from 'lucide-react';
+import { Ban, CalendarDays, Eye, KeyRound, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import { RowActions } from '../../components/RowActions';
 import type { MemberTableProps } from '../memberTableMeta';
 import type { AdminMember } from '../../../common/members/types';
@@ -25,6 +25,14 @@ export function MemberRowActions({ member, actions, ...can }: Props) {
           hidden: !can.canEditDates,
           onSelect: () => {
             void actions.editDates(member);
+          },
+        },
+        {
+          label: 'Send password reset',
+          icon: KeyRound,
+          hidden: !can.canEdit || suspended,
+          onSelect: () => {
+            void actions.sendPasswordReset(member);
           },
         },
         {
