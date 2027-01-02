@@ -84,6 +84,19 @@ export function setFeedReaction(item: FeedItem, reaction: FeedReaction | null) {
     : authenticatedRequest<null>(path, 'DELETE');
 }
 
+export type FeedReactor = {
+  reaction: FeedReaction;
+  member: { id: string; displayName: string; photoUrl: string | null };
+  isMe: boolean;
+};
+
+/** Who reacted to a post, grouped by reaction and then by name. */
+export function getFeedReactions(item: Pick<FeedItem, 'type' | 'sourceId'>) {
+  return authenticatedRequest<FeedReactor[]>(
+    `feed/items/${encodeURIComponent(item.type)}/${encodeURIComponent(item.sourceId)}/reactions`,
+  );
+}
+
 export function setCommentReaction(commentId: string, reaction: FeedReaction | null) {
   const path = `feed/comments/${encodeURIComponent(commentId)}/reaction`;
   return reaction
