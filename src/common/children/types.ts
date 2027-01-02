@@ -53,7 +53,13 @@ export function childAgeLabel(band: string | null | undefined) {
 export type Family = {
   id: string;
   name: string;
-  parents: { memberId: string; name: string; photoUrl: string | null }[];
+  /** memberId is null, and hasAccount false, for a spouse added without an account. */
+  parents: {
+    memberId: string | null;
+    name: string;
+    photoUrl: string | null;
+    hasAccount?: boolean;
+  }[];
   children: Child[];
 };
 

@@ -33,7 +33,7 @@ export function FamilyPanel({ myMemberId, lastName }: { myMemberId: string; last
       title="Family"
       summary={familySummary({
         waiting,
-        spouse: spouse.data?.spouse?.name ?? null,
+        spouse: spouse.data?.spouse?.name ?? spouse.data?.withoutAccount?.name ?? null,
         children: children.data?.length ?? 0,
         parents: parents.length,
       })}
