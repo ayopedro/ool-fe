@@ -1,7 +1,7 @@
 import { keepPreviousData } from '@tanstack/react-query';
 import { useAuth } from '../auth/useAuth';
 import { useLoad } from '../hooks/useLoad';
-import type { Child, FamilyPage, Parent } from './types';
+import type { Child, ChildLinkRequest, FamilyPage, Parent } from './types';
 
 export const CHILDREN_KEY = ['children'] as const;
 
@@ -45,5 +45,15 @@ export function useChildBirthdays(days: number) {
     [...CHILDREN_KEY, 'admin', 'birthdays', days],
     () => request<Child[]>(`children/admin/birthdays?days=${days}`, 'GET'),
     "Could not load children's birthdays.",
+  );
+}
+
+/** Parents asking the signed-in member to confirm they're their child. Usually empty. */
+export function useChildLinkRequests() {
+  const { request } = useAuth();
+  return useLoad(
+    [...CHILDREN_KEY, 'link-requests'],
+    () => request<ChildLinkRequest[]>('children/link-requests', 'GET'),
+    'Could not load requests.',
   );
 }

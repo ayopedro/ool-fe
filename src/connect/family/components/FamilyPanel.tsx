@@ -1,11 +1,16 @@
 import { Users } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
-import { useMyChildren, useMyParents } from '../../../common/children/queries';
+import {
+  useChildLinkRequests,
+  useMyChildren,
+  useMyParents,
+} from '../../../common/children/queries';
 import { useSpouse } from '../../../common/spouse/api';
 import { ChildrenSection } from '../../children/components/ChildrenSection';
 import { ProfileSection } from '../../members/components/ProfileSection';
 import { SpouseSection } from '../../spouse/components/SpouseSection';
 import { familySummary } from '../familySummary';
+import { ChildLinkRequests } from './ChildLinkRequests';
 import { ParentsList } from './ParentsList';
 import './FamilyPanel.css';
 
@@ -20,7 +25,8 @@ export function FamilyPanel({ myMemberId, lastName }: { myMemberId: string; last
   const spouse = useSpouse();
   const children = useMyChildren(true);
   const parents = useMyParents(true).data ?? [];
-  const waiting = spouse.data?.received.length ?? 0;
+  const linkRequests = useChildLinkRequests().data?.length ?? 0;
+  const waiting = (spouse.data?.received.length ?? 0) + linkRequests;
   return (
     <ProfileSection
       icon={Users}
@@ -34,6 +40,7 @@ export function FamilyPanel({ myMemberId, lastName }: { myMemberId: string; last
       defaultOpen={ANCHORS.includes(hash) || waiting > 0}
     >
       <div className="family-panel" id="family">
+        <ChildLinkRequests />
         {parents.length > 0 && (
           <section aria-labelledby="family-parents">
             <h3 id="family-parents">Your parents</h3>

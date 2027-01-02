@@ -65,8 +65,9 @@ export const notificationTypeOptions: {
   },
   {
     type: 'SPOUSE',
-    label: 'Spouse requests',
-    description: 'When someone asks you to confirm you’re married, or answers your request.',
+    label: 'Spouse and family requests',
+    description:
+      'When someone asks you to confirm you’re married or their child, or answers your request.',
   },
   {
     type: 'QUESTION_ANSWERED',
