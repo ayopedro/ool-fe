@@ -1,5 +1,6 @@
 import { toast } from 'sonner';
 import { Loading } from '../../../common/components/Loading';
+import { Switch } from '../../../common/components/Switch';
 import { errorMessage } from '../../../common/lib/errors';
 import { scheduleLabel } from '../../../common/notifications/api/emails';
 import { useSaveEmailPreferences } from '../mutations';
@@ -45,24 +46,30 @@ export function EmailPreferences() {
       on: preferences.eventReminders,
     },
   ];
+  const on = preferences.emailsOn;
   return (
     <div className="notifications-options">
+      <Switch
+        strong
+        label="Emails"
+        hint={
+          on
+            ? 'Choose which emails you get below.'
+            : 'Off: the church sends you none of these. Your choices below are kept.'
+        }
+        checked={on}
+        disabled={busy}
+        onChange={(checked) => change({ emailsOn: checked })}
+      />
       {options.map((option) => (
-        <label className="notifications-option" key={option.key}>
-          <span>
-            <strong>{option.label}</strong>
-            <small>{option.description}</small>
-          </span>
-          <span className="notifications-checkbox">
-            <input
-              type="checkbox"
-              checked={option.on}
-              disabled={busy}
-              onChange={(event) => change({ [option.key]: event.target.checked })}
-            />{' '}
-            Email me
-          </span>
-        </label>
+        <Switch
+          key={option.key}
+          label={option.label}
+          hint={option.description}
+          checked={option.on}
+          disabled={busy || !on}
+          onChange={(checked) => change({ [option.key]: checked })}
+        />
       ))}
     </div>
   );

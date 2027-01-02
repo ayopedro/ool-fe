@@ -29,7 +29,7 @@ export const recordingSchema = defineType({
       name: 'speaker',
       title: 'Speaker',
       type: 'string',
-      description: 'e.g. Pastor Temi Oloruntuyi',
+      description: 'e.g. Pastor Stephen Clarke',
     }),
     defineField({
       name: 'series',

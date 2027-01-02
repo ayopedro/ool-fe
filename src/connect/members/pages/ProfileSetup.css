@@ -33,8 +33,7 @@
   font: 700 var(--text-title) var(--sans);
 }
 .profile-panel p,
-.profile-panel label span,
-.profile-panel legend span {
+.profile-panel label span {
   color: #61516f;
   font-size: var(--text-small);
 }
@@ -270,4 +269,11 @@
 .profile-fixed-field small {
   color: #61516f;
   font-size: var(--text-small);
+}
+.profile-option[data-disabled] {
+  cursor: not-allowed;
+}
+.profile-option[data-disabled] strong,
+.profile-option[data-disabled] input {
+  opacity: 0.55;
 }

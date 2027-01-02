@@ -100,7 +100,7 @@ export function isOwnCelebration(item: Celebration, selfMemberId?: string) {
   );
 }
 
-/** "Ayo Pedro" or "Ayo Pedro & Bisi Pedro". */
+/** "John Carter" or "John Carter & Mary Carter". */
 export function parentNames(child: ChildOf) {
   return child.parents.map((parent) => parent.name).join(' & ');
 }

@@ -58,6 +58,10 @@ export function getNotificationFellowships() {
   return request<NotificationFellowship[]>('fellowships/mine');
 }
 
+export function setNotificationsOn(on: boolean) {
+  return request<NotificationPreferences>('notifications/preferences/on', 'PUT', { on });
+}
+
 export function setNotificationTypeMuted(type: NotificationType, muted: boolean) {
   return request<NotificationPreferences>(
     `notifications/preferences/types/${encodeURIComponent(type)}`,

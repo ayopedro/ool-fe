@@ -22,7 +22,7 @@ export function scheduleLabel(day: number, time: string) {
 export const getEmailPreferences = () =>
   authenticatedRequest<EmailPreferences>('email/preferences');
 export const saveEmailPreferences = (
-  changes: Partial<Pick<EmailPreferences, 'weeklySummary' | 'eventReminders'>>,
+  changes: Partial<Pick<EmailPreferences, 'emailsOn' | 'weeklySummary' | 'eventReminders'>>,
 ) => authenticatedRequest<EmailPreferences>('email/preferences', 'PUT', changes);
 /** From the link in an email: works without signing in. */
 export const unsubscribeFromEmail = (token: string) =>

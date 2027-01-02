@@ -1,6 +1,7 @@
+import type { ChangeEvent } from 'react';
 import { FormError } from '../../../common/components/FormError';
 import type { ProfileFormState } from '../useProfileForm';
-import { TITLE_SUGGESTIONS } from '../../../common/members/titles';
+import { MEMBER_TITLES } from '../../../common/members/titles';
 
 /** Name, contact details, gender and who can see them. */
 export function PersonalDetailsFields({
@@ -10,7 +11,8 @@ export function PersonalDetailsFields({
   profile: ProfileFormState;
   email: string;
 }) {
-  const { register } = profile.form;
+  const { register, setValue, watch } = profile.form;
+  const hasTitle = Boolean(watch('title'));
   const { errors } = profile.form.formState;
   return (
     <>
@@ -20,23 +22,25 @@ export function PersonalDetailsFields({
       </p>
       <div className="profile-fields">
         <label>
-          Title <span>(optional)</span>
-          <input
-            {...register('title')}
-            list="profile-title-suggestions"
+          Title (optional)
+          <select
+            {...register('title', {
+              // Being addressed by a title needs one.
+              onChange: (event: ChangeEvent<HTMLSelectElement>) => {
+                if (!event.target.value) setValue('addressByTitle', false);
+              },
+            })}
             aria-invalid={Boolean(errors.title)}
-            aria-describedby={
-              errors.title ? 'profile-title-hint profile-title-error' : 'profile-title-hint'
-            }
-            maxLength={30}
+            aria-describedby={errors.title ? 'profile-title-error' : undefined}
             autoComplete="honorific-prefix"
-          />
-          <datalist id="profile-title-suggestions">
-            {TITLE_SUGGESTIONS.map((title) => (
-              <option key={title} value={title} />
+          >
+            <option value="">No title</option>
+            {MEMBER_TITLES.map((title) => (
+              <option key={title} value={title}>
+                {title}
+              </option>
             ))}
-          </datalist>
-          <span id="profile-title-hint">Such as Mrs, Dr or Deacon. Pick one or type your own.</span>
+          </select>
           <FormError id="profile-title-error" message={errors.title?.message} />
         </label>
         <label>
@@ -68,7 +72,7 @@ export function PersonalDetailsFields({
           <input value={email} readOnly />
         </label>
         <label>
-          Phone number <span>(optional)</span>
+          Phone number (optional)
           <input
             {...register('phone')}
             aria-invalid={Boolean(errors.phone)}
@@ -89,7 +93,7 @@ export function PersonalDetailsFields({
           <div className="profile-fixed-field">
             <span>Gender</span>
             <strong>{profile.savedMember.gender === 'FEMALE' ? 'Female' : 'Male'}</strong>
-            <small>Set. Contact an admin to correct it.</small>
+            <small>Contact an admin to correct it.</small>
           </div>
         ) : (
           <label>
@@ -107,19 +111,26 @@ export function PersonalDetailsFields({
           </label>
         )}
       </div>
-      <label className="profile-option">
+      <label className="profile-option" data-disabled={hasTitle ? undefined : true}>
         <span>
           <strong>Address me by my title</strong>
-          <small>
-            Your title shows with your name across Oasis Connect, such as “Deacon Ade Okafor”.
+          <small id="profile-address-hint">
+            {hasTitle
+              ? 'Your title shows with your name across Oasis Connect, such as “Deacon David Matthews”.'
+              : 'Choose a title above to turn this on.'}
           </small>
           <FormError id="profile-address-error" message={errors.addressByTitle?.message} />
         </span>
         <input
           {...register('addressByTitle')}
           type="checkbox"
+          disabled={!hasTitle}
           aria-invalid={Boolean(errors.addressByTitle)}
-          aria-describedby={errors.addressByTitle ? 'profile-address-error' : undefined}
+          aria-describedby={
+            errors.addressByTitle
+              ? 'profile-address-hint profile-address-error'
+              : 'profile-address-hint'
+          }
         />
       </label>
       <label className="profile-option">

@@ -6,6 +6,7 @@ import {
   markNotificationRead,
   setFellowshipMuted,
   setNotificationTypeMuted,
+  setNotificationsOn,
 } from './api/notifications';
 import type {
   Notification,
@@ -77,6 +78,7 @@ export function useMarkAllNotificationsRead(
 }
 
 type MuteChange =
+  | { kind: 'all'; on: boolean }
   | { kind: 'type'; type: NotificationType; muted: boolean }
   | { kind: 'fellowship'; id: string; muted: boolean };
 
@@ -84,9 +86,11 @@ export function useMuteNotifications() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (change: MuteChange) =>
-      change.kind === 'type'
-        ? setNotificationTypeMuted(change.type, change.muted)
-        : setFellowshipMuted(change.id, change.muted),
+      change.kind === 'all'
+        ? setNotificationsOn(change.on)
+        : change.kind === 'type'
+          ? setNotificationTypeMuted(change.type, change.muted)
+          : setFellowshipMuted(change.id, change.muted),
     onSuccess: (preferences) => {
       queryClient.setQueryData(notificationKeys.preferences, preferences);
     },

@@ -50,6 +50,8 @@ export type NotificationPage = {
   nextCursor: string | null;
 };
 export type NotificationPreferences = {
+  /** Off: no notifications at all, keeping the choices below. */
+  notificationsOn: boolean;
   mutedTypes: NotificationType[];
   mutedFellowshipIds: string[];
 };
@@ -59,6 +61,8 @@ export type NotificationStatus = 'unread' | 'read';
 
 /** What a member chose, and whether the church sends each kind at all. */
 export type EmailPreferences = {
+  /** Off: no emails at all, keeping the choices below. */
+  emailsOn: boolean;
   weeklySummary: boolean;
   eventReminders: boolean;
   summaryEnabled: boolean;

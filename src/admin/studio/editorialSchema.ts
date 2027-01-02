@@ -28,7 +28,7 @@ export const editorialSchema = defineType({
       name: 'author',
       title: 'Author',
       type: 'string',
-      description: 'Optional. As it should appear, such as “Pastor Temi Oloruntuyi”.',
+      description: 'Optional. As it should appear, such as “Pastor Stephen Clarke”.',
     }),
     defineField({
       name: 'slug',
