@@ -92,7 +92,7 @@ export function PhotoCarousel({
             disabled={index === 0}
             onClick={() => go(index - 1)}
           >
-            <ChevronLeft size={22} aria-hidden="true" />
+            <ChevronLeft size={24} aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -101,7 +101,7 @@ export function PhotoCarousel({
             disabled={index === count - 1}
             onClick={() => go(index + 1)}
           >
-            <ChevronRight size={22} aria-hidden="true" />
+            <ChevronRight size={24} aria-hidden="true" />
           </button>
         </>
       )}
