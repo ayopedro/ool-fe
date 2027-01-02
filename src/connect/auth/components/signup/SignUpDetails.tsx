@@ -6,7 +6,9 @@ import type { SignUpState } from '../../useSignUp';
 /** Step one: name, email and agreeing to the terms. Verifying only asks for the email. */
 export function SignUpDetails({ signUp }: { signUp: SignUpState }) {
   const { verifyOnly, busy, form } = signUp;
-  const { register } = form;
+  const { register, watch } = form;
+  // New accounts agree to the terms before going on; verifying an email doesn't ask.
+  const agreed = verifyOnly || watch('acceptTerms');
   const { errors } = form.formState;
   return (
     <>
@@ -87,7 +89,7 @@ export function SignUpDetails({ signUp }: { signUp: SignUpState }) {
           <FormError id="signup-terms-error" message={errors.acceptTerms?.message} />
         </div>
       )}
-      <button className="btn" disabled={busy}>
+      <button className="btn" disabled={busy || !agreed}>
         {busy ? 'Sending…' : 'Continue'} <ArrowRight size={16} aria-hidden="true" />
       </button>
     </>
