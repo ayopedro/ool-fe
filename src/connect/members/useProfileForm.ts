@@ -55,8 +55,9 @@ export function useProfileForm() {
     setBusy(true);
     try {
       const saved = await request<OwnMember>('members/me', 'PATCH', {
-        title: values.title.trim().replace(/\s+/g, ' ') || null,
-        addressByTitle: values.addressByTitle,
+        title: values.title || null,
+        // Only with a title.
+        addressByTitle: Boolean(values.title) && values.addressByTitle,
         firstName: values.firstName.trim(),
         lastName: values.lastName.trim(),
         phone: values.phone.trim() || null,

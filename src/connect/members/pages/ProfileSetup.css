@@ -271,3 +271,10 @@
   color: #61516f;
   font-size: var(--text-small);
 }
+.profile-option[data-disabled] {
+  cursor: not-allowed;
+}
+.profile-option[data-disabled] strong,
+.profile-option[data-disabled] input {
+  opacity: 0.55;
+}

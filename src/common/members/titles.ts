@@ -1,18 +1,23 @@
-/** Offered on the profile; members can type any title of their own. */
-export const TITLE_SUGGESTIONS = [
+/** The titles members choose from: the same list as the server's. */
+export const MEMBER_TITLES = [
   'Mr',
   'Mrs',
   'Miss',
   'Ms',
   'Dr',
   'Prof',
+  'Rev',
   'Pastor',
   'Deacon',
   'Deaconess',
   'Elder',
   'Evangelist',
   'Minister',
-];
+] as const;
 
-/** The same rule as the server: letters first, then letters, spaces, dots, apostrophes, hyphens. */
-export const TITLE_PATTERN = /^[\p{L}][\p{L} .'’-]{0,29}$/u;
+export type MemberTitle = (typeof MEMBER_TITLES)[number];
+
+/** A saved title, or '' for none (or one no longer on the list). */
+export function titleValue(title: string | null | undefined): MemberTitle | '' {
+  return MEMBER_TITLES.find((item) => item === title) ?? '';
+}

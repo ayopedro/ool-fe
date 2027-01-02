@@ -46,14 +46,17 @@ test('a saved birthday fills the form without a year', () => {
   assert.equal(form.ageBand, 'AGE_35_44');
 });
 
-test('a title is optional, and must be a short title of letters', () => {
-  const values = { ...profile.empty, firstName: 'Grace', lastName: 'Eze' };
+test('a title is optional, and must be one from the list', () => {
+  const values = { ...profile.empty, firstName: 'Grace', lastName: 'Hughes' };
   const parse = (title) => profile.schema.safeParse({ ...values, title }).success;
   assert.equal(parse(''), true);
   assert.equal(parse('Deaconess'), true);
-  assert.equal(parse('Dr.'), true);
-  assert.equal(parse('<b>Dr</b>'), false);
-  assert.equal(parse('x'.repeat(31)), false);
+  assert.equal(parse('Very Rev’d'), false);
+});
+
+test('a saved title not on the list shows as no title', () => {
+  const form = profile.toForm({ firstName: 'Grace', lastName: 'Hughes', title: 'Chief' });
+  assert.equal(form.title, '');
 });
 
 test('a new profile hides email and phone, and is not addressed by title', () => {

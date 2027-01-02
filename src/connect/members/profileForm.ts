@@ -1,17 +1,12 @@
 import { z } from 'zod';
 import { firstNameField, lastNameField, optionalPhoneField } from '../../common/auth/formSchemas';
 import type { OwnMember } from '../../common/members/types';
-import { TITLE_PATTERN } from '../../common/members/titles';
+import { MEMBER_TITLES, titleValue } from '../../common/members/titles';
 import { AGE_BAND_VALUES, birthdayProblem, splitBirthday } from '../../common/members/birthday';
 
 export const schema = z
   .object({
-    title: z
-      .string()
-      .refine(
-        (value) => !value.trim() || TITLE_PATTERN.test(value.trim().replace(/\s+/g, ' ')),
-        'Up to 30 letters, such as Mrs, Dr or Deacon.',
-      ),
+    title: z.union([z.enum(MEMBER_TITLES), z.literal('')]),
     addressByTitle: z.boolean(),
     firstName: firstNameField,
     lastName: lastNameField,
@@ -62,7 +57,7 @@ export const empty: Form = {
 
 export function toForm(member: OwnMember): Form {
   return {
-    title: member.title ?? '',
+    title: titleValue(member.title),
     addressByTitle: member.addressByTitle ?? false,
     firstName: member.firstName,
     lastName: member.lastName,
