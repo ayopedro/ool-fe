@@ -284,7 +284,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 1rem;
+  gap: 0.25rem 0.5rem;
   margin-top: 0.75rem;
   padding-top: 0.25rem;
   border-top: 1px solid var(--line-soft);
@@ -919,12 +919,12 @@
 .member-feed-actions .member-feed-reaction-trigger > span:not(.member-feed-reaction-done) {
   font-size: var(--text-small);
 }
-.member-feed-reaction-summary {
+.member-feed-actions .member-feed-reaction-summary {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   min-height: 2.75rem;
-  padding: 0 0.5rem;
+  padding: 0.5rem 0.75rem;
   border: 0;
   border-radius: var(--radius-control);
   background: none;
@@ -934,10 +934,12 @@
   cursor: pointer;
   transition: background var(--dur-quick) var(--ease-swap);
 }
-.member-feed-reaction-summary:hover {
-  background: #f2eef5;
-  color: var(--ink);
-  text-decoration: underline;
+/* Only where there's a real pointer: on phones a tap would leave the hover look stuck on. */
+@media (hover: hover) {
+  .member-feed-actions .member-feed-reaction-summary:hover {
+    background: #f2eef5;
+    color: var(--ink);
+  }
 }
 .member-feed-reaction-bubbles {
   display: inline-flex;
