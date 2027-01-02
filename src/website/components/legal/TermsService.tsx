@@ -16,9 +16,35 @@ export function TermsService() {
           notifications, for as long as they stay posted.
         </p>
         <p>
-          Only post photos and words you have the right to share. You can edit or delete your own
-          posts. Church administrators can remove anything that breaks these terms.
+          Only post photos and words you have the right to share. You can delete your own posts,
+          replies and comments at any time; they can&rsquo;t be edited once posted. Church
+          administrators can remove anything that breaks these terms.
         </p>
+      </Section>
+
+      <Section id="help-bank" title="The Help Bank">
+        <p>
+          The Help Bank is where members offer items, services and rooms to one another, and ask for
+          help privately. Before you first use it, you agree to its own short terms, shown there. In
+          summary:
+        </p>
+        <ul>
+          <li>
+            Every offer is checked by the Help Bank team before it appears, and shows an honest
+            description and a clear price (0 if it&rsquo;s free). It isn&rsquo;t for running a
+            business.
+          </li>
+          <li>
+            Everything is arranged between the people involved, offline. The church doesn&rsquo;t
+            take payments, check items, or vet services or rooms, and isn&rsquo;t a party to any
+            agreement or responsible for what&rsquo;s exchanged.
+          </li>
+          <li>
+            Anything involving children or vulnerable adults follows the church&rsquo;s safeguarding
+            policy.
+          </li>
+          <li>The Help Bank team can ask for changes to an offer, or remove it, at any time.</li>
+        </ul>
       </Section>
 
       <Section id="giving" title="Giving">

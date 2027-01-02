@@ -91,7 +91,7 @@ export function OfferDetailModal({
             onClose();
         }}
       >
-        <OfferCover offer={offer} />
+        <OfferCover offer={offer} full />
         <OfferTags offer={offer} />
         <p className="help-offer-detail-text">{offer.description}</p>
         <OfferFacts offer={offer} />

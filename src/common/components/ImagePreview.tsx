@@ -39,6 +39,8 @@ export function ImagePreview({
           className="image-preview"
           aria-label={alt || 'Picture'}
           onClose={() => setOpen(false)}
+          // Escape closes only the picture, not a dialog it was opened from.
+          onCancel={(event) => event.stopPropagation()}
           onClick={(event) => {
             // Inside a clickable card, a click here must not open the card too.
             event.stopPropagation();

@@ -9,7 +9,7 @@ import './WelcomeStep.css';
 const RULES = [
   'Be kind, and speak to others as you would in church.',
   'Keep prayer requests and personal news to yourself.',
-  'No bullying, hate, sexual or violent content, spam or selling.',
+  'No bullying, hate, sexual or violent content, spam, or selling outside the Help Bank.',
   'Report anything that worries you. The church team acts on it.',
 ];
 

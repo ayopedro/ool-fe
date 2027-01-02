@@ -31,20 +31,31 @@ export function PrivacyCollection() {
         <h3>When you create an account</h3>
         <p>
           Your name, email address and password. We store the password in scrambled (hashed) form,
-          so no one at the church can read it.
+          so no one at the church can read it. If you sign in with Google instead, Google tells us
+          your name and email address, and we don&rsquo;t receive your Google password. We also
+          record which version of these terms you agreed to, and when.
         </p>
         <h3>Your profile</h3>
         <p>
-          Your gender and date of birth, which we ask for when you first sign in, and anything else
-          you choose to add: phone number, profile photo and wedding date. We use your gender for
-          men&rsquo;s and women&rsquo;s groups and anonymous figures. We use your date of birth for
-          birthday celebrations (only if you turn them on) and for anonymous age-group figures. We
-          never show your age to other members.
+          Your gender, your birthday (the day and month, not the year) and your age range, which we
+          ask for when you first sign in, and anything else you choose to add: a title (such as
+          Deacon or Dr), a short bio, your occupation, phone number, profile photo, wedding date and
+          your spouse&rsquo;s name. We use your gender for men&rsquo;s and women&rsquo;s groups and
+          anonymous figures. We use your birthday for birthday celebrations (only if you turn them
+          on), and your age range for anonymous age-group figures. We don&rsquo;t keep your year of
+          birth, and we never show your age range to other members.
+        </p>
+        <p>
+          If you add a spouse who isn&rsquo;t on Oasis Connect yet, you can give their email
+          address. Only you see it, and we use it only to send them the link request when they sign
+          up.
         </p>
         <h3>Your children</h3>
         <p>
-          If you add your children, their names and dates of birth. We use them to show you their
-          birthdays, and to show their birthday to the church if you choose to share it. See
+          If you add your children, their names, birthdays (the day and month, not the year), age
+          range and gender. We use them to show you their birthdays, to show their birthday to the
+          church if you choose to share it, and to list your children from oldest to youngest. The
+          age range also shows when a child is old enough (15) for their own account. See
           &ldquo;Children and young people&rdquo; below for who can see them.
         </p>
         <h3>Taking part in church life</h3>
@@ -54,11 +65,15 @@ export function PrivacyCollection() {
             and fellowship walls
           </li>
           <li>
-            The groups, departments and home fellowships you join or ask to join, and rotas you are
+            The groups, departments and house fellowships you join or ask to join, and rotas you are
             put on
           </li>
           <li>Prayer requests, testimonies and questions for the pastor or Sunday school</li>
-          <li>Offers and requests in the Help Bank</li>
+          <li>
+            Offers and requests in the Help Bank, the contact details you give for an offer (a
+            WhatsApp number or your email address), who showed interest, who an offer went to, and
+            when you agreed to the Help Bank terms
+          </li>
           <li>Bible trivia answers and quiz results</li>
           <li>Reports you make about posts or people, and the people you block</li>
         </ul>
@@ -93,8 +108,8 @@ export function PrivacyCollection() {
             whether it is an iPhone or Android phone
           </li>
           <li>
-            Photos only when you pick one for your profile. The app never looks through your photo
-            library.
+            Photos only when you pick them, for your profile, a post or a Help Bank offer. The app
+            never looks through your photo library.
           </li>
           <li>
             If you turn on Face ID or fingerprint unlock, your phone does the check. Your face or
@@ -135,7 +150,9 @@ export function PrivacyCollection() {
             </thead>
             <tbody>
               <tr>
-                <td>Run your account, the community feed, walls, groups and the app</td>
+                <td>
+                  Run your account, the community feed, walls, groups, the Help Bank and the app
+                </td>
                 <td>
                   Our legitimate interest in building up and connecting the church family, which you
                   sign up for

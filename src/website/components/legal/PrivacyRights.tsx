@@ -74,16 +74,19 @@ export function PrivacyRights() {
       <Section id="children" title="Children and young people">
         <p>
           You need to be 15 or older to have an account. Parents and guardians can add their
-          children to their own profile with just a name and date of birth. Only the child&rsquo;s
-          parents or guardians on Oasis Connect and church admins who look after member records can
-          see them. A parent can choose to share a child&rsquo;s birthday with the church, so
-          members can celebrate it: other members then see the child&rsquo;s name, the day and month
-          of their birthday and who their parents are, never the year or their age. Sharing can be
-          turned off at any time. A parent can remove a child at any time, and when a child turns 15
-          a parent can give them their own account, which takes their date of birth with it.
-          Children&rsquo;s and youth ministry is otherwise handled by the church separately, under
-          our safeguarding arrangements. If you believe a child has given us information without a
-          parent&rsquo;s or guardian&rsquo;s knowledge, please contact us and we will deal with it.
+          children to their own profile with a name, birthday (the day and month, not the year), age
+          range and gender. Only the child&rsquo;s parents or guardians on Oasis Connect and church
+          admins who look after member records can see them. A parent can choose to share a
+          child&rsquo;s birthday with the church, so members can celebrate it: other members then
+          see the child&rsquo;s name, the day and month of their birthday and who their parents are,
+          never the year or their age. Sharing can be turned off at any time. A parent can remove a
+          child at any time. When a child is 15 to 17, a parent can give them their own account,
+          which takes their birthday and age range with it; if they already have an account,
+          they&rsquo;re asked to confirm they&rsquo;re that parent&rsquo;s child first. Either way,
+          they stay in their family on their parents&rsquo; profiles. Children&rsquo;s and youth
+          ministry is otherwise handled by the church separately, under our safeguarding
+          arrangements. If you believe a child has given us information without a parent&rsquo;s or
+          guardian&rsquo;s knowledge, please contact us and we will deal with it.
         </p>
       </Section>
 

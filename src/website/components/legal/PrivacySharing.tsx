@@ -7,9 +7,10 @@ export function PrivacySharing() {
       <Section id="who-can-see-it" title="Who can see what you share">
         <ul>
           <li>
-            <strong>Other members</strong> see your name, gender and profile photo in the church
-            directory. They see your email address and phone number only if you choose to show them.
-            You can change this in your profile at any time.
+            <strong>Other members</strong> see your name (with your title, if you choose), gender,
+            profile photo and bio in the church directory. They see your email address, phone number
+            and occupation only if you choose to show them. You can change this in your profile at
+            any time.
           </li>
           <li>
             <strong>Posts and comments</strong> on the community feed are seen by members. Posts on
@@ -19,6 +20,14 @@ export function PrivacySharing() {
             <strong>Prayer requests</strong> go to the church&rsquo;s prayer team, who are asked to
             keep them confidential. <strong>Counselling requests</strong> go only to authorised
             counselling staff.
+          </li>
+          <li>
+            <strong>In the Help Bank</strong>, offers are public once the Help Bank team approves
+            them, but show only your first name. The WhatsApp number or email address you give for
+            an offer is shown only to people who say they&rsquo;re interested in it, and the person
+            who shared it sees their name, email address and message. Other visitors see only how
+            many people are interested and how many were helped, never who. Requests for help are
+            private to the Help Bank team and the pastor.
           </li>
           <li>
             <strong>Leaders</strong> see the members of the groups, departments and fellowships they
@@ -96,6 +105,11 @@ export function PrivacySharing() {
           <li>
             <strong>Giving records</strong> are kept for as long as the law requires for financial
             records.
+          </li>
+          <li>
+            <strong>Help Bank offers and requests</strong> are kept until you delete your account,
+            so the Help Bank team can look into any problem. Closing an offer takes it off the
+            listings straight away.
           </li>
           <li>
             <strong>Newsletter details</strong> are kept until you unsubscribe.
