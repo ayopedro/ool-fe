@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { Bell, CircleUserRound, House, LayoutDashboard, LogOut } from 'lucide-react';
+import { Bell, House, LayoutDashboard, LogOut } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../../../common/auth/useAuth';
 import { errorMessage } from '../../../common/lib/errors';
@@ -67,21 +67,6 @@ export function PortalTopbar({ onNavigate }: { onNavigate: () => void }) {
           >
             <Bell size={20} aria-hidden="true" />
             {hasUnread && <span className="member-notifications-badge" aria-hidden="true" />}
-          </NavLink>
-        )}
-        {signedIn && (
-          <NavLink
-            className="member-icon-link"
-            to="/portal/profile"
-            aria-label="Profile and settings"
-            title="Profile and settings"
-            onClick={onNavigate}
-          >
-            {user.profile?.photoUrl ? (
-              <img className="member-topbar-photo" src={user.profile.photoUrl} alt="" />
-            ) : (
-              <CircleUserRound size={20} aria-hidden="true" />
-            )}
           </NavLink>
         )}
         {user ? (

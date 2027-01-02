@@ -244,13 +244,6 @@
 .profile-accordion[open] > summary {
   border-bottom: 1px solid var(--line-soft);
 }
-.profile-accordion-head {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 1rem 1.25rem;
-  border-bottom: 1px solid var(--line-soft);
-}
 .profile-accordion-body {
   display: grid;
   gap: 1rem;
@@ -307,9 +300,6 @@
 .profile-option[data-disabled] input {
   opacity: 0.55;
 }
-.your-profile .profile-sections > .profile-panel {
-  margin-top: 0;
-}
 
 .profile-bio {
   display: grid;
@@ -332,11 +322,10 @@
   font-size: var(--text-caption);
   font-weight: 400;
 }
-/* Your profile: family sits beside what you belong to. */
-.your-profile .member-profile-grid > .profile-panel {
-  align-self: start;
-  margin-top: 0;
-}
 .your-profile .member-profile-grid {
   align-items: start;
+}
+/* With a family card, recent posts run full width beneath; without one, they sit beside Belongs to. */
+.your-profile .member-profile-grid > :nth-child(3) {
+  grid-column: 1 / -1;
 }

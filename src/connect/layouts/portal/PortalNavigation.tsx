@@ -146,12 +146,12 @@ export function PortalNavigation({ open, folded = false, onNavigate }: Props) {
             <span className="member-nav-label">Notifications</span>
           </NavLink>
           <NavLink
-            title={folded ? 'Profile & settings' : undefined}
+            title={folded ? 'Your profile' : undefined}
             to="/portal/profile"
             onClick={onNavigate}
           >
             <CircleUserRound size={20} aria-hidden="true" />
-            <span className="member-nav-label">Profile &amp; settings</span>
+            <span className="member-nav-label">Your profile</span>
           </NavLink>
         </>
       )}

@@ -6,17 +6,16 @@ import { ErrorState } from '../../../common/components/StateMessage';
 import { useMemberProfile } from '../../../common/members/queries';
 import { TriviaProfileSummary } from '../../trivia/components/TriviaWidgets';
 import { MyQuizzes } from '../../quizzes/components/MyQuizzes';
-import { FamilyPanel } from '../../family/components/FamilyPanel';
+import { FamilySummary } from '../../family/components/FamilySummary';
 import { useProfileForm } from '../useProfileForm';
-import { ProfileCompletion } from './ProfileCompletion';
 import { BelongsTo, ProfileHero, RecentPosts } from './MemberProfileParts';
 
 /**
- * Your profile, much as others see it: your header, what's left to fill in, what you belong to,
- * your posts, your family, trivia and quizzes. Editing is behind the settings icon.
+ * Your profile, much as others see it, to look at only: your header, what you belong to, your
+ * family, your posts, trivia and quizzes. Changing anything is in Profile settings.
  */
 export function LiveProfile() {
-  const { user, loading } = useAuth();
+  const { loading } = useAuth();
   const profile = useProfileForm();
   const { savedMember, error, loadFailed } = profile;
   const page = useMemberProfile(savedMember?.id ?? '');
@@ -47,15 +46,12 @@ export function LiveProfile() {
                 <Settings size={24} aria-hidden="true" />
               </Link>
             </ProfileHero>
-            {user?.profile && savedMember && (
-              <ProfileCompletion details={savedMember} onProfilePage />
-            )}
             <div className="member-profile-grid">
               <BelongsTo profile={shown} />
-              <FamilyPanel myMemberId={savedMember!.id} lastName={savedMember!.lastName} fixed />
+              <FamilySummary />
+              <RecentPosts profile={shown} />
             </div>
-            <RecentPosts profile={shown} />
-            <TriviaProfileSummary />
+            <TriviaProfileSummary readOnly />
             <MyQuizzes />
           </>
         )
