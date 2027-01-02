@@ -323,6 +323,20 @@
   font: 400 var(--text-ui) / 1.5 var(--sans);
   resize: vertical;
 }
+.profile-bio-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+/* Characters used, out of 300; darker once they're close. */
+.profile-bio-count {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+.profile-bio-count[data-near] {
+  color: var(--ink);
+  font-weight: 700;
+}
 .profile-bio > span {
   color: var(--muted);
   font-size: var(--text-caption);
