@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ConfirmationContext } from './useConfirmation';
 import type { Confirm, Confirmation } from './useConfirmation';
+import { useScrollLock } from '../hooks/useScrollLock';
 import './Confirmation.css';
 
 export function ConfirmationProvider({ children }: { children: ReactNode }) {
@@ -17,6 +18,8 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
       setRequest(options);
     });
   }, []);
+
+  useScrollLock(Boolean(request));
 
   useEffect(() => {
     if (request && dialog.current && !dialog.current.open) {
