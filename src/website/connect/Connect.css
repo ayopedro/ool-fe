@@ -6,8 +6,9 @@
   flex-wrap: wrap;
   gap: 0.75rem;
 }
-.connect-app-note {
-  margin-top: 1rem;
+/* The hero's own paragraph rule is stronger than a lone class, so this names the hero too. */
+.church-page-hero.connect-hero > .connect-app-note {
+  margin-top: 0.75rem;
   color: #554665;
   font-size: var(--text-small);
 }
