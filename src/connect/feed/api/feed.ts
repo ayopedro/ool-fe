@@ -79,11 +79,16 @@ export function deleteFeedPost(id: string) {
   return authenticatedRequest<null>(`feed/posts/${encodeURIComponent(id)}`, 'DELETE');
 }
 
+/** Anything that takes reactions: feed items, and posts on group and department walls. */
+export type ReactableType = FeedItem['type'] | 'GROUP_POST' | 'DEPARTMENT_POST';
+
 /** What reacting needs: the item, its counts and the viewer's own reaction. */
-export type ReactableItem = Pick<FeedItem, 'type' | 'sourceId' | 'reactionCounts' | 'myReaction'>;
+export type ReactableItem = Pick<FeedItem, 'sourceId' | 'reactionCounts' | 'myReaction'> & {
+  type: ReactableType;
+};
 
 export function setFeedReaction(
-  item: Pick<FeedItem, 'type' | 'sourceId'>,
+  item: Pick<ReactableItem, 'type' | 'sourceId'>,
   reaction: FeedReaction | null,
 ) {
   const path = `feed/items/${encodeURIComponent(item.type)}/${encodeURIComponent(item.sourceId)}/reaction`;
@@ -99,7 +104,7 @@ export type FeedReactor = {
 };
 
 /** Who reacted to a post, grouped by reaction and then by name. */
-export function getFeedReactions(item: Pick<FeedItem, 'type' | 'sourceId'>) {
+export function getFeedReactions(item: Pick<ReactableItem, 'type' | 'sourceId'>) {
   return authenticatedRequest<FeedReactor[]>(
     `feed/items/${encodeURIComponent(item.type)}/${encodeURIComponent(item.sourceId)}/reactions`,
   );

@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Clock, House, UsersRound } from 'lucide-react';
+import { ArrowRight, Clock, UsersRound } from 'lucide-react';
 import type { Fellowship } from '../api/types';
 import { fellowshipCover, meetingLabel, MODE_LABELS } from '../format';
 import { GroupCover } from '../../groups/components/GroupCard';
+import { communityIcons } from '../../groups/communityIcons';
 import '../../groups/pages/Groups.css';
 
 /**
@@ -20,7 +21,11 @@ export function FellowshipResult({
 }) {
   return (
     <Link to={href} className="group-card fellowship-card">
-      <GroupCover group={fellowshipCover(fellowship)} icon={House} className="group-card-image" />
+      <GroupCover
+        group={fellowshipCover(fellowship)}
+        icon={communityIcons.fellowships}
+        className="group-card-image"
+      />
       <div className="group-card-body">
         <div className="group-card-tags">
           {fellowship.area && <span className="group-tag">{fellowship.area}</span>}

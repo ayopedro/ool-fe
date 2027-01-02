@@ -32,6 +32,9 @@ export type WallPost = {
   canDelete: boolean;
 };
 export type WallThread = WallPost & {
+  /** Reactions, on top-level posts only (missing from an older API). */
+  reactionCounts?: Record<'LIKE' | 'LOVE' | 'PRAY' | 'CELEBRATE' | 'LAUGH', number>;
+  myReaction?: 'LIKE' | 'LOVE' | 'PRAY' | 'CELEBRATE' | 'LAUGH' | null;
   replies: WallPost[];
   repliesNextCursor: string | null;
   replyCount: number;

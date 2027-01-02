@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { errorMessage } from '../../../common/lib/errors';
 import { PostBody } from './WallPostBody';
 import { WallReplyForm } from './WallReplyForm';
+import { WallPostReactions } from '../../feed/components/WallPostReactions';
 
 export function WallThreadItem({
   department,
@@ -63,6 +64,7 @@ export function WallThreadItem({
           reportKind={reportKind}
           onBlocked={onBlocked}
         />
+        {canPost && thread.reactionCounts && <WallPostReactions type={reportKind} post={thread} />}
       </article>
       {(thread.replies.length > 0 || hidden > 0) && (
         <ul className="dept-wall-replies">

@@ -7,7 +7,7 @@ import { useAuth } from '../../../common/auth/useAuth';
 import { Loading } from '../../../common/components/Loading';
 import { listFellowshipMembers } from '../../../common/fellowships/api/fellowships';
 import { FellowshipWall } from '../../../common/fellowships/components/FellowshipWall';
-import { FellowshipPostReactions } from './FellowshipPostReactions';
+import { WallPostReactions } from '../../feed/components/WallPostReactions';
 import { MembershipRequests } from '../../../common/fellowships/components/MembershipRequests';
 import { leaderName } from '../../../common/fellowships/format';
 import type { FellowshipBodyProps } from '../../../common/fellowships/pages/FellowshipDetail';
@@ -70,7 +70,9 @@ export function FellowshipTools({
       canPost={canPost}
       canModerate={canModerate}
       // Members react, as they can on the feed; reacting needs membership.
-      reactions={canPost ? (post) => <FellowshipPostReactions post={post} /> : undefined}
+      reactions={
+        canPost ? (post) => <WallPostReactions type="FELLOWSHIP_POST" post={post} /> : undefined
+      }
     />
   );
 

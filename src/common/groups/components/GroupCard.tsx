@@ -1,38 +1,11 @@
 import { createElement } from 'react';
 import { Link } from 'react-router-dom';
 import type { ReactNode } from 'react';
-import {
-  ArrowRight,
-  Baby,
-  BookOpen,
-  Camera,
-  DoorOpen,
-  Flower2,
-  HandHeart,
-  HeartHandshake,
-  Music,
-  Shield,
-  Sparkles,
-  Sun,
-  Users,
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { communityIcons } from '../communityIcons';
 import type { LucideIcon } from 'lucide-react';
 import type { Entry } from '../../content/schema';
 import { getGroupAccess } from '../../content/groupAccess';
-
-const iconRules: [RegExp, LucideIcon][] = [
-  [/child|kid|teen|generation|sunday school/i, Baby],
-  [/youth|young|student/i, Sparkles],
-  [/\bmen\b|brother|valou?r/i, Shield],
-  [/women|sister|virtue|ladies/i, Flower2],
-  [/couple|marri|family|families/i, HeartHandshake],
-  [/choir|music|worship|praise/i, Music],
-  [/media|sound|tech|stream|photo/i, Camera],
-  [/usher|welcome|greet|hospitality/i, DoorOpen],
-  [/prayer|intercess/i, HandHeart],
-  [/golden|elder|senior|60/i, Sun],
-  [/bible|study|teach|school/i, BookOpen],
-];
 
 const palettes = [
   ['#180d32', '#3c1076'],
@@ -49,11 +22,6 @@ function hashOf(value: string) {
   return Math.abs(hash);
 }
 
-function groupIcon(group: Entry): LucideIcon {
-  const text = `${group.name} ${group.audience ?? ''} ${group.tagline ?? ''}`;
-  return iconRules.find(([pattern]) => pattern.test(text))?.[1] ?? Users;
-}
-
 /** A distinctive cover for groups without a photo, so the grid never repeats the same image. */
 export function GroupCover({
   group,
@@ -62,7 +30,7 @@ export function GroupCover({
 }: {
   group: Entry;
   className?: string;
-  /** In place of the icon chosen from the name. */
+  /** Defaults to the group icon; departments and fellowships pass their own. */
   icon?: LucideIcon;
 }) {
   if (group.image)
@@ -79,7 +47,7 @@ export function GroupCover({
     >
       <span className="group-cover-pattern" />
       <span className="group-cover-icon">
-        {createElement(icon ?? groupIcon(group), { size: 24 })}
+        {createElement(icon ?? communityIcons.groups, { size: 24 })}
       </span>
     </div>
   );
@@ -90,16 +58,18 @@ export function GroupCard({
   className = '',
   to = `/groups/${group.id}`,
   label = 'View group',
+  icon,
 }: {
   group: Entry;
   className?: string;
   to?: string;
   label?: ReactNode;
+  icon?: LucideIcon;
 }) {
   const access = getGroupAccess(group.access);
   return (
     <Link to={to} className={`group-card ${className}`}>
-      <GroupCover group={group} className="group-card-image" />
+      <GroupCover group={group} className="group-card-image" icon={icon} />
       <div className="group-card-body">
         {(group.audience || access) && (
           <div className="group-card-tags">

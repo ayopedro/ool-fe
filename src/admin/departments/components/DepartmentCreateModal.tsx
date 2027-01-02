@@ -1,5 +1,6 @@
 import { Globe } from 'lucide-react';
 import { GroupCover } from '../../../common/groups/components/GroupCard';
+import { communityIcons } from '../../../common/groups/communityIcons';
 import { Modal, ModalActions } from '../../../common/components/Modal';
 import { useDepartmentCreate } from '../useDepartmentCreate';
 import { DepartmentAboutFields } from './DepartmentAboutFields';
@@ -42,7 +43,11 @@ export function DepartmentCreateModal({ onClose, onCreated }: Props) {
     >
       <form id="department-create-form" className="dept-form" onSubmit={create.submit} noValidate>
         <div className="dept-preview" aria-hidden="true">
-          <GroupCover group={preview} className="dept-preview-cover" />
+          <GroupCover
+            group={preview}
+            className="dept-preview-cover"
+            icon={communityIcons.departments}
+          />
           <div>
             <span className="dept-preview-label">Preview</span>
             <strong>{preview.name}</strong>

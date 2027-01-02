@@ -1,24 +1,29 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
-import type { FellowshipPost } from '../../../common/fellowships/api/types';
 import { errorMessage } from '../../../common/lib/errors';
-import { type FeedReaction, setFeedReaction } from '../../feed/api/feed';
-import { ReactionPicker } from '../../feed/components/ReactionPicker';
-import { emptyCounts } from '../../feed/reactionCounts';
+import { type FeedReaction, type ReactableType, setFeedReaction } from '../api/feed';
+import { ReactionPicker } from './ReactionPicker';
+import { emptyCounts } from '../reactionCounts';
 // The picker's styles live with the feed, where it started.
-import '../../feed/pages/MemberFeed.css';
+import '../pages/MemberFeed.css';
+
+type ReactablePost = {
+  id: string;
+  reactionCounts?: Record<FeedReaction, number>;
+  myReaction?: FeedReaction | null;
+};
 
 /**
- * Reactions on a fellowship wall post: the same ones as on the feed (they're one record), shown
- * straight away and put back if saving fails.
+ * Reactions on a post on a fellowship, group or department wall: the same ones as on the feed
+ * (they're one record), shown straight away and put back if saving fails.
  */
-export function FellowshipPostReactions({ post }: { post: FellowshipPost }) {
+export function WallPostReactions({ type, post }: { type: ReactableType; post: ReactablePost }) {
   const [state, setState] = useState({
     reactionCounts: post.reactionCounts ?? emptyCounts(),
     myReaction: post.myReaction ?? null,
   });
   const [busy, setBusy] = useState(false);
-  const item = { type: 'FELLOWSHIP_POST' as const, sourceId: post.id, ...state };
+  const item = { type, sourceId: post.id, ...state };
 
   async function react(selected: FeedReaction) {
     if (busy) return;
@@ -41,7 +46,7 @@ export function FellowshipPostReactions({ post }: { post: FellowshipPost }) {
   }
 
   return (
-    <div className="member-feed-actions fellowship-post-reactions">
+    <div className="member-feed-actions wall-post-reactions">
       <ReactionPicker item={item} busy={busy} onReact={(reaction) => void react(reaction)} />
     </div>
   );

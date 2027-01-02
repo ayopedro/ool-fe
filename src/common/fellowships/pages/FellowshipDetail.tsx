@@ -1,4 +1,4 @@
-import { ArrowLeft, House } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { hasAdminScope } from '../../auth/permissions';
 import { useAuth } from '../../auth/useAuth';
@@ -10,6 +10,7 @@ import { CommunityHeader } from '../../community/components/CommunityHeader';
 import { FellowshipMembership } from '../components/FellowshipMembership';
 import { fellowshipCover, meetingLabel, MODE_LABELS } from '../format';
 import { GroupCover } from '../../groups/components/GroupCard';
+import { communityIcons } from '../../groups/communityIcons';
 import { OpenInConnect } from '../../community/components/OpenInConnect';
 import '../../groups/pages/Groups.css';
 import { useFellowship } from '../queries';
@@ -146,7 +147,7 @@ function WebsiteFellowship({
           </div>
           <p className="lead">{meetingLabel(fellowship)}</p>
         </div>
-        <GroupCover group={cover} icon={House} className="group-hero-image" />
+        <GroupCover group={cover} icon={communityIcons.fellowships} className="group-hero-image" />
       </section>
       <section className="section split group-detail">
         <div className="group-detail-copy fellowship-website-copy">
