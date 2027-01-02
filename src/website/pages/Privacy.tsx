@@ -4,7 +4,7 @@ import { PrivacyCollection } from '../components/legal/PrivacyCollection';
 import { PrivacySharing } from '../components/legal/PrivacySharing';
 import { PrivacyRights } from '../components/legal/PrivacyRights';
 
-const UPDATED = '7 December 2026';
+const UPDATED = '2 January 2027';
 
 const sections: LegalSection[] = [
   { id: 'who-we-are', title: 'Who we are' },

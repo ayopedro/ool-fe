@@ -2,8 +2,11 @@ import { LegalPage, type LegalSection } from './LegalPage';
 import { TermsCommunity } from '../components/legal/TermsCommunity';
 import { TermsService } from '../components/legal/TermsService';
 
-/** Keep in step with TERMS_VERSION in the API: changing it asks everyone to agree again. */
-const UPDATED = '5 December 2026';
+/**
+ * When these terms last changed. Changing TERMS_VERSION in the API as well asks everyone to agree
+ * again: do that only for changes people need to agree to.
+ */
+const UPDATED = '2 January 2027';
 
 const sections: LegalSection[] = [
   { id: 'about', title: 'About these terms' },
@@ -12,6 +15,7 @@ const sections: LegalSection[] = [
   { id: 'not-allowed', title: 'What isn’t allowed' },
   { id: 'reporting', title: 'Reporting and blocking' },
   { id: 'what-you-post', title: 'What you post' },
+  { id: 'help-bank', title: 'The Help Bank' },
   { id: 'giving', title: 'Giving' },
   { id: 'church-content', title: 'Sermons and church content' },
   { id: 'the-service', title: 'The website and app' },

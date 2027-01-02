@@ -54,8 +54,8 @@ export function TermsCommunity() {
           </li>
           <li>
             <strong>Think about who will see it.</strong> Posts can be seen by other members of the
-            church, your groups or your departments. Don&rsquo;t post anything you wouldn&rsquo;t
-            want them to read.
+            church, or of your groups, departments or house fellowships. Don&rsquo;t post anything
+            you wouldn&rsquo;t want them to read.
           </li>
           <li>
             <strong>Look out for one another.</strong> If something worries you, report it rather
@@ -84,7 +84,10 @@ export function TermsCommunity() {
             permission
           </li>
           <li>pretends to be someone else, or misleads people</li>
-          <li>advertises, sells, asks for money for yourself or others, or is spam</li>
+          <li>
+            advertises, sells, asks for money for yourself or others, or is spam (offering things in
+            the Help Bank is the exception, under its own terms below)
+          </li>
           <li>is illegal, or breaks someone else&rsquo;s rights, such as copyright</li>
         </ul>
         <p>
