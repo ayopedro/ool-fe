@@ -24,7 +24,7 @@ export function BibleReader() {
   const id = useId();
   const { passageId = DEFAULT_PASSAGE } = useParams();
   const chapterId = chapterOf(passageId);
-  const [chosenVersion, setVersion] = useState<number | undefined>(() => savedVersion());
+  const [chosenVersion, setVersion] = useState<string | undefined>(() => savedVersion());
   const { data: versions = null } = useBibleVersions();
   // A remembered version that is no longer licensed falls back to the church's default.
   const version =

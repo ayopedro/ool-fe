@@ -20,8 +20,9 @@ export type Passage = {
   blocks: PassageBlock[];
   version: BibleVersion;
 };
-export type VersionOption = { id: number; abbreviation: string; title: string };
-export type VersionList = { defaultId: number; versions: VersionOption[] };
+/** Ids are text: digits for YouVersion, `esv`, or `ab-…` for API.Bible. */
+export type VersionOption = { id: string; abbreviation: string; title: string };
+export type VersionList = { defaultId: string; versions: VersionOption[] };
 export type VerseOfTheDay = Passage & { date: string };
 export type Canon = 'old_testament' | 'new_testament' | 'deuterocanon';
 export type BibleChapter = { number: string; passageId: string; verseCount: number };
@@ -71,8 +72,8 @@ export async function getVerseOfTheDay(signal?: AbortSignal): Promise<VerseOfThe
   return { ...parsePassage(value), date };
 }
 
-const withVersion = (path: string, version?: number) =>
-  version ? `${path}?version=${version}` : path;
+const withVersion = (path: string, version?: string) =>
+  version ? `${path}?version=${encodeURIComponent(version)}` : path;
 
 export async function getVersions(): Promise<VersionList> {
   const value = await authenticatedRequest<unknown>('bible/versions');
@@ -83,20 +84,28 @@ export async function getVersions(): Promise<VersionList> {
     !Array.isArray(value.versions)
   )
     throw invalid();
-  return value as VersionList;
+  // Older servers send number ids.
+  const list = value as { defaultId: unknown; versions: Record<string, unknown>[] };
+  return {
+    defaultId: String(list.defaultId),
+    versions: list.versions.map((item) => ({
+      id: String(item.id),
+      abbreviation: String(item.abbreviation ?? ''),
+      title: String(item.title ?? ''),
+    })),
+  };
 }
 
 const VERSION_KEY = 'ool-bible-version';
 /** The member's chosen version, remembered on this device. */
-export function savedVersion(): number | undefined {
+export function savedVersion(): string | undefined {
   try {
-    const value = Number(localStorage.getItem(VERSION_KEY));
-    return Number.isInteger(value) && value > 0 ? value : undefined;
+    return localStorage.getItem(VERSION_KEY) || undefined;
   } catch {
     return undefined;
   }
 }
-export function saveVersion(version: number | undefined) {
+export function saveVersion(version: string | undefined) {
   try {
     if (version) localStorage.setItem(VERSION_KEY, String(version));
     else localStorage.removeItem(VERSION_KEY);
@@ -105,13 +114,13 @@ export function saveVersion(version: number | undefined) {
   }
 }
 
-export async function getBooks(version?: number): Promise<BibleBook[]> {
+export async function getBooks(version?: string): Promise<BibleBook[]> {
   const value = await authenticatedRequest<unknown>(withVersion('bible/books', version));
   if (!Array.isArray(value)) throw invalid();
   return value as BibleBook[];
 }
 
-export async function getPassage(passageId: string, version?: number): Promise<Passage> {
+export async function getPassage(passageId: string, version?: string): Promise<Passage> {
   return parsePassage(
     await authenticatedRequest<unknown>(
       withVersion(`bible/passages/${encodeURIComponent(passageId)}`, version),

@@ -29,7 +29,7 @@ const SITEMAP_PATHS = [
   '/testimony',
   '/give',
   '/feedback',
-  '/resources',
+  '/declarations',
   '/hymns',
   '/bulletins',
   '/newsletter',

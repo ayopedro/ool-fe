@@ -19,14 +19,14 @@ export function useBibleVersions() {
   });
 }
 
-export function useBibleBooks(version: number | undefined) {
+export function useBibleBooks(version: string | undefined) {
   return useQuery({
     queryKey: ['bible', 'books', version],
     queryFn: () => getBooks(version),
   });
 }
 
-export function usePassage(passageId: string, version: number | undefined) {
+export function usePassage(passageId: string, version: string | undefined) {
   return useQuery({
     queryKey: ['bible', 'passage', passageId, version],
     queryFn: () => getPassage(passageId, version),

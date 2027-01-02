@@ -10,7 +10,7 @@ let ContentProvider;
 let initialContent;
 let Events;
 let Visit;
-let Resources;
+let Declarations;
 let Testimony;
 let Editorial;
 let Groups;
@@ -23,7 +23,7 @@ before(async () => {
   ({ initialContent } = await server.ssrLoadModule('/src/common/content/seed.ts'));
   ({ Events } = await server.ssrLoadModule('/src/website/pages/Events.tsx'));
   ({ Visit } = await server.ssrLoadModule('/src/website/pages/Visit.tsx'));
-  ({ Resources } = await server.ssrLoadModule('/src/website/pages/Resources.tsx'));
+  ({ Declarations } = await server.ssrLoadModule('/src/website/pages/Declarations.tsx'));
   ({ Testimony } = await server.ssrLoadModule('/src/website/pages/Testimony.tsx'));
   ({ Editorial } = await server.ssrLoadModule('/src/website/pages/Editorial.tsx'));
   ({ Groups } = await server.ssrLoadModule('/src/common/groups/pages/Groups.tsx'));
@@ -60,10 +60,10 @@ test('community content loads by default while unconfigured editorial content sh
   const events = render(React.createElement(Events));
   assert.match(events, /Loading events/);
   assert.match(events, /Loading announcements/);
-  const resources = render(React.createElement(Resources));
-  assert.match(resources, /Open the hymn book/);
-  assert.match(resources, /declarations will appear here/);
-  assert.doesNotMatch(resources, /Lorem ipsum|example declaration|Amazing Grace/i);
+  const declarations = render(React.createElement(Declarations));
+  assert.match(declarations, /Open the hymn book/);
+  assert.match(declarations, /declarations will appear here/);
+  assert.doesNotMatch(declarations, /Lorem ipsum|example declaration|Amazing Grace/i);
   for (const kind of ['pastorDesk', 'devotionals']) {
     assert.doesNotMatch(
       render(React.createElement(Editorial, { kind })),

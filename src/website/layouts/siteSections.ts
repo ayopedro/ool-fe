@@ -56,9 +56,9 @@ export const grow = [
     description: 'Find a hymn and read its verses',
   },
   {
-    to: '/resources',
-    label: 'Hymns & declarations',
-    description: 'Worship throughout the week',
+    to: '/declarations',
+    label: 'Declarations',
+    description: 'Speak the Word over your week',
   },
 ];
 

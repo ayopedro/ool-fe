@@ -82,7 +82,7 @@ export const publicPages: Record<string, [string, string]> = {
     'Feedback',
     'Tell the Oasis of Life team what’s working and what we could do better.',
   ],
-  '/resources': ['Hymns and declarations', 'Hymns and declarations for worship and reflection.'],
+  '/declarations': ['Declarations', 'The church’s declarations, to speak over your week.'],
   '/hymns': ['Hymn book', 'Find a hymn by number, title or words, and read its verses.'],
   '/bulletins': ['Sunday bulletins', 'Read this week’s Sunday bulletin and past editions.'],
   '/newsletter': ['Newsletter', 'Sign up for church news, events and encouragement by email.'],
