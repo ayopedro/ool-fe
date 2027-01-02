@@ -15,7 +15,7 @@ export type MemberDetails = {
 
 export type MemberDates = { weddingDate: string };
 
-/** Viewing, editing, suspending and deleting members from the directory. */
+/** Viewing, editing, suspending, resetting passwords for and deleting members from the directory. */
 export function useMemberActions(onChanged: () => void) {
   const { request } = useAuth();
   const confirm = useConfirmation();
@@ -138,6 +138,22 @@ export function useMemberActions(onChanged: () => void) {
     }, 'Could not change suspension.');
   }
 
+  /** Emails the member a reset code; they choose the new password themselves. */
+  async function sendPasswordReset(member: AdminMember) {
+    if (
+      busy ||
+      !(await confirm({
+        message: `Email ${member.name} a code to reset their password? It lasts 10 minutes: they enter it under "Forgot password?", then "I already have a code", and choose the new password themselves. You won't see it, and their current password keeps working until they change it.`,
+        confirmLabel: 'Send reset code',
+      }))
+    )
+      return;
+    await run(async () => {
+      await request(path(member, '/password-reset'), 'POST');
+      toast.success(`Reset code sent to ${member.name}.`);
+    }, 'Could not send a reset code.');
+  }
+
   return {
     viewing,
     setViewing,
@@ -153,6 +169,7 @@ export function useMemberActions(onChanged: () => void) {
     saveDates,
     remove,
     suspend,
+    sendPasswordReset,
   };
 }
 

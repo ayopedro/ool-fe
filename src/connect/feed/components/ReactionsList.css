@@ -5,10 +5,14 @@
   margin-bottom: 1rem;
 }
 .app-modal .reactions-list-tabs button {
-  min-height: 2.75rem;
-  padding: 0 1rem;
+  --pill-h: 2.75rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 1rem;
+  min-height: var(--pill-h);
+  padding-block: 0;
+  padding-inline: var(--pill-text);
   border: 1px solid var(--line);
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
   background: #fff;
   color: var(--ink);
   font: inherit;

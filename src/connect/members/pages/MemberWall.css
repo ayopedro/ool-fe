@@ -151,14 +151,22 @@
   font-size: var(--text-small);
 }
 .wall-compose button {
+  --pill-h: 2.12rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 0.75rem;
   flex-shrink: 0;
-  padding: 0.5rem 0.75rem;
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
   background: #f7f5f8;
   color: #6d5f78;
   font: 700 var(--text-small) var(--sans);
   cursor: not-allowed;
+  min-height: var(--pill-h);
+}
+.wall-compose button:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .wall-filters {
   display: flex;
@@ -168,14 +176,22 @@
   padding: 0.2rem 0.2rem 0.5rem;
 }
 .wall-filters button {
+  --pill-h: 2.12rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 1rem;
   flex-shrink: 0;
-  padding: 0.5rem 1rem;
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
   background: transparent;
   color: #46365b;
   font: 700 var(--text-small) var(--sans);
   cursor: pointer;
+  min-height: var(--pill-h);
+}
+.wall-filters button:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .wall-filters button:hover {
   border-color: var(--gold);
@@ -210,19 +226,26 @@
   min-width: 0;
 }
 .wall-save {
+  --pill-h: 2.75rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 0.75rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   flex-shrink: 0;
-  min-height: 2.75rem;
-  padding: 0.5rem 0.75rem;
+  min-height: var(--pill-h);
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
   background: transparent;
   color: #46365b;
   font: 700 var(--text-small) var(--sans);
   cursor: pointer;
+}
+.wall-save:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .wall-save:hover {
   border-color: var(--gold);
@@ -385,13 +408,21 @@
   font-size: var(--text-small);
 }
 .wall-side-button {
+  --pill-h: 2.82rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 1rem;
   display: inline-flex;
   margin-top: 1.25rem;
-  padding: 0.5rem 1rem;
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
   font-weight: 700;
   color: #311063;
+  min-height: var(--pill-h);
+}
+.wall-side-button:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .wall-side-button:hover {
   background: #f3edf6;
@@ -442,7 +473,8 @@
   }
   .wall-save {
     width: 2.75rem;
-    padding: 0.5rem;
+    --pill-pad: 0.5rem;
+    padding-block: 0.5rem;
   }
   .wall-update-byline .wall-save span {
     display: none;

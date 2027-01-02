@@ -179,16 +179,24 @@
   gap: 0.5rem;
 }
 .church-settings-suggestions button {
+  --pill-h: 1.56rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 0.75rem;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.25rem 0.75rem;
+  padding-block: 0.25rem;
+  padding-inline: var(--pill-text);
   border: 1px dashed var(--line-strong);
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
   background: #fbfafc;
   color: #341168;
   font: 700 var(--text-caption) var(--sans);
   cursor: pointer;
+  min-height: var(--pill-h);
+}
+.church-settings-suggestions button:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .church-settings-suggestions button:hover {
   border-style: solid;

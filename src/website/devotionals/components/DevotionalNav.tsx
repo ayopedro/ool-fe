@@ -35,7 +35,7 @@ export function DayLinks({ devotional, today }: { devotional: Devotional; today:
       )}
       {nextDate && (
         <Link
-          className="btn btn-ghost devotional-next"
+          className="btn btn-ghost devotional-next is-icon-end"
           to={devotionalPath(nextDate === today ? undefined : nextDate, audience)}
         >
           Next day <ChevronRight size={20} aria-hidden="true" />

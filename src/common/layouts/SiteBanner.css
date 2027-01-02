@@ -31,14 +31,22 @@
   background: rgb(255 255 255 / 0.16);
 }
 .site-banner-link {
+  --pill-h: 2.4rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 1rem;
   flex-shrink: 0;
-  padding: 0.5rem 1rem;
-  border-radius: var(--radius-control);
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: #fff;
   color: #1f0f3e;
   font-size: var(--text-small);
   font-weight: 700;
   text-decoration: none;
+  min-height: var(--pill-h);
+}
+.site-banner-link:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .site-banner.is-celebration .site-banner-link {
   color: #8a1a36;

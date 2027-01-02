@@ -50,11 +50,18 @@
   font: 700 var(--text-subheading)/1.2 var(--sans);
 }
 .member-profile-you {
-  padding: 0.15rem 0.5rem;
-  border-radius: var(--radius-badge);
+  --pill-h: 1.3rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.5rem;
+  padding-block: 0.15rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: rgb(255 255 255 / 0.18);
   font-size: var(--text-small);
   font-weight: 700;
+}
+.member-profile-you:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .member-profile-contact,
 .member-profile-days {
@@ -156,14 +163,22 @@
   list-style: none;
 }
 .member-profile-belongs a {
+  --pill-h: 1.9rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 0.75rem;
   display: inline-block;
-  padding: 0.25rem 0.75rem;
-  border-radius: var(--radius-control);
+  padding-block: 0.25rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: #f2eef5;
   color: #341168;
   font-size: var(--text-small);
   font-weight: 700;
   text-decoration: none;
+  min-height: var(--pill-h);
+}
+.member-profile-belongs a:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .member-profile-belongs a:hover {
   background: #e8dcef;
@@ -218,13 +233,21 @@
 
 /* A spouse without an account: named, but no page to go to. */
 .member-profile-belongs li > span {
+  --pill-h: 1.9rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 0.75rem;
   display: inline-block;
-  padding: 0.25rem 0.75rem;
-  border-radius: var(--radius-control);
+  padding-block: 0.25rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: #f2eef5;
   color: #341168;
   font-size: var(--text-small);
   font-weight: 700;
+  min-height: var(--pill-h);
+}
+.member-profile-belongs li > span:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .member-profile-belongs .family-summary-children {
   display: grid;

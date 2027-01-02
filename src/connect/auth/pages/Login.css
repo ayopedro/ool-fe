@@ -163,15 +163,22 @@
   background: #f1edf4;
 }
 .auth-role a {
+  --pill-h: 2.75rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 0.5rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.75rem;
-  padding: 0.5rem;
-  border-radius: var(--radius-control);
+  min-height: var(--pill-h);
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   color: #60516d;
   font-weight: 700;
   text-align: center;
+}
+.auth-role a:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .auth-role a[aria-current] {
   background: #fff;
@@ -264,9 +271,9 @@
 }
 .auth-card .btn {
   width: 100%;
-  min-height: 3.1rem;
+  --pill-h: 3.1rem;
   margin-top: 0.2rem;
-  border-radius: var(--radius-control);
+  --pill-r: var(--radius-control);
 }
 .auth-preview-link {
   color: #60516d;

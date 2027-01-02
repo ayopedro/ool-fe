@@ -24,7 +24,7 @@ function declarations() {
     for (const block of css.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
       const selector = block[1].split(';').pop().trim();
       if (selector === ':root') continue;
-      for (const decl of block[2].matchAll(/(?<![\w-])([a-z][a-z-]*)\s*:\s*([^;]+);/g)) {
+      for (const decl of block[2].matchAll(/(?<![\w-])((?:--)?[a-z][a-z-]*)\s*:\s*([^;]+);/g)) {
         found.push({
           where: `${relative(root, file)} ${selector.split('\n').pop()}`,
           property: decl[1],
@@ -57,12 +57,35 @@ test('spacing sits on the 4px grid', () => {
 });
 
 test('corners come from the radius tokens', () => {
-  const allowed = /^(var\(--radius-[a-z]+\)|50%|0|inherit)$/;
+  // A pill's corner comes through --pill-r (and a segmented control's through --seg-r).
+  const allowed =
+    /^(var\(--radius-[a-z]+\)|var\(--(pill|seg)-r\)|var\(--pill-inner-r\)|50%|0|inherit)$/;
   const off = all
     .filter(({ property }) => property.includes('radius'))
     .filter(({ value }) => !value.split(/\s+/).every((part) => allowed.test(part)))
     .map(({ where, property, value }) => `${where} { ${property}: ${value} }`);
   assert.deepEqual(off, [], 'Use --radius-badge, -control, -card, -panel, -xs or -round');
+});
+
+test('pill corners are radius tokens too', () => {
+  // Concentric pills (see index.css): the corner is a radius token, a full round end, or the
+  // corner of the segmented control around it less its inset.
+  const allowed =
+    /^(var\(--radius-[a-z]+\)|calc\(var\(--pill-h\) \/ 2\)|calc\(var\(--seg-r\) - var\(--seg-inset\)\))$/;
+  const off = all
+    .filter(({ property }) => property === '--pill-r' || property === '--seg-r')
+    .filter(({ value }) => !allowed.test(value))
+    .map(({ where, property, value }) => `${where} { ${property}: ${value} }`);
+  assert.deepEqual(off, []);
+});
+
+test('pill sizes have units, so the padding sums work', () => {
+  // calc(0 + 0.21 * 1rem) is invalid: a bare 0 can't be added to a length.
+  const off = all
+    .filter(({ property }) => /^--(pill|seg)-/.test(property))
+    .filter(({ value }) => /^-?[\d.]+$/.test(value))
+    .map(({ where, property, value }) => `${where} { ${property}: ${value} }`);
+  assert.deepEqual(off, []);
 });
 
 /** A pale purple-grey: the colour of an ordinary line. */

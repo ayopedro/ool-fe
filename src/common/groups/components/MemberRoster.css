@@ -21,14 +21,18 @@
   gap: 0.5rem;
 }
 .roster-section h3 span {
+  --pill-h: 1.4rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 0.5rem;
   display: grid;
   flex: none;
   width: auto;
   place-items: center;
   min-width: 1.4rem;
-  height: 1.4rem;
-  padding: 0 0.5rem;
-  border-radius: var(--radius-control);
+  height: var(--pill-h);
+  padding-block: 0;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: #f0e8f4;
   color: #3c1076;
   font-size: var(--text-caption);
@@ -156,15 +160,22 @@
   font-size: var(--text-ui);
 }
 .roster-search button {
+  --pill-h: 2.75rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 1rem;
   flex-shrink: 0;
-  min-height: 2.75rem;
-  padding: 0 1rem;
+  min-height: var(--pill-h);
+  padding-block: 0;
+  padding-inline: var(--pill-text);
   border: 0;
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
   background: #3c1076;
   color: #fff;
   font: 700 var(--text-small) var(--sans);
   cursor: pointer;
+}
+.roster-search button:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .roster-search button:hover:not(:disabled) {
   background: #2a0b5d;

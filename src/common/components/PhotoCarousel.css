@@ -43,16 +43,23 @@
   outline-offset: -3px;
 }
 .photo-carousel-count {
+  --pill-h: 1.8rem;
+  --pill-r: calc(var(--pill-h) / 2);
+  --pill-pad: 0.5rem;
   position: absolute;
   right: 0.6rem;
   bottom: 0.6rem;
-  padding: 0.25rem 0.5rem;
-  border-radius: var(--radius-round);
+  padding-block: 0.25rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: #180d32cc;
   color: #fff;
   font-size: var(--text-caption);
   font-weight: 700;
   pointer-events: none;
+}
+.photo-carousel-count:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .photo-carousel-arrow {
   position: absolute;

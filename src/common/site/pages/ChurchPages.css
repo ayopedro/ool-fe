@@ -334,7 +334,7 @@
 }
 .event-page .btn-small,
 .event-detail .btn-small {
-  min-height: 2.75rem;
+  --pill-h: 2.75rem;
 }
 
 /* Giving */
@@ -543,13 +543,21 @@
   gap: 0.5rem;
 }
 .give-reason-chips button {
-  padding: 0.5rem 1rem;
+  --pill-h: 2.12rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 1rem;
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
   border: 1px solid var(--line);
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
   background: #fff;
   color: #493a5c;
   font: 700 var(--text-small) var(--sans);
   cursor: pointer;
+  min-height: var(--pill-h);
+}
+.give-reason-chips button:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .give-reason-chips button[aria-checked='true'] {
   border-color: var(--gold);

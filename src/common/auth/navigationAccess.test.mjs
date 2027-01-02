@@ -567,9 +567,16 @@ test('admin navigation provides member portal access only for signed-in admins',
   assert.doesNotMatch(render(AdminLayout, user('member')), sidebarLink);
 });
 
-test('admin account icon links to the portal home rather than sign-in', () => {
+test('admin header icons: home is the overview, @ is Oasis Connect, never sign-in', () => {
   const html = render(AdminLayout, user('admin'));
-  assert.match(html, /aria-label="Oasis Connect home"[^>]*href="\/portal"/);
+  assert.match(
+    html,
+    /href="\/admin"[^>]*aria-label="Workspace overview"|aria-label="Workspace overview"[^>]*href="\/admin"/,
+  );
+  assert.match(
+    html,
+    /href="\/portal"[^>]*aria-label="Oasis Connect"|aria-label="Oasis Connect"[^>]*href="\/portal"/,
+  );
   assert.doesNotMatch(html, /href="\/login"[^>]*aria-label="Account"/);
 });
 

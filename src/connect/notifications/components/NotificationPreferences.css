@@ -11,14 +11,21 @@
   font: 700 var(--text-ui) var(--sans);
 }
 .notification-settings button {
-  min-height: 2.75rem;
-  padding: 0.5rem 0.75rem;
+  --pill-h: 2.75rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.75rem;
+  min-height: var(--pill-h);
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-badge);
+  border-radius: var(--pill-r);
   background: #fff;
   color: #3c1076;
   font: 700 var(--text-small) var(--sans);
   cursor: pointer;
+}
+.notification-settings button:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .notification-settings button:disabled,
 .notification-settings input:disabled {

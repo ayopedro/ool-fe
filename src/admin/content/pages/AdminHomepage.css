@@ -18,13 +18,20 @@
   font-size: var(--text-body);
 }
 .homepage-status {
-  padding: 0.15rem 0.5rem;
+  --pill-h: 1.36rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.5rem;
+  padding-block: 0.15rem;
+  padding-inline: var(--pill-text);
   border: 1px solid var(--line);
-  border-radius: var(--radius-badge);
+  border-radius: var(--pill-r);
   background: var(--bg-2);
   color: var(--muted);
   font-size: var(--text-caption);
   font-weight: 700;
+}
+.homepage-status:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .homepage-status.pending {
   border-color: #e7c873;

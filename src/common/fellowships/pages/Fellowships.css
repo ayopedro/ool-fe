@@ -369,15 +369,22 @@
 }
 
 .manual-quiz-badge {
+  --pill-h: 1.7rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.5rem;
   display: inline-flex;
   align-items: center;
   width: fit-content;
-  padding: 0.2rem 0.5rem;
-  border-radius: var(--radius-badge);
+  padding-block: 0.2rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: #ece8fd;
   color: #4a3a9c;
   font-size: var(--text-caption);
   font-weight: 700;
+}
+.manual-quiz-badge:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .manual-quiz-badge.is-done {
   background: #e4f4e8;
@@ -501,13 +508,17 @@
   gap: 0.5rem;
 }
 .fellowship-request-count {
+  --pill-h: 1.6rem;
+  --pill-r: calc(var(--pill-h) / 2);
+  --pill-pad: 0.5rem;
   display: inline-grid;
   flex: none;
   place-items: center;
   min-width: 1.6rem;
-  height: 1.6rem;
-  padding: 0 0.5rem;
-  border-radius: var(--radius-round);
+  height: var(--pill-h);
+  padding-block: 0;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: #f0e8f4;
   color: #3c1076;
   font: 700 var(--text-caption) var(--sans);

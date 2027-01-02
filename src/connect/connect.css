@@ -56,9 +56,17 @@
   color: #544762;
 }
 .portal-sign-in {
-  padding: 0.5rem 1rem;
+  --pill-h: 2.82rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 1rem;
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
+  min-height: var(--pill-h);
+}
+.portal-sign-in:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .portal-sign-in:hover {
   background: #f3edf6;
@@ -129,10 +137,17 @@
   color: var(--muted);
 }
 .tag {
+  --pill-h: 1.26rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.75rem;
   font-size: var(--text-caption);
-  padding: 0.1rem 0.75rem;
-  border-radius: var(--radius-badge);
+  padding-block: 0.1rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   border: 1px solid var(--line);
+}
+.tag:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .list-row .tag-active {
   color: #3c1076;

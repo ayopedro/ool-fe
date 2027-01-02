@@ -2,6 +2,7 @@
 @import './connect/connect.css';
 
 :root {
+  --pill-icon: 1rem;
   --bg: #f8f7f9;
   --bg-2: #fff;
   --ink: #1c162b;
@@ -72,6 +73,41 @@
   box-sizing: border-box;
   margin: 0;
 }
+/*
+  Concentric pills, tags and chips, as on the Dynamic Island. A pill sets its height (--pill-h),
+  corner (--pill-r), text padding (--pill-pad) and, if it's not 16px, its icon size (--pill-icon).
+  Then:
+  - the text side gets its padding plus 0.21 of the corner (--pill-text), so text sits as far
+    from a curve as it looks from a straight edge;
+  - an icon side gets (height - icon) / 2 (--pill-edge), so the icon sits on the centre of the
+    round end.
+  Declared on every element so each works them out from its own sizes: change one variable and
+  the pill re-centres itself. Something round at the end of a chip (a remove button, a count)
+  takes the chip's corner less the gap around it (--pill-inner-r). Segmented controls set --seg-r
+  and --seg-inset, and the buttons inside take the outer corner minus the inset.
+*/
+*,
+::before,
+::after {
+  --pill-text: calc(var(--pill-pad) + 0.21 * var(--pill-r));
+  --pill-edge: calc((var(--pill-h) - var(--pill-icon)) / 2);
+  --pill-inner-r: max(0px, var(--pill-r) - var(--pill-edge));
+}
+/* The icon size comes from the icon itself (lucide sets width). Set for 16px too, or a parent's
+   size would be inherited. */
+[class]:has(> svg[width='16']) {
+  --pill-icon: 1rem;
+}
+[class]:has(> svg[width='20']) {
+  --pill-icon: 1.25rem;
+}
+[class]:has(> svg[width='24']) {
+  --pill-icon: 1.5rem;
+}
+/* Icon after the text ("Plan your visit →"): the round end is on the right. */
+.is-icon-end:has(> svg:last-child) {
+  padding-inline-end: var(--pill-edge);
+}
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 6rem;
@@ -123,16 +159,24 @@ ol {
   outline-offset: 3px;
 }
 .skip-link {
+  --pill-h: 3.2rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 1rem;
   position: fixed;
   top: 0.75rem;
   left: 0.75rem;
   z-index: 9999;
-  padding: 0.75rem 1rem;
-  border-radius: var(--radius-badge);
+  padding-block: 0.75rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: #21123f;
   color: #fff;
   font-weight: 700;
   transform: translateY(-200%);
+  min-height: var(--pill-h);
+}
+.skip-link:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .skip-link:focus {
   transform: translateY(0);
@@ -171,13 +215,17 @@ ol {
   align-items: baseline;
 }
 .btn {
+  --pill-h: 3.2rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 1.5rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 3.2rem;
-  padding: 0.75rem 1.5rem;
-  border-radius: var(--radius-control);
+  min-height: var(--pill-h);
+  padding-block: 0.75rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   border: 1px solid var(--gold);
   background: #3c1076;
   color: #fff;
@@ -186,6 +234,9 @@ ol {
   transition:
     background var(--dur-quick) var(--ease-swap),
     transform var(--dur-press) var(--ease-swap);
+}
+.btn:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 /* Hover changes colour; a press pushes in slightly, where it was touched. */
 .btn:hover {
@@ -208,8 +259,10 @@ ol {
   background: #eee7f2;
 }
 .btn-small {
-  min-height: 2.75rem;
-  padding: 0.5rem 1rem;
+  --pill-h: 2.75rem;
+  --pill-pad: 1rem;
+  padding-block: 0.5rem;
+  min-height: var(--pill-h);
   font-size: var(--text-small);
 }
 .brand {
@@ -277,17 +330,24 @@ ol {
   font-size: var(--text-body);
 }
 .footer-button {
+  --pill-h: 3rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 1.25rem;
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
   gap: 2rem;
-  min-height: 3rem;
+  min-height: var(--pill-h);
   margin-top: 1.5rem;
-  padding: 0.75rem 1.25rem;
-  border-radius: var(--radius-control);
+  padding-block: 0.75rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: #ede4f2;
   color: #21123f;
   font-weight: 700;
+}
+.footer-button:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .footer-button:hover {
   background: #fff;
@@ -570,16 +630,23 @@ form :is(input, textarea, select)[aria-invalid='true'] {
   color: #fff;
 }
 .live-pill {
+  --pill-h: 1.56rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.75rem;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.25rem 0.75rem 0.25rem 0.5rem;
+  padding-block: 0.25rem;
+  padding-inline: var(--pill-text);
   border: 1px solid #ffffff4d;
-  border-radius: var(--radius-badge);
+  border-radius: var(--pill-r);
   background: #e11d48;
   color: #fff;
   font: 700 var(--text-caption) var(--sans);
   box-shadow: 0 0 0 0 #e11d4899;
+}
+.live-pill:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .live-dot {
   position: relative;
@@ -589,12 +656,16 @@ form :is(input, textarea, select)[aria-invalid='true'] {
   background: #fff;
 }
 .live-link {
+  --pill-h: 44px;
+  --pill-r: var(--radius-control);
+  --pill-pad: 1rem;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 44px;
-  padding: 0.5rem 1rem;
-  border-radius: var(--radius-control);
+  min-height: var(--pill-h);
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: #fff;
   color: #21123f;
   font-size: var(--text-small);
@@ -603,6 +674,9 @@ form :is(input, textarea, select)[aria-invalid='true'] {
   transition:
     transform var(--dur-move) var(--ease-settle),
     background var(--dur-quick) var(--ease-swap);
+}
+.live-link:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .live-link:hover {
   background: #f3ecf8;

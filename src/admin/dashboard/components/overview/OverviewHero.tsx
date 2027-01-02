@@ -33,7 +33,7 @@ export function OverviewHero({ attention }: { attention: number | null }) {
         </p>
       </div>
       {canSeeAdminLink('/admin/members', loading ? null : user) && (
-        <Link to="/admin/members" className="overview-hero-link">
+        <Link to="/admin/members" className="overview-hero-link is-icon-end">
           Explore members <ArrowRight size={16} aria-hidden="true" />
         </Link>
       )}

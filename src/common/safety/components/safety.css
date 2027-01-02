@@ -1,18 +1,25 @@
 .report-button {
+  --pill-h: 44px;
+  --pill-r: var(--radius-control);
+  --pill-pad: 0.5rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.25rem;
   min-width: 44px;
-  min-height: 44px;
-  padding: 0.25rem 0.5rem;
+  min-height: var(--pill-h);
+  padding-block: 0.25rem;
+  padding-inline: var(--pill-text);
   border: 0;
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
   background: transparent;
   color: var(--muted, #6b6475);
   cursor: pointer;
   font: inherit;
   font-size: var(--text-small);
+}
+.report-button:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .report-button:focus-visible {
   outline: 2px solid var(--gold);

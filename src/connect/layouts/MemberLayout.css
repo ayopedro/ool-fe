@@ -217,10 +217,15 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
   }
+  /* The top bar stays put while the page scrolls; the open menu scrolls inside it. */
   .member-sidebar {
     min-width: 0;
-    position: static;
+    position: sticky;
+    top: 0;
+    z-index: 20;
     height: auto;
+    max-height: 100dvh;
+    overflow-y: auto;
     padding: 0.75rem 1.25rem;
     border-right: 0;
     border-bottom: 1px solid var(--line);
@@ -271,7 +276,8 @@
     display: none;
   }
   .member-topbar .portal-sign-in {
-    padding: 0.5rem 0.75rem;
+    --pill-pad: 0.75rem;
+    padding-block: 0.5rem;
   }
 }
 /* Phones: the menu button is a square icon, as on the website. */

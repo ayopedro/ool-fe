@@ -197,21 +197,30 @@
   color: #60516d;
 }
 .prayer-wall-tabs {
+  --seg-r: var(--radius-control);
+  --seg-inset: 0.25rem;
   display: flex;
   gap: 0.25rem;
   padding: 0.25rem;
-  border-radius: var(--radius-control);
+  border-radius: var(--seg-r);
   background: #efe9f2;
 }
 .prayer-wall-tabs button {
-  min-height: 2.75rem;
-  padding: 0.25rem 1rem;
+  --pill-h: 2.75rem;
+  --pill-r: calc(var(--seg-r) - var(--seg-inset));
+  --pill-pad: 1rem;
+  min-height: var(--pill-h);
+  padding-block: 0.25rem;
+  padding-inline: var(--pill-text);
   border: 0;
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
   background: transparent;
   color: #493a5c;
   font: 700 var(--text-small) var(--sans);
   cursor: pointer;
+}
+.prayer-wall-tabs button:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .prayer-wall-tabs button[aria-pressed='true'] {
   background: #fff;
@@ -291,13 +300,17 @@
   border-top: 1px solid var(--line-soft);
 }
 .prayer-wall-pray {
+  --pill-h: 2.75rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 0.75rem;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 2.75rem;
-  padding: 0.25rem 0.75rem;
+  min-height: var(--pill-h);
+  padding-block: 0.25rem;
+  padding-inline: var(--pill-text);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
   background: #fff;
   color: #3c1076;
   font: 700 var(--text-small) var(--sans);
@@ -306,6 +319,9 @@
     background var(--dur-quick) var(--ease-swap),
     color var(--dur-quick) var(--ease-swap),
     border-color var(--dur-quick) var(--ease-swap);
+}
+.prayer-wall-pray:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .prayer-wall-pray[aria-pressed='true'] {
   border-color: var(--gold);
@@ -352,16 +368,23 @@
   letter-spacing: 0;
 }
 .prayer-wall-more {
+  --pill-h: 2.6rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 1rem;
   display: block;
   margin: 1.25rem auto 0;
-  min-height: 2.6rem;
-  padding: 0.5rem 1rem;
+  min-height: var(--pill-h);
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
   background: #fff;
   color: #3c1076;
   font: 700 var(--text-small) var(--sans);
   cursor: pointer;
+}
+.prayer-wall-more:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 @media (prefers-reduced-motion: reduce) {
   .prayer-wall-item,

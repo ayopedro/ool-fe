@@ -71,12 +71,17 @@ export function useMemberSearchPage(search: string | null, page: number) {
   );
 }
 
-export function useJoinRequests(kind: 'departments' | 'groups', departmentId: string) {
+export function useJoinRequests(
+  kind: 'departments' | 'groups',
+  departmentId: string,
+  enabled = true,
+) {
   const { request } = useAuth();
   return useLoad(
     [kind, departmentId, 'requests'],
     () => request<JoinRequest[]>(`${kind}/${encodeURIComponent(departmentId)}/requests`),
     'Could not load requests.',
+    { enabled: enabled && Boolean(departmentId) },
   );
 }
 

@@ -29,12 +29,19 @@
   margin-top: 1.5rem;
 }
 .confirmation-actions button {
-  min-height: 2.75rem;
-  padding: 0.5rem 1rem;
+  --pill-h: 2.75rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 1rem;
+  min-height: var(--pill-h);
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
   border: 1px solid var(--gold);
-  border-radius: var(--radius-badge);
+  border-radius: var(--pill-r);
   font: 700 var(--text-small) var(--sans);
   cursor: pointer;
+}
+.confirmation-actions button:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .confirmation-cancel {
   background: #fff;

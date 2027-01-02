@@ -60,7 +60,10 @@ export function NotificationTarget({
     );
   if (target.kind === 'GROUP')
     return (
-      <Link onClick={onOpen} to={`/portal/groups/${encodeURIComponent(target.id)}`}>
+      <Link
+        onClick={onOpen}
+        to={`/portal/groups/${encodeURIComponent(target.id)}${type === 'MEMBERSHIP' ? '?tab=requests' : ''}`}
+      >
         View group →
       </Link>
     );
@@ -78,8 +81,13 @@ export function NotificationTarget({
     );
   if (target.kind === 'DEPARTMENT' || target.kind === 'DEPARTMENT_POST')
     return (
-      <Link onClick={onOpen} to={`/portal/departments/${encodeURIComponent(target.id)}`}>
-        Open department wall →
+      <Link
+        onClick={onOpen}
+        to={`/portal/departments/${encodeURIComponent(target.id)}${
+          type === 'MEMBERSHIP' && target.kind === 'DEPARTMENT' ? '?tab=requests' : ''
+        }`}
+      >
+        {type === 'MEMBERSHIP' ? 'Open department →' : 'Open department wall →'}
       </Link>
     );
   if (target.kind === 'RECOGNITION')

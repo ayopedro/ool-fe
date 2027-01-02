@@ -153,8 +153,9 @@
   gap: 0.5rem;
 }
 .admin-main .cms-row .admin-outline-button {
-  min-height: 2.35rem;
-  padding: 0.5rem 0.75rem;
+  --pill-h: 2.35rem;
+  --pill-pad: 0.75rem;
+  padding-block: 0.5rem;
   font-size: var(--text-small);
 }
 
@@ -309,16 +310,23 @@
 
 /* Status badges */
 .admin-main .admin-status {
+  --pill-h: 1.7rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.5rem;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.2rem 0.5rem 0.2rem 0.5rem;
-  border-radius: var(--radius-badge);
+  padding-block: 0.2rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: #f1eff2;
   color: #5d5268;
   font-size: var(--text-caption);
   font-weight: 700;
   white-space: nowrap;
+}
+.admin-main .admin-status:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .admin-status-dot {
   width: 0.45rem;
@@ -391,14 +399,23 @@
   color: inherit;
 }
 .admin-main div[role='alert']:not(.state) button:not(.btn) {
-  min-height: 2.75rem;
+  --pill-h: 2.75rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 1rem;
+  min-height: var(--pill-h);
   margin: 0;
-  padding: 0.5rem 1rem;
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
   background: #fff;
   color: #3c1076;
   font: 700 var(--text-small) var(--sans);
   text-decoration: none;
   cursor: pointer;
+}
+.admin-main
+  div[role='alert']:not(.state)
+  button:not(.btn):has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }

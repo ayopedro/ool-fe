@@ -4,6 +4,7 @@ import { RowActions } from '../../components/RowActions';
 import { useContent } from '../../../common/content/ContentContext';
 import type { AnnouncementAdmin } from '../useAnnouncementAdmin';
 import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
+import { plainEmphasis } from '../../../common/text/emphasis';
 
 /** Announcements everyone can see. */
 export function PublishedAnnouncements({ admin }: { admin: AnnouncementAdmin }) {
@@ -49,7 +50,7 @@ export function PublishedAnnouncements({ admin }: { admin: AnnouncementAdmin }) 
                 <tr key={item.id}>
                   <th scope="row">{item.title}</th>
                   <td>
-                    <span className="admin-clamp">{item.body}</span>
+                    <span className="admin-clamp">{plainEmphasis(item.body)}</span>
                   </td>
                   <td className="row-actions-cell">
                     <RowActions

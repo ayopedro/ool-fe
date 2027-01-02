@@ -5,6 +5,7 @@ import { useContent } from '../../../common/content/ContentContext';
 import type { Announcement } from '../../../common/content/community';
 import { announcementEventPath } from '../../../common/content/announcementEvent';
 import type { AnnouncementAdmin } from '../useAnnouncementAdmin';
+import { plainEmphasis } from '../../../common/text/emphasis';
 
 type Props = { draft: Announcement; admin: AnnouncementAdmin };
 
@@ -21,7 +22,7 @@ export function AnnouncementDraftRow({ draft, admin }: Props) {
     <tr>
       <th scope="row">{draft.title}</th>
       <td>
-        <span className="admin-clamp">{draft.body}</span>
+        <span className="admin-clamp">{plainEmphasis(draft.body)}</span>
         {eventPath && (
           <Link className="link" to={eventPath} target="_blank" rel="noopener noreferrer">
             View event

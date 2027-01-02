@@ -34,15 +34,22 @@
   color: #fff;
 }
 .lesson-quiz-badge {
+  --pill-h: 1.8rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.75rem;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.25rem 0.75rem;
-  border-radius: var(--radius-badge);
+  padding-block: 0.25rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: #fff2d6;
   color: #7a5208;
   font-size: var(--text-caption);
   font-weight: 700;
+}
+.lesson-quiz-badge:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .lesson-quiz-cta {
   display: flex;

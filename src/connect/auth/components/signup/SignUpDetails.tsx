@@ -89,7 +89,7 @@ export function SignUpDetails({ signUp }: { signUp: SignUpState }) {
           <FormError id="signup-terms-error" message={errors.acceptTerms?.message} />
         </div>
       )}
-      <button className="btn" disabled={busy || !agreed}>
+      <button className="btn is-icon-end" disabled={busy || !agreed}>
         {busy ? 'Sending…' : 'Continue'} <ArrowRight size={16} aria-hidden="true" />
       </button>
     </>

@@ -28,17 +28,24 @@
   padding-bottom: 0.25rem;
 }
 .notifications-mark-all {
+  --pill-h: 2.75rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.75rem;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 2.75rem;
-  padding: 0.5rem 0.75rem;
+  min-height: var(--pill-h);
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
   border: 0;
-  border-radius: var(--radius-badge);
+  border-radius: var(--pill-r);
   background: transparent;
   color: #3c1076;
   font: 700 var(--text-small) var(--sans);
   cursor: pointer;
+}
+.notifications-mark-all:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .notifications-mark-all:hover {
   background: #ece3f2;
@@ -126,14 +133,21 @@
 }
 .notifications-state button,
 .notifications-more {
-  min-height: 2.75rem;
-  padding: 0.5rem 0.75rem;
+  --pill-h: 2.75rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.75rem;
+  min-height: var(--pill-h);
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-badge);
+  border-radius: var(--pill-r);
   background: #fff;
   color: #3c1076;
   font: 700 var(--text-small) var(--sans);
   cursor: pointer;
+}
+:is(.notifications-state button, .notifications-more):has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .notifications-more {
   margin-top: 1rem;
@@ -155,26 +169,35 @@
 
 /* All / Unread / Read */
 .notifications-tabs {
+  --seg-r: var(--radius-control);
+  --seg-inset: 0.2rem;
   display: inline-flex;
   gap: 0.2rem;
   margin: 0.25rem 0 1rem;
   padding: 0.2rem;
   border: 1px solid var(--line);
-  border-radius: var(--radius-control);
+  border-radius: var(--seg-r);
   background: #fff;
 }
 .notifications-tabs button {
+  --pill-h: 2.75rem;
+  --pill-r: calc(var(--seg-r) - var(--seg-inset));
+  --pill-pad: 1rem;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  min-height: 2.75rem;
-  padding: 0.5rem 1rem;
+  min-height: var(--pill-h);
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
   border: 0;
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
   background: transparent;
   color: #60516d;
   font: 700 var(--text-small) var(--sans);
   cursor: pointer;
+}
+.notifications-tabs button:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .notifications-tabs button[aria-selected='true'] {
   background: #3c1076;

@@ -64,7 +64,7 @@ export function TeamActions({
       <button
         ref={button}
         type="button"
-        className="btn btn-small"
+        className="btn btn-small is-icon-end"
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen(!open)}

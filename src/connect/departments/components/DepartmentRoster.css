@@ -59,13 +59,21 @@
   cursor: pointer;
 }
 .dept-roster-mine {
+  --pill-h: 2.4rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 0.75rem;
   margin: 0 0 0.75rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: var(--radius-control);
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: #f3ecf8;
   color: #3c1076;
   font-weight: 700;
   font-size: var(--text-small);
+  min-height: var(--pill-h);
+}
+.dept-roster-mine:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .dept-roster-scroll {
   overflow-x: auto;
@@ -153,16 +161,23 @@
   list-style: none;
 }
 .dept-roster-chips li {
+  --pill-icon: 1.35rem;
+  --pill-h: 2.02rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.75rem;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.25rem 0.25rem 0.25rem 0.75rem;
-  border-radius: var(--radius-badge);
+  padding-block: 0.25rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: #fff;
   border: 1px solid var(--line);
   color: #3c1076;
   font-size: var(--text-small);
   font-weight: 700;
+  min-height: var(--pill-h);
+  padding-inline-end: var(--pill-edge);
 }
 .dept-roster-chips button {
   display: inline-grid;
@@ -171,7 +186,7 @@
   height: 1.35rem;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--pill-inner-r);
   background: none;
   color: inherit;
   cursor: pointer;

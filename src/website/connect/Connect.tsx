@@ -35,7 +35,7 @@ function JoinButtons({ dark = false }: { dark?: boolean }) {
   if (user)
     return (
       <div className="connect-actions">
-        <Link className="btn" to="/portal">
+        <Link className="btn is-icon-end" to="/portal">
           Open Oasis Connect
           <ArrowRight size={20} aria-hidden="true" />
         </Link>

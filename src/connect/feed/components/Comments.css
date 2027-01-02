@@ -197,16 +197,23 @@
   color: #3c1076;
 }
 .comment-reaction-summary {
+  --pill-h: 1.4rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.5rem;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.05rem 0.5rem 0.05rem 0.25rem;
-  border-radius: var(--radius-badge);
+  padding-block: 0.05rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: #fff;
   box-shadow: var(--shadow-sm);
   color: #5a4d67;
   font-size: var(--text-caption);
   font-weight: 700;
+}
+.comment-reaction-summary:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .comment-reaction-menu {
   position: absolute;

@@ -35,12 +35,16 @@
   letter-spacing: 0;
 }
 .access-count {
+  --pill-h: 1.6rem;
+  --pill-r: calc(var(--pill-h) / 2);
+  --pill-pad: 0.5rem;
   display: inline-grid;
   place-items: center;
   min-width: 1.6rem;
-  height: 1.6rem;
-  padding: 0 0.5rem;
-  border-radius: var(--radius-round);
+  height: var(--pill-h);
+  padding-block: 0;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: var(--access-soft);
   color: var(--access-accent);
   font-size: var(--text-caption);
@@ -251,15 +255,22 @@
   overflow-wrap: anywhere;
 }
 .access-sensitive {
+  --pill-h: 1.4rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.5rem;
   display: inline-flex;
   align-items: center;
   gap: 0.2rem;
-  padding: 0.05rem 0.5rem;
-  border-radius: var(--radius-badge);
+  padding-block: 0.05rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: #fff3df;
   color: #8a5a00;
   font-size: var(--text-caption);
   font-weight: 700;
+}
+.access-sensitive:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 
 /* Search */
@@ -371,8 +382,9 @@
 }
 .access-pagination .admin-outline-button {
   gap: 0.25rem;
-  min-height: 2.25rem;
-  padding: 0.5rem 0.75rem;
+  --pill-h: 2.25rem;
+  --pill-pad: 0.75rem;
+  padding-block: 0.5rem;
   font-family: var(--sans);
   cursor: pointer;
 }
@@ -401,13 +413,20 @@
   margin-top: 0.25rem;
 }
 .access-badge {
-  padding: 0.15rem 0.5rem;
+  --pill-h: 1.36rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.5rem;
+  padding-block: 0.15rem;
+  padding-inline: var(--pill-text);
   border: 1px solid var(--line);
-  border-radius: var(--radius-badge);
+  border-radius: var(--pill-r);
   background: #fff;
   color: #493a5c;
   font-size: var(--text-caption);
   font-weight: 700;
+}
+.access-badge:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .access-badge.admin {
   border-color: var(--gold);
@@ -488,8 +507,12 @@
   height: 2.1rem;
 }
 .access-option-count {
-  padding: 0.1rem 0.5rem;
-  border-radius: var(--radius-round);
+  --pill-h: 1.14rem;
+  --pill-r: calc(var(--pill-h) / 2);
+  --pill-pad: 0.5rem;
+  padding-block: 0.1rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: var(--access-soft, #f3eef6);
   color: #3c1076;
   font-size: var(--text-caption);
@@ -615,15 +638,22 @@
   overflow-wrap: anywhere;
 }
 .access-role-flag {
+  --pill-h: 1.6rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.5rem;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.15rem 0.5rem;
-  border-radius: var(--radius-badge);
+  padding-block: 0.15rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: #fbeef0;
   color: #a62232;
   font-size: var(--text-caption);
   font-weight: 700;
+}
+.access-role-flag:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .access-role-description {
   color: #60516d;
@@ -664,16 +694,23 @@
   list-style: none;
 }
 .access-role-chips li {
+  --pill-icon: 1.3rem;
+  --pill-h: 1.92rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.75rem;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+  padding-block: 0.25rem;
+  padding-inline: var(--pill-text);
   border: 1px solid var(--line);
-  border-radius: var(--radius-badge);
+  border-radius: var(--pill-r);
   background: #faf8fb;
   color: #382b4c;
   font-size: var(--text-caption);
   font-weight: 700;
+  min-height: var(--pill-h);
+  padding-inline-end: var(--pill-edge);
 }
 .access-role-chips li span {
   display: grid;
@@ -681,7 +718,7 @@
   min-width: 1.3rem;
   height: 1.3rem;
   padding: 0 0.25rem;
-  border-radius: var(--radius-badge);
+  border-radius: var(--pill-inner-r);
   background: #fff;
   color: #60516d;
   font-size: var(--text-caption);

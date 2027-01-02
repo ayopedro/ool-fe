@@ -84,7 +84,7 @@ export function HomeHero() {
             Holiness is our watchword.
           </p>
           <div className="hero-cta">
-            <Link className="btn hero-btn-primary" to="/visit">
+            <Link className="btn hero-btn-primary is-icon-end" to="/visit">
               Plan your visit <ArrowRight size={20} aria-hidden="true" />
             </Link>
             <Link className="btn hero-btn-ghost" to="/live">
