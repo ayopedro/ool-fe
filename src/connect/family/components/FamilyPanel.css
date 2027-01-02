@@ -42,3 +42,22 @@
   font-size: var(--text-caption);
   font-weight: 700;
 }
+
+.family-panel-name {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--text-title);
+  font-weight: 700;
+  color: var(--ink);
+}
+.family-name {
+  display: grid;
+  gap: 0.25rem;
+  max-width: 24rem;
+  margin-top: 1rem;
+  font-weight: 600;
+}
+.family-name small {
+  font-weight: 400;
+  color: var(--muted);
+}

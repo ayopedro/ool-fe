@@ -11,6 +11,7 @@ import { ProfileSection } from '../../members/components/ProfileSection';
 import { SpouseSection } from '../../spouse/components/SpouseSection';
 import { familySummary } from '../familySummary';
 import { ChildLinkRequests } from './ChildLinkRequests';
+import { FamilyName } from './FamilyName';
 import { ParentsList } from './ParentsList';
 import './FamilyPanel.css';
 
@@ -40,6 +41,9 @@ export function FamilyPanel({ myMemberId, lastName }: { myMemberId: string; last
       defaultOpen={ANCHORS.includes(hash) || waiting > 0}
     >
       <div className="family-panel" id="family">
+        {spouse.data?.familyNameShown && (
+          <p className="family-panel-name">The {spouse.data.familyNameShown}</p>
+        )}
         <ChildLinkRequests />
         {parents.length > 0 && (
           <section aria-labelledby="family-parents">
@@ -50,6 +54,7 @@ export function FamilyPanel({ myMemberId, lastName }: { myMemberId: string; last
         <section aria-labelledby="family-spouse">
           <h3 id="family-spouse">Spouse</h3>
           <SpouseSection />
+          {spouse.data && <FamilyName state={spouse.data} onChange={spouse.setData} />}
         </section>
         <section aria-labelledby="family-children" id="children">
           <h3 id="family-children">Children</h3>

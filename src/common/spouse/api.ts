@@ -22,12 +22,22 @@ export type SpouseState = {
     name: string;
     email: string | null;
   } | null;
+  /** The family name the couple chose, without "family"; null works it out from their surnames. */
+  familyName?: string | null;
+  /** What they can choose from: each surname, and both together. One surname: nothing to choose. */
+  familyNameOptions?: string[];
+  /** "Shaw-Carter family", as admins see it; null without a spouse. */
+  familyNameShown?: string | null;
 };
 
 export type SpouseWithoutAccount = { firstName: string; lastName: string; email?: string };
 
 export const SPOUSE_KEY = ['members', 'me', 'spouse'];
 const base = 'members/me/spouse';
+
+/** The couple's family name, or null to work it out from their surnames. */
+export const setFamilyName = (name: string | null) =>
+  authenticatedRequest<SpouseState>(`${base}/family-name`, 'PUT', { name });
 
 export const getSpouse = () => authenticatedRequest<SpouseState>(base);
 export const askSpouse = (memberId: string) =>
