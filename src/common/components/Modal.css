@@ -64,6 +64,7 @@
   min-height: 0;
   padding: 1.25rem 1.5rem;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .app-modal-footer {
   display: flex;
