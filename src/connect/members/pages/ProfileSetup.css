@@ -272,9 +272,6 @@
   opacity: 1;
 }
 /* The completion card sits between the photo and the trivia cards. */
-.profile-setup > .profile-completion {
-  margin-top: 1.25rem;
-}
 /* A detail they've set and only an admin can change, such as gender. */
 .profile-fixed-field {
   display: grid;

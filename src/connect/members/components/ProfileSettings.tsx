@@ -9,7 +9,6 @@ import { PersonalDetailsFields } from './PersonalDetailsFields';
 import { SpecialDaysFields } from './SpecialDaysFields';
 import { AccountSettings } from './AccountSettings';
 import { ProfilePhoto } from './ProfilePhoto';
-import { ProfileCompletion } from './ProfileCompletion';
 import { FamilyPanel } from '../../family/components/FamilyPanel';
 
 /** Profile settings: their details, special days and privacy, and the account itself. */
@@ -25,7 +24,6 @@ export function ProfileSettings() {
       </Link>
       <h1>Profile settings</h1>
       <p>Manage your account details, privacy and the special days you share.</p>
-      {user?.profile && savedMember && <ProfileCompletion details={savedMember} onProfilePage />}
       {user?.profile && <ProfilePhoto />}
       {loading ? (
         <Loading>Loading your profile…</Loading>

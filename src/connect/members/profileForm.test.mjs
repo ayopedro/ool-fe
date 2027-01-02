@@ -16,7 +16,7 @@ after(async () => {
   await server?.close();
 });
 
-const filled = { firstName: 'Grace', lastName: 'Eze', phone: '', birthMonth: '4', birthDay: '2' };
+const filled = { firstName: 'Grace', lastName: 'Evans', phone: '', birthMonth: '4', birthDay: '2' };
 
 test('the profile form accepts prefer not to say as a gender', () => {
   const values = { ...profile.empty, ...filled };
@@ -24,10 +24,14 @@ test('the profile form accepts prefer not to say as a gender', () => {
   assert.equal(profile.schema.safeParse({ ...values, gender: 'FEMALE' }).success, true);
 });
 
-test('the birthday and age range are optional, but a birthday needs both parts', () => {
-  const values = { ...profile.empty, firstName: 'Grace', lastName: 'Eze' };
+test('a birthday is required, with both parts; the age range is optional', () => {
+  const values = { ...profile.empty, ...filled };
   assert.equal(profile.schema.safeParse(values).success, true);
-  assert.equal(profile.schema.safeParse({ ...values, birthMonth: '4' }).success, false);
+  assert.equal(
+    profile.schema.safeParse({ ...values, birthMonth: '', birthDay: '' }).success,
+    false,
+  );
+  assert.equal(profile.schema.safeParse({ ...values, birthDay: '' }).success, false);
   assert.equal(profile.schema.safeParse({ ...values, ageBand: 'AGE_25_34' }).success, true);
   assert.equal(profile.schema.safeParse({ ...values, ageBand: 'AGE_99' }).success, false);
 });
@@ -35,7 +39,7 @@ test('the birthday and age range are optional, but a birthday needs both parts',
 test('a saved birthday fills the form without a year', () => {
   const form = profile.toForm({
     firstName: 'Grace',
-    lastName: 'Eze',
+    lastName: 'Evans',
     phone: null,
     gender: 'FEMALE',
     birthday: '12-08',
@@ -47,7 +51,7 @@ test('a saved birthday fills the form without a year', () => {
 });
 
 test('a title is optional, and must be one from the list', () => {
-  const values = { ...profile.empty, firstName: 'Grace', lastName: 'Hughes' };
+  const values = { ...profile.empty, ...filled, lastName: 'Hughes' };
   const parse = (title) => profile.schema.safeParse({ ...values, title }).success;
   assert.equal(parse(''), true);
   assert.equal(parse('Deaconess'), true);

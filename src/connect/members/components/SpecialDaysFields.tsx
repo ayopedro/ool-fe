@@ -15,7 +15,7 @@ export function SpecialDaysFields({ profile }: { profile: ProfileFormState }) {
       <div className="profile-fields">
         <BirthdayPicker
           id="profile-birthday"
-          label="Birthday (optional)"
+          label="Birthday"
           month={register('birthMonth')}
           day={register('birthDay')}
           error={errors.birthMonth?.message ?? errors.birthDay?.message}
