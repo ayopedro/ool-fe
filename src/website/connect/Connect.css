@@ -6,14 +6,11 @@
   flex-wrap: wrap;
   gap: 0.75rem;
 }
-.connect-app-note {
-  margin-top: 1rem;
-  color: #554665;
-  font-size: var(--text-small);
-}
 
 /* Each screenshot in a phone-shaped frame beside what it shows; alternating sides on wide screens. */
 .connect-showcase {
+  /* The phones slide in from the sides; no sideways scroll while they do. */
+  overflow-x: clip;
   display: grid;
   gap: clamp(3rem, 8vw, 6rem);
 }

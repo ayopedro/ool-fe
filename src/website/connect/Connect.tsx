@@ -53,14 +53,13 @@ function JoinButtons({ dark = false }: { dark?: boolean }) {
   );
 }
 
-/** The store buttons, once the app is live; until then, a note that it's on the way. */
+/** The store buttons, once the app is live. */
 function StoreButtons() {
   const stores = [
     { href: STORE_LINKS.appStore, label: 'Download on the App Store' },
     { href: STORE_LINKS.googlePlay, label: 'Get it on Google Play' },
   ].filter((store): store is { href: string; label: string } => Boolean(store.href));
-  if (!stores.length)
-    return <p className="connect-app-note">The app for iPhone and Android is coming soon.</p>;
+  if (!stores.length) return null;
   return (
     <div className="connect-actions">
       {stores.map((store) => (
@@ -95,12 +94,13 @@ export function Connect() {
       </div>
 
       <section className="section connect-showcase" aria-label="What you can do">
-        {SHOWCASE.map((item) => (
-          <article className="connect-feature" key={item.title} data-reveal>
-            <figure className="connect-phone">
+        {SHOWCASE.map((item, index) => (
+          <article className="connect-feature" key={item.title}>
+            {/* The phone slides in from its own side; the text rises just after it. */}
+            <figure className="connect-phone" data-reveal={index % 2 ? 'right' : 'left'}>
               <img src={item.image} alt={item.alt} width={390} height={664} loading="lazy" />
             </figure>
-            <div>
+            <div data-reveal data-reveal-delay="0.15">
               <h2>{item.title}</h2>
               <p>{item.body}</p>
             </div>
