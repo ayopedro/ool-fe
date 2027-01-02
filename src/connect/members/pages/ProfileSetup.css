@@ -17,7 +17,6 @@
 }
 /* The settings button stays in the header's top corner, however the header wraps. */
 .your-profile .member-profile-hero {
-  position: relative;
   padding-right: calc(44px + 1.5rem);
 }
 .your-profile-settings {
