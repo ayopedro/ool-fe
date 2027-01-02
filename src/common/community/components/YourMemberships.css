@@ -51,7 +51,6 @@
 .your-memberships-list a:hover {
   border-color: var(--line-strong);
   box-shadow: var(--shadow-lg);
-  transform: translateY(-2px);
 }
 .your-memberships-list a.is-pending {
   border-style: dashed;

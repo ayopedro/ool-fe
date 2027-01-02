@@ -46,7 +46,6 @@
       opacity var(--dur-panel) var(--ease-settle) var(--reveal-delay, 0ms);
   }
   main :is(.card, .care-options > article, .group-card, .editorial-card):hover {
-    transform: translateY(-3px);
     box-shadow: var(--shadow-lg);
   }
 }

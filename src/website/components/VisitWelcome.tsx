@@ -18,7 +18,7 @@ const questions = [
   {
     icon: Bus,
     title: 'Getting here',
-    text: 'Use the map and directions below to plan your journey. Please ask us about parking and public transport.',
+    text: 'Use the map and directions below to plan how you’ll get here. Please ask us about parking and public transport.',
   },
   {
     icon: Accessibility,

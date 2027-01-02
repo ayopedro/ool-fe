@@ -162,7 +162,6 @@
     border-color var(--dur-quick) var(--ease-swap);
 }
 .service-tile:hover {
-  transform: translateY(-4px);
   border-color: var(--line-strong);
   box-shadow: var(--shadow-lg);
 }
