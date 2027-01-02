@@ -76,7 +76,7 @@
   display: grid;
   gap: 0.75rem;
 }
-.help-offer-detail .help-offer-photos,
+.help-offer-detail .photo-carousel,
 .help-offer-detail .help-offer-cover {
   border-radius: var(--radius-card);
 }
@@ -86,40 +86,6 @@
   font-size: var(--text-body);
   line-height: 1.6;
   white-space: pre-line;
-}
-.help-offer-photos {
-  position: relative;
-  display: flex;
-  aspect-ratio: 4 / 3;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  background: #f2eef4;
-  scrollbar-width: none;
-}
-.help-offer-photos img {
-  flex: 0 0 100%;
-  width: 100%;
-  height: 100%;
-  /* The whole photo, never cropped: the grey behind fills any gap. */
-  object-fit: contain;
-  scroll-snap-align: start;
-}
-/* In the open offer, each photo opens full screen when tapped. */
-.help-offer-photos.is-full .image-preview-trigger {
-  flex: 0 0 100%;
-  height: 100%;
-  scroll-snap-align: start;
-}
-.help-offer-photo-count {
-  position: absolute;
-  right: 0.6rem;
-  bottom: 0.6rem;
-  padding: 0.15rem 0.5rem;
-  border-radius: var(--radius-round);
-  background: #180d32cc;
-  color: #fff;
-  font-size: var(--text-caption);
-  font-weight: 700;
 }
 .help-offer-cover {
   display: grid;
