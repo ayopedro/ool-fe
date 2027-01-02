@@ -54,7 +54,7 @@ function useTriviaStats() {
 }
 
 /** The member's own trivia score on their profile. Only they see it. */
-export function TriviaProfileSummary() {
+export function TriviaProfileSummary({ readOnly = false }: { readOnly?: boolean }) {
   const stats = useTriviaStats();
   if (!stats) return null;
   return (
@@ -64,9 +64,11 @@ export function TriviaProfileSummary() {
           <BookOpenCheck size={20} aria-hidden="true" />
           Bible trivia
         </h2>
-        <Link className="btn btn-small btn-ghost" to="/portal/trivia">
-          {stats.answeredToday ? 'See your answers' : 'Answer today’s question'}
-        </Link>
+        {!readOnly && (
+          <Link className="btn btn-small btn-ghost" to="/portal/trivia">
+            {stats.answeredToday ? 'See your answers' : 'Answer today’s question'}
+          </Link>
+        )}
       </div>
       <TriviaStatTiles stats={stats} />
       <p className="trivia-church">Only you can see your score.</p>

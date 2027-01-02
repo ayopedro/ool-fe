@@ -8,6 +8,8 @@ export const schema = z
   .object({
     title: z.union([z.enum(MEMBER_TITLES), z.literal('')]),
     addressByTitle: z.boolean(),
+    bio: z.string().max(300, 'Keep your bio to 300 characters.'),
+    occupation: z.string().max(80, 'Keep your occupation to 80 characters.'),
     firstName: firstNameField,
     lastName: lastNameField,
     phone: optionalPhoneField,
@@ -21,6 +23,7 @@ export const schema = z
     celebrationsVisible: z.boolean(),
     emailVisible: z.boolean(),
     phoneVisible: z.boolean(),
+    occupationVisible: z.boolean(),
   })
   .superRefine(
     (values, context) => {
@@ -41,6 +44,8 @@ export type Form = z.infer<typeof schema>;
 export const empty: Form = {
   title: '',
   addressByTitle: false,
+  bio: '',
+  occupation: '',
   firstName: '',
   lastName: '',
   phone: '',
@@ -53,12 +58,15 @@ export const empty: Form = {
   // Hidden from other members unless they choose to show them.
   emailVisible: false,
   phoneVisible: false,
+  occupationVisible: false,
 };
 
 export function toForm(member: OwnMember): Form {
   return {
     title: titleValue(member.title),
     addressByTitle: member.addressByTitle ?? false,
+    bio: member.bio ?? '',
+    occupation: member.occupation ?? '',
     firstName: member.firstName,
     lastName: member.lastName,
     phone: member.phone ?? '',
@@ -69,5 +77,6 @@ export function toForm(member: OwnMember): Form {
     celebrationsVisible: member.celebrationsVisible ?? false,
     emailVisible: member.emailVisible ?? false,
     phoneVisible: member.phoneVisible ?? false,
+    occupationVisible: member.occupationVisible ?? false,
   };
 }

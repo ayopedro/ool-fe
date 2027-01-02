@@ -7,7 +7,6 @@ import { errorMessage } from '../../common/lib/errors';
 import { queryClient } from '../../common/lib/queryClient';
 import { useOwnProfile } from '../../common/members/queries';
 import { useContent } from '../../common/content/ContentContext';
-import { joinMode } from '../../common/content/groupAccess';
 import type { Fellowship, Page } from '../../common/fellowships/api/types';
 import { type AboutForm, aboutChanges } from './welcomeAbout';
 
@@ -41,6 +40,8 @@ export function useWelcome() {
   });
   const { content, directoryStatus, retryDirectory } = useContent();
   const [chosen, setChosen] = useState<string[]>([]);
+  // They said they don't serve in a department (not the same as not answering yet).
+  const [noDepartment, setNoDepartment] = useState(false);
   const [groups, setGroups] = useState<string[]>([]);
   // One house fellowship to start with; they can ask to join others later.
   const [fellowship, setFellowship] = useState<string | null>(null);
@@ -154,9 +155,18 @@ export function useWelcome() {
     fellowships: fellowships.data?.items ?? null,
     fellowshipsFailed: fellowships.isError,
     chosen,
-    toggle: (id: string) => setChosen((current) => toggled(current, id)),
-    /** Groups they can join or ask to join. */
-    groups: content.groups.filter((item) => item.backendId && joinMode(item.access) !== 'none'),
+    toggle: (id: string) => {
+      setNoDepartment(false);
+      setChosen((current) => toggled(current, id));
+    },
+    noDepartment,
+    /** "I'm not in a department": clears any departments they picked. */
+    toggleNoDepartment: () => {
+      setChosen([]);
+      setNoDepartment((current) => !current);
+    },
+    /** Every group; those you can't join here are shown but can't be picked. */
+    groups: content.groups.filter((item) => item.backendId),
     groupsStatus: directoryStatus.groups,
     retryGroups: () => retryDirectory('groups'),
     chosenGroups: groups,

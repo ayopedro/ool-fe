@@ -1,3 +1,4 @@
+import { clockTime } from '../../lib/dates.ts';
 import { apiRequest } from '../../auth/api/auth';
 import { authenticatedRequest } from '../../auth/session';
 import type { EmailPreferences, MemberEmailSettings } from './types';
@@ -14,9 +15,7 @@ export const WEEKDAYS = [
 
 /** "Saturdays at 6pm". */
 export function scheduleLabel(day: number, time: string) {
-  const [hours, minutes] = time.split(':').map(Number);
-  const clock = `${hours % 12 || 12}${minutes ? `:${String(minutes).padStart(2, '0')}` : ''}${hours >= 12 ? 'pm' : 'am'}`;
-  return `${WEEKDAYS[day] ?? 'Saturday'}s at ${clock}`;
+  return `${WEEKDAYS[day] ?? 'Saturday'}s at ${clockTime(time)}`;
 }
 
 export const getEmailPreferences = () =>

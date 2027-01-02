@@ -555,7 +555,6 @@
     box-shadow var(--dur-quick) var(--ease-swap);
 }
 .access-role-card:hover {
-  transform: translateY(-2px);
   border-color: var(--line-strong);
   box-shadow: var(--shadow-lg);
 }
@@ -786,7 +785,6 @@
 }
 .access-account-card:hover {
   box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
 }
 .access-account-card:focus-visible {
   outline: 3px solid var(--focus);

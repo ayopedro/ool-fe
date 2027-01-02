@@ -1,81 +1,60 @@
 import { Link } from 'react-router-dom';
-import { Cake, UserRound } from 'lucide-react';
+import { Settings } from 'lucide-react';
 import { useAuth } from '../../../common/auth/useAuth';
 import { Loading } from '../../../common/components/Loading';
+import { ErrorState } from '../../../common/components/StateMessage';
+import { useMemberProfile } from '../../../common/members/queries';
 import { TriviaProfileSummary } from '../../trivia/components/TriviaWidgets';
 import { MyQuizzes } from '../../quizzes/components/MyQuizzes';
+import { FamilySummary } from '../../family/components/FamilySummary';
 import { useProfileForm } from '../useProfileForm';
-import { ProfilePhoto } from './ProfilePhoto';
-import { ProfileCompletion } from './ProfileCompletion';
-import { ProfileSection } from './ProfileSection';
-import { PersonalDetailsFields } from './PersonalDetailsFields';
-import { SpecialDaysFields } from './SpecialDaysFields';
-import { AccountSettings } from './AccountSettings';
-import { FamilyPanel } from '../../family/components/FamilyPanel';
-import { ErrorState } from '../../../common/components/StateMessage';
+import { BelongsTo, ProfileHero, RecentPosts } from './MemberProfileParts';
 
+/**
+ * Your profile, much as others see it, to look at only: your header, what you belong to, your
+ * family, your posts, trivia and quizzes. Changing anything is in Profile settings.
+ */
 export function LiveProfile() {
-  const { user, loading } = useAuth();
+  const { loading } = useAuth();
   const profile = useProfileForm();
-  const { savedMember, error, notice, loadFailed } = profile;
+  const { savedMember, error, loadFailed } = profile;
+  const page = useMemberProfile(savedMember?.id ?? '');
+  const shown = savedMember ? page.data : undefined;
 
   return (
-    <div className="profile-setup">
-      <Link to="/portal" className="link">
-        ← Back to the community
-      </Link>
-      <h1>Profile & settings</h1>
-      <p>Manage your account details, privacy and the special days you share.</p>
-      {user?.profile && <ProfilePhoto />}
-      {user?.profile && savedMember && <ProfileCompletion details={savedMember} onProfilePage />}
-      {user?.profile && <TriviaProfileSummary />}
-      {user?.profile && <MyQuizzes />}
-      {loading ? (
+    <div className="member-profile your-profile">
+      {loading || profile.fetching || (savedMember && !shown && !page.error) ? (
         <Loading>Loading your profile…</Loading>
-      ) : !user ? null : profile.fetching ? (
-        <Loading>Loading your profile…</Loading>
+      ) : loadFailed || page.error ? (
+        <ErrorState
+          title="Your profile could not be loaded"
+          size="inline"
+          onRetry={loadFailed ? profile.retry : page.reload}
+        >
+          {loadFailed ? error : page.error}
+        </ErrorState>
       ) : (
-        <>
-          {error && (
-            <ErrorState
-              title={loadFailed ? 'Your profile could not be loaded' : error}
-              size="inline"
-              onRetry={loadFailed ? profile.retry : undefined}
-            >
-              {loadFailed && error}
-            </ErrorState>
-          )}
-          {notice && (
-            <p className="profile-notice" role="status">
-              {notice}
-            </p>
-          )}
-          {!loadFailed && (
-            <form className="profile-sections" onSubmit={profile.save} noValidate>
-              <ProfileSection
-                icon={UserRound}
-                title="Personal details"
-                summary="Your name, phone number and gender"
-                defaultOpen
+        shown && (
+          <>
+            <ProfileHero profile={shown}>
+              <Link
+                to="/portal/profile/settings"
+                className="your-profile-settings"
+                aria-label="Profile settings"
+                title="Profile settings"
               >
-                <PersonalDetailsFields profile={profile} email={user.email} />
-              </ProfileSection>
-              <ProfileSection
-                icon={Cake}
-                title="Special days & privacy"
-                summary="Birthday, wedding anniversary and what you share"
-              >
-                <SpecialDaysFields profile={profile} />
-              </ProfileSection>
-            </form>
-          )}
-          {savedMember && (
-            <div className="profile-sections">
-              <FamilyPanel myMemberId={savedMember.id} lastName={savedMember.lastName} />
+                <Settings size={24} aria-hidden="true" />
+              </Link>
+            </ProfileHero>
+            <div className="member-profile-grid">
+              <BelongsTo profile={shown} />
+              <FamilySummary />
+              <RecentPosts profile={shown} />
             </div>
-          )}
-          <AccountSettings isSuperAdmin={Boolean(user.isSuperAdmin)} />
-        </>
+            <TriviaProfileSummary readOnly />
+            <MyQuizzes />
+          </>
+        )
       )}
     </div>
   );

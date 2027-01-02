@@ -177,3 +177,49 @@
 .member-profile-state {
   margin-top: 1.5rem;
 }
+
+.member-profile-bio {
+  max-width: 40rem;
+  margin: 0 0 0.75rem;
+  color: #e6dcf5;
+  font-size: var(--text-body);
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+/* A spouse without an account: named, but no page to go to. */
+.member-profile-belongs li > span {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-control);
+  background: #f2eef5;
+  color: #341168;
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+.member-profile-belongs .family-summary-children {
+  display: grid;
+  gap: 0.5rem;
+}
+.family-summary-children li {
+  display: grid;
+  gap: 0.125rem;
+}
+.family-summary-children strong {
+  color: var(--ink);
+  font-size: var(--text-ui);
+}
+.family-summary-children small {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.portal-main .member-profile-hero h1:has(+ .member-profile-occupation) {
+  margin-bottom: 0.125rem;
+}
+.member-profile-occupation {
+  margin: 0 0 0.5rem;
+  color: #cdbfe0;
+  font-size: var(--text-ui);
+  font-weight: 700;
+}

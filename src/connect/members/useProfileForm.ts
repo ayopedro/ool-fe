@@ -14,6 +14,8 @@ import { joinBirthday } from '../../common/members/birthday';
 const fields: (keyof Form)[] = [
   'title',
   'addressByTitle',
+  'bio',
+  'occupation',
   'firstName',
   'lastName',
   'phone',
@@ -25,6 +27,7 @@ const fields: (keyof Form)[] = [
   'celebrationsVisible',
   'emailVisible',
   'phoneVisible',
+  'occupationVisible',
 ];
 
 /** Loading and saving the signed-in person's profile details. */
@@ -58,6 +61,8 @@ export function useProfileForm() {
         title: values.title || null,
         // Only with a title.
         addressByTitle: Boolean(values.title) && values.addressByTitle,
+        bio: values.bio.trim() || null,
+        occupation: values.occupation.trim() || null,
         firstName: values.firstName.trim(),
         lastName: values.lastName.trim(),
         phone: values.phone.trim() || null,
@@ -69,6 +74,7 @@ export function useProfileForm() {
         celebrationsVisible: values.celebrationsVisible,
         emailVisible: values.emailVisible,
         phoneVisible: values.phoneVisible,
+        occupationVisible: values.occupationVisible,
       });
       reset(toForm(saved));
       setSavedMember(saved);

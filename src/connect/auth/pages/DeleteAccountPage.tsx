@@ -12,8 +12,8 @@ export function DeleteAccountPage() {
   if (!user) return null;
   return (
     <div className="profile-setup">
-      <Link to="/portal/profile" className="link">
-        ← Back to your profile
+      <Link to="/portal/profile/settings" className="link">
+        ← Back to profile settings
       </Link>
       <h1>Delete your account</h1>
       <p>

@@ -4,6 +4,29 @@
 .profile-setup > h1 {
   margin: 1.75rem 0 0.5rem;
 }
+/* Your profile: the member page layout, with room between its cards. */
+.portal-main .your-profile > * + * {
+  margin-top: 1.25rem;
+}
+.portal-main .your-profile > * {
+  margin-bottom: 0;
+}
+/* It's your own page, so no "You" badge. */
+.your-profile .member-profile-you {
+  display: none;
+}
+.your-profile-settings {
+  display: inline-grid;
+  place-items: center;
+  align-self: flex-start;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-control);
+  color: #fff;
+}
+.your-profile-settings:hover {
+  background: rgb(255 255 255 / 0.14);
+}
 .profile-setup > p {
   color: #61516f;
 }
@@ -276,4 +299,33 @@
 .profile-option[data-disabled] strong,
 .profile-option[data-disabled] input {
   opacity: 0.55;
+}
+
+.profile-bio {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 1rem;
+  font-weight: 700;
+}
+.profile-bio textarea {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: #f9f7fa;
+  color: var(--ink);
+  font: 400 var(--text-ui) / 1.5 var(--sans);
+  resize: vertical;
+}
+.profile-bio > span {
+  color: var(--muted);
+  font-size: var(--text-caption);
+  font-weight: 400;
+}
+.your-profile .member-profile-grid {
+  align-items: start;
+}
+/* With a family card, recent posts run full width beneath; without one, they sit beside Belongs to. */
+.your-profile .member-profile-grid > :nth-child(3) {
+  grid-column: 1 / -1;
 }

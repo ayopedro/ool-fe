@@ -76,7 +76,7 @@ export function DailyLife() {
       </div>
       <div className="daily-actions">
         <h2>We&rsquo;re here for you.</h2>
-        <p>Wherever you are on your journey, you don&rsquo;t have to walk it alone.</p>
+        <p>Need prayer, want to share what God has done, or ready to give? Start here.</p>
         <Link to="/prayer">
           <span className="daily-action-icon" aria-hidden="true">
             <HandHeart size={20} />

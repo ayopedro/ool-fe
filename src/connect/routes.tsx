@@ -23,7 +23,7 @@ import { People } from './members/pages/People';
 import { PortalCalendar } from '../common/calendar/pages/Calendar';
 import { PortalLayout } from './layouts/PortalLayout';
 import { PrayerWall } from './prayer/pages/PrayerWall';
-import { ProfileSetup } from './members/pages/ProfileSetup';
+import { ProfileSetup, ProfileSettingsPage } from './members/pages/ProfileSetup';
 import { QuestionBank } from '../common/questions/pages/QuestionBank';
 import { RecognitionDetail } from './recognition-feedback/pages/RecognitionDetail';
 import { RecognitionFeedback } from './recognition-feedback/pages/RecognitionFeedback';
@@ -54,6 +54,7 @@ export function portalRoutes() {
       <Route path="departments" element={<Groups kind="departments" />} />
       <Route path="departments/:slug" element={<DepartmentPage />} />
       <Route path="profile" element={<ProfileSetup />} />
+      <Route path="profile/settings" element={<ProfileSettingsPage />} />
       <Route path="delete-account" element={<DeleteAccountPage />} />
       <Route path="notifications" element={<Notifications />} />
       <Route path="counselling" element={<CounsellingStaff />} />

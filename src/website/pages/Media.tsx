@@ -29,7 +29,7 @@ export function Media() {
   return (
     <>
       <div className="church-page-hero">
-        <h1>Messages for the journey.</h1>
+        <h1>Sermons and messages.</h1>
         <p>Explore messages from Oasis of Life, wherever you are.</p>
       </div>
       <section className="section media-library">

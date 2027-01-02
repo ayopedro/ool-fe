@@ -86,13 +86,6 @@ export const saveTriviaQuestion = (body: TriviaQuestionInput, id?: string) =>
   );
 
 /** "Sat 6 Dec" from YYYY-MM-DD. */
-export function triviaDate(date: string) {
-  return new Intl.DateTimeFormat('en-GB', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-  }).format(new Date(`${date}T00:00:00Z`));
-}
+export { weekdayDate as triviaDate } from '../../lib/dates.ts';
 
 export const LETTERS = ['A', 'B', 'C', 'D'];

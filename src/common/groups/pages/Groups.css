@@ -130,7 +130,6 @@
 }
 .directory-crosslink:hover {
   border-color: var(--line-strong);
-  transform: translateY(-2px);
   box-shadow: var(--shadow-lg);
 }
 .directory-crosslink > span:first-child {
@@ -183,7 +182,6 @@
     border-color var(--dur-quick) var(--ease-swap);
 }
 .group-card:hover {
-  transform: translateY(-4px);
   border-color: var(--line-strong);
   box-shadow: var(--shadow-lg);
 }
@@ -220,7 +218,6 @@
   border-radius: var(--radius-panel);
   background: #ffffff1f;
   color: #fff;
-  backdrop-filter: blur(4px);
   transition: transform var(--dur-move) var(--ease-settle);
 }
 .group-card:hover .group-cover-icon {

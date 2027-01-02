@@ -1,16 +1,11 @@
+import { weekdayDate } from '../../../common/lib/dates.ts';
 import { Link } from 'react-router-dom';
 import { CalendarDays } from 'lucide-react';
 import { useContent } from '../../../common/content/ContentContext';
 import { eventTiming, upcomingEvents } from '../../../common/content/events';
 import { levelLabel } from '../../../common/content/eventSpan';
 
-const shortDate = (date: string) =>
-  new Intl.DateTimeFormat('en-GB', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-  }).format(new Date(`${date}T00:00:00Z`));
+const shortDate = weekdayDate;
 const shortSpan = (date: string, endDate: string) =>
   !endDate || endDate <= date
     ? shortDate(date)

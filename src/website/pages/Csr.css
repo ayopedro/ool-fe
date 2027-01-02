@@ -128,7 +128,7 @@
   transition: transform var(--dur-move) var(--ease-settle);
 }
 .csr-ways a:hover {
-  transform: translateY(-2px);
+  border-color: var(--gold);
 }
 .csr-ways span {
   color: #e6d9ee;

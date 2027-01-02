@@ -10,8 +10,14 @@ export type Profile = {
   photoUrl?: string | null;
   email: string | null;
   phone: string | null;
+  /** Null unless they show it (or it's you). Missing from older servers. */
+  occupation?: string | null;
   ageBand: string | null;
   isSelf: boolean;
+  /** A few words about themselves. Missing from older servers. */
+  bio?: string | null;
+  /** When their account was made (YYYY-MM-DD). Missing from older servers. */
+  memberSince?: string;
   birthday: DayMonth | null;
   weddingAnniversary: DayMonth | null;
   groups: Link_[];

@@ -423,7 +423,6 @@
   outline: none;
   background: #fff;
   box-shadow: var(--focus-ring);
-  transform: translateY(-1px);
 }
 .code-input-boxes input:not(:placeholder-shown),
 .code-input-boxes input:valid {

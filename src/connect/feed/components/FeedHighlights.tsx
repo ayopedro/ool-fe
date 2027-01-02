@@ -142,8 +142,8 @@ export function FeedCelebrations({
       )}
       {sharing === false && (
         <p className="feed-panel-footnote">
-          Want your special days here? <Link to="/portal/profile">Turn on celebrations</Link> in
-          your profile.
+          Want your special days here?{' '}
+          <Link to="/portal/profile/settings">Turn on celebrations</Link> in your profile.
         </p>
       )}
     </section>

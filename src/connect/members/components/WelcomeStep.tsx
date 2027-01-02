@@ -43,7 +43,8 @@ const QUESTIONS: Record<WelcomeStepId, { title: string; intro: string }> = {
   },
   departments: {
     title: 'Do you serve in a department?',
-    intro: 'Pick every department you serve in. Each leader will confirm you. You can skip this.',
+    intro:
+      'Pick every department you serve in, and each leader will confirm you. Not in one? Choose “I’m not in a department”.',
   },
   fellowship: {
     title: 'Would you like to join a house fellowship?',
@@ -214,10 +215,21 @@ export function WelcomeStep() {
               )}
             </>
           ) : (
-            <button className="btn" type="submit" disabled={busy}>
+            <button
+              className="btn"
+              type="submit"
+              // Departments need an answer, even "I'm not in a department", unless they didn't load.
+              disabled={
+                busy ||
+                (step === 'departments' &&
+                  Boolean(welcome.departments?.length) &&
+                  welcome.chosen.length === 0 &&
+                  !welcome.noDepartment)
+              }
+            >
               {step === 'photo' && !user.profile.photoUrl
                 ? 'Skip for now'
-                : (step === 'departments' && welcome.chosen.length === 0) ||
+                : (step === 'departments' && !welcome.departments?.length) ||
                     (step === 'fellowship' && !welcome.fellowship)
                   ? 'Skip'
                   : 'Continue'}

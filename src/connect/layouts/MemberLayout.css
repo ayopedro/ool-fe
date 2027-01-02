@@ -274,14 +274,6 @@
     padding: 0.5rem 0.75rem;
   }
 }
-.member-topbar-photo {
-  display: block;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
 /* Phones: the menu button is a square icon, as on the website. */
 @media (max-width: 600px) {
   .member-menu-toggle {

@@ -611,3 +611,24 @@ form :is(input, textarea, select)[aria-invalid='true'] {
     justify-content: center;
   }
 }
+
+/* Toasts: coloured by what happened, in the brand's palette. Success uses the brand green. */
+html [data-sonner-toaster][data-sonner-theme='light'] {
+  --success-bg: #e8f5f0;
+  --success-border: #a9d9c8;
+  --success-text: #0b6b53;
+  --error-bg: #fdeeee;
+  --error-border: #f3c1c1;
+  --error-text: #a51d2a;
+  --warning-bg: #fdf4e3;
+  --warning-border: #f0d49b;
+  --warning-text: #7a4d00;
+  --info-bg: #f3eefb;
+  --info-border: #d4c5ec;
+  --info-text: #3c1076;
+}
+html [data-sonner-toaster] [data-sonner-toast] {
+  font-family: var(--sans);
+  font-size: var(--text-small);
+  border-radius: var(--radius-control);
+}

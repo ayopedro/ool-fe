@@ -56,7 +56,6 @@
     border-color var(--dur-quick) var(--ease-swap);
 }
 .help-offer:hover {
-  transform: translateY(-3px);
   border-color: var(--line-strong);
   box-shadow: var(--shadow-lg);
 }

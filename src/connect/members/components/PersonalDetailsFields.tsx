@@ -89,6 +89,23 @@ export function PersonalDetailsFields({
           </span>
           <FormError id="profile-phone-error" message={errors.phone?.message} />
         </label>
+        <label>
+          Occupation (optional)
+          <input
+            {...register('occupation')}
+            aria-invalid={Boolean(errors.occupation)}
+            aria-describedby={
+              errors.occupation
+                ? 'profile-occupation-hint profile-occupation-error'
+                : 'profile-occupation-hint'
+            }
+            maxLength={80}
+            autoComplete="organization-title"
+            placeholder="Such as Nurse or Student"
+          />
+          <span id="profile-occupation-hint">Shown under your name if you choose below.</span>
+          <FormError id="profile-occupation-error" message={errors.occupation?.message} />
+        </label>
         {profile.lockedGender && profile.savedMember ? (
           <div className="profile-fixed-field">
             <span>Gender</span>
@@ -111,6 +128,20 @@ export function PersonalDetailsFields({
           </label>
         )}
       </div>
+      <label className="profile-bio">
+        Bio (optional)
+        <textarea
+          {...register('bio')}
+          rows={3}
+          maxLength={300}
+          aria-invalid={Boolean(errors.bio)}
+          aria-describedby={errors.bio ? 'profile-bio-hint profile-bio-error' : 'profile-bio-hint'}
+        />
+        <span id="profile-bio-hint">
+          A few words about yourself for your profile, such as what you do at church.
+        </span>
+        <FormError id="profile-bio-error" message={errors.bio?.message} />
+      </label>
       <label className="profile-option" data-disabled={hasTitle ? undefined : true}>
         <span>
           <strong>Address me by my title</strong>
@@ -146,6 +177,13 @@ export function PersonalDetailsFields({
           <small>When off, only you and church admins can see it.</small>
         </span>
         <input {...register('phoneVisible')} type="checkbox" />
+      </label>
+      <label className="profile-option">
+        <span>
+          <strong>Show my occupation to members</strong>
+          <small>When off, only you and church admins can see it.</small>
+        </span>
+        <input {...register('occupationVisible')} type="checkbox" />
       </label>
       <button className="btn btn-small" type="submit" disabled={profile.busy}>
         {profile.busy ? 'Saving…' : 'Save details'}

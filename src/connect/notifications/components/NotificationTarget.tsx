@@ -96,7 +96,7 @@ export function NotificationTarget({
     );
   if (target.kind === 'SPOUSE')
     return (
-      <Link onClick={onOpen} to="/portal/profile#spouse">
+      <Link onClick={onOpen} to="/portal/profile/settings#spouse">
         Open your profile →
       </Link>
     );

@@ -494,7 +494,6 @@
     box-shadow var(--dur-quick) var(--ease-swap);
 }
 .give-online-link:hover {
-  transform: translateY(-2px);
   box-shadow: var(--shadow-md);
 }
 .give-online-link strong,
@@ -580,7 +579,6 @@
     box-shadow var(--dur-quick) var(--ease-swap);
 }
 .give-online-button:hover {
-  transform: translateY(-2px);
   box-shadow: var(--shadow-lg);
 }
 .give-online-note {

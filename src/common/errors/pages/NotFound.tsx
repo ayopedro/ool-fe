@@ -6,8 +6,8 @@ export function NotFound() {
   const navigate = useNavigate();
   return (
     <ErrorShell code="404" titleId="not-found-title">
-      <p className="not-found-eyebrow">Page not found</p>
       <h1 id="not-found-title">
+        <span className="sr-only">Page not found. </span>
         Jesus came to seek the lost.
         <br />
         <em>This page, though, is just missing.</em>

@@ -35,7 +35,7 @@ export default function App() {
       <ContentProvider>
         <ConfirmationProvider>
           <RouterProvider router={router} />
-          <Toaster position="bottom-right" />
+          <Toaster position="bottom-right" richColors closeButton />
           <ScrollUpAfterSubmit />
         </ConfirmationProvider>
       </ContentProvider>

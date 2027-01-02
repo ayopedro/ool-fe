@@ -27,7 +27,7 @@ export function DepartmentLookFields({ create }: { create: DepartmentCreateState
                 style={
                   hue.value
                     ? {
-                        background: `linear-gradient(135deg, hsl(${hue.value} 55% 18%), hsl(${hue.value} 50% 38%))`,
+                        background: `hsl(${hue.value} 55% 18%)`,
                       }
                     : undefined
                 }
