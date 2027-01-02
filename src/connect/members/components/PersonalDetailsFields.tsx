@@ -22,7 +22,7 @@ export function PersonalDetailsFields({
       </p>
       <div className="profile-fields">
         <label>
-          Title <span>(optional)</span>
+          Title (optional)
           <select
             {...register('title', {
               // Being addressed by a title needs one.
@@ -72,7 +72,7 @@ export function PersonalDetailsFields({
           <input value={email} readOnly />
         </label>
         <label>
-          Phone number <span>(optional)</span>
+          Phone number (optional)
           <input
             {...register('phone')}
             aria-invalid={Boolean(errors.phone)}
@@ -93,7 +93,7 @@ export function PersonalDetailsFields({
           <div className="profile-fixed-field">
             <span>Gender</span>
             <strong>{profile.savedMember.gender === 'FEMALE' ? 'Female' : 'Male'}</strong>
-            <small>Set. Contact an admin to correct it.</small>
+            <small>Contact an admin to correct it.</small>
           </div>
         ) : (
           <label>

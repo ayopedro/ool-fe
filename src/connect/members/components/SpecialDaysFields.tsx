@@ -3,7 +3,7 @@ import { FormError } from '../../../common/components/FormError';
 import { AGE_BANDS } from '../../../common/members/birthday';
 import type { ProfileFormState } from '../useProfileForm';
 
-const lockedTitle = 'Set. Contact an admin to correct it.';
+const lockedTitle = 'Contact an admin to correct it.';
 
 /** Birthday, wedding anniversary and whether to celebrate them on the feed. */
 export function SpecialDaysFields({ profile }: { profile: ProfileFormState }) {
@@ -15,17 +15,13 @@ export function SpecialDaysFields({ profile }: { profile: ProfileFormState }) {
       <div className="profile-fields">
         <BirthdayPicker
           id="profile-birthday"
-          label={
-            <>
-              Birthday <span>(optional)</span>
-            </>
-          }
+          label="Birthday (optional)"
           month={register('birthMonth')}
           day={register('birthDay')}
           error={errors.birthMonth?.message ?? errors.birthDay?.message}
         />
         <label>
-          Age range <span>(optional)</span>
+          Age range (optional)
           <select
             {...register('ageBand')}
             aria-invalid={Boolean(errors.ageBand)}
@@ -41,7 +37,7 @@ export function SpecialDaysFields({ profile }: { profile: ProfileFormState }) {
           <FormError id="profile-age-error" message={errors.ageBand?.message} />
         </label>
         <label>
-          Wedding date <span>(optional)</span>
+          Wedding date (optional)
           <input
             {...register('weddingDate', { disabled: lockedDates.weddingDate })}
             title={lockedDates.weddingDate ? lockedTitle : undefined}
