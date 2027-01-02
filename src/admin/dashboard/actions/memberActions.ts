@@ -73,6 +73,17 @@ export const memberActions = {
     'remove',
     'closed a Help Bank offer',
   ),
+  help_offer_handover: action(
+    'marked their Help Bank offer as taken or helping someone',
+    HandHelping,
+    'edit',
+  ),
+  help_offer_handover_remove: action(
+    'undid who their Help Bank offer went to',
+    HandHelping,
+    'remove',
+  ),
+  help_bank_terms_accept: action('agreed to the Help Bank terms', HandHelping, 'add'),
   help_offer_interest: action('showed interest in a Help Bank offer', HandHelping, 'add'),
   help_offer_withdraw: action('withdrew interest in a Help Bank offer', HandHelping, 'remove'),
   help_request_create: action('asked for help in the Help Bank', HandHelping, 'add'),

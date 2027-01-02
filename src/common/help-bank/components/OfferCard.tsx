@@ -58,6 +58,8 @@ function OfferFooter({ offer, state }: { offer: Offer; state: HelpBankState }) {
       <span className="help-offer-by">
         {offer.sharedBy ? `Shared by ${offer.sharedBy}` : 'Shared by a member'}
         {offer.interestCount > 0 && ` · ${offer.interestCount} interested`}
+        {(offer.helpedCount ?? 0) > 0 &&
+          ` · Helped ${offer.helpedCount} ${offer.helpedCount === 1 ? 'person' : 'people'}`}
       </span>
       <OfferInterestButton offer={offer} state={state} />
     </div>

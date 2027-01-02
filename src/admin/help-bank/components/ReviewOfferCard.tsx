@@ -43,6 +43,18 @@ export function ReviewOfferCard({
             <strong>Last note:</strong> {offer.reviewNote}
           </p>
         )}
+        {offer.handovers.length > 0 && (
+          <p className="help-activity-meta">
+            {/* Only the owner, the recipient and the Help Bank team see who things went to. */}
+            <strong>{offer.type === 'SERVICE' ? 'Helped:' : 'Went to:'}</strong>{' '}
+            {offer.handovers
+              .map(
+                (handover) =>
+                  `${handover.name ?? 'someone not on the Help Bank'} (${date(handover.createdAt)})`,
+              )
+              .join(', ')}
+          </p>
+        )}
         <div className="help-activity-actions">
           {status !== 'APPROVED' && (
             <button className="btn btn-small" type="button" onClick={() => onDecide('APPROVED')}>

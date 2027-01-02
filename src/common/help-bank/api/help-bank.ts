@@ -10,6 +10,7 @@ import type {
   ReviewOffer,
   ReviewRequest,
   OfferCategory,
+  HelpBankTerms,
 } from './types';
 
 /** Categories with something on offer right now, most offers first. */
@@ -78,6 +79,21 @@ export const askForHelp = (title: string, details: string) =>
     details,
   });
 export const getMyActivity = () => authenticatedRequest<MyActivity>('help-bank/me');
+export const getHelpBankTerms = () => authenticatedRequest<HelpBankTerms>('help-bank/terms');
+export const acceptHelpBankTerms = () =>
+  authenticatedRequest<HelpBankTerms>('help-bank/terms', 'POST');
+/** Records who an offer went to: someone who showed interest, or null for someone else. */
+export const addHandover = (id: string, recipientUserId: string | null) =>
+  authenticatedRequest<{ id: string; createdAt: string; status: OfferStatus }>(
+    `help-bank/offers/${encodeURIComponent(id)}/handovers`,
+    'POST',
+    { recipientUserId },
+  );
+export const removeHandover = (id: string, handoverId: string) =>
+  authenticatedRequest<{ status: OfferStatus }>(
+    `help-bank/offers/${encodeURIComponent(id)}/handovers/${encodeURIComponent(handoverId)}`,
+    'DELETE',
+  );
 export const getReviewOffers = (status: OfferStatus) =>
   authenticatedRequest<ReviewOffer[]>(`help-bank/review/offers?status=${status}`);
 export const decideOffer = (
