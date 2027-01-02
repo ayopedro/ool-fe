@@ -53,18 +53,14 @@ export function useMemberDirectory(
  * What the completion prompt needs: the member's details (if not passed in) and whether they're in
  * a house fellowship or have asked to join one. Departments and groups don't count.
  */
-export function useProfileCompletion(
-  userId: string | undefined,
-  fetchMember: boolean,
-  dismissed: boolean,
-) {
+export function useProfileCompletion(userId: string | undefined, dismissed: boolean) {
   const { request } = useAuth();
   return useQuery({
-    queryKey: ['profile-completion', userId, fetchMember],
+    queryKey: ['profile-completion', userId],
     enabled: Boolean(userId) && !dismissed,
     queryFn: async () => {
       const [member, fellowships, requests] = await Promise.all([
-        fetchMember ? request<OwnMember>('members/me') : Promise.resolve(null),
+        request<OwnMember>('members/me'),
         request<unknown[]>('fellowships/mine'),
         request<unknown[]>('fellowships/my-requests'),
       ]);

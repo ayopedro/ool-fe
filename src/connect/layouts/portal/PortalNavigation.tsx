@@ -85,6 +85,23 @@ export function PortalNavigation({ open, folded = false, onNavigate }: Props) {
               <span className="member-nav-label">{label}</span>
             </NavLink>
           ))}
+          <p>Account</p>
+          <NavLink
+            title={folded ? 'Notifications' : undefined}
+            to="/portal/notifications"
+            onClick={onNavigate}
+          >
+            <Bell size={20} aria-hidden="true" />
+            <span className="member-nav-label">Notifications</span>
+          </NavLink>
+          <NavLink
+            title={folded ? 'My profile' : undefined}
+            to="/portal/profile"
+            onClick={onNavigate}
+          >
+            <CircleUserRound size={20} aria-hidden="true" />
+            <span className="member-nav-label">My profile</span>
+          </NavLink>
           <p>Care &amp; sharing</p>
           <NavLink
             title={folded ? 'Share a testimony' : undefined}
@@ -135,23 +152,6 @@ export function PortalNavigation({ open, folded = false, onNavigate }: Props) {
           >
             <HandCoins size={20} aria-hidden="true" />
             <span className="member-nav-label">Help Bank</span>
-          </NavLink>
-          <p>Account</p>
-          <NavLink
-            title={folded ? 'Notifications' : undefined}
-            to="/portal/notifications"
-            onClick={onNavigate}
-          >
-            <Bell size={20} aria-hidden="true" />
-            <span className="member-nav-label">Notifications</span>
-          </NavLink>
-          <NavLink
-            title={folded ? 'Your profile' : undefined}
-            to="/portal/profile"
-            onClick={onNavigate}
-          >
-            <CircleUserRound size={20} aria-hidden="true" />
-            <span className="member-nav-label">Your profile</span>
           </NavLink>
         </>
       )}

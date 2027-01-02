@@ -15,19 +15,21 @@ export function SpecialDaysFields({ profile }: { profile: ProfileFormState }) {
       <div className="profile-fields">
         <BirthdayPicker
           id="profile-birthday"
-          label="Birthday (optional)"
+          label="Birthday"
           month={register('birthMonth')}
           day={register('birthDay')}
           error={errors.birthMonth?.message ?? errors.birthDay?.message}
         />
         <label>
-          Age range (optional)
+          Age range
           <select
             {...register('ageBand')}
             aria-invalid={Boolean(errors.ageBand)}
             aria-describedby={errors.ageBand ? 'profile-age-error' : undefined}
           >
-            <option value="">Prefer not to say</option>
+            <option value="" disabled>
+              Choose your age range
+            </option>
             {AGE_BANDS.map(([value, label]) => (
               <option key={value} value={value}>
                 {label}

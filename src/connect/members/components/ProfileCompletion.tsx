@@ -3,11 +3,8 @@ import { Link } from 'react-router-dom';
 import { CheckCircle2, ChevronRight, Circle, X } from 'lucide-react';
 import { useAuth } from '../../../common/auth/useAuth';
 import { completionPercent, completionSteps, type CompletionStep } from '../completion';
-import type { OwnMember } from '../../../common/members/types';
 import './ProfileCompletion.css';
 import { useProfileCompletion } from '../../../common/members/queries';
-
-type Details = Pick<OwnMember, 'phone' | 'gender' | 'birthday'>;
 
 const dismissKey = (userId: string) => `ool-profile-completion-hidden:${userId}`;
 
@@ -20,29 +17,20 @@ function isDismissed(userId: string) {
 }
 
 /**
- * How complete your profile is, with what's left to do, as in the app. Shown
- * on the community feed and your profile; nothing once it's complete, once
- * it's been dismissed (anywhere), or while it loads. On the profile page, pass the details being edited there so
- * it keeps up as they save.
+ * How complete your profile is, with what's left to do, as in the app. Shown on the community
+ * feed; nothing once it's complete, once it's been dismissed, or while it loads.
  */
-export function ProfileCompletion({
-  details,
-  onProfilePage = false,
-}: {
-  details?: Details | null;
-  onProfilePage?: boolean;
-}) {
+export function ProfileCompletion() {
   const { user } = useAuth();
   const userId = user?.id;
-  // Once dismissed it's hidden everywhere, the profile page included.
+  // Once dismissed it stays hidden.
   const [dismissedFor, setDismissedFor] = useState<string | null>(null);
   const dismissed = Boolean(userId) && (dismissedFor === userId || isDismissed(userId!));
-  const fetchMember = details === undefined;
 
   // If anything fails to load, it stays hidden.
-  const { data: loaded } = useProfileCompletion(userId, fetchMember, dismissed);
+  const { data: loaded } = useProfileCompletion(userId, dismissed);
 
-  const member = details === undefined ? loaded?.member : details;
+  const member = loaded?.member;
   if (dismissed || !user?.profile || !loaded || !member) return null;
   const steps = completionSteps({
     ...member,
@@ -80,7 +68,7 @@ export function ProfileCompletion({
           type="button"
           className="profile-completion-dismiss"
           onClick={dismiss}
-          aria-label="Hide this. You can still add these details from your profile page."
+          aria-label="Hide this. You can still add these details in Profile settings."
           title="Hide"
         >
           <X size={20} aria-hidden="true" />
@@ -108,16 +96,7 @@ export function ProfileCompletion({
               )}
               <span>
                 <strong>{step.label}</strong>
-                {!step.done && (
-                  <small>
-                    {step.why}
-                    {onProfilePage && !to
-                      ? step.key === 'photo'
-                        ? ' Add it above.'
-                        : ' Add it below.'
-                      : ''}
-                  </small>
-                )}
+                {!step.done && <small>{step.why}</small>}
               </span>
               {to && <ChevronRight size={20} aria-hidden="true" />}
             </>

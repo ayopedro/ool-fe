@@ -13,6 +13,7 @@ export function PersonalDetailsFields({
 }) {
   const { register, setValue, watch } = profile.form;
   const hasTitle = Boolean(watch('title'));
+  const bioLength = (watch('bio') ?? '').length;
   const { errors } = profile.form.formState;
   return (
     <>
@@ -137,8 +138,17 @@ export function PersonalDetailsFields({
           aria-invalid={Boolean(errors.bio)}
           aria-describedby={errors.bio ? 'profile-bio-hint profile-bio-error' : 'profile-bio-hint'}
         />
-        <span id="profile-bio-hint">
-          A few words about yourself for your profile, such as what you do at church.
+        <span className="profile-bio-foot">
+          <span id="profile-bio-hint">
+            A few words about yourself for your profile, such as what you do at church.
+          </span>
+          <span
+            className="profile-bio-count"
+            data-near={bioLength >= 280 ? true : undefined}
+            aria-hidden="true"
+          >
+            {bioLength} / 300
+          </span>
         </span>
         <FormError id="profile-bio-error" message={errors.bio?.message} />
       </label>
