@@ -947,13 +947,16 @@
 .member-feed-reaction-bubbles span {
   display: grid;
   place-items: center;
-  width: 1.4rem;
-  height: 1.4rem;
+  width: 1.5rem;
+  height: 1.5rem;
   margin-left: -0.25rem;
+  overflow: hidden;
   border: 2px solid #fff;
   border-radius: 50%;
   background: #f2eef5;
+  /* Line height 1, or Safari sets the emoji low on its own taller line and it spills out. */
   font-size: var(--text-caption);
+  line-height: 1;
 }
 .member-feed-reaction-bubbles span:first-child {
   margin-left: 0;
