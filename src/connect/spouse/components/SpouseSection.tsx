@@ -187,7 +187,7 @@ export function SpouseSection() {
           <SpouseAsk onChange={update} joinedName={state.withoutAccount?.firstName} />
           {!state.withoutAccount && (
             <button
-              className="btn btn-small btn-ghost"
+              className="btn btn-small btn-ghost spouse-no-account"
               type="button"
               onClick={() => setEditing(true)}
             >

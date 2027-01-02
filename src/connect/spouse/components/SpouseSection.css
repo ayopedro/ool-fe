@@ -56,3 +56,6 @@
   color: #61516f;
   font-size: var(--text-small);
 }
+.spouse-no-account {
+  justify-self: start;
+}
