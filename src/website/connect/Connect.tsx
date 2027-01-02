@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useContext } from 'react';
 import { AuthContext } from '../../common/auth/useAuth';
+import { useReveal } from '../../common/hooks/useReveal';
 import { FAQS, MORE_FEATURES, SHOWCASE, STORE_LINKS } from './connectFeatures';
 import '../../common/site/pages/ChurchPages.css';
 import './Connect.css';
@@ -80,8 +81,9 @@ function StoreButtons() {
 
 /** Oasis Connect: what the members' space is, and how to join. */
 export function Connect() {
+  const page = useReveal<HTMLDivElement>();
   return (
-    <>
+    <div ref={page}>
       <div className="church-page-hero connect-hero">
         <h1>Your church, in your pocket.</h1>
         <p>
@@ -94,7 +96,7 @@ export function Connect() {
 
       <section className="section connect-showcase" aria-label="What you can do">
         {SHOWCASE.map((item) => (
-          <article className="connect-feature" key={item.title}>
+          <article className="connect-feature" key={item.title} data-reveal>
             <figure className="connect-phone">
               <img src={item.image} alt={item.alt} width={390} height={664} loading="lazy" />
             </figure>
@@ -107,8 +109,10 @@ export function Connect() {
       </section>
 
       <section className="section connect-more" aria-labelledby="connect-more">
-        <h2 id="connect-more">And much more</h2>
-        <div className="connect-grid">
+        <h2 id="connect-more" data-reveal>
+          And much more
+        </h2>
+        <div className="connect-grid" data-stack>
           {MORE_FEATURES.map((feature) => {
             const Icon = ICONS[feature.icon];
             return (
@@ -125,14 +129,14 @@ export function Connect() {
       </section>
 
       <section className="section connect-privacy" aria-labelledby="connect-privacy">
-        <div>
+        <div data-reveal>
           <h2 id="connect-privacy">Safe, private and yours</h2>
           <p>
             Oasis Connect is only for our church family. Nothing you share there is public, and you
             decide what others see.
           </p>
         </div>
-        <ul>
+        <ul data-stagger>
           <li>
             <ShieldCheck size={24} aria-hidden="true" />
             <span>Only signed-in members can see the community.</span>
@@ -153,8 +157,10 @@ export function Connect() {
       </section>
 
       <section className="section connect-faq" aria-labelledby="connect-faq">
-        <h2 id="connect-faq">Questions</h2>
-        <div className="connect-faq-list">
+        <h2 id="connect-faq" data-reveal>
+          Questions
+        </h2>
+        <div className="connect-faq-list" data-stagger>
           {FAQS.map((item) => (
             <details key={item.question}>
               <summary>{item.question}</summary>
@@ -172,12 +178,12 @@ export function Connect() {
       </section>
 
       <section className="section">
-        <div className="connect-join">
+        <div className="connect-join" data-reveal>
           <h2>Join your church family online</h2>
           <p>It&rsquo;s free for everyone who worships with us, and takes a couple of minutes.</p>
           <JoinButtons dark />
         </div>
       </section>
-    </>
+    </div>
   );
 }
