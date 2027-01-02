@@ -12,6 +12,8 @@ import type { OwnMember } from '../../common/members/types';
 import { joinBirthday } from '../../common/members/birthday';
 
 const fields: (keyof Form)[] = [
+  'title',
+  'addressByTitle',
   'firstName',
   'lastName',
   'phone',
@@ -53,6 +55,8 @@ export function useProfileForm() {
     setBusy(true);
     try {
       const saved = await request<OwnMember>('members/me', 'PATCH', {
+        title: values.title.trim().replace(/\s+/g, ' ') || null,
+        addressByTitle: values.addressByTitle,
         firstName: values.firstName.trim(),
         lastName: values.lastName.trim(),
         phone: values.phone.trim() || null,

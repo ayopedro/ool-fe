@@ -1,5 +1,6 @@
 import { FormError } from '../../../common/components/FormError';
 import type { ProfileFormState } from '../useProfileForm';
+import { TITLE_SUGGESTIONS } from '../../../common/members/titles';
 
 /** Name, contact details, gender and who can see them. */
 export function PersonalDetailsFields({
@@ -14,10 +15,30 @@ export function PersonalDetailsFields({
   return (
     <>
       <p>
-        Members can see your name and gender in the directory. You choose whether they also see your
-        email and phone number.
+        Members can see your name and gender in the directory. Your email and phone number stay
+        hidden unless you choose to show them.
       </p>
       <div className="profile-fields">
+        <label>
+          Title <span>(optional)</span>
+          <input
+            {...register('title')}
+            list="profile-title-suggestions"
+            aria-invalid={Boolean(errors.title)}
+            aria-describedby={
+              errors.title ? 'profile-title-hint profile-title-error' : 'profile-title-hint'
+            }
+            maxLength={30}
+            autoComplete="honorific-prefix"
+          />
+          <datalist id="profile-title-suggestions">
+            {TITLE_SUGGESTIONS.map((title) => (
+              <option key={title} value={title} />
+            ))}
+          </datalist>
+          <span id="profile-title-hint">Such as Mrs, Dr or Deacon. Pick one or type your own.</span>
+          <FormError id="profile-title-error" message={errors.title?.message} />
+        </label>
         <label>
           First name
           <input
@@ -86,6 +107,21 @@ export function PersonalDetailsFields({
           </label>
         )}
       </div>
+      <label className="profile-option">
+        <span>
+          <strong>Address me by my title</strong>
+          <small>
+            Your title shows with your name across Oasis Connect, such as “Deacon Ade Okafor”.
+          </small>
+          <FormError id="profile-address-error" message={errors.addressByTitle?.message} />
+        </span>
+        <input
+          {...register('addressByTitle')}
+          type="checkbox"
+          aria-invalid={Boolean(errors.addressByTitle)}
+          aria-describedby={errors.addressByTitle ? 'profile-address-error' : undefined}
+        />
+      </label>
       <label className="profile-option">
         <span>
           <strong>Show my email address to members</strong>
