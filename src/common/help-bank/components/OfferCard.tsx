@@ -7,6 +7,7 @@ import { priceLabel } from '../price';
 import type { HelpBankState } from '../useHelpBank';
 import { OfferCover } from './OfferCover';
 import { OfferInterestButton } from './OfferInterestButton';
+import { OfferContactLink } from './OfferContactLink';
 
 /** The offer's type and category. */
 function OfferTags({ offer }: { offer: Offer }) {
@@ -66,6 +67,41 @@ function OfferFooter({ offer, state }: { offer: Offer; state: HelpBankState }) {
   );
 }
 
+/** The whole offer, in a dialog: from a card, or from a link to it. */
+export function OfferDetailModal({
+  offer,
+  state,
+  open,
+  onClose,
+}: {
+  offer: Offer;
+  state: HelpBankState;
+  open: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <Modal open={open} title={offer.title} onClose={onClose}>
+      {/* Showing interest opens its own dialog, so this one steps aside. */}
+      <div
+        className="help-offer-detail"
+        onClickCapture={(event) => {
+          if (
+            (event.target as HTMLElement).closest('.help-offer-footer a, .help-offer-footer button')
+          )
+            onClose();
+        }}
+      >
+        <OfferCover offer={offer} />
+        <OfferTags offer={offer} />
+        <p className="help-offer-detail-text">{offer.description}</p>
+        <OfferFacts offer={offer} />
+        {!offer.isMine && <OfferContactLink offer={offer} />}
+        <OfferFooter offer={offer} state={state} />
+      </div>
+    </Modal>
+  );
+}
+
 /** One offer in the Help Bank listings. Tapping it opens the whole offer. */
 export function OfferCard({ offer, state }: { offer: Offer; state: HelpBankState }) {
   const [open, setOpen] = useState(false);
@@ -86,29 +122,11 @@ export function OfferCard({ offer, state }: { offer: Offer; state: HelpBankState
           </h3>
           <p>{offer.description}</p>
           <OfferFacts offer={offer} />
+          {!offer.isMine && <OfferContactLink offer={offer} />}
           <OfferFooter offer={offer} state={state} />
         </div>
       </article>
-      <Modal open={open} title={offer.title} onClose={() => setOpen(false)}>
-        {/* Showing interest opens its own dialog, so this one steps aside. */}
-        <div
-          className="help-offer-detail"
-          onClickCapture={(event) => {
-            if (
-              (event.target as HTMLElement).closest(
-                '.help-offer-footer a, .help-offer-footer button',
-              )
-            )
-              setOpen(false);
-          }}
-        >
-          <OfferCover offer={offer} />
-          <OfferTags offer={offer} />
-          <p className="help-offer-detail-text">{offer.description}</p>
-          <OfferFacts offer={offer} />
-          <OfferFooter offer={offer} state={state} />
-        </div>
-      </Modal>
+      <OfferDetailModal offer={offer} state={state} open={open} onClose={() => setOpen(false)} />
     </>
   );
 }

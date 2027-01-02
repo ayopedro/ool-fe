@@ -5,6 +5,7 @@ import { FormShell } from '../components/FormShell';
 import { OfferTypePicker } from '../components/OfferTypePicker';
 import { OfferDetailsFields } from '../components/OfferDetailsFields';
 import { OfferPhotos } from '../components/OfferPhotos';
+import { OfferContactFields } from '../components/OfferContactFields';
 import { useOfferForm } from '../useOfferForm';
 import './HelpBank.css';
 
@@ -30,6 +31,7 @@ export function HelpBankOfferForm() {
         >
           <OfferTypePicker value={values.type} onChange={(type) => set('type', type)} />
           <OfferDetailsFields form={form} />
+          <OfferContactFields values={values} set={set} />
           <OfferPhotos
             photos={values.photos}
             uploading={uploading}

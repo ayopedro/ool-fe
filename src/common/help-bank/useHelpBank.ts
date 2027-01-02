@@ -2,13 +2,16 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { useAuth } from '../auth/useAuth';
 import { errorMessage } from '../lib/errors';
-import { showInterest, withdrawInterest } from './api/help-bank';
+import { useSearchParams } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { getOffer, showInterest, withdrawInterest, type InterestResult } from './api/help-bank';
 import type { Offer } from './api/types';
 import { useOfferCategories, useOffers } from './queries';
 
 /** The Help Bank listings: filters, search, paging and showing interest. */
 export function useHelpBank() {
   const { user, loading: authLoading } = useAuth();
+  const queryClient = useQueryClient();
   // Filters come from the categories people have actually offered.
   const [category, setCategory] = useState('');
   const [query, setQuery] = useState('');
@@ -40,10 +43,32 @@ export function useHelpBank() {
     setBusy(null);
   }
 
-  function update(id: string, result: { interested: boolean; interestCount: number }) {
+  // An offer opened from a link (?offer=id), say from a WhatsApp message.
+  const [params, setParams] = useSearchParams();
+  const linkedId = params.get('offer');
+  const linkedKey = ['help-bank', 'offer', linkedId, user?.id];
+  const linkedQuery = useQuery({
+    queryKey: linkedKey,
+    queryFn: () => getOffer(linkedId ?? ''),
+    enabled: Boolean(linkedId) && !authLoading,
+    retry: false,
+  });
+  const linked = (linkedId && offers?.find((offer) => offer.id === linkedId)) || linkedQuery.data;
+  const closeLinked = () =>
+    setParams(
+      (current) => {
+        current.delete('offer');
+        return current;
+      },
+      { replace: true },
+    );
+
+  function update(id: string, result: InterestResult) {
     list.setItems((current) =>
       current.map((offer) => (offer.id === id ? { ...offer, ...result } : offer)),
     );
+    if (id === linkedId)
+      queryClient.setQueryData<Offer>(linkedKey, (current) => current && { ...current, ...result });
   }
 
   async function confirmInterest(note: string) {
@@ -51,7 +76,9 @@ export function useHelpBank() {
     setBusy(interestFor.id);
     try {
       update(interestFor.id, await showInterest(interestFor.id, note));
-      toast.success(`${interestFor.sharedBy ?? 'They'} will be in touch.`);
+      toast.success(
+        `Sent. You can now message ${interestFor.sharedBy ?? 'them'} from the offer, and they can email you.`,
+      );
       setInterestFor(null);
     } catch (failure) {
       toast.error(errorMessage(failure, 'Could not register your interest.'));
@@ -91,6 +118,9 @@ export function useHelpBank() {
     loadMore,
     confirmInterest,
     withdraw,
+    linked: linked || null,
+    linkedMissing: Boolean(linkedId) && linkedQuery.isError,
+    closeLinked,
   };
 }
 

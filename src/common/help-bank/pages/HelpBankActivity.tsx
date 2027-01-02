@@ -8,6 +8,7 @@ import { useConfirmation } from '../../components/useConfirmation';
 import { closeOffer } from '../api/help-bank';
 import { offerTypeLabels, requestStatusLabels } from '../labels';
 import { MyOfferItem } from '../components/MyOfferItem';
+import { OfferContactLink } from '../components/OfferContactLink';
 import { dayDate as date } from '../reviewFormat';
 import { errorMessage } from '../../lib/errors';
 import './HelpBank.css';
@@ -118,6 +119,7 @@ export function HelpBankActivity() {
                             : 'No longer listed'}{' '}
                       · {date(item.createdAt)}
                     </span>
+                    <OfferContactLink offer={item} />
                   </li>
                 ))}
               </ul>

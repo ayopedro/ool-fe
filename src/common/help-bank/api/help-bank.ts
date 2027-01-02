@@ -11,6 +11,7 @@ import type {
   ReviewRequest,
   OfferCategory,
   HelpBankTerms,
+  Offer,
 } from './types';
 
 /** Categories with something on offer right now, most offers first. */
@@ -63,13 +64,13 @@ export const closeOffer = (id: string) =>
     'POST',
   );
 export const showInterest = (id: string, message?: string) =>
-  authenticatedRequest<{ interested: boolean; interestCount: number }>(
+  authenticatedRequest<InterestResult>(
     `help-bank/offers/${encodeURIComponent(id)}/interest`,
     'PUT',
     { message: message?.trim() || null },
   );
 export const withdrawInterest = (id: string) =>
-  authenticatedRequest<{ interested: boolean; interestCount: number }>(
+  authenticatedRequest<InterestResult>(
     `help-bank/offers/${encodeURIComponent(id)}/interest`,
     'DELETE',
   );
@@ -78,6 +79,12 @@ export const askForHelp = (title: string, details: string) =>
     title,
     details,
   });
+export type InterestResult = Pick<Offer, 'interested' | 'interestCount' | 'contact'>;
+/** One offer, for a link to it. */
+export const getOffer = (id: string) =>
+  authenticatedRequest<Offer & { status: OfferStatus }>(
+    `help-bank/offers/${encodeURIComponent(id)}`,
+  );
 export const getMyActivity = () => authenticatedRequest<MyActivity>('help-bank/me');
 export const getHelpBankTerms = () => authenticatedRequest<HelpBankTerms>('help-bank/terms');
 export const acceptHelpBankTerms = () =>

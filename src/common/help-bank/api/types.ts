@@ -1,3 +1,5 @@
+import type { OfferContact } from '../contact';
+
 export type OfferType = 'ITEM' | 'SERVICE' | 'ROOM';
 
 export type OfferStatus =
@@ -23,12 +25,18 @@ export type OfferFields = {
   /** Items: the price in pence, 0 for free. */
   itemPricePence: number | null;
   photos: string[];
+  /** How interested people get in touch: the account email, or WhatsApp. */
+  contactMethod: 'EMAIL' | 'WHATSAPP';
+  /** WhatsApp only: the number with its country code. */
+  whatsappNumber: string | null;
 };
 
 export type Offer = OfferFields & {
   id: string;
   createdAt: string;
   sharedBy: string | null;
+  /** How to get in touch: only once you've shown interest (or it's yours). */
+  contact: OfferContact | null;
   interestCount: number;
   /** Services: how many people it has helped (never who). */
   helpedCount?: number;
@@ -72,6 +80,9 @@ export type MyActivity = {
     title: string;
     type: OfferType;
     status: OfferStatus;
+    sharedBy: string | null;
+    /** How to get in touch, while it's up or once it went to them. */
+    contact: OfferContact | null;
     /** It went to them (or, for a service, helped them). */
     receivedByMe: boolean;
     createdAt: string;

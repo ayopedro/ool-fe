@@ -7,6 +7,7 @@ import { errorMessage } from '../lib/errors';
 import { createOffer, getMyActivity, updateOffer, uploadOfferPhoto } from './api/help-bank';
 import type { MyOffer, OfferFields } from './api/types';
 import { empty, MAX_PHOTOS } from './offerForm';
+import { whatsappDigits } from './contact';
 
 const fieldsOf = (offer: MyOffer): OfferFields => ({
   type: offer.type,
@@ -18,6 +19,8 @@ const fieldsOf = (offer: MyOffer): OfferFields => ({
   roomAvailability: offer.roomAvailability ?? '',
   itemPricePence: offer.itemPricePence,
   photos: offer.photos,
+  contactMethod: offer.contactMethod,
+  whatsappNumber: offer.whatsappNumber ? `+${offer.whatsappNumber}` : '',
 });
 
 /** Sharing a new offer, or (with ?edit=id) changing one of your own. */
@@ -87,6 +90,10 @@ export function useOfferForm() {
       setError('Rooms need a general area and when they are available.');
       return;
     }
+    if (values.contactMethod === 'WHATSAPP' && !whatsappDigits(values.whatsappNumber)) {
+      setError('Add your WhatsApp number with the country code, such as +44 7700 900123.');
+      return;
+    }
     setBusy(true);
     setError(null);
     const body: OfferFields = {
@@ -95,6 +102,8 @@ export function useOfferForm() {
       roomPrice: values.type === 'ITEM' ? null : values.roomPrice?.trim() || null,
       itemPricePence: values.type === 'ITEM' ? values.itemPricePence : null,
       roomAvailability: room ? values.roomAvailability?.trim() || null : null,
+      whatsappNumber:
+        values.contactMethod === 'WHATSAPP' ? values.whatsappNumber?.trim() || null : null,
     };
     try {
       if (editId) await updateOffer(editId, body);

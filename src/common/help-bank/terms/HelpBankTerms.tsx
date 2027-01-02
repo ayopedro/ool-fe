@@ -13,10 +13,10 @@ export function HelpBankTermsList() {
         if it&rsquo;s free). The Help Bank is for helping one another, not for running a business.
       </li>
       <li>
-        <strong>Arrange it yourselves, offline.</strong> When you show interest, the person sharing
-        gets your name and email and gets in touch to agree collection, payment or times. Payment
-        and handover happen between you, in person or however you agree; nothing is paid through the
-        app.
+        <strong>Arrange it yourselves, offline.</strong> Whoever shares something chooses how to be
+        reached, on WhatsApp or by email. Once you show interest, you&rsquo;ll see it, and
+        they&rsquo;ll see your name and email. Agree collection, payment or times between you;
+        nothing is paid through the app.
       </li>
       <li>
         <strong>Agreements are between you.</strong> The church doesn&rsquo;t handle money, check
@@ -31,8 +31,8 @@ export function HelpBankTermsList() {
         babysitting or tutoring, follows the church&rsquo;s safeguarding policy.
       </li>
       <li>
-        <strong>Privacy.</strong> When you show interest, the person offering sees your name and
-        email. Who something went to stays between you, them and the Help Bank team.
+        <strong>Privacy.</strong> Contact details are shown only to the people involved in an offer,
+        never on the listings. Who something went to stays between you, them and the Help Bank team.
       </li>
       <li>
         <strong>The team looks after it.</strong> The Help Bank team reviews every offer and can ask
