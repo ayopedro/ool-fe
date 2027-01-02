@@ -561,14 +561,15 @@ test('the Bible reader is in the portal for signed-in members', () => {
 });
 
 test('admin navigation provides member portal access only for signed-in admins', () => {
-  assert.match(render(AdminLayout, user('admin')), /href="\/portal"/);
+  const sidebarLink = /class="admin-website-link" href="\/portal"/;
+  assert.match(render(AdminLayout, user('admin')), sidebarLink);
   assert.doesNotMatch(render(AdminLayout, null), /href="\/portal"/);
-  assert.doesNotMatch(render(AdminLayout, user('member')), /href="\/portal"/);
+  assert.doesNotMatch(render(AdminLayout, user('member')), sidebarLink);
 });
 
-test('admin profile icon links to profile rather than sign-in', () => {
+test('admin account icon links to the portal home rather than sign-in', () => {
   const html = render(AdminLayout, user('admin'));
-  assert.match(html, /aria-label="Profile and settings"[^>]*href="\/portal\/profile"/);
+  assert.match(html, /aria-label="Oasis Connect home"[^>]*href="\/portal"/);
   assert.doesNotMatch(html, /href="\/login"[^>]*aria-label="Account"/);
 });
 

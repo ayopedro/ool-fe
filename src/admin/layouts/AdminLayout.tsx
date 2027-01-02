@@ -146,9 +146,9 @@ export function AdminLayout() {
             <div className="admin-account-actions">
               <Link
                 className="admin-account-icon"
-                to="/portal/profile"
-                aria-label="Profile and settings"
-                title="Profile and settings"
+                to="/portal"
+                aria-label="Oasis Connect home"
+                title="Oasis Connect home"
               >
                 <CircleUserRound size={20} aria-hidden="true" />
               </Link>
