@@ -21,8 +21,8 @@ export function BiblePicker({
   book: BibleBook | null;
   chapter: BibleChapter | null;
   versions: VersionList | null;
-  activeVersion: number | undefined;
-  onVersion: (version: number | undefined) => void;
+  activeVersion: string | undefined;
+  onVersion: (version: string | undefined) => void;
 }) {
   const id = useId();
   const navigate = useNavigate();
@@ -70,7 +70,7 @@ export function BiblePicker({
             className="bible-version-select"
             value={activeVersion ?? ''}
             onChange={(event) => {
-              const chosen = Number(event.target.value);
+              const chosen = event.target.value;
               const next = chosen === versions.defaultId ? undefined : chosen;
               saveVersion(next);
               setVersion(next);
@@ -79,7 +79,7 @@ export function BiblePicker({
             {versions.versions.map((item) => (
               <option key={item.id} value={item.id}>
                 {item.abbreviation} · {item.title}
-                {item.id === versions.defaultId ? ' (church default)' : ''}
+                {item.id === versions.defaultId ? ' (default)' : ''}
               </option>
             ))}
           </select>

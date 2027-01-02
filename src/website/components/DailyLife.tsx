@@ -70,7 +70,7 @@ export function DailyLife() {
             <blockquote>
               “{verse}”<cite>{reference} · KJV</cite>
             </blockquote>
-            <Link to="/resources">Read hymns and declarations</Link>
+            <Link to="/declarations">Read the declarations</Link>
           </>
         )}
       </div>

@@ -39,7 +39,7 @@ import { PublicFeedback } from './recognition-feedback/pages/PublicFeedback';
 import { QuizPage } from './quizzes/pages/QuizPage';
 import { Recording } from './pages/Recording';
 import { RequireAuth } from '../common/auth/components/RequireAuth';
-import { Resources } from './pages/Resources';
+import { Declarations } from './pages/Declarations';
 import { SiteLayout } from './layouts/SiteLayout';
 import { Terms } from './pages/Terms';
 import { Testimony } from './pages/Testimony';
@@ -111,7 +111,8 @@ export function siteRoutes() {
       />
       <Route path="testimony" element={<Testimony />} />
       <Route path="give" element={<Give />} />
-      <Route path="resources" element={<Resources />} />
+      <Route path="declarations" element={<Declarations />} />
+      <Route path="resources" element={<Navigate to="/declarations" replace />} />
       <Route path="hymns" element={<Hymns />} />
       <Route path="hymns/:number" element={<HymnReader />} />
       <Route path="newsletter" element={<Newsletter />} />

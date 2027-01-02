@@ -276,10 +276,11 @@
 .connect-panel p {
   margin: 0;
 }
-.resource-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3rem;
+.resource-list {
+  max-width: 48rem;
+}
+.resource-item h2 {
+  font-size: var(--text-title);
 }
 .resource-search {
   padding-bottom: 0;
@@ -302,8 +303,7 @@
 }
 @media (max-width: 760px) {
   .visit-grid,
-  .connect-layout,
-  .resource-grid {
+  .connect-layout {
     grid-template-columns: 1fr;
   }
   .gallery-grid {

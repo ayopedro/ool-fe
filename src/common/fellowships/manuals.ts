@@ -16,8 +16,8 @@ export const manuals = {
     description: 'Sunday school lessons grouped by the September-August ministry year.',
     adminDescription: 'Manage the shared Sunday school lessons.',
     publicPath: '/sunday-school/manual',
-    backPath: '/resources',
-    backLabel: 'Resources',
+    backPath: '/',
+    backLabel: 'Home',
     scope: 'manuals:manage',
   },
 } as const;
