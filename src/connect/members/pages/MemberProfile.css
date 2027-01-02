@@ -177,3 +177,12 @@
 .member-profile-state {
   margin-top: 1.5rem;
 }
+
+.member-profile-bio {
+  max-width: 40rem;
+  margin: 0 0 0.75rem;
+  color: #e6dcf5;
+  font-size: var(--text-body);
+  line-height: 1.5;
+  white-space: pre-line;
+}

@@ -111,6 +111,20 @@ export function PersonalDetailsFields({
           </label>
         )}
       </div>
+      <label className="profile-bio">
+        Bio (optional)
+        <textarea
+          {...register('bio')}
+          rows={3}
+          maxLength={300}
+          aria-invalid={Boolean(errors.bio)}
+          aria-describedby={errors.bio ? 'profile-bio-hint profile-bio-error' : 'profile-bio-hint'}
+        />
+        <span id="profile-bio-hint">
+          A few words about yourself for your profile, such as what you do at church.
+        </span>
+        <FormError id="profile-bio-error" message={errors.bio?.message} />
+      </label>
       <label className="profile-option" data-disabled={hasTitle ? undefined : true}>
         <span>
           <strong>Address me by my title</strong>

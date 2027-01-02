@@ -21,7 +21,16 @@ const ANCHORS = ['#family', '#spouse', '#children'];
  * The Family card on the profile page: spouse, children and, for someone a parent added as a
  * child, their parents. It opens itself when someone is waiting for an answer.
  */
-export function FamilyPanel({ myMemberId, lastName }: { myMemberId: string; lastName: string }) {
+export function FamilyPanel({
+  myMemberId,
+  lastName,
+  fixed = false,
+}: {
+  myMemberId: string;
+  lastName: string;
+  /** Always open, with no toggle. */
+  fixed?: boolean;
+}) {
   const { hash } = useLocation();
   const spouse = useSpouse();
   const children = useMyChildren(true);
@@ -39,6 +48,7 @@ export function FamilyPanel({ myMemberId, lastName }: { myMemberId: string; last
         parents: parents.length,
       })}
       defaultOpen={ANCHORS.includes(hash) || waiting > 0}
+      fixed={fixed}
     >
       <div className="family-panel" id="family">
         {spouse.data?.familyNameShown && (

@@ -4,26 +4,28 @@
 .profile-setup > h1 {
   margin: 1.75rem 0 0.5rem;
 }
-/* "Your profile" with the settings icon beside it. */
-.profile-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+/* Your profile: the member page layout, with room between its cards. */
+.portal-main .your-profile > * + * {
+  margin-top: 1.25rem;
 }
-.profile-head h1 {
-  margin: 0;
+.portal-main .your-profile > * {
+  margin-bottom: 0;
 }
-.profile-settings-link {
+/* It's your own page, so no "You" badge. */
+.your-profile .member-profile-you {
+  display: none;
+}
+.your-profile-settings {
   display: inline-grid;
   place-items: center;
+  align-self: flex-start;
   width: 44px;
   height: 44px;
   border-radius: var(--radius-control);
-  color: var(--gold);
+  color: #fff;
 }
-.profile-settings-link:hover {
-  background: var(--hero-wash);
+.your-profile-settings:hover {
+  background: rgb(255 255 255 / 0.14);
 }
 .profile-setup > p {
   color: #61516f;
@@ -242,6 +244,13 @@
 .profile-accordion[open] > summary {
   border-bottom: 1px solid var(--line-soft);
 }
+.profile-accordion-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--line-soft);
+}
 .profile-accordion-body {
   display: grid;
   gap: 1rem;
@@ -297,4 +306,37 @@
 .profile-option[data-disabled] strong,
 .profile-option[data-disabled] input {
   opacity: 0.55;
+}
+.your-profile .profile-sections > .profile-panel {
+  margin-top: 0;
+}
+
+.profile-bio {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 1rem;
+  font-weight: 700;
+}
+.profile-bio textarea {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: #f9f7fa;
+  color: var(--ink);
+  font: 400 var(--text-ui) / 1.5 var(--sans);
+  resize: vertical;
+}
+.profile-bio > span {
+  color: var(--muted);
+  font-size: var(--text-caption);
+  font-weight: 400;
+}
+/* Your profile: family sits beside what you belong to. */
+.your-profile .member-profile-grid > .profile-panel {
+  align-self: start;
+  margin-top: 0;
+}
+.your-profile .member-profile-grid {
+  align-items: start;
 }

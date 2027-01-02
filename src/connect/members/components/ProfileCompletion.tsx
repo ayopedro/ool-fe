@@ -64,13 +64,7 @@ export function ProfileCompletion({
   }
 
   const where = (step: CompletionStep) =>
-    step.key === 'fellowship'
-      ? '/portal/fellowships'
-      : step.key === 'photo'
-        ? onProfilePage
-          ? null
-          : '/portal/profile'
-        : '/portal/profile/settings';
+    step.key === 'fellowship' ? '/portal/fellowships' : '/portal/profile/settings';
 
   return (
     <section className="profile-completion" aria-labelledby="profile-completion-title">

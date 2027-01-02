@@ -14,6 +14,7 @@ import { joinBirthday } from '../../common/members/birthday';
 const fields: (keyof Form)[] = [
   'title',
   'addressByTitle',
+  'bio',
   'firstName',
   'lastName',
   'phone',
@@ -58,6 +59,7 @@ export function useProfileForm() {
         title: values.title || null,
         // Only with a title.
         addressByTitle: Boolean(values.title) && values.addressByTitle,
+        bio: values.bio.trim() || null,
         firstName: values.firstName.trim(),
         lastName: values.lastName.trim(),
         phone: values.phone.trim() || null,

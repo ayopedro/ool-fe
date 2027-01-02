@@ -8,6 +8,7 @@ export const schema = z
   .object({
     title: z.union([z.enum(MEMBER_TITLES), z.literal('')]),
     addressByTitle: z.boolean(),
+    bio: z.string().max(300, 'Keep your bio to 300 characters.'),
     firstName: firstNameField,
     lastName: lastNameField,
     phone: optionalPhoneField,
@@ -41,6 +42,7 @@ export type Form = z.infer<typeof schema>;
 export const empty: Form = {
   title: '',
   addressByTitle: false,
+  bio: '',
   firstName: '',
   lastName: '',
   phone: '',
@@ -59,6 +61,7 @@ export function toForm(member: OwnMember): Form {
   return {
     title: titleValue(member.title),
     addressByTitle: member.addressByTitle ?? false,
+    bio: member.bio ?? '',
     firstName: member.firstName,
     lastName: member.lastName,
     phone: member.phone ?? '',
