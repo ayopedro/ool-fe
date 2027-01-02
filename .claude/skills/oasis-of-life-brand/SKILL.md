@@ -126,4 +126,5 @@ Generate scenes with Canva's `generate-image` (`PORTRAIT_3_4`), passing both ref
   - 1 day, Jack `DAHdurhGIeA`
 - **Launch day:** all four characters and a QR code to rccgsouthampton.org `DAHdvPE6DSc`. A QR code goes on a white rounded card with "Scan to join" above it. Check that it decodes from the exported PNG. Landscape (1920 × 1080, laptop showing the website homepage, characters in front, QR card on the left) `DAHeNQu4WlA`.
 - **Seasonal:** Christmas `DAHduhsaqO8`; Christmas carols (today, 6pm at the church) `DAHeJ9J3K3A`; Boxing Day (Auntie Ama, Marek and Zosia, Wei) `DAHe0klehtg`; Happy New Year (all seven with sparklers, Isaiah 43:19) `DAHfA-sBL24`.
+- **2027 church theme** "Year of Perfection & Discipleship" (16:9) `DAHfe0-o28Y`: all seven characters climbing a glowing staircase towards light; Colossians 1:28 (KJV). The website is on a dark pill at the bottom (the user asked for the URL as text here). Scene `MAHfe0ILT_o`.
 - Every poster goes out with a short caption for WhatsApp and Instagram.
