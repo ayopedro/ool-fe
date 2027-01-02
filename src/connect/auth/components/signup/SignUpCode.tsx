@@ -1,50 +1,22 @@
-import { Controller } from 'react-hook-form';
-import { ArrowLeft } from 'lucide-react';
-import { FormError } from '../../../../common/components/FormError';
 import type { SignUpState } from '../../useSignUp';
-import { CodeInput } from '../CodeInput';
-import { ResendCode } from '../ResendCode';
+import { EmailCodeStep } from '../EmailCodeStep';
 
 /** Step two: the code emailed to them. */
 export function SignUpCode({ signUp }: { signUp: SignUpState }) {
-  const { busy, form, email, stepHeading } = signUp;
-  const { errors } = form.formState;
   return (
-    <>
-      <div>
-        <h2 ref={stepHeading} tabIndex={-1}>
-          Verify your email
-        </h2>
-        <p>If eligible, a code has been sent to {email.trim()}.</p>
-      </div>
-      <Controller
-        control={form.control}
-        name="code"
-        render={({ field }) => (
-          <CodeInput
-            label="Verification code"
-            value={field.value}
-            onChange={field.onChange}
-            onBlur={field.onBlur}
-            invalid={Boolean(errors.code)}
-            describedBy={errors.code ? 'signup-code-error' : undefined}
-            autoFocus
-          />
-        )}
-      />
-      <FormError id="signup-code-error" message={errors.code?.message} />
-      <button className="btn" disabled={busy}>
-        {busy ? 'Verifying…' : 'Verify code'}
-      </button>
-      <ResendCode busy={busy} resendIn={signUp.resendIn} onResend={signUp.resend} />
-      <button
-        className="signup-back"
-        type="button"
-        disabled={busy}
-        onClick={() => signUp.setStep(1)}
-      >
-        <ArrowLeft size={16} aria-hidden="true" /> Back to details
-      </button>
-    </>
+    <EmailCodeStep
+      title="Verify your email"
+      headingRef={signUp.stepHeading}
+      email={signUp.email}
+      codeLabel="Verification code"
+      errorId="signup-code-error"
+      control={signUp.form.control}
+      error={signUp.form.formState.errors.code?.message}
+      busy={signUp.busy}
+      resendIn={signUp.resendIn}
+      onResend={() => void signUp.resend()}
+      backLabel="Back to details"
+      onBack={() => signUp.setStep(1)}
+    />
   );
 }

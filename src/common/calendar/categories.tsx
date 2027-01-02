@@ -37,11 +37,7 @@ export function categoryOf(item: CalendarItem): Category {
 }
 
 /** "9am" or "7:30pm" from HH:mm. */
-export function shortTime(time: string) {
-  const [hours, minutes] = time.split(':').map(Number);
-  const suffix = hours >= 12 ? 'pm' : 'am';
-  return `${hours % 12 || 12}${minutes ? `:${String(minutes).padStart(2, '0')}` : ''}${suffix}`;
-}
+export { clockTime as shortTime } from '../lib/dates.ts';
 
 export function iconFor(item: CalendarItem) {
   if (item.kind === 'anniversary') return Heart;
