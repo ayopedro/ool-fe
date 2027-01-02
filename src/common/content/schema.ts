@@ -14,7 +14,6 @@ export type Section =
   | 'groups'
   | 'departments'
   | 'services'
-  | 'declarations'
   | 'pastorDesk'
   | 'devotionals'
   | 'recordings'
@@ -83,13 +82,5 @@ export const sections: Record<Section, { label: string; singular: string; fields
     label: 'Service times',
     singular: 'service',
     fields: serviceFields,
-  },
-  declarations: {
-    label: 'Declarations',
-    singular: 'declaration',
-    fields: [
-      { key: 'title', label: 'Title' },
-      { key: 'body', label: 'Declaration', type: 'textarea' },
-    ],
   },
 };

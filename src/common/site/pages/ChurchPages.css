@@ -276,7 +276,7 @@
 .connect-panel p {
   margin: 0;
 }
-.resource-list {
+.resource-list > * {
   max-width: 48rem;
 }
 .resource-item h2 {

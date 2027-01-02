@@ -8,7 +8,6 @@ export const initialContent: Content = {
   csr: [],
   pastorDesk: [],
   devotionals: [],
-  declarations: [],
   // Articles and messages come only from the content studio.
   posts: [],
   events: [

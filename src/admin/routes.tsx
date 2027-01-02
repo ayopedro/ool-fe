@@ -1,3 +1,4 @@
+import { AdminDeclarations } from './declarations/pages/AdminDeclarations';
 import { Navigate, Route } from 'react-router-dom';
 import { AdminAccess } from './access/pages/AdminAccess';
 import { AdminAnnouncements, AdminEvents } from './dashboard/pages/AdminDirectories';
@@ -53,6 +54,7 @@ export function adminRoutes() {
       <Route path="email-settings" element={<AdminEmailSettings />} />
       <Route path="livestream" element={<AdminLivestream />} />
       <Route path="homepage" element={<AdminHomepage />} />
+      <Route path="declarations" element={<AdminDeclarations />} />
       <Route path="help-bank" element={<AdminHelpBank />} />
       <Route path="newsletter" element={<AdminNewsletter />} />
       <Route path="bulletins" element={<AdminBulletins />} />
