@@ -88,6 +88,35 @@
   border-color: rgb(255 255 255 / 0.5);
   color: #fff;
 }
+/* Report and Block (or Edit your profile) sit in the header's top-right corner: stacked on
+   phones, beside the avatar; in a row on larger screens, with the text kept clear of them. */
+.member-profile-hero {
+  position: relative;
+}
+.member-profile-hero > .member-profile-safety,
+.member-profile-hero > .member-profile-edit {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+}
+.member-profile-hero > .member-profile-safety {
+  flex-direction: column;
+  align-items: flex-end;
+}
+.member-profile-hero:has(> .member-profile-safety, > .member-profile-edit)
+  > div:not(.member-profile-safety) {
+  flex-basis: 100%;
+}
+@media (min-width: 48rem) {
+  .member-profile-hero > .member-profile-safety {
+    flex-direction: row;
+  }
+  .member-profile-hero:has(> .member-profile-safety, > .member-profile-edit)
+    > div:not(.member-profile-safety) {
+    flex-basis: 18rem;
+    padding-right: 12rem;
+  }
+}
 .member-profile-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
