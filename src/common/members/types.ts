@@ -14,6 +14,9 @@ export type Member = {
 };
 
 export type OwnMember = Member & {
+  /** Optional, such as "Mrs" or "Deacon"; shown with their name when addressByTitle is on. */
+  title?: string | null;
+  addressByTitle?: boolean;
   /** Day and month as "MM-DD". No year of birth is kept. */
   birthday: string | null;
   weddingDate?: string | null;
