@@ -46,7 +46,7 @@
   max-width: 65ch;
   color: #554665;
 }
-.media-list article a {
+.media-list article a:not(.btn) {
   display: inline-block;
   margin-top: 0.75rem;
 }

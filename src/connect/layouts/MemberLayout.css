@@ -281,3 +281,15 @@
   border-radius: 50%;
   object-fit: cover;
 }
+
+/* Phones: the menu button is a square icon, as on the website. */
+@media (max-width: 600px) {
+  .member-menu-toggle {
+    justify-content: center;
+    width: 2.75rem;
+    padding: 0;
+  }
+  .member-menu-label {
+    display: none;
+  }
+}

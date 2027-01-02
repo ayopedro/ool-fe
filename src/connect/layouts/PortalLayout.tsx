@@ -64,9 +64,10 @@ export function PortalLayout() {
             className="member-menu-toggle"
             aria-expanded={menuOpen}
             aria-controls="member-navigation"
+            aria-label={menuOpen ? 'Close menu' : 'Menu'}
             onClick={() => setMenuOpen(!menuOpen)}
           >
-            {menuOpen ? 'Close menu' : 'Menu'}{' '}
+            <span className="member-menu-label">{menuOpen ? 'Close menu' : 'Menu'}</span>
             {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
           </button>
         </div>
