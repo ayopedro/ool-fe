@@ -75,8 +75,10 @@
   height: 1.25rem;
   border: 2px solid #fff;
   border-radius: var(--radius-round);
+  overflow: hidden;
   background: #f2eef5;
-  font-size: var(--text-caption);
+  font-size: 0.7em;
+  line-height: 1;
 }
 .reactions-list-name {
   font-weight: 600;
