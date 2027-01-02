@@ -63,8 +63,11 @@ export function WallThreadItem({
           onDelete={onDelete}
           reportKind={reportKind}
           onBlocked={onBlocked}
-        />
-        {canPost && thread.reactionCounts && <WallPostReactions type={reportKind} post={thread} />}
+        >
+          {canPost && thread.reactionCounts && (
+            <WallPostReactions type={reportKind} post={thread} />
+          )}
+        </PostBody>
       </article>
       {(thread.replies.length > 0 || hidden > 0) && (
         <ul className="dept-wall-replies">

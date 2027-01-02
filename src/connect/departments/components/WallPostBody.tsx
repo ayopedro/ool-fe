@@ -1,4 +1,5 @@
 import { ClampedText } from '../../../common/components/ClampedText';
+import type { ReactNode } from 'react';
 import { Trash2 } from 'lucide-react';
 import { Avatar } from '../../components/Avatar';
 import { ReportButton } from '../../../common/safety/components/ReportButton';
@@ -12,12 +13,15 @@ export function PostBody({
   onDelete,
   reportKind,
   onBlocked,
+  children,
 }: {
   post: WallPost;
   busy: string | null;
   onDelete: (post: WallPost) => void;
   reportKind: 'GROUP_POST' | 'DEPARTMENT_POST';
   onBlocked: () => void;
+  /** Under the text and photos, such as reactions. */
+  children?: ReactNode;
 }) {
   return (
     <>
@@ -33,6 +37,7 @@ export function PostBody({
         </p>
         {post.content && <ClampedText className="dept-wall-content">{post.content}</ClampedText>}
         <PostImages images={post.images} author={post.author.name} />
+        {children}
       </div>
       {!post.isOwner && (
         <ReportButton
