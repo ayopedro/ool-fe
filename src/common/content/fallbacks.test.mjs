@@ -44,7 +44,7 @@ function render(component, path = '/') {
 }
 
 test('fallbacks contain no sample editorial or resources', () => {
-  for (const section of ['pastorDesk', 'devotionals', 'declarations']) {
+  for (const section of ['pastorDesk', 'devotionals']) {
     assert.deepEqual(initialContent[section], []);
   }
   assert.deepEqual(initialContent.posts, [], 'articles come only from the content studio');
@@ -62,7 +62,7 @@ test('community content loads by default while unconfigured editorial content sh
   assert.match(events, /Loading announcements/);
   const declarations = render(React.createElement(Declarations));
   assert.match(declarations, /Open the hymn book/);
-  assert.match(declarations, /declarations will appear here/);
+  assert.match(declarations, /Loading declarations/);
   assert.doesNotMatch(declarations, /Lorem ipsum|example declaration|Amazing Grace/i);
   for (const kind of ['pastorDesk', 'devotionals']) {
     assert.doesNotMatch(

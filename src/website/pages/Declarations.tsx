@@ -1,16 +1,17 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useContent } from '../../common/content/ContentContext';
+import { Loading } from '../../common/components/Loading';
+import { ErrorState } from '../../common/components/StateMessage';
+import { useDeclarations } from '../../common/declarations/api';
+import { errorMessage } from '../../common/lib/errors';
 import '../../common/site/pages/ChurchPages.css';
 
 /** The church's declarations, to speak over the week. Hymns have their own page, the hymn book. */
 export function Declarations() {
-  const {
-    content: { declarations },
-  } = useContent();
+  const { data: declarations, error, isPending, refetch } = useDeclarations();
   const [query, setQuery] = useState('');
   const search = query.trim().toLocaleLowerCase();
-  const matching = declarations.filter((item) =>
+  const matching = (declarations ?? []).filter((item) =>
     `${item.title} ${item.body}`.toLocaleLowerCase().includes(search),
   );
   return (
@@ -19,7 +20,7 @@ export function Declarations() {
         <h1>Speak the Word over your week.</h1>
         <p>Declarations to pray aloud at home, at work and on the way.</p>
       </div>
-      {declarations.length > 0 && (
+      {declarations && declarations.length > 0 && (
         <div className="section resource-search">
           <label>
             Search declarations
@@ -36,7 +37,17 @@ export function Declarations() {
         </div>
       )}
       <section className="section resource-list">
-        {matching.length ? (
+        {isPending ? (
+          <Loading>Loading declarations…</Loading>
+        ) : error ? (
+          <ErrorState
+            title="Declarations couldn’t be loaded"
+            size="inline"
+            onRetry={() => void refetch()}
+          >
+            {errorMessage(error, 'Please try again.')}
+          </ErrorState>
+        ) : matching.length ? (
           matching.map((item) => (
             <article className="resource-item" key={item.id}>
               <h2>{item.title}</h2>

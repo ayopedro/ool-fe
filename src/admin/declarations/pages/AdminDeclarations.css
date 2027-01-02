@@ -1,0 +1,105 @@
+.declarations-admin-body {
+  display: grid;
+  gap: 1rem;
+  max-width: 48rem;
+}
+.declarations-empty {
+  margin: 0;
+  color: var(--muted);
+}
+.declarations-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.declaration-row {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: #fff;
+}
+.declaration-text {
+  min-width: 0;
+}
+.declaration-text p {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  white-space: pre-line;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.declaration-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.25rem;
+}
+.declaration-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: #60546a;
+  cursor: pointer;
+}
+.declaration-icon:hover:not(:disabled) {
+  background: #f3eefa;
+  color: var(--gold);
+}
+.declaration-icon.is-danger:hover:not(:disabled) {
+  background: #fbeef0;
+  color: #a62232;
+}
+.declaration-icon:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.declaration-form {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: #fff;
+}
+.declaration-form label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 700;
+}
+.declaration-form small {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: var(--text-small);
+}
+.declaration-form-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+.declarations-add {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+@media (max-width: 560px) {
+  .declaration-row {
+    flex-direction: column;
+  }
+}
+.declaration-form textarea {
+  border-radius: var(--radius-control);
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}

@@ -68,6 +68,8 @@ export function canSeeAdminLink(path: string, user: AuthUser | null): boolean {
       return hasAdminScope(user, 'livestream:manage');
     case '/admin/homepage':
       return hasAdminScope(user, 'homepage:manage');
+    case '/admin/declarations':
+      return hasAdminScope(user, 'declarations:manage');
     case '/admin/help-bank':
       return hasAdminScope(user, 'helpbank:moderate');
     default:

@@ -710,3 +710,10 @@ test('API-backed routes are available by default without bypassing authenticatio
   assert.match(render(AdminLayout, admin), /href="\/admin\/testimonies"/);
   assert.doesNotMatch(render(AdminLayout, user('admin')), /href="\/admin\/testimonies"/);
 });
+
+test('declarations need an admin with declarations:manage', () => {
+  const path = '/admin/declarations';
+  for (const account of [null, user('member', ['declarations:manage']), user('admin')])
+    assert.equal(canSeeAdminLink(path, account), false);
+  assert.equal(canSeeAdminLink(path, user('admin', ['declarations:manage'])), true);
+});
