@@ -10,6 +10,8 @@ export type Profile = {
   photoUrl?: string | null;
   email: string | null;
   phone: string | null;
+  /** Null unless they show it (or it's you). Missing from older servers. */
+  occupation?: string | null;
   ageBand: string | null;
   isSelf: boolean;
   /** A few words about themselves. Missing from older servers. */

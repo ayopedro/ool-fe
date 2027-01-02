@@ -213,3 +213,13 @@
   color: var(--muted);
   font-size: var(--text-small);
 }
+
+.portal-main .member-profile-hero h1:has(+ .member-profile-occupation) {
+  margin-bottom: 0.125rem;
+}
+.member-profile-occupation {
+  margin: 0 0 0.5rem;
+  color: #cdbfe0;
+  font-size: var(--text-ui);
+  font-weight: 700;
+}

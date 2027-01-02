@@ -48,6 +48,7 @@ export function ProfileHero({ profile, children }: { profile: Profile; children?
           {profile.name}
           {profile.isSelf && <span className="member-profile-you">You</span>}
         </h1>
+        {profile.occupation && <p className="member-profile-occupation">{profile.occupation}</p>}
         {profile.bio && <p className="member-profile-bio">{profile.bio}</p>}
         <ul className="member-profile-contact">
           {profile.email && (
