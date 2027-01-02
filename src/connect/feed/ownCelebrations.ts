@@ -5,7 +5,8 @@ import type { Celebration } from '../../common/feed/celebrations';
 
 type OwnMember = {
   celebrationsVisible?: boolean;
-  dateOfBirth?: string | null;
+  /** "MM-DD": no year. */
+  birthday?: string | null;
   weddingDate?: string | null;
 };
 export type OwnCelebration = { type: Celebration['type']; years: number | null };
@@ -29,7 +30,8 @@ export function useOwnCelebrations(enabled: boolean) {
       return null;
     return now.getFullYear() - Number(match[1]);
   };
-  const birthday = onToday(member?.dateOfBirth);
+  // A birthday has no year: any year will do to check the day.
+  const birthday = onToday(member?.birthday ? `2000-${member.birthday}` : null);
   const anniversary = onToday(member?.weddingDate);
   const today: OwnCelebration | null =
     birthday !== null

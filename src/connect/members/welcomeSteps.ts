@@ -1,9 +1,9 @@
 export type WelcomeStepId =
-  'photo' | 'gender' | 'birthday' | 'emails' | 'departments' | 'fellowship' | 'groups';
+  'photo' | 'gender' | 'birthday' | 'age' | 'emails' | 'departments' | 'fellowship' | 'groups';
 
 /** The questions after them saving their profile. */
 const AFTER_PROFILE: WelcomeStepId[] = ['departments', 'fellowship', 'groups'];
-const PROFILE: WelcomeStepId[] = ['photo', 'gender', 'birthday', 'emails'];
+const PROFILE: WelcomeStepId[] = ['photo', 'gender', 'birthday', 'age', 'emails'];
 
 /**
  * One question at a time. The account owner is already in every department, so they only answer
@@ -22,5 +22,9 @@ export function firstStep(owner: boolean, profileSaved: boolean) {
 export const savesProfile = (step: WelcomeStepId) => step === 'emails';
 
 /** Which form fields a step checks before moving on. */
-export const stepFields = (step: WelcomeStepId) =>
-  step === 'gender' ? (['gender'] as const) : step === 'birthday' ? (['dateOfBirth'] as const) : [];
+export function stepFields(step: WelcomeStepId) {
+  if (step === 'gender') return ['gender'] as const;
+  if (step === 'birthday') return ['birthMonth', 'birthDay'] as const;
+  if (step === 'age') return ['ageBand'] as const;
+  return [] as const;
+}

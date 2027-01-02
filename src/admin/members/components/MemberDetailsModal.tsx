@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { ageBandLabel } from '../../../common/members/birthday';
 import { CalendarDays, Pencil } from 'lucide-react';
 import { Modal } from '../../../common/components/Modal';
 import { formatDateTime } from '../../../common/lib/dates';
@@ -25,7 +26,8 @@ export function MemberDetailsModal({ member, busy, onClose, onEdit, onEditDates 
     ['Phone', member.phone ?? 'Not provided'],
     ['Gender', genders[member.gender] ?? 'Male'],
   ];
-  if (member.ageBand) details.push(['Age band', member.ageBand.replaceAll('_', ' ')]);
+  const ageBand = ageBandLabel(member.ageBand);
+  if (ageBand) details.push(['Age range', ageBand]);
   details.push(
     ['Status', <StatusBadge key="status" status={member.status} />],
     ['Last signed in', member.lastLogin ? formatDateTime(member.lastLogin) : 'Never'],
@@ -47,7 +49,7 @@ export function MemberDetailsModal({ member, busy, onClose, onEdit, onEditDates 
           {onEditDates && (
             <button className="btn btn-small" type="button" disabled={busy} onClick={onEditDates}>
               <CalendarDays size={16} aria-hidden="true" />
-              Correct dates
+              Correct wedding date
             </button>
           )}
           {onEdit && (

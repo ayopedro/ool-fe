@@ -11,7 +11,7 @@ import { WelcomeAboutYou } from './WelcomeAboutYou';
 import './WelcomeStep.css';
 
 /**
- * Asks members who set up their profile before gender and date of birth were required to add
+ * Asks members who set up their profile before their birthday and age range were asked for to add
  * them before carrying on. Sharing their birthday stays off unless they tick it. The same step as
  * in the app.
  */
@@ -27,7 +27,7 @@ export function AboutYouStep({ member }: { member: OwnMember }) {
   const save = form.handleSubmit(async (values) => {
     setBusy(true);
     try {
-      await request('members/me', 'PATCH', aboutChanges(values, member));
+      await request('members/me', 'PATCH', aboutChanges(values));
       await queries.invalidateQueries({ queryKey: ['members', 'me'] });
     } catch (failure) {
       toast.error(errorMessage(failure, 'Something went wrong. Please try again.'));
@@ -47,10 +47,10 @@ export function AboutYouStep({ member }: { member: OwnMember }) {
       <header className="welcome-step-head">
         <p className="welcome-step-eyebrow">Before you carry on</p>
         <h1>A little more about you</h1>
-        <p>We now ask everyone for their gender and date of birth. It only takes a moment.</p>
+        <p>We now ask everyone for their gender, birthday and age range. It only takes a moment.</p>
       </header>
 
-      <WelcomeAboutYou form={form} member={member} busy={busy} />
+      <WelcomeAboutYou form={form} busy={busy} />
 
       <footer className="welcome-step-actions">
         <button className="btn" type="submit" disabled={busy}>

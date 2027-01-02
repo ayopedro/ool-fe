@@ -54,7 +54,7 @@ export function useWelcome() {
     setEmails(wantsEmails);
     setBusy(true);
     try {
-      await request('members/me', 'PATCH', aboutChanges(about, me.data));
+      await request('members/me', 'PATCH', aboutChanges(about));
       await queryClient.invalidateQueries({ queryKey: ['members', 'me'] });
       if (wantsEmails)
         await saveEmailPreferences({ weeklySummary: true, eventReminders: true }).catch(() =>

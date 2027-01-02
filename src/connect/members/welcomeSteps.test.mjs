@@ -7,12 +7,13 @@ test('one question per step, profile first', () => {
     'photo',
     'gender',
     'birthday',
+    'age',
     'emails',
     'departments',
     'fellowship',
     'groups',
   ]);
-  assert.deepEqual(welcomeSteps(true), ['photo', 'gender', 'birthday', 'emails']);
+  assert.deepEqual(welcomeSteps(true), ['photo', 'gender', 'birthday', 'age', 'emails']);
 });
 
 test('someone who saved their profile carries on from departments', () => {
@@ -21,10 +22,11 @@ test('someone who saved their profile carries on from departments', () => {
   assert.equal(firstStep(true, true), 0);
 });
 
-test('the profile saves on leaving the emails question; gender and birthday are checked', () => {
+test('the profile saves on leaving the emails question; gender, birthday and age range are checked', () => {
   assert.equal(savesProfile('emails'), true);
   assert.equal(savesProfile('birthday'), false);
   assert.deepEqual(stepFields('gender'), ['gender']);
-  assert.deepEqual(stepFields('birthday'), ['dateOfBirth']);
+  assert.deepEqual(stepFields('birthday'), ['birthMonth', 'birthDay']);
+  assert.deepEqual(stepFields('age'), ['ageBand']);
   assert.deepEqual(stepFields('photo'), []);
 });

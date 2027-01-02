@@ -11,20 +11,23 @@ type Props = {
   onClose: () => void;
 };
 
-/** Corrects a member's date of birth and wedding date. Mount it afresh for each member. */
+/**
+ * Corrects a member's wedding date. Members change their own birthday and age range: no year of
+ * birth is kept. Mount it afresh for each member.
+ */
 export function MemberDatesModal({ member, dates: saved, busy, onSave, onClose }: Props) {
   const [dates, setDates] = useState(saved);
   return (
     <Modal
       open
-      title={`Correct dates for ${member.name}`}
-      description="Only change these dates when a correction is needed."
+      title={`Correct the wedding date for ${member.name}`}
+      description="Only change it when a correction is needed. Members change their own birthday."
       onClose={() => {
         if (!busy) onClose();
       }}
       footer={
         <ModalActions onCancel={onClose} form="admin-member-dates-form" busy={busy}>
-          Save dates
+          Save
         </ModalActions>
       }
     >
@@ -36,14 +39,6 @@ export function MemberDatesModal({ member, dates: saved, busy, onSave, onClose }
           onSave(dates);
         }}
       >
-        <label>
-          Date of birth
-          <input
-            type="date"
-            value={dates.dateOfBirth}
-            onChange={(event) => setDates({ ...dates, dateOfBirth: event.target.value })}
-          />
-        </label>
         <label>
           Wedding date
           <input

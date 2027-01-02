@@ -1,0 +1,30 @@
+.birthday-picker {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  max-width: 24rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.birthday-picker legend {
+  margin-bottom: 0.25rem;
+  padding: 0;
+  color: var(--ink);
+  font-size: var(--text-ui);
+  font-weight: 600;
+}
+.birthday-picker-fields {
+  display: grid;
+  grid-template-columns: minmax(5.5rem, 1fr) minmax(0, 2fr);
+  gap: 0.5rem;
+}
+.birthday-picker select {
+  width: 100%;
+  min-width: 0;
+}
+.birthday-picker small {
+  color: #61516f;
+  font-size: var(--text-small);
+  font-weight: 400;
+}

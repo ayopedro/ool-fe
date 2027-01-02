@@ -9,13 +9,16 @@ import { errorMessage } from '../../common/lib/errors';
 import { schema, type Form, empty, toForm } from './profileForm';
 import { useOwnProfile } from '../../common/members/queries';
 import type { OwnMember } from '../../common/members/types';
+import { joinBirthday } from '../../common/members/birthday';
 
 const fields: (keyof Form)[] = [
   'firstName',
   'lastName',
   'phone',
   'gender',
-  'dateOfBirth',
+  'birthMonth',
+  'birthDay',
+  'ageBand',
   'weddingDate',
   'celebrationsVisible',
   'emailVisible',
@@ -32,12 +35,9 @@ export function useProfileForm() {
   // What's saved, for the completion card: the last save, or what was loaded.
   const [savedNow, setSavedMember] = useState<OwnMember | null>(null);
   const savedMember = savedNow ?? me.data ?? null;
-  // Gender and dates can't change once set (an admin corrects them).
+  // Gender and the wedding date can't change once set (an admin corrects them).
   const lockedGender = Boolean(savedMember?.gender && savedMember.gender !== 'UNSPECIFIED');
-  const lockedDates = {
-    dateOfBirth: Boolean(savedMember?.dateOfBirth),
-    weddingDate: Boolean(savedMember?.weddingDate),
-  };
+  const lockedDates = { weddingDate: Boolean(savedMember?.weddingDate) };
   const loadFailed = me.isError && !me.isFetching;
 
   // Fill the form once from what was loaded, not on later refreshes.
@@ -58,7 +58,8 @@ export function useProfileForm() {
         phone: values.phone.trim() || null,
         // Locked fields are left out: they can't change once set (an admin corrects them).
         gender: lockedGender ? undefined : values.gender,
-        dateOfBirth: lockedDates.dateOfBirth ? undefined : values.dateOfBirth || null,
+        birthday: joinBirthday(values.birthMonth, values.birthDay),
+        ageBand: values.ageBand || null,
         weddingDate: lockedDates.weddingDate ? undefined : values.weddingDate || null,
         celebrationsVisible: values.celebrationsVisible,
         emailVisible: values.emailVisible,
