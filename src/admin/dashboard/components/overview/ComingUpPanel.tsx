@@ -41,6 +41,7 @@ export function ComingUpPanel({ upcomingEvents, celebrations }: Props) {
                 <strong>{event.title}</strong>
                 <span>
                   {eventTiming(event.date).today ? 'Today' : shortDate(event.date)}
+                  {event.team ? ` · ${event.team}` : ''}
                   {event.location ? ` · ${event.location}` : ''}
                 </span>
               </div>

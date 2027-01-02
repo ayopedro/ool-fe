@@ -55,6 +55,8 @@ export type AdminDashboard = {
         date: string;
         startsAt: string | null;
         location: string | null;
+        /** The department or group the event is for; null (or missing) for church events. */
+        team?: string | null;
       }[]
     | null;
   celebrations:
