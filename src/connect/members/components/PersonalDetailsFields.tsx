@@ -111,7 +111,7 @@ export function PersonalDetailsFields({
         <span>
           <strong>Address me by my title</strong>
           <small>
-            Your title shows with your name across Oasis Connect, such as “Deacon Ade Okafor”.
+            Your title shows with your name across Oasis Connect, such as “Deacon David Matthews”.
           </small>
           <FormError id="profile-address-error" message={errors.addressByTitle?.message} />
         </span>
