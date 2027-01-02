@@ -1,7 +1,7 @@
 import { keepPreviousData } from '@tanstack/react-query';
 import { useAuth } from '../auth/useAuth';
 import { useLoad } from '../hooks/useLoad';
-import type { Child, ChildPage, Parent } from './types';
+import type { Child, FamilyPage, Parent } from './types';
 
 export const CHILDREN_KEY = ['children'] as const;
 
@@ -27,13 +27,13 @@ export function useMyParents(enabled: boolean) {
   );
 }
 
-/** One page of every child, for admins with "View children". */
-export function useAdminChildren(params: URLSearchParams) {
+/** One page of families with their children, for admins with "View families and children". */
+export function useFamilies(params: URLSearchParams) {
   const { request } = useAuth();
   return useLoad(
-    [...CHILDREN_KEY, 'admin', params.toString()],
-    () => request<ChildPage>(`children/admin?${params}`, 'GET'),
-    'Could not load children.',
+    [...CHILDREN_KEY, 'admin', 'families', params.toString()],
+    () => request<FamilyPage>(`children/admin/families?${params}`, 'GET'),
+    'Could not load families.',
     { placeholderData: keepPreviousData },
   );
 }

@@ -4,10 +4,25 @@ import { toast } from 'sonner';
 import { applyServerErrors, formErrorMessage } from '../../../common/auth/formErrors';
 import { FormError } from '../../../common/components/FormError';
 import type { Child } from '../../../common/children/types';
-import { type ChildForm, type ChildValues, childSchema, childToForm } from '../childForm';
+import { BirthdayPicker } from '../../../common/components/BirthdayPicker';
+import { CHILD_AGE_BANDS } from '../../../common/children/types';
+import {
+  type ChildForm,
+  type ChildValues,
+  childSchema,
+  childToForm,
+  childValues,
+} from '../childForm';
 
-const fields: (keyof ChildForm)[] = ['firstName', 'lastName', 'dateOfBirth', 'birthdayShared'];
-const today = () => new Date().toLocaleDateString('en-CA');
+const fields: (keyof ChildForm)[] = [
+  'firstName',
+  'lastName',
+  'birthMonth',
+  'birthDay',
+  'ageBand',
+  'gender',
+  'birthdayShared',
+];
 
 /** Adds a child, or changes their details and whether their birthday is shared. */
 export function ChildEditor({
@@ -39,10 +54,7 @@ export function ChildEditor({
   const submit = form.handleSubmit(async (values) => {
     try {
       await onSave({
-        firstName: values.firstName.trim(),
-        lastName: values.lastName.trim(),
-        dateOfBirth: values.dateOfBirth,
-        birthdayShared: values.birthdayShared,
+        ...childValues(values),
         // Only a new child can be added with their spouse, and only when they have one.
         ...(!child && spouseName ? { withSpouse: values.withSpouse } : {}),
       });
@@ -75,16 +87,43 @@ export function ChildEditor({
           />
           <FormError id={`child-${id}-last-error`} message={errors.lastName?.message} />
         </label>
+      </div>
+      <BirthdayPicker
+        id={`child-${id}-birthday`}
+        label="Birthday"
+        month={register('birthMonth')}
+        day={register('birthDay')}
+        error={errors.birthMonth?.message ?? errors.birthDay?.message}
+      />
+      <div className="profile-fields">
         <label>
-          Date of birth
-          <input
-            {...register('dateOfBirth')}
-            type="date"
-            max={today()}
-            aria-invalid={Boolean(errors.dateOfBirth)}
-            aria-describedby={errors.dateOfBirth ? `child-${id}-birth-error` : undefined}
-          />
-          <FormError id={`child-${id}-birth-error`} message={errors.dateOfBirth?.message} />
+          Age
+          <select
+            {...register('ageBand')}
+            aria-invalid={Boolean(errors.ageBand)}
+            aria-describedby={errors.ageBand ? `child-${id}-age-error` : undefined}
+          >
+            <option value="">Choose</option>
+            {CHILD_AGE_BANDS.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+          <FormError id={`child-${id}-age-error`} message={errors.ageBand?.message} />
+        </label>
+        <label>
+          Boy or girl
+          <select
+            {...register('gender')}
+            aria-invalid={Boolean(errors.gender)}
+            aria-describedby={errors.gender ? `child-${id}-gender-error` : undefined}
+          >
+            <option value="">Choose</option>
+            <option value="MALE">Boy</option>
+            <option value="FEMALE">Girl</option>
+          </select>
+          <FormError id={`child-${id}-gender-error`} message={errors.gender?.message} />
         </label>
       </div>
       {(canShare || child?.birthdayShared) && (
@@ -93,7 +132,7 @@ export function ChildEditor({
             <strong>Celebrate their birthday with the church</strong>
             <small>
               Members will see their name and birthday on the feed and calendar, and can send you
-              wishes. Only the day and month are shown, never the year or their age.
+              wishes. Only the day and month are shown, never their age.
             </small>
           </span>
           <input {...register('birthdayShared')} type="checkbox" />

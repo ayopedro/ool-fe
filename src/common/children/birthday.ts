@@ -1,4 +1,5 @@
-import type { Child } from './types';
+import { birthdayLabel } from '../members/birthday';
+import { childAgeLabel, type Child } from './types';
 
 /** "Friday 20 December" for a YYYY-MM-DD date. */
 export function birthdayDate(date: string) {
@@ -10,20 +11,22 @@ export function birthdayDate(date: string) {
   });
 }
 
-/** "Turns 7 today", "Turns 7 tomorrow" or "Turns 7 in 8 days". */
-export function birthdayCountdown({ nextBirthday }: Child) {
-  const { turning, daysAway } = nextBirthday;
-  if (daysAway === 0) return `Turns ${turning} today`;
-  if (daysAway === 1) return `Turns ${turning} tomorrow`;
-  return `Turns ${turning} in ${daysAway} days`;
+/** "Today", "Tomorrow" or "In 8 days": no age, since children keep no year of birth. */
+export function birthdayCountdown({ daysAway }: { daysAway: number }) {
+  if (daysAway === 0) return 'Today';
+  if (daysAway === 1) return 'Tomorrow';
+  return `In ${daysAway} days`;
 }
 
-/** Whole years old on `today` for a YYYY-MM-DD date of birth, or null if blank. */
-export function ageFrom(dateOfBirth: string, today = new Date()) {
-  if (!dateOfBirth) return null;
-  const [year, month, day] = dateOfBirth.split('-').map(Number);
-  let age = today.getFullYear() - year;
-  if (today.getMonth() + 1 < month || (today.getMonth() + 1 === month && today.getDate() < day))
-    age--;
-  return age;
+/** "Girl · 5 to 10 · 14 May · In 8 days". */
+export function childSummary(child: Child) {
+  const age = child.ageBand ? childAgeLabel(child.ageBand) : child.grownUp ? '18 or over' : null;
+  return [
+    { MALE: 'Boy', FEMALE: 'Girl', UNSPECIFIED: null }[child.gender],
+    age,
+    birthdayLabel(child.birthday),
+    child.nextBirthday && birthdayCountdown(child.nextBirthday),
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }

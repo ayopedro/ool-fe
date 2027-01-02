@@ -1,4 +1,4 @@
-import { Route } from 'react-router-dom';
+import { Navigate, Route } from 'react-router-dom';
 import { AdminAccess } from './access/pages/AdminAccess';
 import { AdminAnnouncements, AdminEvents } from './dashboard/pages/AdminDirectories';
 import { AdminAudit } from './dashboard/pages/AdminAudit';
@@ -16,7 +16,7 @@ import { AdminLayout } from './layouts/AdminLayout';
 import { AdminLivestream } from './content/pages/AdminLivestream';
 import { AdminMembers, AdminOverview } from './dashboard/pages/AdminDashboard';
 import { AdminNewMembers } from './newcomers/pages/AdminNewMembers';
-import { AdminChildren } from './children/pages/AdminChildren';
+import { AdminFamilies } from './children/pages/AdminFamilies';
 import { AdminNewsletter } from './newsletter/pages/AdminNewsletter';
 import { AdminQuizzes } from './quizzes/pages/AdminQuizzes';
 import { AdminReports } from './safety/pages/AdminReports';
@@ -42,7 +42,8 @@ export function adminRoutes() {
       <Route path="departments" element={<AdminDepartments />} />
       <Route path="fellowships" element={<AdminFellowships />} />
       <Route path="new-members" element={<AdminNewMembers />} />
-      <Route path="children" element={<AdminChildren />} />
+      <Route path="families" element={<AdminFamilies />} />
+      <Route path="children" element={<Navigate to="/admin/families" replace />} />
       <Route path="reports" element={<AdminReports />} />
       <Route path="church-settings" element={<AdminChurchSettings />} />
       <Route path="groups" element={<AdminGroups />} />
