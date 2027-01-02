@@ -23,7 +23,7 @@ const portalPages: Record<string, string> = {
   '/portal/give': 'Give offering',
   '/portal/help-bank': 'Help Bank',
   '/portal/notifications': 'Notifications',
-  '/portal/profile': 'Your profile',
+  '/portal/profile': 'My profile',
   '/portal/profile/settings': 'Profile settings',
   '/portal/delete-account': 'Delete account',
   '/portal/question-bank': 'Question bank',

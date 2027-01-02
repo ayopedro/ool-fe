@@ -21,7 +21,7 @@ export function ProfileSettings() {
   return (
     <div className="profile-setup">
       <Link to="/portal/profile" className="link">
-        ← Your profile
+        ← My profile
       </Link>
       <h1>Profile settings</h1>
       <p>Manage your account details, privacy and the special days you share.</p>

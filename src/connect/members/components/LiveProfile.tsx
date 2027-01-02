@@ -27,7 +27,7 @@ export function LiveProfile() {
         <Loading>Loading your profile…</Loading>
       ) : loadFailed || page.error ? (
         <ErrorState
-          title="Your profile could not be loaded"
+          title="Your profile couldn’t be loaded"
           size="inline"
           onRetry={loadFailed ? profile.retry : page.reload}
         >
