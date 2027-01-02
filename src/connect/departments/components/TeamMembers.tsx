@@ -45,4 +45,12 @@ export function TeamMembers({
 }
 
 export type TeamTab =
-  'wall' | 'prayer' | 'new-members' | 'questions' | 'calendar' | 'rota' | 'members' | 'helpers';
+  | 'wall'
+  | 'prayer'
+  | 'new-members'
+  | 'questions'
+  | 'calendar'
+  | 'rota'
+  | 'members'
+  | 'requests'
+  | 'helpers';

@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ClipboardList, Lock, MessageCircle, UserCog, UserPlus, Users } from 'lucide-react';
 import { hasAdminScope } from '../../../common/auth/permissions';
+import { useMembershipRequests } from '../../../common/fellowships/queries';
 import { useAuth } from '../../../common/auth/useAuth';
 import { Loading } from '../../../common/components/Loading';
 import { listFellowshipMembers } from '../../../common/fellowships/api/fellowships';
@@ -48,11 +49,15 @@ export function FellowshipTools({
     enabled: canSee,
     queryFn: () => listFellowshipMembers(fellowship.id),
   });
-  const tabs: { key: Tab; label: string; icon: typeof Users }[] = [
+  // A dot on Join requests while anyone waits.
+  const waiting = useMembershipRequests(fellowship.id, canReview).data?.length ?? 0;
+  const tabs: { key: Tab; label: string; icon: typeof Users; dot?: number }[] = [
     { key: 'wall', label: 'Fellowship wall', icon: MessageCircle },
     { key: 'rota', label: 'Hosting rota', icon: ClipboardList },
     { key: 'members', label: 'Members', icon: Users },
-    ...(canReview ? [{ key: 'requests' as const, label: 'Join requests', icon: UserPlus }] : []),
+    ...(canReview
+      ? [{ key: 'requests' as const, label: 'Join requests', icon: UserPlus, dot: waiting }]
+      : []),
     ...(canManage ? [{ key: 'helpers' as const, label: 'Helpers', icon: UserCog }] : []),
   ];
   // A link can open a tab the viewer doesn't have (say, a request they already answered).
@@ -79,14 +84,14 @@ export function FellowshipTools({
   return (
     <div className="fellowship-tabs">
       <div className="dept-wall-tabs" role="tablist" aria-label={fellowship.name}>
-        {tabs.map(({ key, label, icon: Icon }) => (
+        {tabs.map(({ key, label, icon: Icon, dot }) => (
           <button
             key={key}
             type="button"
             role="tab"
             id={`fellowship-tab-${key}`}
             aria-controls="fellowship-panel"
-            aria-label={label}
+            aria-label={dot ? `${label}, ${dot} waiting` : label}
             title={label}
             aria-selected={active === key}
             onClick={() => {
@@ -96,6 +101,7 @@ export function FellowshipTools({
           >
             <Icon size={16} aria-hidden="true" />
             <span className="dept-wall-tab-label">{label}</span>
+            {Boolean(dot) && <span className="dept-wall-tab-dot" aria-hidden="true" />}
           </button>
         ))}
       </div>

@@ -23,8 +23,20 @@ export function ReactionPicker({
   useEffect(() => {
     if (!open) return;
     function dismiss(event: PointerEvent) {
-      if (event.target instanceof Node && !container.current?.contains(event.target))
-        setOpen(false);
+      if (!(event.target instanceof Node) || container.current?.contains(event.target)) return;
+      setOpen(false);
+      // A tap elsewhere on the same post only closes the reactions; it doesn't open the post too.
+      const post = container.current?.closest('article');
+      if (!post?.contains(event.target)) return;
+      const swallow = (click: MouseEvent) => {
+        if (click.target instanceof Node && post.contains(click.target)) {
+          click.stopPropagation();
+          click.preventDefault();
+        }
+      };
+      document.addEventListener('click', swallow, { capture: true, once: true });
+      // If no click follows (the tap became a scroll), stop waiting for one.
+      window.setTimeout(() => document.removeEventListener('click', swallow, true), 800);
     }
     document.addEventListener('pointerdown', dismiss);
     return () => document.removeEventListener('pointerdown', dismiss);

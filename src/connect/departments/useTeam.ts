@@ -15,14 +15,19 @@ import { useAuth } from '../../common/auth/useAuth';
 import { hasAdminScope, isWorker } from '../../common/auth/permissions';
 import type { TeamTab } from './components/TeamMembers';
 import type { TeamAction } from './components/TeamActions';
-import { useDepartmentDetail, useGroupMembers } from '../../common/departments/queries';
+import {
+  useDepartmentDetail,
+  useGroupMembers,
+  useJoinRequests,
+} from '../../common/departments/queries';
+import { joinMode } from '../../common/content/groupAccess';
 import type { WallAccess, WallTarget } from '../../common/departments/wall';
 import { FOLLOW_UP_DEPARTMENT_SLUG } from '../../common/newcomers/api/newcomers';
 import { useNewcomerAccess } from '../../admin/newcomers/queries';
 import { useQuestionAccess } from '../../common/questions/queries';
 
 /** Tabs a link can open with `?tab=`. */
-const LINKABLE_TABS: TeamTab[] = ['new-members', 'questions', 'rota'];
+const LINKABLE_TABS: TeamTab[] = ['new-members', 'questions', 'rota', 'requests'];
 
 /** Header details for walls whose details come from elsewhere (groups). */
 export type WallInfo = {
@@ -75,8 +80,16 @@ export function useTeam(target: WallTarget, access: WallAccess, info?: WallInfo)
     canManage || hasPermission(access, 'ROTA') || (access.isMember === true && isWorker(user));
   const canReviewRequests = canManage || hasPermission(access, 'REQUESTS');
   const rotaEnabled = !isGroup || Boolean(info?.allowRota);
+  // Join requests get their own tab where joining needs approval, with a dot while anyone waits.
+  const requestsTeamId = (isGroup ? target.ref : detail?.id) ?? '';
+  const hasRequestsTab =
+    canReviewRequests && (!isGroup || joinMode(info?.joinAccess) === 'request');
+  const waiting =
+    useJoinRequests(isGroup ? 'groups' : 'departments', requestsTeamId, hasRequestsTab).data
+      ?.length ?? 0;
   const activeTab =
     (tab === 'rota' && !rotaEnabled) ||
+    (tab === 'requests' && !hasRequestsTab) ||
     (tab === 'new-members' && !canFollowUp) ||
     (tab === 'questions' && !canAnswer)
       ? 'wall'
@@ -92,7 +105,7 @@ export function useTeam(target: WallTarget, access: WallAccess, info?: WallInfo)
       : null,
     membersVersion,
   );
-  const tabs: { key: TeamTab; label: string; icon: typeof Users }[] = [
+  const tabs: { key: TeamTab; label: string; icon: typeof Users; dot?: number }[] = [
     { key: 'wall', label: isGroup ? 'Group wall' : 'Department wall', icon: MessageCircle },
     ...(isIntercessors ? [{ key: 'prayer' as const, label: 'Prayer wall', icon: HandHeart }] : []),
     ...(canFollowUp ? [{ key: 'new-members' as const, label: 'New members', icon: UserPlus }] : []),
@@ -102,6 +115,9 @@ export function useTeam(target: WallTarget, access: WallAccess, info?: WallInfo)
     { key: 'calendar', label: 'Calendar', icon: CalendarDays },
     ...(rotaEnabled ? [{ key: 'rota' as const, label: 'Rota', icon: ClipboardList }] : []),
     ...(canSeeMembers ? [{ key: 'members' as const, label: 'Members', icon: Users }] : []),
+    ...(hasRequestsTab
+      ? [{ key: 'requests' as const, label: 'Join requests', icon: UserPlus, dot: waiting }]
+      : []),
     ...(canChooseHelpers ? [{ key: 'helpers' as const, label: 'Helpers', icon: UserCog }] : []),
   ];
 
@@ -133,6 +149,7 @@ export function useTeam(target: WallTarget, access: WallAccess, info?: WallInfo)
     // Deleting a rota is for those who run it or were handed it, not every worker.
     canDeleteRota: canManage || hasPermission(access, 'ROTA'),
     canReviewRequests,
+    requestsTeamId,
     canSeeMembers,
     canChooseHelpers,
     groupMembers,

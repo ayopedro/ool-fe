@@ -4,6 +4,7 @@ import { clockLabel } from '../../../common/content/eventTime';
 import { Modal } from '../../../common/components/Modal';
 import { isStreamUrl } from '../../../common/content/livestream';
 import { Link } from 'react-router-dom';
+import { EmphasisText } from '../../../common/text/EmphasisText';
 
 const STATUS_LABELS: Record<Announcement['status'], string> = {
   DRAFT: 'Draft',
@@ -61,7 +62,9 @@ export function AnnouncementPreview({
             alt={announcement.imageAlt ?? ''}
           />
         )}
-        <p className="announcement-preview-body">{announcement.body}</p>
+        <p className="announcement-preview-body">
+          <EmphasisText text={announcement.body} />
+        </p>
         {eventPath && (
           <Link className="link" to={eventPath} target="_blank" rel="noopener noreferrer">
             View event

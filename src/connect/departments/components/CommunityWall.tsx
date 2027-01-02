@@ -13,6 +13,7 @@ import { TeamHero } from './TeamHero';
 import { TeamTabs } from './TeamTabs';
 import { TeamPanel } from './TeamPanel';
 import { TeamWallFeed } from './TeamWallFeed';
+import { DepartmentRequests } from '../../../common/departments/components/DepartmentRequests';
 import { TeamHelpersPanel } from '../../../common/teams/components/TeamHelpersPanel';
 
 type Props = { target: WallTarget; access: WallAccess; info?: WallInfo; backTo?: string };
@@ -73,6 +74,19 @@ export function CommunityWall({ target, access, info, backTo }: Props) {
             <Loading>Loading members…</Loading>
           ) : (
             <TeamMembers members={teamMembers} leaderName={team.leaderName} noun={team.noun} />
+          )}
+        </TeamPanel>
+      ) : activeTab === 'requests' ? (
+        <TeamPanel tab="requests">
+          {team.requestsTeamId ? (
+            <DepartmentRequests
+              kind={isGroup ? 'groups' : 'departments'}
+              departmentId={team.requestsTeamId}
+              onResolved={team.membersChanged}
+              alwaysShow
+            />
+          ) : (
+            <Loading>Loading requests…</Loading>
           )}
         </TeamPanel>
       ) : activeTab === 'helpers' && team.canChooseHelpers ? (

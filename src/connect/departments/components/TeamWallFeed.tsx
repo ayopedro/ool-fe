@@ -1,15 +1,14 @@
 import { Loading } from '../../../common/components/Loading';
 import type { Team } from '../useTeam';
 import type { WallPosts } from '../useWallPosts';
-import { DepartmentRequests } from '../../../common/departments/components/DepartmentRequests';
 import { PrivateGroupMemberAdder } from './PrivateGroupMemberAdder';
 import { WallComposer } from './WallComposer';
 import { WallThreadItem } from './WallThreadItem';
 import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 
-/** The wall tab: join requests for leaders, the composer and the posts. */
+/** The wall tab: the composer and the posts. */
 export function TeamWallFeed({ team, posts }: { team: Team; posts: WallPosts }) {
-  const { target, access, info, detail, isGroup, noun } = team;
+  const { target, access, info, isGroup, noun } = team;
   const { threads, error, busy } = posts;
   return (
     <section
@@ -18,16 +17,6 @@ export function TeamWallFeed({ team, posts }: { team: Team; posts: WallPosts }) 
       role="tabpanel"
       aria-labelledby="team-tab-wall"
     >
-      {!isGroup && team.canReviewRequests && detail && (
-        <div className="dept-wall-requests">
-          <DepartmentRequests departmentId={detail.id} />
-        </div>
-      )}
-      {isGroup && team.canReviewRequests && (
-        <div className="dept-wall-requests">
-          <DepartmentRequests kind="groups" departmentId={target.ref} />
-        </div>
-      )}
       {isGroup && info?.isPrivate && team.canManage && (
         <PrivateGroupMemberAdder groupId={target.ref} onAdded={team.membersChanged} />
       )}

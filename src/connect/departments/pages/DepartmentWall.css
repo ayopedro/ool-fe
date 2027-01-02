@@ -228,6 +228,7 @@
   display: none;
 }
 .dept-wall-tabs button {
+  position: relative;
   --pill-h: 2.75rem;
   --pill-r: calc(var(--seg-r) - var(--seg-inset));
   --pill-pad: 1rem;
@@ -271,12 +272,21 @@
     justify-content: space-between;
   }
   .dept-wall-tabs button {
-    padding: 0.5rem 0.75rem;
+    --pill-pad: 0.75rem;
+    padding-block: 0.5rem;
   }
+  /* Just the icon: centred, the same gap on both sides. */
   .dept-wall-tabs button:not([aria-selected='true']) {
-    padding: 0.5rem 0.75rem;
+    padding-inline: var(--pill-edge);
   }
   .dept-wall-tabs button:not([aria-selected='true']) .dept-wall-tab-label {
+    display: none;
+  }
+  /* Six tabs or more don't fit with a label: every tab is just its icon (the label is still read out). */
+  .dept-wall-tabs:has(> button:nth-child(6)) button {
+    padding-inline: var(--pill-edge);
+  }
+  .dept-wall-tabs:has(> button:nth-child(6)) .dept-wall-tab-label {
     display: none;
   }
 }
@@ -391,4 +401,16 @@
 .fellowship-tabs .fellowship-requests {
   max-width: none;
   padding-top: 0;
+}
+
+/* Someone is waiting on a join request. */
+.dept-wall-tab-dot {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-round);
+  background: #c4314b;
+  box-shadow: 0 0 0 2px #fff;
 }

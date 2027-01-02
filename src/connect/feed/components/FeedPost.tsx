@@ -10,6 +10,7 @@ import { CommentThread } from './Comments';
 import { FeedPostActions } from './FeedPostActions';
 import { FeedPostHeader } from './FeedPostHeader';
 import { MentionText } from './MentionText';
+import { EmphasisText } from '../../../common/text/EmphasisText';
 
 const authorOf = (item: FeedItem) =>
   item.author?.displayName ?? (item.type === 'ANNOUNCEMENT' ? 'Oasis of Life' : 'Anonymous');
@@ -46,7 +47,11 @@ export function FeedPost({
         <p
           className={`member-feed-text${item.type === 'ANNOUNCEMENT' ? ' member-feed-announcement-text' : ''}${long ? ' member-feed-text-clamped' : ''}`}
         >
-          <MentionText text={item.text} />
+          {item.type === 'ANNOUNCEMENT' ? (
+            <EmphasisText text={item.text} />
+          ) : (
+            <MentionText text={item.text} />
+          )}
         </p>
       )}
       <PostImages images={item.images} author={author} />

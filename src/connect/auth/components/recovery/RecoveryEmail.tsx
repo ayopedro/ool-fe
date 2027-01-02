@@ -4,7 +4,7 @@ import type { RecoveryState } from '../../usePasswordRecovery';
 
 /** Step one: the account’s email address. */
 export function RecoveryEmail({ recovery }: { recovery: RecoveryState }) {
-  const { busy, heading, register, errors, haveCode } = recovery;
+  const { busy, heading, register, errors, onHaveCode } = recovery;
   return (
     <>
       <div>
@@ -30,10 +30,15 @@ export function RecoveryEmail({ recovery }: { recovery: RecoveryState }) {
         </span>
         <FormError id="recovery-email-error" message={errors.email?.message} />
       </label>
-      <button className="btn" disabled={busy} onClick={() => (haveCode.current = false)}>
+      <button className="btn" disabled={busy}>
         {busy ? 'Sending…' : 'Send recovery code'}
       </button>
-      <button className="btn btn-ghost" disabled={busy} onClick={() => (haveCode.current = true)}>
+      <button
+        className="btn btn-ghost"
+        type="button"
+        disabled={busy}
+        onClick={() => void onHaveCode()}
+      >
         I already have a code
       </button>
     </>

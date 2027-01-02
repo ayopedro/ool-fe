@@ -1,3 +1,4 @@
+import { plainEmphasis } from '../text/emphasis.ts';
 import type { Entry } from './schema';
 import { isOnNow } from './eventSpan.ts';
 
@@ -66,7 +67,7 @@ export function formatEventDate(date: string): string {
 }
 
 export function announcementPreview(body: string): string {
-  const characters = Array.from(body.replace(/\s+/g, ' ').trim());
+  const characters = Array.from(plainEmphasis(body).replace(/\s+/g, ' ').trim());
   return characters.length > 200
     ? `${characters.slice(0, 200).join('').trimEnd()}…`
     : characters.join('');

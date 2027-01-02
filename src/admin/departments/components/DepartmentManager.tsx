@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { Loading } from '../../../common/components/Loading';
@@ -41,6 +43,21 @@ export function DepartmentManager({
     toggleArchive,
     remove,
   } = useDepartmentAdmin();
+  // A join request notification opens the department's members and requests (?members=id).
+  const [params, setParams] = useSearchParams();
+  const wanted = params.get('members');
+  useEffect(() => {
+    if (!wanted || !canManageMembers || !departments) return;
+    const match = departments.find((item) => item.id === wanted || item.slug === wanted);
+    if (match) setSelected(match);
+    setParams(
+      (current) => {
+        current.delete('members');
+        return current;
+      },
+      { replace: true },
+    );
+  }, [wanted, canManageMembers, departments, setSelected, setParams]);
   const can = {
     manageMembers: canManageMembers,
     edit: canEdit,

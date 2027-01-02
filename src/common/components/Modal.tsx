@@ -40,11 +40,15 @@ export function Modal({
       className={`app-modal app-modal-${size}`}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
+      // React passes events up the component tree, not the page: a dialog opened from inside a
+      // post would otherwise hand its clicks, and its Escape, to the post (or dialog) behind it.
       onCancel={(event) => {
         event.preventDefault();
+        event.stopPropagation();
         onClose();
       }}
       onClick={(event) => {
+        event.stopPropagation();
         if (event.target === event.currentTarget) onClose();
       }}
     >

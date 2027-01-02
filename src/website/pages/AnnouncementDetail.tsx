@@ -7,6 +7,7 @@ import { formatEventDate } from '../../common/content/events';
 import { isStreamUrl } from '../../common/content/livestream';
 import '../../common/site/pages/ChurchPages.css';
 import { ErrorState } from '../../common/components/StateMessage';
+import { EmphasisText } from '../../common/text/EmphasisText';
 
 export function AnnouncementDetail() {
   const { id } = useParams();
@@ -85,7 +86,10 @@ export function AnnouncementDetail() {
               alt={announcement.imageAlt ?? ''}
             />
           )}
-          <p className="announcement-body">{announcement.body}</p>
+          {/* A div, not a p: the page's title backdrop takes in a p right after the title. */}
+          <div className="announcement-body">
+            <EmphasisText text={announcement.body} />
+          </div>
           {eventPath && (
             <p>
               <Link className="link" to={eventPath}>
