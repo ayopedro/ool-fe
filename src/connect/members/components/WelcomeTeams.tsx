@@ -1,3 +1,4 @@
+import { Building2, House, UsersRound } from 'lucide-react';
 import { Loading } from '../../../common/components/Loading';
 import { EmptyState, ErrorState } from '../../../common/components/StateMessage';
 import { meetingDay } from '../../../common/fellowships/format';
@@ -25,7 +26,7 @@ export function WelcomeDepartments({ welcome }: { welcome: WelcomeState }) {
           on={chosen.includes(department.id)}
           busy={busy}
           onToggle={() => welcome.toggle(department.id)}
-          department
+          icon={Building2}
         />
       ))}
     </ul>
@@ -54,6 +55,7 @@ export function WelcomeFellowships({ welcome }: { welcome: WelcomeState }) {
           on={fellowship === item.id}
           busy={busy}
           onToggle={() => welcome.pickFellowship(item.id)}
+          icon={House}
         />
       ))}
     </ul>
@@ -102,6 +104,7 @@ export function WelcomeGroups({
           on={chosenGroups.includes(item.backendId ?? '')}
           busy={busy || joinMode(item.access) === 'none'}
           onToggle={() => welcome.toggleGroup(item.backendId ?? '')}
+          icon={UsersRound}
         />
       ))}
     </ul>
