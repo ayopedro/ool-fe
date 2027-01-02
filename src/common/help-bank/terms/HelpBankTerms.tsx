@@ -13,6 +13,12 @@ export function HelpBankTermsList() {
         if it&rsquo;s free). The Help Bank is for helping one another, not for running a business.
       </li>
       <li>
+        <strong>Arrange it yourselves, offline.</strong> When you show interest, the person sharing
+        gets your name and email and gets in touch to agree collection, payment or times. Payment
+        and handover happen between you, in person or however you agree; nothing is paid through the
+        app.
+      </li>
+      <li>
         <strong>Agreements are between you.</strong> The church doesn&rsquo;t handle money, check
         items or vet services and rooms, and isn&rsquo;t responsible for what&rsquo;s exchanged.
       </li>
