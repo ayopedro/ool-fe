@@ -14,7 +14,6 @@ export type Section =
   | 'groups'
   | 'departments'
   | 'services'
-  | 'hymns'
   | 'declarations'
   | 'pastorDesk'
   | 'devotionals'
@@ -84,19 +83,6 @@ export const sections: Record<Section, { label: string; singular: string; fields
     label: 'Service times',
     singular: 'service',
     fields: serviceFields,
-  },
-  hymns: {
-    label: 'Hymns',
-    singular: 'hymn',
-    fields: [
-      { key: 'title', label: 'Title' },
-      {
-        key: 'url',
-        label: 'Hymn link',
-        type: 'url',
-        hint: 'Link to a source you have permission to share.',
-      },
-    ],
   },
   declarations: {
     label: 'Declarations',

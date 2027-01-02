@@ -44,7 +44,7 @@ function render(component, path = '/') {
 }
 
 test('fallbacks contain no sample editorial or resources', () => {
-  for (const section of ['pastorDesk', 'devotionals', 'hymns', 'declarations']) {
+  for (const section of ['pastorDesk', 'devotionals', 'declarations']) {
     assert.deepEqual(initialContent[section], []);
   }
   assert.deepEqual(initialContent.posts, [], 'articles come only from the content studio');
