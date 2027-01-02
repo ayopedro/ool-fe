@@ -1,8 +1,22 @@
 import type { Child } from '../../../common/children/types';
 
 /** What's next for a child of 15–17: their own account, or a nudge once they're past it. */
-export function ChildNote({ child }: { child: Child }) {
+export function ChildNote({ child, onCancelLink }: { child: Child; onCancelLink?: () => void }) {
   const { firstName } = child;
+  if (child.linkRequested)
+    return (
+      <div className="child-account-note is-linked">
+        <p>
+          We’ve asked {child.linkRequested.name} to confirm they’re {firstName}. Once they do, their
+          own account joins your family.
+        </p>
+        {onCancelLink && (
+          <button className="btn btn-small btn-ghost" type="button" onClick={onCancelLink}>
+            Take back the request
+          </button>
+        )}
+      </div>
+    );
   if (child.account?.status === 'joined')
     return (
       <p className="child-account-note is-linked">

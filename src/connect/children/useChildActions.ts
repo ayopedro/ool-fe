@@ -32,11 +32,22 @@ export function useChildActions() {
       toast.success(`${member.name} can now see and update ${child.firstName}'s details.`);
     },
     async invite(child: Child, email: string) {
-      await request(`children/${child.id}/invite`, 'POST', { email });
+      const result = await request<{ status: 'invited' | 'requested' }>(
+        `children/${child.id}/invite`,
+        'POST',
+        { email },
+      );
       await refresh();
       toast.success(
-        `We've emailed ${child.firstName} a link to set up their account. They stay in your family.`,
+        result.status === 'requested'
+          ? `That email already has an account, so we've asked them to confirm they're ${child.firstName}.`
+          : `We've emailed ${child.firstName} a link to set up their account. They stay in your family.`,
       );
+    },
+    async cancelLink(child: Child) {
+      await request(`children/link-requests/${child.id}`, 'DELETE');
+      await refresh();
+      toast.success('Request taken back.');
     },
   };
 }

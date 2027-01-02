@@ -98,7 +98,16 @@ export function ChildCard({
           )}
         </span>
       </div>
-      {mode === 'view' && <ChildNote child={child} />}
+      {mode === 'view' && (
+        <ChildNote
+          child={child}
+          onCancelLink={() => {
+            actions
+              .cancelLink(child)
+              .catch((failure) => toast.error(errorMessage(failure, 'Could not take it back.')));
+          }}
+        />
+      )}
       {mode === 'guardian' && (
         <GuardianAdder
           child={child}
@@ -141,7 +150,7 @@ export function ChildCard({
           >
             Add a parent
           </button>
-          {child.canHaveAccount && (
+          {child.canHaveAccount && !child.linkRequested && (
             <button className="btn btn-small" type="button" onClick={() => setMode('invite')}>
               Give them an account
             </button>

@@ -20,6 +20,8 @@ export type Child = {
    * They stay in the family, and their own profile then holds their name and birthday.
    */
   account?: { memberId: string; status: 'invited' | 'joined' } | null;
+  /** Asked a member who signed up themselves to confirm they're this child. */
+  linkRequested?: { name: string } | null;
   /** Past 15–17 without an account: invite them or take them out of the family. */
   grownUp?: boolean;
   /** Members can see their birthday (day and month only) and celebrate it. */
@@ -51,7 +53,13 @@ export function childAgeLabel(band: string | null | undefined) {
 export type Family = {
   id: string;
   name: string;
-  parents: { memberId: string; name: string; photoUrl: string | null }[];
+  /** memberId is null, and hasAccount false, for a spouse added without an account. */
+  parents: {
+    memberId: string | null;
+    name: string;
+    photoUrl: string | null;
+    hasAccount?: boolean;
+  }[];
   children: Child[];
 };
 
@@ -71,3 +79,6 @@ export type Parent = {
   name: string;
   photoUrl: string | null;
 };
+
+/** A parent listed the signed-in member as their child, and waits for them to confirm. */
+export type ChildLinkRequest = { childId: string; childName: string; parents: string[] };

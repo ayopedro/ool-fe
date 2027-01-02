@@ -8,7 +8,14 @@ import { askSpouse } from '../../../common/spouse/api';
 type Form = { member: MemberOption | null };
 
 /** Picks the member they're married to and asks them to confirm. */
-export function SpouseAsk({ onChange }: { onChange: (state: SpouseState) => void }) {
+export function SpouseAsk({
+  onChange,
+  joinedName,
+}: {
+  onChange: (state: SpouseState) => void;
+  /** A spouse added without an account: once they've joined, they can be found here. */
+  joinedName?: string;
+}) {
   const form = useForm<Form>({ defaultValues: { member: null } });
   const { isSubmitting } = form.formState;
 
@@ -31,10 +38,11 @@ export function SpouseAsk({ onChange }: { onChange: (state: SpouseState) => void
   return (
     <form className="spouse-ask" onSubmit={(event) => void submit(event)} noValidate>
       <p id="spouse-ask-label">
-        <strong>Add your spouse</strong>
+        <strong>{joinedName ? `Has ${joinedName} joined?` : 'Add your spouse'}</strong>
         <small>
-          They’ll be asked to confirm. Once they do, your anniversary shows once with both your
-          names, and you can add each other as your children’s parent.
+          {joinedName
+            ? 'Find them here to link your accounts. They’ll be asked to confirm.'
+            : 'Find them among the members. They’ll be asked to confirm. Once they do, your anniversary shows once with both your names, and you can add each other as your children’s parent.'}
         </small>
       </p>
       <RequiredMemberField

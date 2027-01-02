@@ -6,11 +6,14 @@ import {
   cancelSpouseRequest,
   confirmSpouse,
   declineSpouse,
+  inviteSpouseWithoutAccount,
   removeSpouse,
+  removeSpouseWithoutAccount,
   type SpouseState,
   useSpouse,
 } from '../../../common/spouse/api';
 import { SpouseAsk } from './SpouseAsk';
+import { SpouseWithoutAccountForm } from './SpouseWithoutAccountForm';
 import './SpouseSection.css';
 import { ErrorState } from '../../../common/components/StateMessage';
 
@@ -18,6 +21,7 @@ import { ErrorState } from '../../../common/components/StateMessage';
 export function SpouseSection() {
   const spouse = useSpouse();
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState(false);
   const state = spouse.data;
   const update = (next: SpouseState) => spouse.setData(next);
 
@@ -114,8 +118,83 @@ export function SpouseSection() {
             Take back
           </button>
         </div>
+      ) : editing ? (
+        <SpouseWithoutAccountForm
+          current={state.withoutAccount}
+          onChange={(next) => {
+            update(next);
+            setEditing(false);
+          }}
+          onCancel={() => setEditing(false)}
+        />
       ) : (
-        <SpouseAsk onChange={update} />
+        <>
+          {state.withoutAccount && (
+            <div className="spouse-unlisted">
+              <p>
+                Married to <strong>{state.withoutAccount.name}</strong>
+                <small>
+                  No account yet.{' '}
+                  {state.withoutAccount.email
+                    ? `When they sign up with ${state.withoutAccount.email}, they’ll be asked to confirm.`
+                    : 'Add their email to invite them, or find them below once they’ve joined.'}
+                </small>
+              </p>
+              <div className="child-actions">
+                {state.withoutAccount.email && (
+                  <button
+                    className="btn btn-small"
+                    type="button"
+                    disabled={busy}
+                    onClick={() =>
+                      void run(
+                        inviteSpouseWithoutAccount,
+                        `We’ve emailed ${state.withoutAccount?.firstName} a link to join.`,
+                        'Could not send the invitation.',
+                      )
+                    }
+                  >
+                    Invite them to join
+                  </button>
+                )}
+                <button
+                  className="btn btn-small btn-ghost"
+                  type="button"
+                  disabled={busy}
+                  onClick={() => setEditing(true)}
+                >
+                  Edit
+                </button>
+                <button
+                  className="btn btn-small btn-ghost"
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    if (!window.confirm(`Remove ${state.withoutAccount?.name} as your spouse?`))
+                      return;
+                    void run(
+                      removeSpouseWithoutAccount,
+                      'Your spouse was removed.',
+                      'Could not remove them.',
+                    );
+                  }}
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+          )}
+          <SpouseAsk onChange={update} joinedName={state.withoutAccount?.firstName} />
+          {!state.withoutAccount && (
+            <button
+              className="btn btn-small btn-ghost"
+              type="button"
+              onClick={() => setEditing(true)}
+            >
+              They don’t have an account yet
+            </button>
+          )}
+        </>
       )}
     </div>
   );

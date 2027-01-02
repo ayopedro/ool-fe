@@ -39,3 +39,20 @@
 .spouse-ask .btn {
   justify-self: start;
 }
+.spouse-unlisted {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: #fbf9fc;
+}
+.spouse-unlisted p {
+  margin: 0;
+}
+.spouse-unlisted small {
+  display: block;
+  margin-top: 0.25rem;
+  color: #61516f;
+  font-size: var(--text-small);
+}
