@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { useScrollLock } from '../hooks/useScrollLock';
 import './PhotoCarousel.css';
 
 type Alt = (index: number) => string;
@@ -125,6 +126,7 @@ export function PhotoViewer({
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  useScrollLock(true);
   useEffect(() => {
     const element = dialog.current;
     if (element && !element.open) element.showModal();

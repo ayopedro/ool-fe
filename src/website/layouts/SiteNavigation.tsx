@@ -4,6 +4,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../../common/auth/useAuth';
 import { oasisLogo, churchLogo } from '../../common/data/homeContent';
 import './SiteNavigation.css';
+import { pageScrollY } from '../../common/hooks/useScrollLock';
 import { sections } from './siteSections';
 
 /** The links always in the bar; everything else is under Explore. */
@@ -21,7 +22,7 @@ export function SiteNavigation() {
 
   // The bar stays at the top; once the page moves it slims down and casts a shadow.
   useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 8);
+    const update = () => setScrolled(pageScrollY() > 8);
     update();
     window.addEventListener('scroll', update, { passive: true });
     return () => window.removeEventListener('scroll', update);
