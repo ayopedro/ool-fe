@@ -156,7 +156,7 @@ export function QuizRunner({
         </button>
         {index < questions.length - 1 ? (
           <button
-            className="btn btn-small"
+            className="btn btn-small is-icon-end"
             type="button"
             disabled={busy}
             onClick={() => setIndex(index + 1)}

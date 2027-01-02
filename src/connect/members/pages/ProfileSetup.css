@@ -45,7 +45,7 @@
   color: #6b542b !important;
 }
 .profile-notice .btn-small {
-  min-height: 2.75rem;
+  --pill-h: 2.75rem;
 }
 .profile-panel {
   display: grid;
@@ -157,16 +157,24 @@
   color: #573e70;
 }
 .profile-photo-label {
+  --pill-h: 2.52rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.75rem;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-badge);
+  border-radius: var(--pill-r);
   background: #f9f7fa;
   color: #60516d;
   font-size: var(--text-small);
   cursor: not-allowed;
+  min-height: var(--pill-h);
+}
+.profile-photo-label:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .profile-photo-label input {
   position: absolute;

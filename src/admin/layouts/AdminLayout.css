@@ -142,12 +142,19 @@
   color: #2d2241;
 }
 .admin-preview-badge {
-  padding: 0.25rem 0.75rem;
-  border-radius: var(--radius-badge);
+  --pill-h: 1.44rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.75rem;
+  padding-block: 0.25rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: #f0eaf3;
   color: #442e60;
   font-size: var(--text-caption);
   font-weight: 700;
+}
+.admin-preview-badge:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .admin-account-actions {
   display: flex;

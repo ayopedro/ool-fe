@@ -18,13 +18,21 @@
 }
 .cms-sections button,
 .cms-delete {
+  --pill-h: 2.12rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.75rem;
   color: var(--muted);
   background: transparent;
   border: 1px solid var(--line);
-  border-radius: var(--radius-badge);
-  padding: 0.5rem 0.75rem;
+  border-radius: var(--pill-r);
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
   font: 400 var(--text-small) var(--sans);
   cursor: pointer;
+  min-height: var(--pill-h);
+}
+:is(.cms-sections button, .cms-delete):has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .cms-sections button[aria-current] {
   color: var(--ink);

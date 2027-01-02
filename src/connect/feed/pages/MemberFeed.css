@@ -47,18 +47,25 @@
   gap: 0.5rem;
 }
 .feed-quick-links a {
+  --pill-h: 44px;
+  --pill-r: var(--radius-control);
+  --pill-pad: 0.75rem;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 44px;
-  padding: 0.5rem 0.75rem;
+  min-height: var(--pill-h);
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
   border: 1px solid rgb(255 255 255 / 0.22);
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
   background: rgb(255 255 255 / 0.08);
   color: #fff;
   font-size: var(--text-ui);
   font-weight: 700;
   transition: background var(--dur-quick) var(--ease-swap);
+}
+.feed-quick-links a:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .feed-quick-links a:hover {
   background: rgb(255 255 255 / 0.2);
@@ -341,14 +348,22 @@
   box-shadow: var(--shadow-md);
 }
 .member-feed-actions .member-feed-reaction-trigger {
+  --pill-h: 2.75rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 0.5rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.25rem;
   min-width: 2.75rem;
-  padding: 0.5rem 0.5rem;
-  border-radius: var(--radius-control);
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   color: var(--feed-muted);
+  min-height: var(--pill-h);
+}
+.member-feed-actions .member-feed-reaction-trigger:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .member-feed-reaction-trigger:hover,
 .member-feed-reaction-trigger[aria-expanded='true'] {
@@ -363,14 +378,22 @@
   background: #e7daf1;
 }
 .member-feed-actions .member-feed-reaction {
+  --pill-h: 2.75rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 0.5rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.25rem;
   min-width: 2.75rem;
-  padding: 0.25rem 0.5rem;
-  border-radius: var(--radius-control);
+  padding-block: 0.25rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   color: var(--feed-ink);
+  min-height: var(--pill-h);
+}
+.member-feed-actions .member-feed-reaction:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .member-feed-reaction:hover:not(:disabled),
 .member-feed-reaction[aria-pressed='true'] {
@@ -395,14 +418,21 @@
 }
 .member-feed-state button,
 .member-feed-more {
-  min-height: 2.75rem;
-  padding: 0.5rem 1rem;
+  --pill-h: 2.75rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 1rem;
+  min-height: var(--pill-h);
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
   background: #fff;
   color: var(--feed-accent);
   font: 700 var(--text-small) var(--sans);
   cursor: pointer;
+}
+:is(.member-feed-state button, .member-feed-more):has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .member-feed-more {
   justify-self: center;
@@ -541,16 +571,23 @@
   font-size: var(--text-caption);
 }
 .feed-celebration-today button {
+  --pill-h: 2.75rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 1rem;
   grid-column: 2;
   justify-self: start;
-  min-height: 2.75rem;
-  padding: 0.25rem 1rem;
+  min-height: var(--pill-h);
+  padding-block: 0.25rem;
+  padding-inline: var(--pill-text);
   border: 0;
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
   background: #8a5a00;
   color: #fff;
   font: 700 var(--text-caption) var(--sans);
   cursor: pointer;
+}
+.feed-celebration-today button:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .feed-celebration-today button:hover {
   background: #6f4800;
@@ -638,14 +675,22 @@
 }
 
 .member-feed-actions .member-feed-comment-toggle {
+  --pill-h: 2.75rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 0.75rem;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
   min-width: 2.75rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: var(--radius-control);
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   color: var(--feed-muted, #6a5c76);
   text-decoration: none;
+  min-height: var(--pill-h);
+}
+.member-feed-actions .member-feed-comment-toggle:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .member-feed-comment-toggle:hover,
 .member-feed-comment-toggle[aria-expanded='true'] {
@@ -930,19 +975,26 @@
   font-size: var(--text-small);
 }
 .member-feed-actions .member-feed-reaction-summary {
+  --pill-h: 2.75rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 0.75rem;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 2.75rem;
-  padding: 0.5rem 0.75rem;
+  min-height: var(--pill-h);
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
   border: 0;
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
   background: none;
   color: var(--feed-muted);
   font: inherit;
   font-size: var(--text-small);
   cursor: pointer;
   transition: background var(--dur-quick) var(--ease-swap);
+}
+.member-feed-actions .member-feed-reaction-summary:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 /* Only where there's a real pointer: on phones a tap would leave the hover look stuck on. */
 @media (hover: hover) {

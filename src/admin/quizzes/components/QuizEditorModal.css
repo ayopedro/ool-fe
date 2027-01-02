@@ -134,21 +134,30 @@
 }
 .quiz-editor-add-option,
 .quiz-editor-add {
+  --pill-h: 2.12rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 0.75rem;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
   width: fit-content;
-  padding: 0.5rem 0.75rem;
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
   border: 1px dashed var(--line-strong);
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
   background: none;
   color: #3c1076;
   font: 700 var(--text-small) var(--sans);
   cursor: pointer;
+  min-height: var(--pill-h);
+}
+:is(.quiz-editor-add-option, .quiz-editor-add):has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .quiz-editor-add {
   justify-self: start;
-  padding: 0.75rem 1rem;
+  --pill-pad: 1rem;
+  padding-block: 0.75rem;
 }
 .quiz-editor-add-option:hover,
 .quiz-editor-add:hover {

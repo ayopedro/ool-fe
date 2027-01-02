@@ -167,12 +167,19 @@
   gap: 1rem;
 }
 .livestream-badge {
-  padding: 0.25rem 0.5rem;
-  border-radius: var(--radius-badge);
+  --pill-h: 1.5rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.5rem;
+  padding-block: 0.25rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: #efe8f4;
   color: #3c1076;
   font-size: var(--text-small);
   font-weight: 700;
+}
+.livestream-badge:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .livestream-badge.is-live {
   background: #ffe3e6;

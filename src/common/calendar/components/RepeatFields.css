@@ -46,15 +46,22 @@
   list-style: none;
 }
 .repeat-fields-skipped li {
+  --pill-icon: 1.4rem;
+  --pill-h: 1.8rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.75rem;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.25rem 0.5rem 0.25rem 0.75rem;
-  border-radius: var(--radius-badge);
+  padding-block: 0.25rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: #f3ecf8;
   color: #3c1076;
   font-size: var(--text-caption);
   font-weight: 700;
+  min-height: var(--pill-h);
+  padding-inline-end: var(--pill-edge);
 }
 .repeat-fields-skipped button {
   display: inline-grid;
@@ -63,7 +70,7 @@
   height: 1.4rem;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--pill-inner-r);
   background: transparent;
   color: inherit;
   cursor: pointer;

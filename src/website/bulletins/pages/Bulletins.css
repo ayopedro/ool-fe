@@ -107,14 +107,21 @@
   gap: 0.5rem;
 }
 .bulletin-title-chip {
-  min-height: 2.5rem;
-  padding: 0.5rem 1rem;
+  --pill-h: 2.5rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 1rem;
+  min-height: var(--pill-h);
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
   color: var(--ink);
   font: 600 var(--text-small) var(--sans);
   background: #fff;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
   cursor: pointer;
+}
+.bulletin-title-chip:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .bulletin-title-chip span {
   color: var(--muted);

@@ -3,6 +3,8 @@
   padding-bottom: clamp(2.5rem, 5vw, 3.5rem);
 }
 .directory-tabs {
+  --seg-r: var(--radius-control);
+  --seg-inset: 0.25rem;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
@@ -10,7 +12,7 @@
   margin-top: 1.75rem;
   padding: 0.25rem;
   border: 1px solid var(--line);
-  border-radius: var(--radius-control);
+  border-radius: var(--seg-r);
   background: #ffffffb3;
   backdrop-filter: blur(6px);
 }
@@ -19,18 +21,25 @@
   margin-inline: max(0px, calc((100% - 1280px) / 2)) auto;
 }
 .directory-tabs a {
+  --pill-h: 2.75rem;
+  --pill-r: calc(var(--seg-r) - var(--seg-inset));
+  --pill-pad: 1rem;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 2.75rem;
-  padding: 0.5rem 1rem;
-  border-radius: var(--radius-control);
+  min-height: var(--pill-h);
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   color: #493a5c;
   font-size: var(--text-small);
   font-weight: 700;
   transition:
     background var(--dur-quick) var(--ease-swap),
     color var(--dur-quick) var(--ease-swap);
+}
+.directory-tabs a:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .directory-tabs a:hover {
   background: #efe7f3;
@@ -81,10 +90,14 @@
   gap: 0.5rem;
 }
 .directory-filters button {
-  min-height: 2.75rem;
-  padding: 0.5rem 1rem;
+  --pill-h: 2.75rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 1rem;
+  min-height: var(--pill-h);
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
   border: 1px solid var(--line);
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
   background: #fff;
   color: #493a5c;
   font: 700 var(--text-small) var(--sans);
@@ -93,6 +106,9 @@
     background var(--dur-quick) var(--ease-swap),
     border-color var(--dur-quick) var(--ease-swap),
     color var(--dur-quick) var(--ease-swap);
+}
+.directory-filters button:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .directory-filters button:hover {
   border-color: var(--line-input);
@@ -243,12 +259,19 @@
   gap: 0.25rem;
 }
 .group-tag {
-  padding: 0.2rem 0.5rem;
-  border-radius: var(--radius-badge);
+  --pill-h: 1.34rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.5rem;
+  padding-block: 0.2rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: #f4f1f6;
   color: #493a5c;
   font-size: var(--text-caption);
   font-weight: 700;
+}
+.group-tag:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .group-tag-open {
   background: #e4f4e8;
@@ -320,18 +343,26 @@
   background: var(--hero-wash);
 }
 .directory-back {
+  --pill-h: 2.02rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 0.75rem;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
   width: fit-content;
-  padding: 0.25rem 0.75rem;
+  padding-block: 0.25rem;
+  padding-inline: var(--pill-text);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
   background: #ffffffb3;
   color: #3c1076;
   font-size: var(--text-small);
   font-weight: 700;
   transition: background var(--dur-quick) var(--ease-swap);
+  min-height: var(--pill-h);
+}
+.directory-back:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .directory-back:hover {
   background: #fff;

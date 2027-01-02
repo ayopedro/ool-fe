@@ -15,12 +15,16 @@
   letter-spacing: 0;
 }
 .your-memberships-head > span {
+  --pill-h: 1.6rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.5rem;
   display: grid;
   place-items: center;
   min-width: 1.6rem;
-  height: 1.6rem;
-  padding: 0 0.5rem;
-  border-radius: var(--radius-badge);
+  height: var(--pill-h);
+  padding-block: 0;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: #f0e8f4;
   color: #3c1076;
   font-size: var(--text-caption);

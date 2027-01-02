@@ -81,16 +81,22 @@
   gap: 1.5rem;
 }
 .site-nav-toggle {
+  --pill-h: 44px;
+  --pill-pad: 0px;
   display: inline-flex;
-  min-height: 44px;
+  min-height: var(--pill-h);
   align-items: center;
   gap: 0.75rem;
-  padding: 0.75rem 0;
+  padding-block: 0.75rem;
+  padding-inline: var(--pill-text);
   border: 0;
   background: transparent;
   color: var(--ink);
   font: 700 var(--text-ui) var(--sans);
   cursor: pointer;
+}
+.site-nav-toggle:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .site-nav-toggle:hover {
   color: var(--gold);
@@ -119,16 +125,24 @@
   display: none;
 }
 .site-nav-portal {
+  --pill-h: 3.1rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 1rem;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.75rem 1rem;
-  border-radius: var(--radius-control);
+  padding-block: 0.75rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: #21123f;
   color: #fff;
   font-weight: 700;
   font-size: var(--text-ui);
   white-space: nowrap;
+  min-height: var(--pill-h);
+}
+.site-nav-portal:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .site-nav-portal:hover {
   background: #3c1076;
@@ -233,8 +247,9 @@
   }
   .site-nav-portal {
     order: -1;
-    min-height: 44px;
-    padding: 0.75rem 1rem;
+    --pill-h: 44px;
+    --pill-pad: 1rem;
+    padding-block: 0.75rem;
     font-size: var(--text-small);
   }
   .site-nav-portal-full {
@@ -244,10 +259,11 @@
     display: inline;
   }
   .site-nav-toggle {
-    min-height: 44px;
-    padding: 0.75rem 1rem;
+    --pill-h: 44px;
+    --pill-pad: 1rem;
+    padding-block: 0.75rem;
     border: 1px solid var(--line);
-    border-radius: var(--radius-control);
+    --pill-r: var(--radius-control);
   }
   .site-explore {
     max-height: calc(100dvh - 4.75rem);
@@ -344,10 +360,12 @@
     gap: 0.5rem;
   }
   .site-nav-portal {
-    padding: 0.5rem 0.75rem;
+    --pill-pad: 0.75rem;
+    padding-block: 0.5rem;
   }
   .site-nav-toggle {
-    padding: 0.5rem 0.75rem;
+    --pill-pad: 0.75rem;
+    padding-block: 0.5rem;
   }
 }
 @media (max-width: 600px) {
@@ -367,7 +385,9 @@
   .site-nav-toggle {
     width: 44px;
     height: 44px;
-    padding: 0;
+    padding-block: 0;
+    padding-inline: 0;
+    --pill-edge: 0px;
     justify-content: center;
   }
   .site-nav-portal svg {

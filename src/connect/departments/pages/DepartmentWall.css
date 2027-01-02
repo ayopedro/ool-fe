@@ -180,16 +180,23 @@
   cursor: not-allowed;
 }
 .dept-wall-more {
+  --pill-h: 2.6rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 1rem;
   display: block;
   margin: 1rem auto 0;
-  min-height: 2.6rem;
-  padding: 0.5rem 1rem;
+  min-height: var(--pill-h);
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
   background: #fff;
   color: #3c1076;
   font: 700 var(--text-small) var(--sans);
   cursor: pointer;
+}
+.dept-wall-more:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 @media (max-width: 520px) {
   .dept-wall-thread {
@@ -202,6 +209,8 @@
 
 /* Intercessors: department wall | prayer wall */
 .dept-wall-tabs {
+  --seg-r: var(--radius-control);
+  --seg-inset: 0.25rem;
   display: inline-flex;
   width: fit-content;
   max-width: 100%;
@@ -211,7 +220,7 @@
   padding: 0.25rem;
   overflow-x: auto;
   border: 1px solid var(--line);
-  border-radius: var(--radius-control);
+  border-radius: var(--seg-r);
   background: #fff;
   scrollbar-width: none;
 }
@@ -219,19 +228,26 @@
   display: none;
 }
 .dept-wall-tabs button {
+  --pill-h: 2.75rem;
+  --pill-r: calc(var(--seg-r) - var(--seg-inset));
+  --pill-pad: 1rem;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   flex: none;
-  min-height: 2.75rem;
-  padding: 0.5rem 1rem;
+  min-height: var(--pill-h);
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
   border: 0;
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
   background: transparent;
   color: #60516d;
   font: 700 var(--text-small) var(--sans);
   white-space: nowrap;
   cursor: pointer;
+}
+.dept-wall-tabs button:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .dept-wall-panel {
   margin-top: 1.25rem;
@@ -294,7 +310,8 @@
   display: none;
 }
 .dept-wall-join .btn {
-  padding: 0.5rem 1rem;
+  --pill-pad: 1rem;
+  padding-block: 0.5rem;
   font-size: var(--text-small);
 }
 .dept-wall-requests:empty {

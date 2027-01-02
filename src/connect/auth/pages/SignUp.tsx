@@ -70,7 +70,7 @@ export function SignUp() {
                 Ready for the next step
               </h2>
               <p>Use your email and password to sign in.</p>
-              <Link className="btn" to="/login">
+              <Link className="btn is-icon-end" to="/login">
                 Sign in <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>

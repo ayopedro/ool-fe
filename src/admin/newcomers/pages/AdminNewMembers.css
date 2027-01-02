@@ -22,17 +22,24 @@
   margin: 1.25rem 0 1rem;
 }
 .new-members-tabs button {
+  --pill-h: 2.75rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 1rem;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 2.75rem;
-  padding: 0.5rem 1rem;
+  min-height: var(--pill-h);
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
   border: 1px solid var(--line);
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
   background: #fff;
   color: #493a5c;
   font: 700 var(--text-small) var(--sans);
   cursor: pointer;
+}
+.new-members-tabs button:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .new-members-tabs button[aria-selected='true'] {
   border-color: var(--gold);
@@ -40,8 +47,12 @@
   color: #fff;
 }
 .new-members-tabs button span {
-  padding: 0 0.5rem;
-  border-radius: var(--radius-badge);
+  --pill-h: 0.94rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.5rem;
+  padding-block: 0;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: rgb(0 0 0 / 0.08);
   font-size: var(--text-caption);
 }
@@ -105,15 +116,22 @@
   overflow-wrap: anywhere;
 }
 .new-members-flag {
+  --pill-h: 1.5rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.5rem;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.1rem 0.5rem;
-  border-radius: var(--radius-badge);
+  padding-block: 0.1rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: #fff3df;
   color: #8a5a00;
   font-size: var(--text-caption);
   font-weight: 700;
+}
+.new-members-flag:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .new-members-interests {
   display: flex;
@@ -121,12 +139,19 @@
   gap: 0.25rem;
 }
 .new-members-interests span {
-  padding: 0.1rem 0.5rem;
-  border-radius: var(--radius-badge);
+  --pill-h: 1.5rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.5rem;
+  padding-block: 0.1rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: #f2eef5;
   color: #341168;
   font-size: var(--text-caption);
   font-weight: 700;
+}
+.new-members-interests span:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .new-members-meta {
   display: grid;
@@ -140,10 +165,17 @@
   font-size: var(--text-caption);
 }
 .newcomer-status {
-  padding: 0.15rem 0.5rem;
-  border-radius: var(--radius-badge);
+  --pill-h: 1.24rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.5rem;
+  padding-block: 0.15rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   font-size: var(--text-caption);
   font-weight: 700;
+}
+.newcomer-status:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .newcomer-status.is-new {
   background: #fff3df;

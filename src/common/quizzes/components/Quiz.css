@@ -43,15 +43,22 @@
   list-style: none;
 }
 .quiz-facts li {
+  --pill-h: 2.4rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.75rem;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: var(--radius-badge);
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: #f4f0f7;
   color: #4b3a5e;
   font-size: var(--text-small);
   font-weight: 600;
+}
+.quiz-facts li:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .quiz-closed {
   padding: 1rem;
@@ -121,15 +128,22 @@
   font-weight: 600;
 }
 .quiz-clock {
+  --pill-h: 2.2rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.75rem;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
   margin: 0;
-  padding: 0.25rem 0.75rem;
-  border-radius: var(--radius-badge);
+  padding-block: 0.25rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: #f4f0f7;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+.quiz-clock:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .quiz-clock.is-low {
   background: #fde9e7;
@@ -350,10 +364,17 @@
   gap: 0.5rem;
 }
 .quiz-status {
-  padding: 0.15rem 0.5rem;
-  border-radius: var(--radius-badge);
+  --pill-h: 1.24rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.5rem;
+  padding-block: 0.15rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   font-size: var(--text-caption);
   font-weight: 700;
+}
+.quiz-status:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .quiz-status.is-open {
   background: #e3f5ea;
@@ -450,13 +471,20 @@
   margin: 0;
 }
 .quiz-guest-badge {
+  --pill-h: 1.04rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.5rem;
   margin-left: 0.5rem;
-  padding: 0.05rem 0.5rem;
-  border-radius: var(--radius-badge);
+  padding-block: 0.05rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   background: #fff3df;
   color: #8a4b05;
   font-size: var(--text-caption);
   font-weight: 700;
+}
+.quiz-guest-badge:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 
 @media (max-width: 560px) {

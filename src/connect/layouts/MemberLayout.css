@@ -271,7 +271,8 @@
     display: none;
   }
   .member-topbar .portal-sign-in {
-    padding: 0.5rem 0.75rem;
+    --pill-pad: 0.75rem;
+    padding-block: 0.5rem;
   }
 }
 /* Phones: the menu button is a square icon, as on the website. */

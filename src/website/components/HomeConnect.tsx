@@ -15,7 +15,7 @@ export function HomeConnect() {
             everyone who worships with us.
           </p>
           <div className="home-connect-actions">
-            <Link className="btn" to="/connect">
+            <Link className="btn is-icon-end" to="/connect">
               Discover Oasis Connect
               <ArrowRight size={20} aria-hidden="true" />
             </Link>

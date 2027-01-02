@@ -13,13 +13,15 @@
   font-variant-numeric: tabular-nums;
 }
 .pagination-controls {
+  --seg-r: var(--radius-control);
+  --seg-inset: 0.25rem;
   display: flex;
   align-items: center;
   gap: 0.25rem;
   margin-left: auto;
   padding: 0.25rem;
   border: 1px solid var(--line);
-  border-radius: var(--radius-control);
+  border-radius: var(--seg-r);
   background: #fff;
   box-shadow: var(--shadow-sm);
 }
@@ -33,15 +35,19 @@
 }
 .pagination-step,
 .pagination-page {
+  --pill-h: 2.25rem;
+  --pill-r: calc(var(--seg-r) - var(--seg-inset));
+  --pill-pad: 0.75rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.25rem;
   min-width: 2.25rem;
-  height: 2.25rem;
-  padding: 0 0.75rem;
+  height: var(--pill-h);
+  padding-block: 0;
+  padding-inline: var(--pill-text);
   border: 0;
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
   background: transparent;
   color: var(--ink);
   font: 600 var(--text-small)/1 var(--sans);
@@ -51,8 +57,12 @@
     background-color var(--dur-quick) var(--ease-swap),
     color var(--dur-quick) var(--ease-swap);
 }
+:is(.pagination-step, .pagination-page):has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
+}
 .pagination-page {
-  padding: 0 0.5rem;
+  --pill-pad: 0.5rem;
+  padding-block: 0;
 }
 .pagination-step:hover:not(:disabled),
 .pagination-page:hover:not(:disabled):not([aria-current]) {
@@ -103,7 +113,9 @@
     display: none;
   }
   .pagination-step {
-    padding: 0;
+    padding-block: 0;
+    padding-inline: 0;
+    --pill-edge: 0px;
   }
   .pagination-pages {
     display: none;

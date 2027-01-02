@@ -63,7 +63,7 @@
   min-width: 0;
 }
 .people-directory .btn-small {
-  min-height: 2.75rem;
+  --pill-h: 2.75rem;
 }
 .people-directory form + [role='status'] {
   margin-top: 1rem;

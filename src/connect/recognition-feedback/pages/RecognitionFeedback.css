@@ -280,16 +280,24 @@
   font-weight: 700;
 }
 .recognition-type-picker label {
+  --pill-h: 2.52rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 1rem;
   display: inline-flex;
   align-items: center;
-  padding: 0.5rem 1rem;
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
   border: 1px solid var(--line);
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
   background: #fff;
   color: #493a5c;
   font-size: var(--text-small);
   font-weight: 700;
   cursor: pointer;
+  min-height: var(--pill-h);
+}
+.recognition-type-picker label:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .recognition-type-picker label.is-selected {
   border-color: var(--gold);
@@ -429,24 +437,33 @@
 
 /* All, Given and Received. */
 .recognition-tabs {
+  --seg-r: var(--radius-control);
+  --seg-inset: 0.25rem;
   display: inline-flex;
   flex-wrap: wrap;
   gap: 0.25rem;
   margin: 0.25rem 0 1rem;
   padding: 0.25rem;
   border: 1px solid var(--line);
-  border-radius: var(--radius-control);
+  border-radius: var(--seg-r);
   background: #fff;
 }
 .recognition-tabs button {
-  min-height: 2.75rem;
-  padding: 0.5rem 1rem;
+  --pill-h: 2.75rem;
+  --pill-r: calc(var(--seg-r) - var(--seg-inset));
+  --pill-pad: 1rem;
+  min-height: var(--pill-h);
+  padding-block: 0.5rem;
+  padding-inline: var(--pill-text);
   border: 0;
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
   background: transparent;
   color: #60516d;
   font: 700 var(--text-small) var(--sans);
   cursor: pointer;
+}
+.recognition-tabs button:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .recognition-tabs button[aria-selected='true'] {
   background: #3c1076;

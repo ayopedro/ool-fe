@@ -71,7 +71,7 @@ export function HymnReader() {
             </Link>
           )}
           {nextNumber && (
-            <Link className="btn btn-ghost hymn-next" to={`/hymns/${nextNumber}`}>
+            <Link className="btn btn-ghost hymn-next is-icon-end" to={`/hymns/${nextNumber}`}>
               Hymn {nextNumber} <ChevronRight size={20} aria-hidden="true" />
             </Link>
           )}

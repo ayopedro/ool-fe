@@ -60,7 +60,7 @@ export function SiteLayout() {
             <div className="footer-invitation">
               <strong>There&rsquo;s a place for you here.</strong>
               <p>Come and celebrate Jesus Christ with us.</p>
-              <Link className="footer-button" to="/visit">
+              <Link className="footer-button is-icon-end" to="/visit">
                 Plan your visit <ArrowRight size={20} aria-hidden="true" />
               </Link>
             </div>

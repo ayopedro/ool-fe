@@ -20,12 +20,20 @@
   font: 600 var(--text-small)/1.2 var(--sans);
 }
 .studio-bar a {
+  --pill-h: 1.55rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.5rem;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.25rem 0.5rem;
-  border-radius: var(--radius-badge);
+  padding-block: 0.25rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   color: #fff;
+  min-height: var(--pill-h);
+}
+.studio-bar a:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .studio-bar a:hover {
   background: #ffffff1f;

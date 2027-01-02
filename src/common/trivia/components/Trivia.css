@@ -92,11 +92,18 @@
   font-weight: 600;
 }
 .trivia-level {
-  padding: 0.15rem 0.5rem;
-  border-radius: var(--radius-badge);
+  --pill-h: 1.24rem;
+  --pill-r: var(--radius-badge);
+  --pill-pad: 0.5rem;
+  padding-block: 0.15rem;
+  padding-inline: var(--pill-text);
+  border-radius: var(--pill-r);
   font-size: var(--text-caption);
   font-weight: 700;
   letter-spacing: 0.03em;
+}
+.trivia-level:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .trivia-level.is-easy {
   background: #e8f6ee;

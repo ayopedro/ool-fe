@@ -35,14 +35,21 @@
   border-radius: var(--radius-xs);
 }
 .chart-toggle {
-  min-height: 2.75rem;
-  padding: 0.25rem 0.75rem;
+  --pill-h: 2.75rem;
+  --pill-r: var(--radius-control);
+  --pill-pad: 0.75rem;
+  min-height: var(--pill-h);
+  padding-block: 0.25rem;
+  padding-inline: var(--pill-text);
   border: 1px solid var(--line);
-  border-radius: var(--radius-control);
+  border-radius: var(--pill-r);
   background: #fff;
   color: #4f4360;
   font: 700 var(--text-caption) var(--sans);
   cursor: pointer;
+}
+.chart-toggle:has(> svg:first-child):not(.is-icon-end) {
+  padding-inline-start: var(--pill-edge);
 }
 .chart-toggle:hover {
   border-color: var(--line-input);

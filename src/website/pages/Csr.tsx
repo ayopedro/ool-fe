@@ -67,7 +67,7 @@ export function Csr() {
                   )}
                   {item.link && (
                     <a
-                      className="btn btn-small csr-link"
+                      className="btn btn-small csr-link is-icon-end"
                       href={item.link}
                       target="_blank"
                       rel="noopener noreferrer"
