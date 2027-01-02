@@ -36,6 +36,9 @@ export type FellowshipPost = {
   author: { id: string; memberId: string; displayName: string };
   replies?: FellowshipPost[];
   repliesNextCursor?: string | null;
+  /** Top-level posts: how many of each reaction, and the viewer's own. */
+  reactionCounts?: Record<'LIKE' | 'LOVE' | 'PRAY' | 'CELEBRATE' | 'LAUGH', number>;
+  myReaction?: 'LIKE' | 'LOVE' | 'PRAY' | 'CELEBRATE' | 'LAUGH' | null;
 };
 
 /** Someone in a fellowship, as its members see them. */

@@ -31,6 +31,7 @@ export function useFeedActions(state: MemberFeedState) {
     setDraft,
     draftMentions,
     setDraftMentions,
+    photos,
     setWishedIds,
     setConfirmDelete,
     patchItem,
@@ -40,12 +41,13 @@ export function useFeedActions(state: MemberFeedState) {
   async function share(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const content = draft.trim();
-    if (!content || busy || loading || error) return;
+    // Words, photos or both; wait for photos still uploading.
+    if ((!content && !photos.photos.length) || !photos.ready || busy || loading || error) return;
     const current = version.current;
     setBusy('share');
     setActionError(null);
     try {
-      const post = await createFeedPost(encodeMentions(content, draftMentions));
+      const post = await createFeedPost(encodeMentions(content, draftMentions), photos.urls);
       if (version.current === current) {
         feed.setItems((previous) => mergeFeedItems([post], previous));
         if (draftMentions.length)
@@ -54,6 +56,7 @@ export function useFeedActions(state: MemberFeedState) {
           );
         setDraft('');
         setDraftMentions([]);
+        photos.clear();
         toast.success('Your post has been shared.');
       }
     } catch (failure) {

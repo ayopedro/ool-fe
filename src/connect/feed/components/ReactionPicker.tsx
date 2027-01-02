@@ -1,4 +1,4 @@
-import { type FeedItem, type FeedReaction, reactionSummary } from '../api/feed';
+import { type FeedReaction, type ReactableItem, reactionSummary } from '../api/feed';
 import { useState, useRef, useEffect } from 'react';
 import { reactions } from '../feedFormat';
 import { ReactionsList } from './ReactionsList';
@@ -9,7 +9,7 @@ export function ReactionPicker({
   busy,
   onReact,
 }: {
-  item: FeedItem;
+  item: ReactableItem;
   busy: boolean;
   onReact: (reaction: FeedReaction) => void;
 }) {

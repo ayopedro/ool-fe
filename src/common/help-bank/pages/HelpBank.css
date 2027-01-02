@@ -59,6 +59,34 @@
   border-color: var(--line-strong);
   box-shadow: var(--shadow-lg);
 }
+.help-offer {
+  cursor: pointer;
+}
+/* The title is the card's button for keyboards and screen readers; it reads as a heading. */
+.help-offer-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.help-offer-detail {
+  display: grid;
+  gap: 0.75rem;
+}
+.help-offer-detail .help-offer-photos,
+.help-offer-detail .help-offer-cover {
+  border-radius: var(--radius-card);
+}
+.help-offer-detail-text {
+  margin: 0;
+  color: #554665;
+  font-size: var(--text-body);
+  line-height: 1.6;
+  white-space: pre-line;
+}
 .help-offer-photos {
   position: relative;
   display: flex;

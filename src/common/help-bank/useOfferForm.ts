@@ -16,6 +16,7 @@ const fieldsOf = (offer: MyOffer): OfferFields => ({
   location: offer.location ?? '',
   roomPrice: offer.roomPrice ?? '',
   roomAvailability: offer.roomAvailability ?? '',
+  itemPricePence: offer.itemPricePence,
   photos: offer.photos,
 });
 
@@ -74,11 +75,16 @@ export function useOfferForm() {
       setError('Please add a title, category and description.');
       return;
     }
-    if (
-      room &&
-      (!values.location?.trim() || !values.roomPrice?.trim() || !values.roomAvailability?.trim())
-    ) {
-      setError('Rooms need a general area, a price and when they are available.');
+    if (values.type === 'ITEM' && values.itemPricePence === null) {
+      setError('Add a price in pounds, or 0 if it’s free.');
+      return;
+    }
+    if (values.type !== 'ITEM' && !values.roomPrice?.trim()) {
+      setError('Add a price, even a rough one, such as “£15–£25 an hour” or “Free”.');
+      return;
+    }
+    if (room && (!values.location?.trim() || !values.roomAvailability?.trim())) {
+      setError('Rooms need a general area and when they are available.');
       return;
     }
     setBusy(true);
@@ -86,7 +92,8 @@ export function useOfferForm() {
     const body: OfferFields = {
       ...values,
       location: values.location?.trim() || null,
-      roomPrice: room ? values.roomPrice?.trim() || null : null,
+      roomPrice: values.type === 'ITEM' ? null : values.roomPrice?.trim() || null,
+      itemPricePence: values.type === 'ITEM' ? values.itemPricePence : null,
       roomAvailability: room ? values.roomAvailability?.trim() || null : null,
     };
     try {

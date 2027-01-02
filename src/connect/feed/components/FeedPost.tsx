@@ -1,5 +1,6 @@
 import { Award } from 'lucide-react';
 import { ImagePreview } from '../../../common/components/ImagePreview';
+import { PostImages } from '../../../common/community/photos/PostImages';
 import type { FeedItem } from '../api/feed';
 import { initial, isLongPost } from '../feedFormat';
 import { plainMentions } from '../mentions';
@@ -41,11 +42,14 @@ export function FeedPost({
           Celebrating {item.recipientName}
         </p>
       )}
-      <p
-        className={`member-feed-text${item.type === 'ANNOUNCEMENT' ? ' member-feed-announcement-text' : ''}${long ? ' member-feed-text-clamped' : ''}`}
-      >
-        <MentionText text={item.text} />
-      </p>
+      {item.text && (
+        <p
+          className={`member-feed-text${item.type === 'ANNOUNCEMENT' ? ' member-feed-announcement-text' : ''}${long ? ' member-feed-text-clamped' : ''}`}
+        >
+          <MentionText text={item.text} />
+        </p>
+      )}
+      <PostImages images={item.images} author={author} />
       {long && (
         <button className="member-feed-see-more" type="button" onClick={() => state.showPost(item)}>
           See more

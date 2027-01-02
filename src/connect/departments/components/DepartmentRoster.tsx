@@ -39,7 +39,6 @@ export function DepartmentRoster({
   const section = useRef<HTMLElement>(null);
   const { data: roster, error, reload, query } = useRoster(kind, id, month);
   const loading = query.isPending;
-  if (!canManage && !loading && roster && !roster.exists && !editing) return null;
 
   return (
     <section className="dept-roster" ref={section} aria-labelledby="dept-roster-title">

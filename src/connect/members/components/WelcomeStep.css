@@ -65,16 +65,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.welcome-departments .group-cover.welcome-department-cover {
-  flex: none;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: var(--radius-control);
-  object-fit: cover;
-}
-.welcome-departments .welcome-department-cover.group-cover-generated * {
-  display: none;
-}
 .welcome-team-icon {
   display: grid;
   flex: none;

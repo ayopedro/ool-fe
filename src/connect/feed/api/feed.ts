@@ -9,6 +9,8 @@ export type FeedItem = {
   title: string | null;
   /** Announcements with a picture. */
   imageUrl?: string | null;
+  /** Photos on a member's post, in order. */
+  images?: string[];
   imageAlt?: string | null;
   /** `id` is the author's user id; `memberId` (when present) opens their profile. */
   author: {
@@ -69,15 +71,21 @@ export function feedPostLink(type: FeedItem['type'], sourceId: string) {
   return `/portal?${query}`;
 }
 
-export function createFeedPost(content: string) {
-  return authenticatedRequest<FeedItem>('feed/posts', 'POST', { content });
+export function createFeedPost(content: string, images: string[] = []) {
+  return authenticatedRequest<FeedItem>('feed/posts', 'POST', { content, images });
 }
 
 export function deleteFeedPost(id: string) {
   return authenticatedRequest<null>(`feed/posts/${encodeURIComponent(id)}`, 'DELETE');
 }
 
-export function setFeedReaction(item: FeedItem, reaction: FeedReaction | null) {
+/** What reacting needs: the item, its counts and the viewer's own reaction. */
+export type ReactableItem = Pick<FeedItem, 'type' | 'sourceId' | 'reactionCounts' | 'myReaction'>;
+
+export function setFeedReaction(
+  item: Pick<FeedItem, 'type' | 'sourceId'>,
+  reaction: FeedReaction | null,
+) {
   const path = `feed/items/${encodeURIComponent(item.type)}/${encodeURIComponent(item.sourceId)}/reaction`;
   return reaction
     ? authenticatedRequest<null>(path, 'PUT', { reaction })

@@ -70,6 +70,11 @@ export const notificationTypeOptions: {
       'When someone asks you to confirm you’re married or their child, or answers your request.',
   },
   {
+    type: 'HELP_BANK',
+    label: 'Help Bank',
+    description: 'When an offer you shared is approved, needs a change or isn’t approved.',
+  },
+  {
     type: 'QUESTION_ANSWERED',
     label: 'Answers to your questions',
     description: 'When the pastor or the Sunday school answers a question you asked.',
