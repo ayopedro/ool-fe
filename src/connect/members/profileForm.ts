@@ -31,6 +31,8 @@ export const schema = z
       const problem =
         birthdayProblem(values.birthMonth, values.birthDay) ??
         (values.birthMonth ? null : 'Choose your birthday.');
+      if (!values.ageBand)
+        context.addIssue({ code: 'custom', path: ['ageBand'], message: 'Choose your age range.' });
       if (problem)
         context.addIssue({
           code: 'custom',

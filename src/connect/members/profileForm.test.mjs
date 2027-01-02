@@ -16,7 +16,14 @@ after(async () => {
   await server?.close();
 });
 
-const filled = { firstName: 'Grace', lastName: 'Evans', phone: '', birthMonth: '4', birthDay: '2' };
+const filled = {
+  firstName: 'Grace',
+  lastName: 'Evans',
+  phone: '',
+  birthMonth: '4',
+  birthDay: '2',
+  ageBand: 'AGE_25_34',
+};
 
 test('the profile form accepts prefer not to say as a gender', () => {
   const values = { ...profile.empty, ...filled };
@@ -24,7 +31,7 @@ test('the profile form accepts prefer not to say as a gender', () => {
   assert.equal(profile.schema.safeParse({ ...values, gender: 'FEMALE' }).success, true);
 });
 
-test('a birthday is required, with both parts; the age range is optional', () => {
+test('a birthday, with both parts, and an age range are required', () => {
   const values = { ...profile.empty, ...filled };
   assert.equal(profile.schema.safeParse(values).success, true);
   assert.equal(
@@ -33,6 +40,7 @@ test('a birthday is required, with both parts; the age range is optional', () =>
   );
   assert.equal(profile.schema.safeParse({ ...values, birthDay: '' }).success, false);
   assert.equal(profile.schema.safeParse({ ...values, ageBand: 'AGE_25_34' }).success, true);
+  assert.equal(profile.schema.safeParse({ ...values, ageBand: '' }).success, false);
   assert.equal(profile.schema.safeParse({ ...values, ageBand: 'AGE_99' }).success, false);
 });
 
