@@ -75,6 +75,16 @@
 .welcome-departments .welcome-department-cover.group-cover-generated * {
   display: none;
 }
+.welcome-none-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-control);
+  background: var(--hero-wash);
+  color: var(--gold);
+}
 .welcome-department-check {
   display: grid;
   flex: none;
