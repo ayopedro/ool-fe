@@ -1,0 +1,59 @@
+/* Text beside the top of a phone screenshot that runs off the bottom of the panel. */
+.home-connect-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 5vw, 4rem);
+  align-items: center;
+  overflow: hidden;
+  padding: clamp(2rem, 5vw, 3.5rem) clamp(1.5rem, 5vw, 4rem) 0;
+  border-radius: var(--radius-panel);
+  background: var(--hero-wash);
+}
+.home-connect-text {
+  padding-bottom: clamp(2rem, 5vw, 3.5rem);
+}
+.home-connect-text h2 {
+  margin: 0;
+  text-wrap: balance;
+}
+.home-connect-text p {
+  max-width: 32rem;
+  margin-top: 1rem;
+  color: #4c3e5d;
+  font-size: var(--text-title);
+  text-wrap: pretty;
+}
+.home-connect-actions {
+  margin-top: 1.5rem;
+}
+.home-connect-phone {
+  align-self: end;
+  width: min(100%, 18rem);
+  height: 20rem;
+  margin: 0 auto;
+  overflow: hidden;
+  padding: 0 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-bottom: 0;
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  background: #f8f7f9;
+  box-shadow: var(--shadow-lg);
+}
+.home-connect-phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* Starts at the feed itself, above the post box's button at the top of the screenshot. */
+  margin-top: -18%;
+}
+@media (max-width: 720px) {
+  .home-connect-panel {
+    grid-template-columns: 1fr;
+  }
+  .home-connect-text {
+    padding-bottom: 0;
+  }
+  .home-connect-phone {
+    height: 14rem;
+  }
+}
