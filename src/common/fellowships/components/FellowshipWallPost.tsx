@@ -1,3 +1,4 @@
+import { ClampedText } from '../../components/ClampedText';
 import type { CSSProperties, ReactNode } from 'react';
 import { Trash2 } from 'lucide-react';
 import { useAuth } from '../../auth/useAuth';
@@ -62,7 +63,7 @@ export function FellowshipWallPost({
           </button>
         )}
       </div>
-      {post.content && <p className="fellowship-post-body">{post.content}</p>}
+      {post.content && <ClampedText className="fellowship-post-body">{post.content}</ClampedText>}
       <PostImages images={post.images} author={authorName || 'a fellowship member'} />
       {depth === 0 && reactions?.(post)}
       {canPost && depth === 0 && (

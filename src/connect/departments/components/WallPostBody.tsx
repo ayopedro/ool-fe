@@ -1,3 +1,4 @@
+import { ClampedText } from '../../../common/components/ClampedText';
 import { Trash2 } from 'lucide-react';
 import { Avatar } from '../../components/Avatar';
 import { ReportButton } from '../../../common/safety/components/ReportButton';
@@ -30,7 +31,7 @@ export function PostBody({
           <strong>{post.author.name}</strong>
           <time dateTime={post.createdAt}>{when(post.createdAt)}</time>
         </p>
-        {post.content && <p className="dept-wall-content">{post.content}</p>}
+        {post.content && <ClampedText className="dept-wall-content">{post.content}</ClampedText>}
         <PostImages images={post.images} author={post.author.name} />
       </div>
       {!post.isOwner && (

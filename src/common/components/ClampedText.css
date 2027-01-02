@@ -1,0 +1,20 @@
+.clamped-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.clamped-text-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #3c1076;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.clamped-text-toggle:hover {
+  text-decoration: underline;
+}
