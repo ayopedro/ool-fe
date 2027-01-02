@@ -9,7 +9,9 @@ import {
   setNotificationsOn,
 } from './api/notifications';
 import type {
+  EmailPreferences,
   Notification,
+  NotificationPreferences,
   NotificationPage,
   NotificationStatus,
   NotificationType,
@@ -82,27 +84,72 @@ type MuteChange =
   | { kind: 'type'; type: NotificationType; muted: boolean }
   | { kind: 'fellowship'; id: string; muted: boolean };
 
-export function useMuteNotifications() {
+/** Shows a change to the preferences straight away, before the server has saved it. */
+function applyMute(preferences: NotificationPreferences, change: MuteChange) {
+  const toggle = <T>(list: T[], item: T, muted: boolean) =>
+    muted
+      ? [...list.filter((value) => value !== item), item]
+      : list.filter((value) => value !== item);
+  if (change.kind === 'all') return { ...preferences, notificationsOn: change.on };
+  if (change.kind === 'type')
+    return {
+      ...preferences,
+      mutedTypes: toggle(preferences.mutedTypes, change.type, change.muted),
+    };
+  return {
+    ...preferences,
+    mutedFellowshipIds: toggle(preferences.mutedFellowshipIds, change.id, change.muted),
+  };
+}
+
+/**
+ * Shows each change at once and saves it in the background, so the other switches stay as they
+ * are. The server's answer is only kept once nothing else is saving, so an earlier answer can't
+ * undo a later change; a failure reloads what the server has.
+ */
+function useSaveInstantly<Change, Data>(
+  key: readonly unknown[],
+  save: (change: Change) => Promise<Data>,
+  apply: (data: Data, change: Change) => Data,
+) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (change: MuteChange) =>
+    mutationKey: [...key, 'save'],
+    mutationFn: save,
+    onMutate: async (change) => {
+      await queryClient.cancelQueries({ queryKey: key });
+      queryClient.setQueryData<Data>(key, (current) => current && apply(current, change));
+    },
+    onSuccess: (data) => {
+      if (queryClient.isMutating({ mutationKey: [...key, 'save'] }) <= 1)
+        queryClient.setQueryData(key, data);
+    },
+    onError: () => {
+      void queryClient.invalidateQueries({ queryKey: key });
+    },
+  });
+}
+
+export function useMuteNotifications() {
+  return useSaveInstantly(
+    notificationKeys.preferences,
+    (change: MuteChange) =>
       change.kind === 'all'
         ? setNotificationsOn(change.on)
         : change.kind === 'type'
           ? setNotificationTypeMuted(change.type, change.muted)
           : setFellowshipMuted(change.id, change.muted),
-    onSuccess: (preferences) => {
-      queryClient.setQueryData(notificationKeys.preferences, preferences);
-    },
-  });
+    applyMute,
+  );
 }
 
 export function useSaveEmailPreferences() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: saveEmailPreferences,
-    onSuccess: (preferences) => {
-      queryClient.setQueryData(notificationKeys.email, preferences);
-    },
-  });
+  return useSaveInstantly(
+    notificationKeys.email,
+    saveEmailPreferences,
+    (preferences: EmailPreferences, changes: Parameters<typeof saveEmailPreferences>[0]) => ({
+      ...preferences,
+      ...changes,
+    }),
+  );
 }

@@ -21,7 +21,6 @@ export function NotificationPreferences() {
     reload: reloadFellowships,
   } = useNotificationFellowships();
   const mute = useMuteNotifications();
-  const busy = mute.isPending;
 
   function retry() {
     reloadPreferences();
@@ -29,7 +28,6 @@ export function NotificationPreferences() {
   }
 
   function change(variables: Parameters<typeof mute.mutate>[0]) {
-    if (busy) return;
     mute.mutate(variables, {
       onSuccess: () => toast.success('Notification preferences saved.'),
       onError: (failure) =>
@@ -69,7 +67,6 @@ export function NotificationPreferences() {
                   : 'Off: you get no notifications. Your choices below are kept.'
               }
               checked={preferences.notificationsOn}
-              disabled={busy}
               onChange={(on) => change({ kind: 'all', on })}
             />
           </div>
@@ -81,7 +78,7 @@ export function NotificationPreferences() {
                 label={label}
                 hint={description}
                 checked={!preferences.mutedTypes.includes(type)}
-                disabled={busy || !preferences.notificationsOn}
+                disabled={!preferences.notificationsOn}
                 onChange={(on) => change({ kind: 'type', type, muted: !on })}
               />
             ))}
@@ -102,7 +99,7 @@ export function NotificationPreferences() {
                   key={fellowship.id}
                   label={fellowship.name}
                   checked={!preferences.mutedFellowshipIds.includes(fellowship.id)}
-                  disabled={busy || !preferences.notificationsOn}
+                  disabled={!preferences.notificationsOn}
                   onChange={(on) => change({ kind: 'fellowship', id: fellowship.id, muted: !on })}
                 />
               ))}

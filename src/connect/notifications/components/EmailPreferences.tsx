@@ -10,10 +10,8 @@ import { useEmailPreferences } from '../queries';
 export function EmailPreferences() {
   const { data: preferences, error } = useEmailPreferences();
   const save = useSaveEmailPreferences();
-  const busy = save.isPending;
 
   function change(changes: Parameters<typeof save.mutate>[0]) {
-    if (busy) return;
     save.mutate(changes, {
       onSuccess: () => toast.success('Email settings saved.'),
       onError: (failure) =>
@@ -58,7 +56,6 @@ export function EmailPreferences() {
             : 'Off: the church sends you none of these. Your choices below are kept.'
         }
         checked={on}
-        disabled={busy}
         onChange={(checked) => change({ emailsOn: checked })}
       />
       {options.map((option) => (
@@ -67,7 +64,7 @@ export function EmailPreferences() {
           label={option.label}
           hint={option.description}
           checked={option.on}
-          disabled={busy || !on}
+          disabled={!on}
           onChange={(checked) => change({ [option.key]: checked })}
         />
       ))}
