@@ -8,6 +8,7 @@ import { useConfirmation } from '../../components/useConfirmation';
 import { closeOffer } from '../api/help-bank';
 import { offerTypeLabels, requestStatusLabels } from '../labels';
 import { MyOfferItem } from '../components/MyOfferItem';
+import { OfferContactLink } from '../components/OfferContactLink';
 import { dayDate as date } from '../reviewFormat';
 import { errorMessage } from '../../lib/errors';
 import './HelpBank.css';
@@ -86,6 +87,7 @@ export function HelpBankActivity() {
                     onClose={() => {
                       void close(offer.id, offer.title);
                     }}
+                    onChanged={reload}
                   />
                 ))}
               </ul>
@@ -106,9 +108,18 @@ export function HelpBankActivity() {
                     <strong>{item.title}</strong>
                     <span>
                       {offerTypeLabels[item.type]} ·{' '}
-                      {item.status === 'APPROVED' ? 'Still available' : 'No longer listed'} ·{' '}
-                      {date(item.createdAt)}
+                      {item.receivedByMe
+                        ? item.type === 'SERVICE'
+                          ? 'You were helped'
+                          : 'It went to you'
+                        : item.status === 'APPROVED'
+                          ? 'Still available'
+                          : item.status === 'TAKEN'
+                            ? 'Taken'
+                            : 'No longer listed'}{' '}
+                      · {date(item.createdAt)}
                     </span>
+                    <OfferContactLink offer={item} />
                   </li>
                 ))}
               </ul>

@@ -10,6 +10,7 @@ import { getGroupAccess, joinMode } from '../../content/groupAccess';
 import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { OpenInConnect } from '../../community/components/OpenInConnect';
 import { GroupCover } from '../components/GroupCard';
+import { communityIcons } from '../communityIcons';
 import { GroupMembership, DepartmentMembership } from '../components/MembershipActions';
 
 export function GroupDetail({ kind = 'groups' }: { kind?: DirectoryKind }) {
@@ -66,7 +67,7 @@ export function DirectoryDetail({ kind, group: g }: { kind: DirectoryKind; group
             {g.tagline}
           </p>
         </div>
-        <GroupCover group={g} className="group-hero-image" />
+        <GroupCover group={g} className="group-hero-image" icon={communityIcons[kind]} />
       </section>
       <section className="section split group-detail">
         <div className="group-detail-copy" data-reveal>

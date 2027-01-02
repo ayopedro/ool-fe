@@ -61,6 +61,7 @@ export const SELF = new Set([
   'help_offer_interest',
   'help_offer_withdraw',
   'help_request_create',
+  'help_bank_terms_accept',
 ]);
 
 export function guess(action: string): {

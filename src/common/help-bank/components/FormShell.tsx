@@ -1,6 +1,7 @@
 import { usePortalPath } from '../../hooks/usePortalPath';
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
+import { HelpBankTermsGate } from '../terms/HelpBankTerms';
 
 export function FormShell({
   title,
@@ -20,7 +21,7 @@ export function FormShell({
       </Link>
       <h1>{title}</h1>
       <p className="help-form-intro">{intro}</p>
-      {children}
+      <HelpBankTermsGate>{children}</HelpBankTermsGate>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import type { getMyActivity } from '../api/help-bank';
 import { offerStatusLabels, offerTypeLabels } from '../labels';
 import { dayDate as date } from '../reviewFormat';
 import { OfferCover } from './OfferCover';
+import { OfferHandovers } from './OfferHandovers';
 
 type MyOffer = Awaited<ReturnType<typeof getMyActivity>>['offers'][number];
 
@@ -12,10 +13,13 @@ export function MyOfferItem({
   offer,
   busy,
   onClose,
+  onChanged,
 }: {
   offer: MyOffer;
   busy: boolean;
   onClose: () => void;
+  /** Something about it changed on the server (e.g. who it went to): load it again. */
+  onChanged: () => void;
 }) {
   const hb = usePortalPath();
   return (
@@ -45,7 +49,7 @@ export function MyOfferItem({
             </p>
             <ul>
               {offer.interests.map((interest) => (
-                <li key={interest.email}>
+                <li key={interest.userId}>
                   <span>{interest.name ?? 'A member'}</span>
                   {interest.message && <q>{interest.message}</q>}
                   <a
@@ -59,7 +63,8 @@ export function MyOfferItem({
             </ul>
           </div>
         )}
-        {offer.status !== 'CLOSED' && offer.status !== 'DECLINED' && (
+        <OfferHandovers offer={offer} onChanged={onChanged} />
+        {offer.status !== 'CLOSED' && offer.status !== 'DECLINED' && offer.status !== 'TAKEN' && (
           <div className="help-activity-actions">
             <Link
               className="admin-outline-button"

@@ -5,7 +5,7 @@ import { usePortalPath } from '../../hooks/usePortalPath';
 import { useHelpBank } from '../useHelpBank';
 import { HelpBankHero } from '../components/HelpBankHero';
 import { OfferFilters } from '../components/OfferFilters';
-import { OfferCard } from '../components/OfferCard';
+import { OfferCard, OfferDetailModal } from '../components/OfferCard';
 import { InterestModal } from '../components/InterestModal';
 import '../../site/pages/ChurchPages.css';
 import './HelpBank.css';
@@ -87,6 +87,9 @@ export function HelpBank() {
         </aside>
       </section>
 
+      {state.linked && !interestFor && (
+        <OfferDetailModal offer={state.linked} state={state} open onClose={state.closeLinked} />
+      )}
       {interestFor && (
         <InterestModal
           key={interestFor.id}

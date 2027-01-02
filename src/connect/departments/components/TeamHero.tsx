@@ -1,5 +1,6 @@
 import { Sparkles, UserRound, Users } from 'lucide-react';
 import { GroupCover } from '../../../common/groups/components/GroupCard';
+import { communityIcons } from '../../../common/groups/communityIcons';
 import {
   GroupMembership,
   DepartmentMembership,
@@ -39,6 +40,7 @@ export function TeamHero({ team, backTo }: { team: Team; backTo: string }) {
             hue: detail?.hue ?? info?.hue ?? '',
           }}
           className="community-header-thumb"
+          icon={communityIcons[target.kind]}
         />
       }
       actions={

@@ -13,6 +13,7 @@ export const offerStatusLabels: Record<OfferStatus, string> = {
   CHANGES_REQUESTED: 'Changes requested',
   DECLINED: 'Declined',
   CLOSED: 'Closed',
+  TAKEN: 'Taken',
 };
 
 export const requestStatusLabels: Record<RequestStatus, string> = {

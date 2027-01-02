@@ -7,6 +7,7 @@ export const offerTabs: OfferStatus[] = [
   'APPROVED',
   'CHANGES_REQUESTED',
   'DECLINED',
+  'TAKEN',
   'CLOSED',
 ];
 

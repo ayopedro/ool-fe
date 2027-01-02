@@ -3,6 +3,7 @@ import { useContent } from '../../content/ContentContext';
 import { useReveal } from '../../hooks/useReveal';
 import { usePortalPath } from '../../hooks/usePortalPath';
 import { GroupCard } from '../components/GroupCard';
+import { communityIcons } from '../communityIcons';
 import { DirectoryTabs } from '../components/DirectoryTabs';
 import { ExploreHeading, YourMemberships } from '../../community/components/YourMemberships';
 import { useMyMemberships } from '../../community/memberships';
@@ -103,6 +104,7 @@ export function Groups({ kind = 'groups' }: { kind?: DirectoryKind }) {
                       group={g}
                       to={portalPath(`/${kind}/${encodeURIComponent(g.id)}`)}
                       label={departments ? 'View department' : 'View group'}
+                      icon={communityIcons[kind]}
                     />
                   ) : (
                     <div className="group-card-with-action" key={g.id}>
@@ -110,6 +112,7 @@ export function Groups({ kind = 'groups' }: { kind?: DirectoryKind }) {
                         group={g}
                         to={portalPath(`/${kind}/${encodeURIComponent(g.id)}`)}
                         label={departments ? 'View department' : 'View group'}
+                        icon={communityIcons[kind]}
                       />
                       {g.backendId &&
                         mine.items?.some((item) => item.pending && item.id === g.backendId) && (

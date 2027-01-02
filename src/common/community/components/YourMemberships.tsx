@@ -3,6 +3,7 @@ import { Loading } from '../../components/Loading';
 import { ArrowRight, Clock } from 'lucide-react';
 import type { MembershipItem, MembershipKind } from '../memberships';
 import { GroupCover } from '../../groups/components/GroupCard';
+import { communityIcons } from '../../groups/communityIcons';
 import './YourMemberships.css';
 import { EmptyState, ErrorState } from '../../components/StateMessage';
 
@@ -66,6 +67,7 @@ export function YourMemberships({
                     hue: item.hue ?? '',
                   }}
                   className="your-memberships-cover"
+                  icon={communityIcons[kind]}
                 />
                 <span className="your-memberships-text">
                   <strong>{item.name}</strong>

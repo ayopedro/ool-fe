@@ -1,3 +1,4 @@
+import { ClampedText } from '../../../common/components/ClampedText';
 import { useState } from 'react';
 import { Loading } from '../../../common/components/Loading';
 import { Link } from 'react-router-dom';
@@ -141,7 +142,7 @@ export function PrayerWall({ embedded = false }: { embedded?: boolean }) {
                   {item.email && <a href={`mailto:${item.email}`}>{item.email}</a>}
                 </div>
               </div>
-              <p>{item.message}</p>
+              <ClampedText>{item.message}</ClampedText>
               <div className="prayer-wall-actions">
                 <button
                   className="prayer-wall-pray"

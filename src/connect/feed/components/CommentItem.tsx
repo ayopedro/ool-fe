@@ -1,3 +1,4 @@
+import { ClampedText } from '../../../common/components/ClampedText';
 import { Link } from 'react-router-dom';
 import { Trash2 } from 'lucide-react';
 import { Avatar } from '../../components/Avatar';
@@ -33,9 +34,9 @@ export function CommentItem({ comment, deleting, onChange, onBlocked, onDelete }
           </strong>
           <time dateTime={comment.createdAt}>{relative(comment.createdAt)}</time>
         </p>
-        <p className="comment-body">
+        <ClampedText className="comment-body" lines={5}>
           <MentionText text={comment.body} />
-        </p>
+        </ClampedText>
         <CommentReactions comment={comment} onChange={onChange} />
       </div>
       {!comment.isOwner && (

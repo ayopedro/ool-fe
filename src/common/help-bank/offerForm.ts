@@ -29,4 +29,6 @@ export const empty: OfferFields = {
   roomAvailability: '',
   itemPricePence: null,
   photos: [],
+  contactMethod: 'EMAIL',
+  whatsappNumber: '',
 };
