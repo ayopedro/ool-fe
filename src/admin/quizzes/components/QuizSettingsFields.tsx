@@ -21,6 +21,7 @@ export function QuizSettingsFields({
       <label className="is-wide">
         Instructions <small>Optional, shown before people start</small>
         <textarea
+          placeholder="e.g. Ten questions on the life of Joseph"
           rows={2}
           maxLength={1000}
           value={settings.description}

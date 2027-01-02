@@ -174,6 +174,7 @@ export function AnswerModal({
             Question as shown publicly{' '}
             <span className="ask-optional">Remove anything personal</span>
             <textarea
+              placeholder="The question as others will see it, without names or personal details"
               rows={3}
               maxLength={3000}
               value={publicQuestion}

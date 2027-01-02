@@ -38,6 +38,7 @@ export function EventEditor({
         <label>
           Title
           <input
+            placeholder="e.g. Youth service"
             {...form.register('title')}
             aria-invalid={Boolean(errors.title)}
             aria-describedby={errors.title ? 'event-title-error' : undefined}

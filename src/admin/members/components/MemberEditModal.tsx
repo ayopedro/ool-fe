@@ -47,6 +47,7 @@ export function MemberEditModal({ member, busy, error, onSave, onClose }: Props)
         <label>
           First name
           <input
+            placeholder="e.g. Mary"
             value={details.firstName}
             required
             maxLength={100}
@@ -57,6 +58,7 @@ export function MemberEditModal({ member, busy, error, onSave, onClose }: Props)
         <label>
           Last name
           <input
+            placeholder="e.g. Hart"
             value={details.lastName}
             required
             maxLength={100}

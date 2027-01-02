@@ -33,6 +33,7 @@ export function FellowshipMeetingFields({
         <label>
           Time zone
           <input
+            placeholder="e.g. Europe/London"
             {...register('timezone')}
             aria-invalid={Boolean(errors.timezone)}
             aria-describedby={errors.timezone ? 'fellowship-zone-error' : undefined}
@@ -68,14 +69,23 @@ export function FellowshipMeetingFields({
         <>
           <label>
             Venue name <span className="fellowship-field-hint">Optional</span>
-            <input {...register('venueName')} maxLength={200} />
+            <input
+              placeholder="e.g. The Hart family home"
+              {...register('venueName')}
+              maxLength={200}
+            />
           </label>
           <label>
             Meeting address{' '}
             <span className="fellowship-field-hint">
               Optional; only signed-in members can see it
             </span>
-            <textarea {...register('address')} rows={2} maxLength={1000} />
+            <textarea
+              placeholder="e.g. 12 Church Road, Southampton SO15 2AB"
+              {...register('address')}
+              rows={2}
+              maxLength={1000}
+            />
           </label>
         </>
       )}

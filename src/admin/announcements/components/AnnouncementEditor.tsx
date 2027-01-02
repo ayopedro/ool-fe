@@ -87,6 +87,7 @@ export function AnnouncementEditor({
       <label>
         Title
         <input
+          placeholder="e.g. Carol service this Sunday"
           {...register('title')}
           aria-invalid={Boolean(errors.title)}
           aria-describedby={errors.title ? 'announcement-title-error' : undefined}
@@ -98,6 +99,7 @@ export function AnnouncementEditor({
       <label>
         Message
         <textarea
+          placeholder="e.g. Join us for carols and mince pies after the service."
           {...register('body')}
           aria-invalid={Boolean(errors.body)}
           aria-describedby={errors.body ? 'announcement-body-error' : undefined}
@@ -129,6 +131,7 @@ export function AnnouncementEditor({
       <label>
         Location (optional)
         <input
+          placeholder="e.g. Main hall"
           {...register('location')}
           aria-invalid={Boolean(errors.location)}
           aria-describedby={errors.location ? 'announcement-location-error' : undefined}

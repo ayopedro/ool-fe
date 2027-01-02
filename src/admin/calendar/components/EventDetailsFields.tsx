@@ -20,9 +20,14 @@ export function EventDetailsFields({
     setValue,
     formState: { errors },
   } = form;
-  const input = (name: TextField, id: string, props: { maxLength: number; url?: boolean }) => (
+  const input = (
+    name: TextField,
+    id: string,
+    props: { maxLength: number; url?: boolean; placeholder: string },
+  ) => (
     <>
       <input
+        placeholder={props.placeholder}
         {...register(name)}
         aria-invalid={Boolean(errors[name])}
         aria-describedby={errors[name] ? id : undefined}
@@ -36,11 +41,15 @@ export function EventDetailsFields({
     <>
       <label>
         Location (optional)
-        {input('location', 'event-location-error', { maxLength: 500 })}
+        {input('location', 'event-location-error', {
+          maxLength: 500,
+          placeholder: 'e.g. Main hall',
+        })}
       </label>
       <label>
         Details (optional)
         <textarea
+          placeholder="What’s happening, and who it’s for"
           {...register('description')}
           aria-invalid={Boolean(errors.description)}
           aria-describedby={errors.description ? 'event-description-error' : undefined}
@@ -61,15 +70,26 @@ export function EventDetailsFields({
       </div>
       <label>
         Image description (optional)
-        {input('imageAlt', 'event-alt-error', { maxLength: 500 })}
+        {input('imageAlt', 'event-alt-error', {
+          maxLength: 500,
+          placeholder: 'e.g. The choir singing at the carol service',
+        })}
       </label>
       <label>
         Calendar link (optional)
-        {input('calendarUrl', 'event-calendar-error', { maxLength: 2048, url: true })}
+        {input('calendarUrl', 'event-calendar-error', {
+          maxLength: 2048,
+          url: true,
+          placeholder: 'https://…',
+        })}
       </label>
       <label>
         Registration link (optional)
-        {input('registrationUrl', 'event-registration-error', { maxLength: 2048, url: true })}
+        {input('registrationUrl', 'event-registration-error', {
+          maxLength: 2048,
+          url: true,
+          placeholder: 'https://…',
+        })}
       </label>
     </>
   );

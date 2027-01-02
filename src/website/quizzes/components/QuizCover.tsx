@@ -88,6 +88,7 @@ export function QuizCover({
                 <label>
                   Your name
                   <input
+                    placeholder="e.g. Mary Hart"
                     value={name}
                     maxLength={120}
                     autoComplete="name"
@@ -98,6 +99,7 @@ export function QuizCover({
                 <label>
                   Email address
                   <input
+                    placeholder="you@example.com"
                     type="email"
                     value={email}
                     maxLength={254}

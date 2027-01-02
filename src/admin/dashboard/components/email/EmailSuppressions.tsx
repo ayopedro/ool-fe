@@ -53,7 +53,12 @@ export function EmailSuppressions() {
       >
         <label>
           Find an address
-          <input type="search" autoComplete="off" {...form.register('search')} />
+          <input
+            placeholder="Search by email address"
+            type="search"
+            autoComplete="off"
+            {...form.register('search')}
+          />
         </label>
         <button className="btn btn-small" type="submit">
           Search

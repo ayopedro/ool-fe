@@ -14,6 +14,7 @@ export function SmtpFields({ state }: { state: EmailSettingsFormState }) {
       <label>
         SMTP host
         <input
+          placeholder="e.g. smtp.example.com"
           {...form.register('host')}
           autoComplete="off"
           required
@@ -26,6 +27,7 @@ export function SmtpFields({ state }: { state: EmailSettingsFormState }) {
       <label>
         SMTP port
         <input
+          placeholder="e.g. 587"
           {...form.register('port', { valueAsNumber: true })}
           type="number"
           min="1"

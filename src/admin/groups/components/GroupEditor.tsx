@@ -26,6 +26,7 @@ export function GroupEditor({
       <label>
         Name
         <input
+          placeholder="e.g. Young adults"
           {...register('name')}
           maxLength={200}
           required
@@ -37,6 +38,7 @@ export function GroupEditor({
       <label>
         Tagline
         <input
+          placeholder="e.g. Ages 18–30, Friday nights"
           {...register('tagline')}
           maxLength={500}
           required
@@ -48,6 +50,7 @@ export function GroupEditor({
       <label>
         Description
         <textarea
+          placeholder="What happens in this group, and who it’s for"
           {...register('description')}
           maxLength={10000}
           rows={4}
@@ -64,6 +67,7 @@ export function GroupEditor({
           under Manage members.
         </span>
         <input
+          placeholder="e.g. Deacon James Hart"
           {...register('leader')}
           maxLength={200}
           aria-invalid={Boolean(errors.leader)}
@@ -74,6 +78,7 @@ export function GroupEditor({
       <label>
         Activities (optional)
         <textarea
+          placeholder="e.g. Bible study, games nights and days out"
           {...register('activities')}
           maxLength={10000}
           rows={3}
@@ -92,6 +97,7 @@ export function GroupEditor({
       <label>
         Who is it for? (optional)
         <input
+          placeholder="e.g. Ages 18–30"
           {...register('audience')}
           maxLength={500}
           aria-invalid={Boolean(errors.audience)}
@@ -113,6 +119,7 @@ export function GroupEditor({
       <label>
         Hue (optional)
         <input
+          placeholder="e.g. 270"
           {...register('hue')}
           maxLength={20}
           aria-invalid={Boolean(errors.hue)}

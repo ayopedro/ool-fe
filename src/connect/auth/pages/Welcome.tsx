@@ -102,6 +102,7 @@ export function Welcome() {
               <span className="auth-input">
                 <LockKeyhole size={20} aria-hidden="true" />
                 <input
+                  placeholder="At least 8 characters, with a letter and a number"
                   type={show ? 'text' : 'password'}
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
@@ -133,6 +134,7 @@ export function Welcome() {
               <span className="auth-input">
                 <LockKeyhole size={20} aria-hidden="true" />
                 <input
+                  placeholder="Type it again"
                   type={show ? 'text' : 'password'}
                   value={confirm}
                   onChange={(event) => setConfirm(event.target.value)}

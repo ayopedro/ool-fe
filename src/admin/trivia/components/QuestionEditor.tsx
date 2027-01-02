@@ -90,6 +90,7 @@ export function QuestionEditor({
         <label>
           Question
           <textarea
+            placeholder="e.g. Who built the ark?"
             rows={2}
             maxLength={300}
             required
@@ -113,6 +114,7 @@ export function QuestionEditor({
               />
               <span aria-hidden="true">{LETTERS[index]}</span>
               <input
+                placeholder={`Option ${LETTERS[index]}`}
                 aria-label={`Option ${LETTERS[index]}`}
                 maxLength={120}
                 required

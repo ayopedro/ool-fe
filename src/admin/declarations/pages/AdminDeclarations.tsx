@@ -246,6 +246,7 @@ function DeclarationForm({
       <label>
         Title
         <input
+          placeholder="e.g. I am the head and not the tail"
           value={title}
           maxLength={TITLE_MAX}
           onChange={(event) => setTitle(event.target.value)}
@@ -257,6 +258,7 @@ function DeclarationForm({
       <label>
         Declaration
         <textarea
+          placeholder="The declaration, with its Bible reference"
           value={body}
           rows={6}
           maxLength={BODY_MAX}
