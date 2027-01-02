@@ -49,7 +49,7 @@ const QUESTIONS: Record<WelcomeStepId, { title: string; intro: string }> = {
   fellowship: {
     title: 'Would you like to join a house fellowship?',
     intro:
-      'House fellowships meet in homes during the week to pray, study the Bible and look out for each other. Pick one near you, or skip this for now.',
+      'House fellowships meet during the week, in a home or online, to pray, study the Bible and look out for each other. Pick one that suits you, or skip this for now.',
   },
   groups: {
     title: 'Would you like to join any groups?',
